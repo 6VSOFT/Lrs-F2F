@@ -1,4 +1,4 @@
-const VER='v41'; // 与 sw.js 的版本号一致
+const VER='v42'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1537,15 +1537,24 @@ function roomFix(){const q=RM.req,s=RM.seats,dealt=roomDealt();let ch=false;
  if(ch)fbPut(RM.code+'/seats',s).catch(()=>{});}
 function roomUpd(){if($('#bg').classList.contains('show')&&$('#sheet .room'))roomSheet();}
 const roomURL=()=>location.origin+location.pathname+'?room='+RM.code;
-function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=roomDealt();
+function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=roomDealt(),nb=Object.values(RM.req).filter(r=>r&&r.bot).length;
  sheet(`<div class="room"><h2>${ic('tv')} 联机房间 <b class="rc">${RM.code}</b></h2>
   ${RM.st==='ok'?'':`<div class="res bad">${ic('warn')} ${RM.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`}
   ${note(`玩家用手机打开 <b>${roomURL()}</b>，或在首页点“加入房间”，输入房间号 <b>${RM.code}</b>。`)}
   <div class="opts" style="margin-top:10px"><button class="btn" onclick="roomCopy()">${ic('copy')} 复制邀请链接</button><button class="btn danger" onclick="roomAskClose()">关闭房间</button></div>
   <div class="lbl" style="margin-top:14px"><strong>座位 ${n}/12</strong>${dl?'已发牌，座位已锁定':'点已坐的座位可请离'}</div>
   <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
-  <button class="btn pri" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl?'重新发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:BD().name}</small></button>
+  ${dl?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=11?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 11 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
+  <button class="btn pri wd" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl?'重新发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:BD().name}</small></button>
   ${dl?note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。'):note('坐满 12 人后由系统随机分配身份，并自动录入每个座位。')}</div>`,true);}
+// 测试用机器人：按空位从小到大补到 11 人，留一个座位给真人；机器人有自己的密钥，发牌流程和真人一样
+async function roomBots(){if(!RM||roomDealt())return;const s=RM.seats,need=11-Object.keys(s).length;if(need<=0)return toast('已有 11 人');
+ const asked=new Set(Object.values(RM.req).map(r=>r&&Math.floor(+r.seat||0))),free=[];for(let i=1;i<=12&&free.length<need;i++)if(!s['s'+i]&&!asked.has(i))free.push(i);
+ sheet(`<h2>${ic('tag')} 正在加机器人…</h2>`);
+ try{const ps=await Promise.all(free.map(async n=>{const k=await plKeys();return [rid(),{name:'机器人'+n,key:k.key,seat:n,bot:1,ts:{'.sv':'timestamp'}}];}));
+  await fbPatch(RM.code+'/req',Object.fromEntries(ps));toast(`已加 ${ps.length} 个机器人`);}catch(e){toast('添加失败：'+e.message);}
+ roomSheet();}
+function roomBotsOff(){if(!RM||roomDealt())return;const del={};for(const [p,r] of Object.entries(RM.req))if(r&&r.bot)del[p]=null;if(Object.keys(del).length)fbPatch(RM.code+'/req',del).then(()=>toast('机器人已移除')).catch(()=>toast('移除失败'));}
 function roomCopy(){const u=roomURL();if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:'狼人杀房间 '+RM.code,url:u}).catch(()=>{});
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(()=>toast('链接已复制'),()=>toast(copyFallback(u)?'链接已复制':'复制失败'));else toast(copyFallback(u)?'链接已复制':'复制失败');}
 function roomAskKick(n){const x=RM.seats['s'+n];if(!x)return;sheet(`<h2>请 ${n}号 ${x.name} 离座？</h2>${note('对方手机会回到选座状态，可以重新坐下。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomKick(${n})">请离</button></div>`);}

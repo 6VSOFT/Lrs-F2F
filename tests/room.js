@@ -82,9 +82,23 @@ try {
  await until(() => RM.seats.s1); roomSheet(); roomKick(4);
  ok('法官请离座位', !RM.seats.s4 && await until(() => room().req[P[3].pub].seat === 0 && !RM.seats.s4));
  await roomDeal(); ok('少人时不能发牌', !S.seats.some(s => s.role) && document.querySelector('#toast').textContent.includes('还差'));
+ // 测试机器人
+ startGame('std'); roomSheet(); ok('有加机器人按钮', sh().includes('加机器人'));
+ await Promise.all(P.slice(5, 12).map(p => fetch(fbU(code + '/req/' + p.pub), {method: 'DELETE'}))); ok('7 人离开', await until(() => Object.keys(RM.seats).length === 4), RM.seats);
+ const real = Object.keys(RM.seats).length; await roomBots();
+ ok('机器人补满到 11 人', await until(() => Object.keys(RM.seats).length === 11 && Object.values(RM.seats).filter(x => /^机器人/.test(x.name)).length === 11 - real), RM.seats);
+ ok('机器人坐空位，不挤真人', Object.values(RM.seats).filter(x => x.pub === P[0].pub).length === 1);
+ await roomBots(); ok('满 11 人后不再加', Object.keys(RM.seats).length === 11);
+ await sleep(100); const free12 = Array.from({length: 12}, (_, i) => i + 1).find(i => !RM.seats['s' + i]);
+ await fetch(fbU(code + '/req/' + P[3].pub), {method: 'PATCH', body: JSON.stringify({seat: free12})});
+ ok('真人补上第 12 位', await until(() => Object.keys(RM.seats).length === 12));
+ await roomDeal(); const bk = Object.entries(RM.seats).find(([k, x]) => /^机器人/.test(x.name));
+ ok('有机器人也能发牌', S.seats.every(s => s.role) && room().roles && Object.keys(room().roles).length === 12 && S.names.some(n => /^机器人/.test(n)), bk);
+ ok('发牌后不能加减机器人', !sh().includes('加机器人'));
+ startGame('std'); roomSheet(); roomBotsOff(); ok('移除机器人', await until(() => !Object.values(RM.seats).some(x => /^机器人/.test(x.name)) && !Object.values(room().req).some(r => r.bot)));
  // 法官刷新：恢复房间
  const c0 = RM.code; RM.es.close(); RM = null; await roomResume();
- ok('法官刷新后恢复房间与座位', RM && RM.code === c0 && Object.keys(RM.seats).length === 11, RM && RM.seats);
+ ok('法官刷新后恢复房间与座位', RM && RM.code === c0 && Object.keys(RM.seats).length === Object.keys(room().seats || {}).length && Object.keys(RM.seats).length > 0, RM && RM.seats);
  // 关房
  roomClose(); ok('关房后法官端清空', !RM && !localStorage.getItem('lrs-room'));
  ok('玩家看到房间已关闭', await until(() => app().includes('房间已关闭')));
