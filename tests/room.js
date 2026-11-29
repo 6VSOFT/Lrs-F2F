@@ -1,0 +1,99 @@
+// 联机房间：用内存里的假 Firebase 测建房、选座、发牌加密、玩家查看身份、关房（在页面里执行，返回 JSON）
+(async () => {
+ADV = 0;
+const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 300))); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const until = async (f, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (f()) return true; } catch (e) {} await sleep(30); } return false; };
+const app = () => document.querySelector('#app').textContent, sh = () => document.querySelector('#sheet').textContent;
+// 假 Firebase：REST 读写 + EventSource 推送整棵子树
+let tree = {}; const subs = [];
+const RF = window.fetch, RE = window.EventSource, F0 = FB;
+FB = 'https://fake.test';
+const pth = u => decodeURIComponent(u.slice(FB.length).replace(/\.json.*$/, '')).split('/').filter(Boolean);
+const get = ks => ks.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
+const clean = v => { if (v && typeof v === 'object') { for (const k in v) { v[k] = clean(v[k]); if (v[k] === null) delete v[k]; } return Object.keys(v).length ? v : null; } return v === undefined ? null : v; };
+let tsn = 0; const sv = v => { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return Date.now() * 100 + (++tsn); for (const k in v) v[k] = sv(v[k]); } return v; };
+const set = (ks, v) => { if (!ks.length) { tree = clean(v) || {}; return; } let o = tree; ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }); o[ks[ks.length - 1]] = v; tree = clean(tree) || {}; };
+const push = () => subs.forEach(s => { if (s.closed) return; const v = JSON.stringify(get(s.ks) ?? null); if (v !== s.last) { s.last = v; s.fire('put', {path: '/', data: JSON.parse(v)}); } });
+window.fetch = async (u, o = {}) => { u = String(u); if (!u.startsWith(FB)) return RF(u, o); const ks = pth(u), m = o.method || 'GET';
+ if (m === 'PUT') set(ks, sv(JSON.parse(o.body))); else if (m === 'PATCH') { const v = sv(JSON.parse(o.body)); for (const k in v) set([...ks, k], v[k]); } else if (m === 'DELETE') set(ks, null);
+ if (m !== 'GET') setTimeout(push, 0);
+ const r = m === 'GET' ? get(ks) : m === 'DELETE' ? null : JSON.parse(o.body); return {ok: true, status: 200, json: async () => r === undefined ? null : JSON.parse(JSON.stringify(r))}; };
+window.EventSource = class { constructor(u) { this.ks = pth(u); this.l = {}; this.closed = false; subs.push(this); setTimeout(push, 0); } addEventListener(k, f) { this.l[k] = f; } fire(k, d) { this.l[k] && this.l[k]({data: JSON.stringify(d)}); } close() { this.closed = true; } };
+const room = () => tree.rooms && tree.rooms[RM ? RM.code : code];
+let code;
+try {
+ localStorage.removeItem('lrs-room'); localStorage.removeItem('lrs-player'); RM = null; PL = null;
+ S.names = Array(12).fill(''); startGame('std'); close_();
+ ok('首页有联机建房、加入房间', (home = true, render(), app().includes('联机建房') && app().includes('加入房间')));
+ home = false; render();
+ await openRoom(); code = RM && RM.code;
+ ok('建房得到 4 位房号', /^\d{4}$/.test(code), code);
+ ok('房间写入板子信息', await until(() => room().meta.board === 'std' && room().meta.cur === S.id && !room().meta.gid), room());
+ ok('房间面板显示房号与邀请链接', sh().includes(code) && sh().includes('?room=' + code) && sh().includes('座位 0/12'));
+ ok('不满 12 人不能发牌', document.querySelector('#sheet .btn.pri').disabled);
+ // 13 位玩家：1~12 各坐一个座位，第 13 位晚到也想坐 3 号
+ const P = [];
+ for (let i = 1; i <= 13; i++) { const k = await plKeys(); P.push({pub: rid(), ...k, name: '玩家' + i}); }
+ for (let i = 0; i < 12; i++) await fetch(fbU(code + '/req/' + P[i].pub), {method: 'PATCH', body: JSON.stringify({name: P[i].name, key: P[i].key, seat: i + 1, ts: {'.sv': 'timestamp'}})});
+ await fetch(fbU(code + '/req/' + P[12].pub), {method: 'PATCH', body: JSON.stringify({name: P[12].name, key: P[12].key, seat: 3, ts: {'.sv': 'timestamp'}})});
+ ok('12 人按请求坐下', await until(() => Object.keys(RM.seats).length === 12), RM.seats);
+ ok('先到先得：3 号不被后来的人挤掉', RM.seats.s3.pub === P[2].pub && !Object.values(RM.seats).some(x => x.pub === P[12].pub));
+ ok('座位同步到服务器', await until(() => room().seats && Object.keys(room().seats).length === 12 && room().seats.s5.name === '玩家5'));
+ ok('面板实时更新座位数', sh().includes('座位 12/12') && !document.querySelector('#sheet .btn.pri').disabled);
+ // 发牌
+ await roomDeal();
+ const cnt = {}; S.seats.forEach(s => cnt[s.role] = (cnt[s.role] || 0) + 1);
+ ok('发牌后每个座位都有身份，数量与板子一致', S.seats.every(s => s.role) && Object.entries(BD().cnt).every(([k, c]) => cnt[k] === c), cnt);
+ ok('名字自动录入', S.names.join() === P.slice(0, 12).map(p => p.name).join(), S.names);
+ ok('记录里有联机发牌', S.log.some(l => l.x.includes('联机发牌')));
+ ok('服务器只存密文', await until(() => room().roles && Object.keys(room().roles).length === 12) && !JSON.stringify(room().roles).includes('"role"') && !JSON.stringify(room()).includes('seer'));
+ let dec = 0;
+ for (let i = 0; i < 12; i++) { const r = room().roles[P[i].pub], v = JSON.parse(await decWith(P[i].priv, r.c)); if (v.role === S.seats[i].role && v.n === i + 1 && v.gid === S.id) dec++; }
+ ok('每位玩家只能用自己的私钥解出自己的身份', dec === 12, dec);
+ let cross = false; try { await decWith(P[1].priv, room().roles[P[0].pub].c); cross = true; } catch (e) {}
+ ok('别人的私钥解不开', !cross);
+ ok('房间标记本局已发牌', await until(() => room().meta.gid === S.id && room().meta.cur === S.id));
+ ok('发牌后座位锁定，不能请离', roomDealt() && [...document.querySelectorAll('#sheet .pk button')].every(b => b.disabled));
+ // 玩家手机
+ plStart({code, pub: P[0].pub, priv: P[0].priv, key: P[0].key, name: P[0].name, on: 1});
+ ok('玩家收到身份', await until(() => PL.my && PL.my.role === S.seats[0].role), PL.my);
+ ok('身份默认盖住', app().includes('点击查看身份') && !app().includes(R[S.seats[0].role].n + '阵营'));
+ plFlip(); ok('点开看到身份、号码、技能', app().includes(R[S.seats[0].role].n) && app().includes('1号 · 你的身份') && app().includes(CAMPN[R[S.seats[0].role].c]));
+ plFlip(); ok('再点盖住', app().includes('点击查看身份'));
+ ok('玩家界面座位已锁定', [...document.querySelectorAll('.plm .pk button')].every(b => b.disabled) && app().includes('你坐在 1 号'));
+ // 法官开新局：玩家身份收回，可换座
+ startGame('wkguard');
+ ok('法官开新局后玩家身份收回', await until(() => !PL.my && app().includes('选座位') === false && app().includes('点空位可换座')), app().slice(0, 300));
+ ok('玩家看到新板子', await until(() => app().includes('狼王守卫')));
+ plSit(0); ok('玩家起身后座位空出', await until(() => !RM.seats.s1 && room().seats && !room().seats.s1));
+ plSit(1); ok('玩家重新坐下', await until(() => RM.seats.s1 && RM.seats.s1.pub === P[0].pub));
+ plSit(2); ok('有人的座位坐不上', await until(() => RM.seats.s1 && RM.seats.s1.pub === P[0].pub && RM.seats.s2.pub === P[1].pub && room().req[P[0].pub].seat === 2, 1500));
+ plSit(1);
+ // 加入房间流程（另一部手机）
+ const keep = PL; PL = null; render();
+ openJoin(code); document.querySelector('#jn').value = '<小红>'; await plJoin();
+ ok('通过房号加入房间', PL && PL.code === code && PL.name === '小红' && await until(() => room().req[PL.pub] && room().req[PL.pub].name === '小红'));
+ ok('名字去掉危险字符', !JSON.stringify(room()).includes('<'));
+ openJoin('9999'); document.querySelector('#jc').value = '0000'; await plJoin(); ok('房号不存在时提示', document.querySelector('#toast').textContent.includes('没有这个房间'));
+ close_(); plLeave(); ok('离开后回到法官界面', !PL && await until(() => !room().req[JSON.parse(localStorage.getItem('lrs-player')).pub]));
+ PL = keep; render();
+ // 请离
+ await until(() => RM.seats.s1); roomSheet(); roomKick(4);
+ ok('法官请离座位', !RM.seats.s4 && await until(() => room().req[P[3].pub].seat === 0 && !RM.seats.s4));
+ await roomDeal(); ok('少人时不能发牌', !S.seats.some(s => s.role) && document.querySelector('#toast').textContent.includes('还差'));
+ // 法官刷新：恢复房间
+ const c0 = RM.code; RM.es.close(); RM = null; await roomResume();
+ ok('法官刷新后恢复房间与座位', RM && RM.code === c0 && Object.keys(RM.seats).length === 11, RM && RM.seats);
+ // 关房
+ roomClose(); ok('关房后法官端清空', !RM && !localStorage.getItem('lrs-room'));
+ ok('玩家看到房间已关闭', await until(() => app().includes('房间已关闭')));
+ plLeave(); ok('玩家返回首页', !PL && !document.querySelector('.plm'));
+ ok('页面无 undefined', !/undefined|NaN/.test(document.body.textContent));
+} catch (e) { T.push('EXC ' + e.message + ' ' + e.stack); }
+subs.forEach(s => s.close()); window.fetch = RF; window.EventSource = RE; FB = F0;
+if (RM) { RM.es && RM.es.close(); RM = null; } if (PL) { PL.es && PL.es.close(); PL = null; }
+localStorage.removeItem('lrs-room'); localStorage.removeItem('lrs-player');
+close_(); S.names = Array(12).fill(''); startGame('hybrid'); close_(); ADV = 350;
+return JSON.stringify({pass, fails: T});
+})()

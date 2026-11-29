@@ -1,4 +1,4 @@
-const VER='v40'; // 与 sw.js 的版本号一致
+const VER='v41'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -111,6 +111,7 @@ function save(){
   saveOk=true;
  }catch(e){if(saveOk)toast('无法存档：刷新后记录会丢失');saveOk=false;return;}
  if(undoDirty)saveUndo();
+ if(RM)roomMeta();
 }
 const label=()=>`第${S.day}${S.night?'夜':'天'}`;
 const L=x=>S.log.push({t:label(),x});
@@ -859,9 +860,10 @@ let home=false;
 function homeHTML(){
  const nm=S.names.filter(x=>x).length;
  return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p><div class="bds">${boardsHTML()}</div>
-  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button></div></main>`;
+  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button></div></main>`;
 }
 function render(){
+ if(PL)return plRender();
  if(pubOn)return pubRender();
  document.documentElement.classList.remove('pubm');
  let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板，${Object.keys(BOARDS).length} 个板子`:`${BD().name}，${BD().desc}`}</small></h1>
@@ -1011,6 +1013,7 @@ function openMenu(){
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
   <button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button>
   <button class="btn" onclick="askImage()">${ic('pic')} 复盘长图<small>生成图片分享</small></button>
+  <button class="btn" onclick="openRoom()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'玩家手机选座、随机发牌'}</small></button>
   <button class="btn" onclick="openPub()">${ic('tv')} 大屏公开模式<small>给玩家看，不显示身份</small></button>
   <button class="btn danger" onclick="newGame()" style="grid-column:span 2">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
 }
@@ -1465,10 +1468,160 @@ async function exportGameXlsx(id){const g=id?hist(id):S;if(!g)return;if(!g.log.l
 async function exportXlsx(){const t=statsOf(statGames());if(!t.gs.length)return toast('还没有对局');
  await saveXlsx(xlsxName(),xlsxBlob(statSheets(t)));}
 
+/* ---------- 联机房间（Firebase 实时数据库） ---------- */
+// 法官建房；玩家用自己手机进房选座；坐满 12 人后法官随机发牌，身份自动录入法官记录。
+// 身份用玩家手机生成的公钥加密后才上传，别人读到数据也解不开；数据库只存房间，不存对局记录。
+var FB='https://lrs-f2f-default-rtdb.asia-southeast1.firebasedatabase.app';
+var RM=null,PL=null; // RM：本机是法官时的房间；PL：本机是玩家时的状态
+const RK='lrs-room',PK='lrs-player';
+const fbU=p=>`${FB}/rooms/${p}.json`;
+const fbDo=(p,m,v)=>fetch(fbU(p),{method:m,body:v===undefined?undefined:JSON.stringify(v)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();});
+const fbGet=p=>fbDo(p,'GET'),fbPut=(p,v)=>fbDo(p,'PUT',v),fbPatch=(p,v)=>fbDo(p,'PATCH',v),fbDel=p=>fbDo(p,'DELETE');
+// 订阅一个路径：服务器推来的 put / patch 合并进本地副本，cb(副本, 状态)
+function fbListen(p,cb){
+ const es=new EventSource(fbU(p));let tree=null;
+ const put=(path,data)=>{const ks=path.split('/').filter(Boolean);if(!ks.length){tree=data;return;}
+  if(!tree||typeof tree!=='object')tree={};let o=tree;ks.slice(0,-1).forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k];});
+  const l=ks[ks.length-1];if(data===null)delete o[l];else o[l]=data;};
+ es.addEventListener('put',e=>{try{const d=JSON.parse(e.data);put(d.path,d.data);cb(tree,'ok');}catch(x){}});
+ es.addEventListener('patch',e=>{try{const d=JSON.parse(e.data),b=d.path.replace(/\/$/,'');for(const k in d.data)put(b+'/'+k,d.data[k]);cb(tree,'ok');}catch(x){}});
+ es.addEventListener('cancel',()=>cb(tree,'err'));
+ es.onerror=()=>cb(tree,'err');
+ return es;
+}
+const rid=()=>{const a=new Uint8Array(9);crypto.getRandomValues(a);return [...a].map(x=>x.toString(36).padStart(2,'0')).join('');};
+// 公钥加密：玩家手机生成密钥对，只上传公钥
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const OAEP={name:'RSA-OAEP',hash:'SHA-256'};
+async function plKeys(){const k=await crypto.subtle.generateKey({...OAEP,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+ const pub=await crypto.subtle.exportKey('jwk',k.publicKey);return {key:{kty:pub.kty,n:pub.n,e:pub.e,alg:pub.alg},priv:await crypto.subtle.exportKey('jwk',k.privateKey)};}
+const encFor=async(jwk,t)=>b64(await crypto.subtle.encrypt(OAEP,await crypto.subtle.importKey('jwk',jwk,OAEP,false,['encrypt']),new TextEncoder().encode(t)));
+const decWith=async(jwk,c)=>new TextDecoder().decode(await crypto.subtle.decrypt(OAEP,await crypto.subtle.importKey('jwk',jwk,OAEP,false,['decrypt']),unb64(c)));
+const canRoom=()=>!!FB&&!!window.EventSource&&!!(window.crypto&&crypto.subtle);
+const roomNo=()=>toast(!FB?'联机未配置':'此浏览器不支持联机（需要 https）');
+
+/* 法官 */
+const roomDealt=()=>!!RM&&!!RM.gid&&RM.gid===S.id&&!home;
+const seatOf=(s,pub)=>Object.keys(s).find(k=>s[k]&&s[k].pub===pub);
+async function openRoom(){if(!canRoom())return roomNo();if(RM)return roomSheet();
+ sheet(`<h2>${ic('tv')} 联机房间</h2>${note('正在建房…')}`);
+ let code=null;
+ for(let i=0;i<8&&!code;i++){const c=String(1000+Math.floor(Math.random()*9000));let m;try{m=await fbGet(c+'/meta');}catch(e){close_();return toast('连不上联机服务器');}
+  if(!m||Date.now()-(+m.ts||0)>864e5)code=c;} // 一天没动的旧房间可以重用房号
+ if(!code){close_();return toast('建房失败，请重试');}
+ try{await fbPut(code,{meta:roomMetaV(''),seats:null,req:null,roles:null});}catch(e){close_();return toast('建房失败：'+e.message);}
+ roomUse(code,{},'',true);}
+function roomUse(code,seats,gid,show){
+ if(RM&&RM.es)RM.es.close();
+ RM={code,seats:seats||{},req:{},gid:gid||'',st:'连接中',es:null,last:'',_t:0};
+ localStorage.setItem(RK,JSON.stringify({code,gid:RM.gid}));
+ RM.es=fbListen(code+'/req',(t,st)=>{if(!RM)return;RM.st=st;if(st==='ok'){RM.req=t&&typeof t==='object'?t:{};roomFix();}roomUpd();});
+ roomMeta();if(show)roomSheet();}
+async function roomResume(){let r;try{r=JSON.parse(localStorage.getItem(RK));}catch(e){}if(!r||!/^\d{4}$/.test(r.code)||!canRoom())return;
+ try{const t=await fbGet(r.code);if(!t||!t.meta)return localStorage.removeItem(RK);roomUse(r.code,t.seats||{},r.gid||'');}catch(e){setTimeout(roomResume,5000);}}
+const roomMetaV=gid=>({board:S.board,name:BD().name,desc:BD().desc,gid,cur:home?'':S.id});
+// 板子、对局变化时同步给玩家（法官每次存档都会调用）
+function roomMeta(){if(!RM)return;clearTimeout(RM._t);RM._t=setTimeout(()=>{if(!RM)return;const v=roomMetaV(RM.gid),k=JSON.stringify(v);if(k===RM.last)return;RM.last=k;
+ fbPut(RM.code+'/meta',{...v,ts:Date.now()}).catch(()=>{if(RM)RM.last='';});},200);}
+// 按玩家请求排座：先到先得，已坐的人不会被挤掉；发牌后座位锁定
+function roomFix(){const q=RM.req,s=RM.seats,dealt=roomDealt();let ch=false;
+ for(const k of Object.keys(s)){const x=s[k],r=q[x.pub];
+  if(!r){if(!dealt){delete s[k];ch=true;}continue;}
+  const nm=cleanName(String(r.name||''));if(nm!==x.name){x.name=nm;ch=true;}}
+ if(!dealt)Object.entries(q).filter(([p,r])=>r&&typeof r==='object').sort((a,b)=>(+a[1].ts||0)-(+b[1].ts||0)).forEach(([pub,r])=>{
+  const want=Math.floor(+r.seat||0),cur=seatOf(s,pub);
+  if(cur===('s'+want))return;
+  if(want&&(want<1||want>12||s['s'+want]))return;
+  if(cur){delete s[cur];ch=true;}
+  if(want){s['s'+want]={pub,name:cleanName(String(r.name||''))};ch=true;}});
+ if(ch)fbPut(RM.code+'/seats',s).catch(()=>{});}
+function roomUpd(){if($('#bg').classList.contains('show')&&$('#sheet .room'))roomSheet();}
+const roomURL=()=>location.origin+location.pathname+'?room='+RM.code;
+function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=roomDealt();
+ sheet(`<div class="room"><h2>${ic('tv')} 联机房间 <b class="rc">${RM.code}</b></h2>
+  ${RM.st==='ok'?'':`<div class="res bad">${ic('warn')} ${RM.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`}
+  ${note(`玩家用手机打开 <b>${roomURL()}</b>，或在首页点“加入房间”，输入房间号 <b>${RM.code}</b>。`)}
+  <div class="opts" style="margin-top:10px"><button class="btn" onclick="roomCopy()">${ic('copy')} 复制邀请链接</button><button class="btn danger" onclick="roomAskClose()">关闭房间</button></div>
+  <div class="lbl" style="margin-top:14px"><strong>座位 ${n}/12</strong>${dl?'已发牌，座位已锁定':'点已坐的座位可请离'}</div>
+  <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
+  <button class="btn pri" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl?'重新发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:BD().name}</small></button>
+  ${dl?note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。'):note('坐满 12 人后由系统随机分配身份，并自动录入每个座位。')}</div>`,true);}
+function roomCopy(){const u=roomURL();if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:'狼人杀房间 '+RM.code,url:u}).catch(()=>{});
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(()=>toast('链接已复制'),()=>toast(copyFallback(u)?'链接已复制':'复制失败'));else toast(copyFallback(u)?'链接已复制':'复制失败');}
+function roomAskKick(n){const x=RM.seats['s'+n];if(!x)return;sheet(`<h2>请 ${n}号 ${x.name} 离座？</h2>${note('对方手机会回到选座状态，可以重新坐下。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomKick(${n})">请离</button></div>`);}
+function roomKick(n){const x=RM.seats['s'+n];if(x){delete RM.seats['s'+n];fbPatch(RM.code+'/req/'+x.pub,{seat:0}).catch(()=>{});fbPut(RM.code+'/seats',RM.seats).catch(()=>{});}roomSheet();}
+function roomAskClose(){sheet(`<h2>关闭房间 ${RM.code}？</h2>${note('玩家手机会显示房间已关闭。本机的对局记录不受影响。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomClose()">关闭房间</button></div>`);}
+function roomClose(){const c=RM.code;if(RM.es)RM.es.close();clearTimeout(RM._t);RM=null;localStorage.removeItem(RK);fbDel(c).catch(()=>{});close_();render();toast('房间已关闭');}
+async function roomDeal(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).length;
+ if(home)return toast('先选板子');if(n<12)return toast(`还差 ${12-n} 人坐下`);
+ if(!force&&(S.seats.some(x=>x.role)||S.log.length))return sheet(`<h2>${roomDealt()?'重新发牌':'发牌'}？</h2>${note('会覆盖本局已录入的身份，玩家手机上的身份也会更新。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomDeal(1)">确认发牌</button></div>`);
+ const d=[];for(const [k,c] of Object.entries(BD().cnt))for(let i=0;i<c;i++)d.push(k);
+ const rnd=new Uint32Array(12);crypto.getRandomValues(rnd);for(let i=d.length-1;i>0;i--){const j=rnd[i]%(i+1);[d[i],d[j]]=[d[j],d[i]];}
+ const gid=S.id,roles={};
+ sheet(`<h2>${ic('redo')} 发牌中…</h2>`);
+ try{for(let i=1;i<=12;i++){const x=s['s'+i],r=x&&RM.req[x.pub];if(!r||!r.key)throw Error(i+'号已离线，请让他重新进房');
+   roles[x.pub]={gid,c:await encFor(r.key,JSON.stringify({gid,n:i,role:d[i-1]}))};}
+  await fbPut(RM.code+'/roles',roles);
+ }catch(e){roomSheet();return toast('发牌失败：'+e.message);}
+ commit('联机发牌：系统随机分配身份',()=>{S.seats.forEach((x,i)=>{x.role=d[i];});S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
+ RM.gid=gid;localStorage.setItem(RK,JSON.stringify({code:RM.code,gid}));roomMeta();roomSheet();toast('已发牌');}
+
+/* 玩家 */
+function plLoad(){try{const p=JSON.parse(localStorage.getItem(PK));return p&&p.pub&&p.priv&&p.key?p:null;}catch(e){return null;}}
+function openJoin(code){if(!canRoom())return roomNo();const p=plLoad()||{};
+ sheet(`<h2>${ic('tag')} 加入房间</h2>${note('玩家用：进房后选座位，法官发牌后在本机查看自己的身份。')}
+  <div class="nms jn"><label><b>房号</b><input id="jc" inputmode="numeric" maxlength="4" placeholder="4 位数字" value="${/^\d{4}$/.test(code||'')?code:p.code||''}"></label><label><b>名字</b><input id="jn" maxlength="8" placeholder="你的名字" value="${p.name||''}"></label></div>
+  <button class="btn pri" style="width:100%;margin-top:12px" onclick="plJoin()">进入房间</button>`);}
+async function plJoin(){const code=$('#jc').value.trim(),name=cleanName($('#jn').value);
+ if(!/^\d{4}$/.test(code))return toast('房间号是 4 位数字');if(!name)return toast('请填写名字');
+ let m;try{m=await fbGet(code+'/meta');}catch(e){return toast('连不上联机服务器');}if(!m)return toast('没有这个房间');
+ let p=plLoad();if(!p||p.code!==code){try{p={code,pub:rid(),...await plKeys()};}catch(e){return toast('此浏览器不支持联机');}}
+ p.name=name;p.on=1;localStorage.setItem(PK,JSON.stringify(p));
+ try{await fbPatch(code+'/req/'+p.pub,{name,key:p.key,ts:{'.sv':'timestamp'}});}catch(e){return toast('进房失败：'+e.message);}
+ close_();plStart(p);}
+function plStart(p){if(PL&&PL.es)PL.es.close();
+ PL={...p,tree:undefined,st:'连接中',my:null,rk:'',show:false,es:null};
+ try{if(location.search)history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+ PL.es=fbListen(p.code,(t,st)=>{if(!PL)return;PL.st=st;if(st==='ok'){PL.tree=t;plRole();}render();});
+ render();}
+// 自己的身份：本局已发牌且密文属于本局才解密
+function plRole(){const t=PL.tree,m=t&&t.meta,r=t&&t.roles&&t.roles[PL.pub];
+ if(!(m&&r&&m.gid&&r.gid===m.gid&&m.gid===m.cur)){PL.my=null;PL.rk='';return;}
+ if(PL.rk===r.c)return;PL.rk=r.c;const me=PL;
+ decWith(PL.priv,r.c).then(x=>{if(PL!==me||PL.rk!==r.c)return;const v=JSON.parse(x);if(R[v.role]&&v.gid===m.gid){PL.my=v;PL.show=false;render();}}).catch(()=>{});}
+function plSit(n){if(!PL)return;fbPatch(PL.code+'/req/'+PL.pub,{seat:n,name:PL.name,key:PL.key,ts:{'.sv':'timestamp'}}).catch(()=>toast('网络不稳，请重试'));}
+let plT=0;
+function plFlip(){if(!PL)return;PL.show=!PL.show;clearTimeout(plT);if(PL.show)plT=setTimeout(()=>{if(PL){PL.show=false;render();}},8000);render();}
+function plRename(){sheet(`<h2>${ic('tag')} 改名字</h2><div class="nms jn"><label><b>名字</b><input id="jn" maxlength="8" value="${PL.name}"></label></div><button class="btn pri" style="width:100%;margin-top:12px" onclick="plSaveName()">保存</button>`);}
+function plSaveName(){const n=cleanName($('#jn').value);if(!n)return toast('请填写名字');PL.name=n;const p=plLoad();if(p){p.name=n;localStorage.setItem(PK,JSON.stringify(p));}
+ fbPatch(PL.code+'/req/'+PL.pub,{name:n,key:PL.key}).catch(()=>{});close_();render();}
+function plAskLeave(){sheet(`<h2>离开房间？</h2>${note('座位会空出来。发牌后离开，法官那边的身份记录不受影响。')}<div class="pkf"><button class="btn" onclick="close_()">取消</button><button class="btn danger" onclick="plLeave()">离开</button></div>`);}
+function plLeave(){const c=PL.code,pub=PL.pub;if(PL.es)PL.es.close();PL=null;const p=plLoad();if(p){p.on=0;localStorage.setItem(PK,JSON.stringify(p));}
+ fbDel(c+'/req/'+pub).catch(()=>{});close_();render();}
+function plRender(){
+ const t=PL.tree,m=t&&t.meta,s=(t&&t.seats)||{},me=seatOf(s,PL.pub),rq=t&&t.req&&t.req[PL.pub],want=rq?Math.floor(+rq.seat||0):0,dealt=!!(m&&m.gid&&m.gid===m.cur);
+ const d=document.documentElement;d.classList.remove('dim','pubm');d.classList.add('day');
+ let h=`<header><h1>狼人杀 · 玩家<small>房间 ${PL.code}${m?' · '+m.name:''}</small></h1><button class="ib" onclick="plAskLeave()" title="离开房间" aria-label="离开房间">${ic('no')}</button></header><main class="plm" id="top" tabindex="-1">`;
+ if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
+ if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
+ h+=row('名字',PL.name,'改名','plRename()');
+ if(PL.my){const r=R[PL.my.role],b=m.board;
+  h+=`<button class="plc ${PL.show?'on':''}" onclick="plFlip()">${PL.show?`<small>${PL.my.n}号 · 你的身份</small><img src="img/${pic(r.k,b)}.png" alt=""><b>${r.n}</b><span class="cp ${r.c}">${CAMPN[r.c]}阵营</span><p>${roleInfo(r.k,b)}</p><small>点一下盖住（8 秒后自动盖住）</small>`:`<span class="cb">${ic('eye')}</span><b>点击查看身份</b><small>看的时候别让别人看到屏幕</small>`}</button>`;}
+ else if(dealt&&me)h+=`<div class="res">正在解开你的身份…</div>`;
+ else if(dealt)h+=`<div class="res bad">${ic('warn')} 已发牌，你还没有座位</div>`;
+ h+=`<div class="lbl" style="margin-top:16px"><strong>${me?'你坐在 '+me.slice(1)+' 号':'选座位'}</strong>${dealt?'已发牌，座位已锁定':me?'点空位可换座':'点空位坐下'}</div>
+  <div class="pk">${Array.from({length:12},(_,i)=>{const k='s'+(i+1),x=s[k],mine=k===me,wait=!mine&&want===i+1;return `<button class="${mine?'cur':''}" ${dealt||(x&&!mine)?'disabled':''} onclick="plSit(${mine?0:i+1})"><b>${i+1}</b><small>${mine?'我':x?x.name||'已坐':wait?'确认中…':'空'}</small></button>`;}).join('')}</div>
+  ${me&&!dealt?note('再点自己的座位可以起身。'):''}
+  ${m?note(`板子：${m.name}（${m.desc}）。${dealt?'':'坐满 12 人后由法官发牌。'}`):''}</main>`;
+ $('#app').innerHTML=h;}
+
 loadPrefs();
 home=pristine()&&!S.n.step; // 走过一步就算已开局，刷新后留在对局
 if(SCREEN)render();else settle(); // 打开旧存档时也整理一次并补判胜负；大屏窗口只读
 booted=true;
+// 联机：链接带房号时进房；本机之前是玩家就回到房间；之前是法官就恢复房间
+if(!SCREEN&&canRoom()){const q=new URLSearchParams(location.search).get('room'),pp=plLoad();
+ if(pp&&pp.on&&(!q||q===pp.code))plStart(pp);else if(q)openJoin(q);else roomResume();}
 /* ---------- 新版提示 ---------- */
 // 新版下载完先等待，用户点了才启用并刷新；对局已存盘，刷新后接着录
 function updBar(){return newSW?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} 有新版，点此更新（对局保留）</div>`:'';}
