@@ -70,28 +70,15 @@ try {
  ok('每人一份加密任务，看不出身份', await until(() => room().ask && Object.keys(room().ask).length === 12) && !/预言家|女巫|狼人|seer|witch|wolf/.test(JSON.stringify(room().ask)));
  upd(() => S.n.step = 1);
  const W = who('wolf'), V = who('villager'), wi = who('witch')[0], se = who('seer')[0], hu = who('hunter')[0];
- ok('狼人手机出现刀人和队友', await phone(W[0] - 1) && ix("pickT('knife')") >= 0 && PL.task.team.length === 3 && app().includes('刀口') && app().includes('队友'), PL.task);
- plAct(ix("pickT('knife')"), V[0]); ok('狼人手机刀人自动录入', await until(() => S.n.knife === V[0]));
- await phone(W[1] - 1); ok('队友手机看到这名狼人选了谁', await until(() => PL.task.team.some(x => x.n === W[0] && x.p === V[0])), PL.task.team);
- plAct(ix("pickT('knife')"), V[1]); ok('后提交的狼人改刀口', await until(() => S.n.knife === V[1]));
- await phone(V[2] - 1); ok('其他人手机只显示闭眼', PL.task.w === 1 && !PL.task.acts && app().includes('天黑请闭眼'));
- plSend("pickT('knife')", V[3]); await sleep(300); ok('不是该身份的提交不录入', S.n.knife === V[1]);
- upd(() => S.n.step = 2);
- await phone(wi - 1); ok('女巫手机看到谁被刀，没有手势提示', PL.task.say.includes(V[1] + '号') && !/大拇指|摇手/.test(PL.task.say), PL.task.say);
- const ai = PL.task.acts.findIndex(e => e.ty === 'tog');
- plAct(ai, 1); ok('女巫手机用解药', await until(() => S.n.anti === true));
- ok('用了解药，毒药同夜不能用', await until(() => act("pickT('poison')").dis));
- plAct(ai, 0); await until(() => S.n.anti === false && !act("pickT('poison')").dis);
- plAct(ix("pickT('poison')"), W[2]); ok('女巫手机毒人', await until(() => S.n.poison === W[2] && S.n.anti === false));
- upd(() => S.n.step = 3);
- await phone(se - 1); plAct(ix("pickT('check')"), W[0]);
- ok('预言家手机查验并看到结果', await until(() => S.n.check === W[0] && PL.task.info.some(t => t.includes('狼人'))), PL.task);
- ok('别人手机看不到查验结果', !JSON.stringify(room()).includes('狼人'));
- const ci = ix("pickT('check')"); plSend("pickT('check')", se); await sleep(300); ok('不能查验自己', S.n.check === W[0] && !act("pickT('check')").opts.includes(se) && ci >= 0);
- const stale = PL.task.k; upd(() => S.n.step = 4); await until(() => PL.task.k !== stale);
- await fetch(fbU(code + '/ans/' + P[se - 1].pub), {method: 'PUT', body: JSON.stringify({c: await seal(room().meta.jk, JSON.stringify({gid: S.id, k: stale, id: "pickT('check')", v: V[2]}))})});
- await sleep(300); ok('上一步的旧提交不录入', S.n.check === W[0]);
- await phone(hu - 1); ok('猎人手机看到开枪状态', PL.task.info.some(t => /开枪/.test(t)) && !PL.task.info.some(t => /拇指/.test(t)), PL.task);
+ // 神狼技能由法官和玩家现场确认：真人手机夜里只显示闭眼，提交也不录入
+ await phone(W[0] - 1); ok('狼人手机夜里只闭眼，没有刀人', PL.task.w === 1 && !PL.task.acts && !PL.task.team && app().includes('天黑请闭眼') && app().includes('现场确认'), PL.task);
+ plSend("pickT('knife')", V[0]); await sleep(300); ok('真人手机提交的夜间技能不录入', S.n.knife === null);
+ upd(() => { S.n.knife = V[1]; S.n.step = 2; });
+ await phone(wi - 1); ok('女巫手机看不到谁被刀', PL.task.w === 1 && !PL.task.say && !JSON.stringify(PL.task).includes(V[1] + '号'), PL.task);
+ upd(() => { S.n.poison = W[2]; S.n.step = 3; });
+ await phone(se - 1); ok('预言家手机没有查验', PL.task.w === 1 && !PL.task.acts);
+ ok('房间数据里看不到身份信息', !/狼人|预言家|女巫/.test(JSON.stringify(room().ask)));
+ ok('法官面板提示真人技能现场确认', !document.querySelector('#app').textContent.includes('可在自己手机上操作'));
  upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); ok('天亮', !S.night && seat(V[1]).dead && seat(W[2]).dead);
  // 首个白天：手机报名上警 → 警下手机投票 → 选出警长后公布死讯
  const pan = () => { const d = document.createElement('div'); d.innerHTML = dayPanel(); return d.textContent; };
@@ -124,8 +111,8 @@ try {
  await phone(V[1] - 1); ok('出局玩家不能投票', !!PL.task.dead && !PL.task.vote && app().includes('你已出局'));
  voteOk(); ok('确认后放逐', S.d && S.d.n === V[2]);
  ok('法官确认后所有手机看到投票结果', await until(() => room().meta.vr && room().meta.vr.includes('放逐投票') && app().includes('最近投票结果')), room().meta.vr);
- // 每个板子走两夜：每个环节只靠身份本人的手机提交，都能让“下一步”可点
- const bad = [], seen = new Set();
+ // 每个板子走两夜：机器人的每个环节都能自动提交，让“下一步”可点（临时把各座位当成机器人）
+ const bad = [], seen = new Set(), bk0 = {}; for (const [p, r] of Object.entries(RM.req)) { bk0[p] = r.bot; r.bot = 1; }
  for (const b of Object.keys(BOARDS)) {
   startGame(b); close_(); const rl = []; for (const [k, c] of Object.entries(BD().cnt)) for (let i = 0; i < c; i++) rl.push(k);
   upd(() => { S.seats.forEach((x, i) => x.role = rl[(i * 5) % 12]); if (b === 'xiyou') S.xy.tang = S.seats.find(x => x.role === 'villager').n; }); RM.gid = S.id;
@@ -144,8 +131,8 @@ try {
    if (!S.night && !S.win) { commit('', () => exile_(0)); nextNight(); }
   }
  }
- close_();
- ok('各板子各环节都能用手机完成', !bad.length, bad);
+ close_(); for (const [p, v] of Object.entries(bk0)) if (RM.req[p]) { if (v) RM.req[p].bot = v; else delete RM.req[p].bot; }
+ ok('各板子各环节机器人都能完成', !bad.length, bad);
  ok('覆盖交换、交易、共舞、寻宝、榜样、学习、刀人', ['magician:pickSwap', 'bros:pickTrade', 'masq:pickDance', 'xiyou:pickHuntwukong', 'hybrid:pickModel', 'mech:pickTlearn', 'std:pickTknife', 'beauty:pickTcharm'].every(k => seen.has(k)), [...seen].join(' '));
  ok('页面无报错', !document.querySelector('#toast').textContent.includes('操作失败'));
  await phone(0); ok('切回 1 号手机', PL.pub === P[0].pub);
@@ -176,12 +163,10 @@ try {
  startGame('std'); roomSheet(); ok('有加机器人按钮', sh().includes('加机器人'));
  await Promise.all(P.slice(5, 12).map(p => fetch(fbU(code + '/req/' + p.pub), {method: 'DELETE'}))); ok('7 人离开', await until(() => Object.keys(RM.seats).length === 4), RM.seats);
  const real = Object.keys(RM.seats).length; await roomBots();
- ok('机器人补满到 11 人', await until(() => Object.keys(RM.seats).length === 11 && Object.values(RM.seats).filter(x => /^机器人/.test(x.name)).length === 11 - real), RM.seats);
+ ok('机器人补满到 12 人', await until(() => Object.keys(RM.seats).length === 12 && Object.values(RM.seats).filter(x => /^机器人/.test(x.name)).length === 12 - real), RM.seats);
  ok('机器人坐空位，不挤真人', Object.values(RM.seats).filter(x => x.pub === P[0].pub).length === 1);
- await roomBots(); ok('满 11 人后不再加', Object.keys(RM.seats).length === 11);
- await sleep(100); const free12 = Array.from({length: 12}, (_, i) => i + 1).find(i => !RM.seats['s' + i]);
- await fetch(fbU(code + '/req/' + P[3].pub), {method: 'PATCH', body: JSON.stringify({seat: free12})});
- ok('真人补上第 12 位', await until(() => Object.keys(RM.seats).length === 12));
+ roomSheet(); ok('坐满后加机器人按钮变灰', /disabled[^>]*onclick="roomBots\(\)"/.test(document.querySelector('#sheet').innerHTML));
+ await roomBots(); ok('满 12 人后不再加', Object.keys(RM.seats).length === 12);
  await roomDeal(); const bk = Object.entries(RM.seats).find(([k, x]) => /^机器人/.test(x.name));
  ok('有机器人也能发牌', S.seats.every(s => s.role) && room().roles && Object.keys(room().roles).length === 12 && S.names.some(n => /^机器人/.test(n)), bk);
  // 机器人自动夜间操作和投票
@@ -189,20 +174,28 @@ try {
  const stuck = [], did = [];
  for (let g = 0; g < 20 && S.night; g++) { const key = curKey(); if (key === 'dawn') break;
   const ac = actorsOf(key).filter(s => !s.dead), anyBot = ac.some(s => botN.has(s.n)), allBot = ac.length && ac.every(s => botN.has(s.n));
-  if (anyBot) { const n0 = JSON.stringify(S.n); const x0 = STEPS[key](), need = stepActs(x0).filter(e => !e.dis && e.ty !== 'tog').length;
-   if (need && !(await until(() => JSON.stringify(S.n) !== n0, 5000))) stuck.push(key); else if (need) did.push(key);
+  if (anyBot) { const n0 = JSON.stringify(S.n); document.querySelector('#toast').textContent = ''; const x0 = STEPS[key](), need = stepActs(x0).filter(e => !e.dis && e.ty !== 'tog').length;
+   if (need && !(await until(() => JSON.stringify(S.n) !== n0 || document.querySelector('#toast').textContent.includes('机器人：'), 5000))) stuck.push(key); else if (need) did.push(key);
    await sleep(2200); const x = STEPS[key](); if (allBot && !(x.ok === undefined || x.ok)) stuck.push(key + '(ok)'); }
   upd(() => S.n.step++); }
  ok('机器人夜里自动操作，各环节都能往下走', !stuck.length && did.includes('wolf') && S.n.knife, {stuck, did, n: S.n});
  upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); suOpen();
  ok('机器人手机报名上警或不上警', await until(() => S.seats.filter(x => present(x) && botN.has(x.n)).every(x => S.police.includes(x.n) || S.su.no.includes(x.n)), 5000), S.su);
  suClose(); if (electing()) { await sleep(2200); openVote('sheriff'); close_(); const sv = voters().filter(n => botN.has(n));
-  ok('机器人投警长票', await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(sv.length / 2), 5000), S.v); voteOk(); } else ok('机器人投警长票', S.badgeLost);
+  ok('机器人投警长票', !runners().length || await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(sv.length / 2), 5000), S.v); voteOk(); } else ok('机器人投警长票', S.badgeLost);
  openVote('exile'); close_();
  const bv = voters().filter(n => botN.has(n));
  ok('机器人自动投票，不投自己', await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(bv.length / 2), 5000) && await sleep(2200) === undefined && Object.entries(S.v.m).every(([n, v]) => +n !== v), S.v.m);
  ok('真人的票不会被机器人代投', bv.length === voters().filter(n => botN.has(n)).length && !voters().filter(n => !botN.has(n)).some(n => S.v.m[n] !== undefined), S.v.m);
  ok('发牌后不能加减机器人', !sh().includes('加机器人'));
+ // 实体牌开局：只锁定座位和名字，身份由法官夜里录入
+ startGame('std'); roomSheet(); ok('房间面板有实体牌开局', sh().includes('实体牌开局') && sh().includes('随机发牌'));
+ await roomPhys(1); ok('实体牌开局不分配身份', roomDealt() && S.phys && S.seats.every(x => !x.role) && S.names.every(x => x) && await until(() => !room().roles && room().meta.phys), room().meta);
+ const m0 = +seatOf(RM.seats, P[0].pub).slice(1); await phone(0);
+ ok('玩家手机提示看实体身份牌', await until(() => app().includes('实体身份牌')) && !app().includes('点击查看身份'));
+ upd(() => { seat(m0).role = 'seer'; S.n.step = stepsOf().indexOf('seer'); }); await until(() => PL.task && PL.task.k === taskKey());
+ ok('法官录入身份后真人手机仍只闭眼', PL.task.w === 1 && !PL.task.acts, PL.task);
+ roomSheet(); ok('已开局后可重新开局', sh().includes('重新开局'));
  startGame('std'); roomSheet(); roomBotsOff(); ok('移除机器人', await until(() => !Object.values(RM.seats).some(x => /^机器人/.test(x.name)) && !Object.values(room().req).some(r => r.bot)));
  // 法官刷新：恢复房间
  const c0 = RM.code; RM.es.close(); RM = null; await roomResume();

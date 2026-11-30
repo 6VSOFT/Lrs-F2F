@@ -220,6 +220,7 @@ try {
  vc(9); vv(5); vc(10); vv(6); ok('唐僧一票算 1.5', document.querySelector('#sheet .pkf .pri').textContent.startsWith('放逐 9号'));
  close_(); S.v = null; doBadge(3); rb('投票明细').click(); vc(9); vv(5); vc(10); vv(4); vv(6); ok('警长 1.5 胜过唐僧 1.5 + 0', document.querySelector('#sheet .pkf .pri').textContent.startsWith('放逐 10号'));
  close_(); S.v = null; doBadge(4); rb('投票明细').click(); vc(9); vv(5); vc(10); vv(6); vv(7); ok('唐僧当警长算 2 票', document.querySelector('#sheet .pkf .pri').textContent.startsWith('平票'));
+ close_(); S.v = {kind: 'sheriff', round: 1, c: null, m: {}}; ok('警长投票唐僧照旧 1 票', weight(XY().tang) === 1); S.v = {kind: 'exile', round: 1, c: null, m: {}}; ok('放逐投票唐僧仍算 1.5', weight(XY().tang) >= 1.5); S.v = null;
  close_(); S.v = null;
  // 胜负与自爆
  setup(D0, {knife: 1}); dawn(); ok('孙悟空出局不直接判胜', dead(1) && !S.win);

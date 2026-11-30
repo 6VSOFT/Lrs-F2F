@@ -1,4 +1,4 @@
-const VER='v45'; // 与 sw.js 的版本号一致
+const VER='v47'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -496,7 +496,7 @@ function wizard(){
  const key=st[S.n.step],x=STEPS[key](),ok=x.ok===undefined||x.ok;
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz ${S.hide&&key!=='close'&&key!=='sheriff'?'mask':''}"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="dots">${dots}</div></div>
-  ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead)?note(ic('tv')+' 联机：该身份可在自己手机上操作，提交后自动录入，法官仍可手动更正。'):''}
+  ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
   <div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
   ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">确认 · 天亮 →</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
 }
@@ -739,7 +739,7 @@ function voters(){
  return b.length?b:a;
 }
 // 警长放逐投票算 1.5 票
-const weight=n=>(S.v.kind==='exile'&&seat(n).badge?1.5:1)+(S.board==='xiyou'&&XY().tang===n?.5:0); // 唐僧多 0.5 票（本人不知道）
+const weight=n=>S.v.kind!=='exile'?1:(seat(n).badge?1.5:1)+(S.board==='xiyou'&&XY().tang===n?.5:0); // 放逐时唐僧多 0.5 票（本人不知道）；警长投票人人 1 票
 // 观音收服的玩家：投票自动跟观音
 const boundTo=n=>{if(S.board!=='xiyou')return 0;const g=one('guanyin'),b=XY().bound;return g&&b===n&&!g.dead&&!seat(b).dead&&g.n!==n?g.n:0;};
 const voteOf=n=>boundTo(n)?S.v.m[boundTo(n)]:S.v.m[n];
@@ -1541,7 +1541,7 @@ async function roomResume(){let r;try{r=JSON.parse(localStorage.getItem(RK));}ca
  try{const t=await fbGet(r.code);if(!t||!t.meta)return localStorage.removeItem(RK);roomUse(r.code,t.seats||{},r.gid||'',false,r.jk&&r.jk.priv?r.jk:await plKeys());}catch(e){setTimeout(roomResume,5000);}}
 // 最近一次投票结果：法官确认结果后写进记录，所有手机都能看到
 function lastVote(){if(!roomDealt())return '';for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(/^(放逐投票|警长投票)/.test(l.x))return l.t+' '+l.x.replace(/\u{1F396}/gu,'(警长)');if(/^联机发牌/.test(l.x))break;}return '';}
-const roomMetaV=gid=>({board:S.board,name:BD().name,desc:BD().desc,gid,cur:home?'':S.id,jk:RM&&RM.jk?RM.jk.key:null,vr:RM?lastVote():''});
+const roomMetaV=gid=>({board:S.board,name:BD().name,desc:BD().desc,gid,cur:home?'':S.id,phys:!!S.phys,jk:RM&&RM.jk?RM.jk.key:null,vr:RM?lastVote():''});
 // 板子、对局变化时同步给玩家（法官每次存档都会调用）
 function roomMeta(){if(!RM)return;clearTimeout(RM._t);RM._t=setTimeout(()=>{if(!RM)return;const v=roomMetaV(RM.gid),k=JSON.stringify(v);if(k===RM.last)return;RM.last=k;
  fbPut(RM.code+'/meta',{...v,ts:Date.now()}).catch(()=>{if(RM)RM.last='';});},200);}
@@ -1568,12 +1568,13 @@ function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=r
   <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
   ${dl?'':`<div class="lbl" style="margin-top:14px"><strong>板子</strong>${home?'先选一个板子再发牌':BD().desc}</div>
   <div class="pk bdp">${Object.entries(BOARDS).map(([k,b])=>`<button class="${!home&&S.board===k?'cur':''}" onclick="roomBoard('${k}')">${b.name}</button>`).join('')}</div>`}
-  ${dl?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=11?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 11 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
-  <button class="btn pri wd" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl?'重新发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:BD().name}</small></button>
-  ${dl?note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。'):note('坐满 12 人后由系统随机分配身份，并自动录入每个座位。')}</div>`,true);}
+  ${dl?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=12?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 12 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
+  <button class="btn pri wd" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomPhys()">${ic('tag')} ${dl&&S.phys?'重新开局':'实体牌开局'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'玩家抽实体身份牌，法官夜里录入身份'}</small></button>
+  <button class="btn wd" style="width:100%;margin-top:8px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl&&!S.phys?'重新随机发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'系统分配身份，发到玩家手机'}</small></button>
+  ${!dl?note('坐满 12 人后开局：用实体牌时，玩家抽卡看身份，法官主持夜间流程时按睁眼的人手动录入身份；神狼夜间技能都由法官和玩家现场确认，手机只用于白天上警和投票。用随机发牌时，系统分配身份并发到各人手机。'):S.phys?note('已用实体牌开局，座位和名字已录入；身份在夜间流程中手动录入。'):note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。')}</div>`,true);}
 function roomBoard(k){if(!RM||roomDealt())return;if(home||S.board!==k)startGame(k);roomSheet();}
-// 测试用机器人：按空位从小到大补到 11 人，留一个座位给真人；机器人有自己的密钥，发牌流程和真人一样
-async function roomBots(){if(!RM||roomDealt())return;const s=RM.seats,need=11-Object.keys(s).length;if(need<=0)return toast('已有 11 人');
+// 测试用机器人：按空位从小到大补满 12 人；机器人有自己的密钥，发牌流程和真人一样
+async function roomBots(){if(!RM||roomDealt())return;const s=RM.seats,need=12-Object.keys(s).length;if(need<=0)return toast('已坐满 12 人');
  const asked=new Set(Object.values(RM.req).map(r=>r&&Math.floor(+r.seat||0))),free=[];for(let i=1;i<=12&&free.length<need;i++)if(!s['s'+i]&&!asked.has(i))free.push(i);
  sheet(`<h2>${ic('tag')} 正在加机器人…</h2>`);
  try{const ps=await Promise.all(free.map(async n=>{const k=await plKeys();return [rid(),{name:'机器人'+n,key:k.key,seat:n,bot:1,ts:{'.sv':'timestamp'}}];}));
@@ -1597,8 +1598,16 @@ async function roomDeal(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).l
    roles[x.pub]={gid,c:await encFor(r.key,JSON.stringify({gid,n:i,role:d[i-1]}))};}
   await fbPut(RM.code+'/roles',roles);
  }catch(e){roomSheet();return toast('发牌失败：'+e.message);}
- commit('联机发牌：系统随机分配身份',()=>{S.seats.forEach((x,i)=>{x.role=d[i];});S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
+ commit('联机发牌：系统随机分配身份',()=>{S.phys=false;S.seats.forEach((x,i)=>{x.role=d[i];});S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
  RM.gid=gid;RM.ak='';rkSave();roomMeta();roomAskSoon();roomSheet();toast('已发牌');}
+
+// 实体牌开局：只锁定座位和名字，不分配身份；法官在夜间流程里手动录入
+async function roomPhys(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).length;
+ if(home)return toast('先选板子');if(n<12)return toast(`还差 ${12-n} 人坐下`);
+ if(!force&&(S.seats.some(x=>x.role)||S.log.length))return sheet(`<h2>${roomDealt()?'重新开局':'开局'}？</h2>${note('会清空本局已录入的身份，玩家手机上的身份也会收回。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomPhys(1)">确认开局</button></div>`);
+ try{await fbDel(RM.code+'/roles');}catch(e){return toast('开局失败：'+e.message);}
+ commit('联机开局：玩家抽实体身份牌，法官夜里录入身份',()=>{S.phys=true;S.seats.forEach(x=>x.role=null);S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
+ RM.gid=S.id;RM.ak='';rkSave();roomMeta();roomAskSoon();roomSheet();toast('已开局，请玩家抽身份牌');}
 
 /* 联机行动：每位玩家在自己手机上用身份夜间操作、白天投票 */
 // 本环节由谁操作（含已出局的，手机上显示已出局）
@@ -1644,7 +1653,7 @@ function taskFor(n,key,x){
   if(S.v&&voters().includes(n))o.vote={t:VN[S.v.kind]+(S.v.round>1?' · PK':''),c:cands(),cur:S.v.m[n]||0,bound:!!boundTo(n)};
   return o;}
  o.t+=' · '+x.t;
- if(s.dead||!actorsOf(key).some(a=>a.n===n)){o.w=1;return o;}
+ if(s.dead||!seatBot(n)||!actorsOf(key).some(a=>a.n===n)){o.w=1;return o;} // 真人夜里只闭眼，技能由法官现场确认
  const c=tpl(x.body);
  o.say=askSay(x.say);
  o.info=[...c.querySelectorAll('.res')].map(e=>noHint(e.textContent)).filter(t=>t&&!/^(共舞|今夜交易)/.test(t)).concat([...c.querySelectorAll('.note')].map(e=>e.textContent.trim()).filter(t=>NOTE_OK.test(t)));
@@ -1676,7 +1685,7 @@ function applyAns(pub,a){
  if(a.id==='out'){if(S.night||!electing()||suSt()!==2||S.v||!runners().includes(n))return;upd(()=>{S.out.push(n);S.out.sort((x,y)=>x-y);});toast(`${n}号 退水`);return;}
  if(a.id==='vote'){if(S.night||!S.v||!voters().includes(n)||boundTo(n))return;const v=+a.v;
   if(cands().includes(v))S.v.m[n]=v;else delete S.v.m[n];save();render();if($('#bg').classList.contains('show')&&$('#sheet .pk.vv'))drawVote(true);toast(`${n}号 已投票`);return;}
- if(seat(n).dead)return;
+ if(seat(n).dead||!isBot(pub))return; // 夜间技能只收机器人的
  const key=curKey();if(!actorsOf(key).some(x=>x.n===n))return;
  const e=stepActs(STEPS[key]()).find(x=>x.id===a.id);if(!e)return;
  const v=a.v,p=e.ty==='tog'?null:e.o(),okN=q=>Number.isInteger(q)&&q>=1&&q<=12&&(!p.ok||p.ok(seat(q)));
@@ -1688,7 +1697,7 @@ function applyAns(pub,a){
  if(key==='wolf'){if(RM.wp.k!==a.k)RM.wp={k:a.k,m:{}};RM.wp.m[n]=v||0;roomAskSoon();}
  toast(`${n}号 ${RM.req[pub]&&RM.req[pub].bot?'机器人':'手机'}：${e.l}`);}
 // 测试用机器人：在法官这台机器上替机器人随机操作和投票（每个环节每项只做一次，稍等一会儿再提交，像真人一样）
-const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),seatBot=n=>{const x=RM&&RM.seats['s'+n];return !!(x&&isBot(x.pub));},rnd=a=>a[Math.floor(Math.random()*a.length)];
 function roomBotAct(all){
  for(const [pub,t] of Object.entries(all)){if(!isBot(pub)||t.dead&&!t.vote)continue;
   const n=+seatOf(RM.seats,pub).slice(1);
@@ -1751,7 +1760,7 @@ function plTaskHTML(m,s){const k=PL.task,nm=i=>s['s'+i]?s['s'+i].name:'',E=xesc;
  const grid=(sel,on,cls)=>`<div class="pk pkm">${Array.from({length:12},(_,i)=>{const n=i+1,o=on(n);return `<button class="${sel(n)?'cur':''}" ${o?`onclick="${o}"`:'disabled'}><b>${n}</b><small>${E(nm(n))}</small></button>`;}).join('')}</div>`;
  let h='';
  if(k.dead)h+=`<div class="res bad">你已出局（${E(k.dead)}）</div>`;
- if(k.w)h+=`<div class="pla"><h3>${ic('moon')} ${E(k.t)}</h3><p>${k.dead?'出局后不再行动。':'天黑请闭眼。轮到你的身份时，这里会出现操作。'}</p></div>`;
+ if(k.w)h+=`<div class="pla"><h3>${ic('moon')} ${E(k.t)}</h3><p>${k.dead?'出局后不再行动。':'天黑请闭眼。夜里的技能请听法官口令，用手势现场确认，不在手机上操作。'}</p></div>`;
  else if(k.acts||k.say){
   h+=`<div class="pla on"><h3>${ic('moon')} ${E(k.t)}</h3>${k.say?`<p>${E(k.say)}</p>`:''}`;
   if(k.team)h+=`<div class="lbl"><strong>队友</strong></div>`+k.team.map(x=>`<div class="row"><span>${x.n}号 ${E(nm(x.n))}</span><b>${E(x.r)}${x.d?' · 已出局':''}</b>${x.p===null?'':`<small class="tp">选 ${x.p?x.p+'号':'不选'}</small>`}</div>`).join('');
@@ -1792,16 +1801,16 @@ function plRender(){
  if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
  if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
  h+=row('名字',PL.name,'改名','plRename()');
- const th=dealt&&me&&PL.my?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.pol||PL.task.out));if(top)h+=th;
+ const phys=!!(dealt&&m.phys),th=dealt&&me&&(PL.my||phys)?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.pol||PL.task.out));if(top)h+=th;
  if(PL.my){const r=R[PL.my.role],b=m.board;
   h+=`<button class="plc ${PL.show?'on':''}" onclick="plFlip()">${PL.show?`<small>${PL.my.n}号 · 你的身份</small><img src="img/${pic(r.k,b)}.png" alt=""><b>${r.n}</b><span class="cp ${r.c}">${CAMPN[r.c]}阵营</span><p>${roleInfo(r.k,b)}</p><small>点一下盖住（8 秒后自动盖住）</small>`:`<span class="cb">${ic('eye')}</span><b>点击查看身份</b><small>看的时候别让别人看到屏幕</small>`}</button>`;}
- else if(dealt&&me)h+=`<div class="res">正在解开你的身份…</div>`;
+ else if(dealt&&me)h+=phys?`<div class="pla"><h3>${ic('eye')} 实体身份牌</h3><p>本局用实体卡牌：请看你抽到的身份牌，别让别人看到。夜里的技能听法官口令现场确认，白天可在手机上上警和投票。</p></div>`:`<div class="res">正在解开你的身份…</div>`;
  if(!top)h+=th;
  else if(dealt)h+=`<div class="res bad">${ic('warn')} 已发牌，你还没有座位</div>`;
  h+=`<div class="lbl" style="margin-top:16px"><strong>${me?'你坐在 '+me.slice(1)+' 号':'选座位'}</strong>${dealt?'已发牌，座位已锁定':me?'点空位可换座':'点空位坐下'}</div>
   ${dealt?'':`<div class="pk">${Array.from({length:12},(_,i)=>{const k='s'+(i+1),x=s[k],mine=k===me,wait=!mine&&want===i+1;return `<button class="${mine?'cur':''}" ${dealt||(x&&!mine)?'disabled':''} onclick="plSit(${mine?0:i+1})"><b>${i+1}</b><small>${mine?'我':x?x.name||'已坐':wait?'确认中…':'空'}</small></button>`;}).join('')}</div>`}
   ${me&&!dealt?note('再点自己的座位可以起身。'):''}
-  ${m?note(`板子：${m.name}（${m.desc}）。${dealt?'':'坐满 12 人后由法官发牌。'}`):''}</main>`;
+  ${m?note(`板子：${m.name}（${m.desc}）。${dealt?'':'坐满 12 人后由法官开局。'}`):''}</main>`;
  $('#app').innerHTML=h;}
 
 loadPrefs();
