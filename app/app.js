@@ -1,4 +1,4 @@
-const VER='v43'; // 与 sw.js 的版本号一致
+const VER='v44'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1523,7 +1523,7 @@ async function openRoom(){if(!canRoom())return roomNo();if(RM)return roomSheet()
 // jk：法官密钥对，玩家手机用公钥加密提交的操作和投票
 function roomUse(code,seats,gid,show,jk){
  if(RM){RM.es&&RM.es.close();RM.ea&&RM.ea.close();}
- RM={code,seats:seats||{},req:{},gid:gid||'',jk,st:'连接中',es:null,ea:null,last:'',_t:0,ak:'',rev:0,seen:null,wp:{}};
+ RM={code,seats:seats||{},req:{},gid:gid||'',jk,st:'连接中',es:null,ea:null,last:'',_t:0,ak:'',rev:0,seen:null,wp:{},bd:{}};
  rkSave();
  RM.es=fbListen(code+'/req',(t,st)=>{if(!RM)return;RM.st=st;if(st==='ok'){RM.req=t&&typeof t==='object'?t:{};roomFix();roomAskSoon();}roomUpd();});
  // 连上时已有的提交是刷新前的旧数据，只记下不录入
@@ -1653,6 +1653,7 @@ async function roomAsk(){if(!RM)return;
  if(!roomDealt()){if(RM.ak!=='-'){RM.ak='-';fbDel(RM.code+'/ask').catch(()=>{});}return;}
  const key=curKey(),x=S.night?STEPS[key]():null,all={};
  for(let i=1;i<=12;i++){const st=RM.seats['s'+i];if(st)all[st.pub]=taskFor(i,key,x);}
+ roomBotAct(all);
  const j=JSON.stringify(all);if(j===RM.ak)return;RM.ak=j;const rev=++RM.rev,gid=S.id,out={};
  try{for(const [p,v] of Object.entries(all)){const r=RM.req[p];if(r&&r.key)out[p]={gid,c:await seal(r.key,JSON.stringify({...v,r:rev,gid}))};}}catch(e){RM.ak='';return;}
  if(!RM||RM.ak!==j)return;
@@ -1674,7 +1675,26 @@ function applyAns(pub,a){
   else if(e.ty==='multi'){const l=Array.isArray(v)?[...new Set(v)].sort((x,y)=>x-y):[];if(!l.length){if(!p.none)return;p.done(p.none.value);}else{if(l.length<p.min||l.length>p.max||!l.every(okN))return;p.done(l);}}
   else if(e.ty==='trade'){if(!v)upd(()=>S.n.trade=null);else{if(!okN(v.n)||!SKILL[v.skill])return;upd(()=>S.n.trade={n:v.n,skill:v.skill});}}}
  if(key==='wolf'){if(RM.wp.k!==a.k)RM.wp={k:a.k,m:{}};RM.wp.m[n]=v||0;roomAskSoon();}
- toast(`${n}号 手机：${e.l}`);}
+ toast(`${n}号 ${RM.req[pub]&&RM.req[pub].bot?'机器人':'手机'}：${e.l}`);}
+// 测试用机器人：在法官这台机器上替机器人随机操作和投票（每个环节每项只做一次，稍等一会儿再提交，像真人一样）
+const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),rnd=a=>a[Math.floor(Math.random()*a.length)];
+function roomBotAct(all){
+ for(const [pub,t] of Object.entries(all)){if(!isBot(pub)||t.dead&&!t.vote)continue;
+  const n=+seatOf(RM.seats,pub).slice(1);
+  const todo=t.vote?[{id:'vote'}]:(t.acts||[]).filter(e=>!e.dis);
+  for(const e of todo){const dk=pub+'|'+t.k+'|'+e.id;if(RM.bd[dk])continue;RM.bd[dk]=1;
+   setTimeout(()=>{if(!RM||taskKey()!==t.k)return;const v=botPick(n,e.id);if(v!==undefined)applyAns(pub,{gid:S.id,k:t.k,id:e.id,v});},600+Math.random()*1400);}}}
+// 按当前局面重新算一次再选：狼人跟队友刀口、尽量不刀狼；投票随机投别人
+function botPick(n,id){
+ if(id==='vote'){if(S.night||!S.v)return;const c=cands().filter(q=>q!==n);return c.length&&Math.random()<.9?rnd(c):0;}
+ const key=curKey(),t=taskFor(n,key,STEPS[key]()),e=(t.acts||[]).find(a=>a.id===id);if(!e||e.dis)return;
+ if(e.ty==='tog')return Math.random()<.5?!e.cur:undefined;
+ const mates=new Set((t.team||[]).map(a=>a.n)),o=e.opts.filter(q=>q!==n),good=o.filter(q=>!mates.has(q)),pool=good.length?good:o;
+ if(key==='wolf'&&id==="pickT('knife')"&&S.n.knife)return S.n.knife;
+ const opt=!!e.none&&!(key==='wolf');
+ if(e.ty==='seat'){if(!pool.length||opt&&Math.random()<.5)return opt||!pool.length?0:undefined;return rnd(pool);}
+ if(e.ty==='multi'){const k=Math.max(e.min||1,1);if(o.length<k||opt&&Math.random()<.5)return e.none?0:undefined;return [...o].sort(()=>Math.random()-.5).slice(0,k);}
+ if(e.ty==='trade'){if(!pool.length||Math.random()<.5)return 0;return {n:rnd(pool),skill:rnd(Object.keys(SKILL))};}}
 
 /* 玩家 */
 function plLoad(){try{const p=JSON.parse(localStorage.getItem(PK));return p&&p.pub&&p.priv&&p.key?p:null;}catch(e){return null;}}

@@ -162,6 +162,20 @@ try {
  ok('真人补上第 12 位', await until(() => Object.keys(RM.seats).length === 12));
  await roomDeal(); const bk = Object.entries(RM.seats).find(([k, x]) => /^机器人/.test(x.name));
  ok('有机器人也能发牌', S.seats.every(s => s.role) && room().roles && Object.keys(room().roles).length === 12 && S.names.some(n => /^机器人/.test(n)), bk);
+ // 机器人自动夜间操作和投票
+ close_(); const botN = new Set(Object.entries(RM.seats).filter(([k, x]) => /^机器人/.test(x.name)).map(([k]) => +k.slice(1)));
+ const stuck = [], did = [];
+ for (let g = 0; g < 20 && S.night; g++) { const key = curKey(); if (key === 'dawn') break;
+  const ac = actorsOf(key).filter(s => !s.dead), anyBot = ac.some(s => botN.has(s.n)), allBot = ac.length && ac.every(s => botN.has(s.n));
+  if (anyBot) { const n0 = JSON.stringify(S.n); const x0 = STEPS[key](), need = stepActs(x0).filter(e => !e.dis && e.ty !== 'tog').length;
+   if (need && !(await until(() => JSON.stringify(S.n) !== n0, 5000))) stuck.push(key); else if (need) did.push(key);
+   await sleep(2200); const x = STEPS[key](); if (allBot && !(x.ok === undefined || x.ok)) stuck.push(key + '(ok)'); }
+  upd(() => S.n.step++); }
+ ok('机器人夜里自动操作，各环节都能往下走', !stuck.length && did.includes('wolf') && S.n.knife, {stuck, did, n: S.n});
+ upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); openVote('exile'); close_();
+ const bv = voters().filter(n => botN.has(n));
+ ok('机器人自动投票，不投自己', await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(bv.length / 2), 5000) && await sleep(2200) === undefined && Object.entries(S.v.m).every(([n, v]) => +n !== v), S.v.m);
+ ok('真人的票不会被机器人代投', bv.length === voters().filter(n => botN.has(n)).length && !voters().filter(n => !botN.has(n)).some(n => S.v.m[n] !== undefined), S.v.m);
  ok('发牌后不能加减机器人', !sh().includes('加机器人'));
  startGame('std'); roomSheet(); roomBotsOff(); ok('移除机器人', await until(() => !Object.values(RM.seats).some(x => /^机器人/.test(x.name)) && !Object.values(room().req).some(r => r.bot)));
  // 法官刷新：恢复房间
