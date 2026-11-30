@@ -122,7 +122,7 @@ try {
     for (let pass = 0; pass < 4; pass++) for (const s of actorsOf(key).filter(x => !x.dead)) {
      const pub = RM.seats['s' + s.n].pub, tk = taskFor(s.n, key, STEPS[key]());
      (tk.acts || []).forEach(e => { if (e.dis || e.ty === 'tog' || (e.cur !== null && e.cur !== undefined)) return; seen.add(b + ':' + e.id.replace(/[()',0-9]/g, ''));
-      const o = e.opts.filter(n => n !== s.n), v = e.ty === 'seat' ? (o[0] || e.opts[0] || 0) : e.ty === 'multi' ? (e.opts.length >= e.min ? e.opts.slice(0, e.max) : 0) : {n: o[0], skill: 'check'};
+      const o = e.opts.filter(n => n !== s.n), v = e.ty === 'seat' ? (o[0] || e.opts[0] || 0) : e.ty === 'multi' ? (e.opts.length >= e.min ? e.opts.slice(0, e.max) : 0) : e.ty === 'opt' ? e.opts[0][0] : {n: o[0], skill: 'check'};
       applyAns(pub, {gid: S.id, k: taskKey(), id: e.id, v}); });
     }
     const x = STEPS[key](); if (!(x.ok === undefined || x.ok)) bad.push(b + ' 第' + S.day + '夜 ' + key);
