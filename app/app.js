@@ -1,7 +1,7 @@
-const VER='v53'; // 与 sw.js 的版本号一致
+const VER='v54'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
-const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
+const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
  undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
@@ -636,6 +636,11 @@ const say=t=>`<div class="say">${t}</div>`;
 const note=t=>`<div class="note">${t}</div>`;
 const val=(n,none)=>n?lab(n):n===0?(none||'不使用'):'<i>未选</i>';
 const res=(good,t)=>`<div class="res ${good?'good':'bad'}">${t}</div>`;
+// 第 1 夜开始前核对身份牌：张数和板子一致才能开始
+const cardRank=k=>R[k].c==='wolf'?2:R[k].c==='god'?0:1; // 神职、平民、狼人
+function cardCheck(){if(S.day>1)return '';const c=BD().cnt,tot=Object.values(c).reduce((a,b)=>a+b,0);
+ return `<div class="lbl"><strong>核对身份牌</strong>${tot} 张</div><div class="note">${Object.entries(c).sort(([a],[b])=>cardRank(a)-cardRank(b)).map(([k,v])=>`${R[k].n}${v>1?' ×'+v:''}`).join('、')}</div>`+
+  row('身份牌',S.cardOk?'已核对':'<i>未核对</i>',S.cardOk?'重新核对':'牌已核对',"upd(()=>S.cardOk=!S.cardOk)")+(S.cardOk?'':note('先数一遍牌：种类和张数都对上，再洗牌发牌，然后点“牌已核对”开始。'));}
 const eye=k=>`“${R[k].n}请睁眼。`, shut=k=>`<br>“${R[k].n}请闭眼。”`;
 // 首夜录入身份的一行
 const idRow1=k=>row(R[k].n,val(one(k)&&one(k).n),'选择',`pickOne('${k}')`);
@@ -645,7 +650,7 @@ const has=k=>S.day>1||!!one(k);
 const tgt=(label,field,o={})=>row(label,val(S.n[field],o.none),'选择',`pickT('${field}')`,o.dis);
 const gun=(k,x)=>{const s=x||one(k);if(!s)return '';if(s.dead)return `<div class="res">${R[k].n}已出局 · 空喊约 5 秒</div>`;const w=noShoot(s.n);return w?res(0,`${ic('no')} 今晚${w} · 不可开枪（倒拇指/摇手）`):res(1,''+ic('ok')+' 可以开枪（大拇指）');};
 const STEPS={
- close:()=>({t:'天黑',say:'“天黑请闭眼。”',body:note('确认所有玩家已闭眼。'+(S.day>1?'即使神职已出局，后续每个环节也要照常念完口令（空喊），防止场外信息泄露。':''))+
+ close:()=>({t:'天黑',say:'“天黑请闭眼。”',ok:S.day>1||!!S.cardOk,body:cardCheck()+note('确认所有玩家已闭眼。'+(S.day>1?'即使神职已出局，后续每个环节也要照常念完口令（空喊），防止场外信息泄露。':''))+
   (S.sealed===S.day?note(''+ic('moon')+' 血月之夜：所有神职技能今夜被封印。'):'')+
   (pristine()?row('板子',BD().name,'换板子','newGame()')+row('玩家',S.names.some(x=>x)?`已录 ${S.names.filter(x=>x).length}/12`:'<i>未录名字</i>','录名字','openNames()'):'')}),
  hybrid:()=>({t:'混血儿',say:'“混血儿请睁眼。请指定你的榜样（1-12号）。”<br>（用手势确认榜样号码）<br>“混血儿请闭眼。”',
@@ -746,12 +751,19 @@ const STEPS={
     (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份。`):'')};}
 };
 for(const k of ['gargoyle','beauty','wolfking']){const f=STEPS[k];STEPS[k]=()=>S.board==='avengers'&&!one(k)?{t:R[k].n,say:eye(k)+'”<br>（还没有黑法师得到这项能力，照常念口令）'+shut(k),body:note(`还没有黑法师得到${R[k].n}的能力：照常念口令，空喊流程。`),ok:true}:f();}
+// 每一步的停顿计时：身份出局或被封也要照常停顿，节奏一致才不泄露信息
+let stK='',stAt=0;
+function stepTimer(key){const k=S.id+'|'+S.day+'|'+S.n.step;if(k!==stK){stK=k;stAt=Date.now();}
+ if(key==='close'||key==='dawn')return '';
+ const b=R[key]&&blocked(key);
+ return `<div class="note stt">${ic('clock')} 本步 <b id="stT">${Math.floor((Date.now()-stAt)/1000)}</b> 秒${b?'：身份不能行动，也要停顿 8～10 秒再闭眼':'：每个身份停顿差不多长，不要因为空喊就念快'}</div>`;}
+setInterval(()=>{const e=document.getElementById('stT');if(e)e.textContent=Math.floor((Date.now()-stAt)/1000);},1000);
 function wizard(){
  const st=stepsOf(),total=st.length;if(S.n.step>=total)S.n.step=total-1;
  const key=st[S.n.step],x=STEPS[key](),ok=x.ok===undefined||x.ok;
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz ${S.hide&&key!=='close'&&key!=='sheriff'?'mask':''}"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="dots">${dots}</div></div>
-  ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
+  ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
   <div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
   ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
 }
@@ -910,7 +922,36 @@ function nextNight(){
 // S.d：今天的结果 {n:放逐座位(0=无人), flip:白痴翻牌, also:[连带殉情], skip:'duel'|'boom' 直接入夜, duel/boom:对应座位, lost:自爆吞掉警徽}；null=尚未投票
 // 昨夜死讯：有警长竞选时，选完警长再公布（所有板子）
 const lastNight=()=>S.seats.filter(s=>s.dead==='night'&&s.at===`第${S.day}夜`).map(s=>s.n);
-function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。”<br>（出局玩家按局规发表遗言）`:`“${dn}昨晚是平安夜。”`)}</div>`;}
+function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。${nightWords()?`请 ${nd.join('号、')}号 发表遗言。”`:'”<br>（夜间出局没有遗言：'+LWN[lwRule].replace('有','有遗言')+'，可在菜单修改）'}`:`“${dn}昨晚是平安夜。”`)}</div>`;}
+// 今天的流程：按顺序列出每一步，自动跳过用不到的；ack 记录法官点过“完成”的步骤
+const acked=k=>(S.ack||[]).includes(S.day+k);
+function ackStep(k){commit('',()=>{S.ack=[...(S.ack||[]),S.day+k];});}
+function dayFlow(){
+ const d=S.d,el=electing(),nd=lastNight(),st=[],add=(k,t,done,hint,btn)=>st.push({k,t,done,hint,btn});
+ const pendGun=w=>gunners().filter(x=>x.dead&&!noGun(x)&&!x.shot&&(w==='n'?x.dead==='night':x.dead!=='night'));
+ const bx=S.seats.find(x=>x.badge&&x.dead),hb=w=>bx&&(w==='n'?bx.dead==='night':bx.dead!=='night');
+ if(S.day===1||el||S.elDay===S.day)add('el','竞选警长',!el,'警长竞选：上警、发言、退水、警下投票，选出警长或警徽流失');
+ const nw=nightWords();
+ add('news',nw?'死讯·遗言':'公布死讯',!el&&acked('n'),nd.length?`公布昨夜死讯（${nd.join('、')}号出局）`+(nw?`，请 ${nd.join('、')}号 发表遗言`:'，夜间出局没有遗言'):'宣布“昨晚是平安夜”',nw?'遗言说完':'已公布');
+ const gn=pendGun('n');if(gn.length||gunners().some(x=>x.dead==='night'&&x.shot))add('gunN','开枪',!gn.length,`${gn.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
+ if(hb('n')||acked('bn'))add('bdgN','警徽',!hb('n'),`警长 ${bx?bx.n:''}号 已出局：先移交或撕毁警徽`);
+ add('talk','发言',!!d||!!S.v,'安排发言顺序，依次发言（可用下方发言顺序和计时）');
+ add('vote','放逐',!!d,'请投票：点“放逐”选出今天被放逐的玩家（可先记票）');
+ if(d&&d.n&&!d.skip)add('words','遗言',acked('x'),`请 ${d.n}号 发表遗言`,'遗言说完');
+ const gx=pendGun('x');if(gx.length||gunners().some(x=>x.dead&&x.dead!=='night'&&x.shot))add('gunX','开枪',!gx.length,`${gx.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
+ if(hb('x'))add('bdgX','警徽',false,`警长 ${bx.n}号 已出局：移交或撕毁警徽`);
+ add('night','天黑',false,'今天的流程都完成了，可以天黑');
+ return st;}
+// 天黑前还没做完的事
+const dayTodo=()=>dayFlow().filter(x=>!x.done&&!['el','talk','vote','night'].includes(x.k));
+function flowHTML(){
+ const st=dayFlow(),cur=st.find(x=>!x.done);
+ return `<div class="flow">${st.map(x=>`<i class="${x.done?'d':x===cur?'c':''}">${x.done?'✓ ':''}${x.t}</i>`).join('')}</div>`+
+  `<div class="now"><span><b>现在：</b>${cur.hint}</span>${cur.btn?`<button class="btn pri" onclick="ackStep('${cur.k==='news'?'n':'x'}')">${cur.btn}</button>`:''}</div>`;}
+function askNight(){
+ if(!S.d)return toast('请先完成今天的投票放逐');
+ const t=dayTodo();if(!t.length)return nextNight();
+ sheet(`<h2>${ic('warn')} 还有事没做完</h2>${t.map(x=>res(false,x.hint)).join('')}${note('建议先处理完再天黑，避免流局。')}<div class="pkf"><button class="btn pri" onclick="close_()">回去处理</button><button class="btn" onclick="close_();nextNight()">仍然天黑</button></div>`);}
 function dayPanel(){
  const d=S.d,s=d&&d.n?seat(d.n):null,kn=one('knight'),bm=one('bloodmoon');
  let body='';
@@ -942,8 +983,8 @@ function dayPanel(){
  const ex=S.seats.find(x=>x.badge&&x.dead);
  if(ex)body+=note(''+ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'处理','passBadge()');
  return `<div class="wiz"><div class="wh"><span class="lbl"><small>白天</small><b>${label()}</b></span></div>
-  ${body}${talkBox()}${timerHTML()}
-  <div class="wf"><button class="btn pri" ${d?'':'disabled'} onclick="adv(nextNight)">天黑了 →</button></div></div>`;
+  ${flowHTML()}${body}${talkBox()}${timerHTML()}
+  <div class="wf"><button class="btn pri" ${d?'':'disabled'} onclick="adv(askNight)">天黑了 →</button></div></div>`;
 }
 // 狼美人白天出局：带走被魅惑者（决斗除外）
 function follow(x){
@@ -1297,6 +1338,7 @@ function openMenu(){
   <button class="btn" onclick="copyLog()">${ic('copy')} 复制复盘文本</button>
   <button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button>
   <button class="btn" ${navigator.wakeLock?'':'disabled'} onclick="togWake()">${ic('sun')} 屏幕常亮<small>${!navigator.wakeLock?'此浏览器不支持':!wakeOn?'已关闭':wake?'已开启':'未生效，请关省电模式'}</small></button>
+  <button class="btn" onclick="lwNext()">${ic('log')} 夜间死者遗言<small>${LWN[lwRule]}（放逐的都有）</small></button>
   <button class="btn" onclick="togDim()">${ic('moon')} 夜间调暗、口令大字<small>${dimOn?'已开启':'已关闭'}</small></button>
   <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="togVoice()">${ic('vol')} 口令语音播报<small>${!TTS?'此浏览器不支持':voiceOn?'已开启，换步自动朗读':'已关闭'}</small></button>
@@ -1378,6 +1420,11 @@ try{
  if(tms.some(t=>t.end))tmTickOn();
 }catch(e){}
 
+/* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
+const LWN={first:'只有首夜有',all:'每夜都有',none:'都没有'};let lwRule='first';
+try{const v=localStorage.getItem('lrs-lw');if(LWN[v])lwRule=v;}catch(e){}
+function lwNext(){const k=Object.keys(LWN);lwRule=k[(k.indexOf(lwRule)+1)%k.length];try{localStorage.setItem('lrs-lw',lwRule);}catch(e){}render();openMenu();}
+const nightWords=()=>lastNight().length>0&&(lwRule==='all'||(lwRule==='first'&&S.day===1));
 /* ---------- 夜间调暗大字 ---------- */
 let dimOn=true;
 try{dimOn=localStorage.getItem('lrs-dim')!=='0';}catch(e){}
@@ -1406,7 +1453,7 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate'];
+const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-lw'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
@@ -1448,7 +1495,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
 // 用设备自带的语音（断网可用）；刀口等号码不念，由法官比划
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),RATES=[.8,1,1.2,1.4];
 let voiceOn=false,voiceRate=1,spoke='',booted=false;
-function loadPrefs(){try{dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
+function loadPrefs(){try{const lw=localStorage.getItem('lrs-lw');lwRule=LWN[lw]?lw:'first';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
 function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';const c=e.cloneNode(true);

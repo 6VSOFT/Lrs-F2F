@@ -10,7 +10,7 @@ const rb = l => { const r = rowOf(l); return r && r.querySelector('button'); };
 const none = () => document.querySelector('.pkf .btn').click();
 const side = () => document.querySelector('.side').textContent;
 const ri = n => Math.floor(Math.random() * n), pick = a => a[ri(a.length)], shuf = a => [...a].sort(() => Math.random() - .5);
-const next = () => { const b = B('下一步'); if (!b) throw Error('卡住：' + stepsOf()[S.n.step]); b.click(); };
+const next = () => { if(stepsOf()[S.n.step]==='close'&&S.day===1&&!S.cardOk){const r=[...document.querySelectorAll('.side .row')].find(r=>r.querySelector('span').textContent==='身份牌');if(r)r.querySelector('button').click();} const b = B('下一步'); if (!b) throw Error('卡住：' + stepsOf()[S.n.step]); b.click(); };
 const W = ['erlang', 'tianbing'], TRN = {wukong: {A: '火眼金睛', B: '定海神针', C: '镇魔圈'}, erlang: {A: '天眼', B: '三尖两刃刀', C: '哮天犬'}};
 const base = []; for (const [k, c] of Object.entries(BOARDS.xiyou.cnt)) for (let i = 0; i < c; i++) base.push(k);
 const out = {nights: 0, games: 0, wins: {}, hunts: 0, awake: 0, kills: 0, votes: 0, extra: 0};
@@ -141,7 +141,7 @@ for (let g = 0; g < 120; g++) {
    rb('放逐').click(); let e = 0; if (Math.random() < .1) none(); else { e = pick([...alive]); tap(e); alive.delete(e); if (e === gy && M.bound && alive.has(M.bound)) alive.delete(M.bound); }
    chk('放逐'); if (M.win) break;
    ok('天庭不能自爆', !rb('狼人自爆'));
-   B('天黑了').click();
+   B('天黑了').click();if(B('仍然天黑'))B('仍然天黑').click();
   }
   out.games++; if (M.win) out.wins[M.win] = (out.wins[M.win] || 0) + 1;
  } catch (e) { T.push('FAIL 第' + g + '局 ' + e.message); if (T.length > 6) break; }

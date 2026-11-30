@@ -235,6 +235,7 @@ async function game(bd){
    }
    if(key==='sheriff'){X.polled=shuf(A).slice(0,2+ri(3));await rb('上警');for(const x of X.polled)await pk(x);await btn('确定');need((await st()).police.join()===[...X.polled].sort((a,b)=>a-b).join(),'police');}
    if(d===1&&key==='wolf')await shot(`live-${round}-${bd}-n.png`);
+   if(key==='close'&&d===1)await rb('身份牌');
    if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext('下一步');else if(rnd()<.04)await hideCheck();
    await adv('下一步');
   }
@@ -287,7 +288,7 @@ async function game(bd){
    await badgeCare();await shoots();if(win)break;
   }
   if(rnd()<.15)await reload();
-  await adv('天黑了');s=await st();need(s.night&&s.day===d+1&&s.n.step===0,'next night');
+  await adv('天黑了');if(await ev("!!Q.btn('仍然天黑')")){G.todo=(G.todo||0)+1;await btn('仍然天黑');}s=await st();need(s.night&&s.day===d+1&&s.n.step===0,'next night');
  }
  // 终局记录
  await ev('close_()');await btn('记录');

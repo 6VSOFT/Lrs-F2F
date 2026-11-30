@@ -116,7 +116,7 @@ try {
  const bad = [], seen = new Set(), bk0 = {}; for (const [p, r] of Object.entries(RM.req)) { bk0[p] = r.bot; r.bot = 1; }
  for (const b of Object.keys(BOARDS)) {
   startGame(b); close_(); const rl = []; for (const [k, c] of Object.entries(BD().cnt)) for (let i = 0; i < c; i++) rl.push(k);
-  upd(() => { S.seats.forEach((x, i) => x.role = rl[(i * 5) % 12]); if (b === 'xiyou') S.xy.tang = S.seats.find(x => x.role === 'villager').n; }); RM.gid = S.id;
+  upd(() => { S.cardOk = true; S.seats.forEach((x, i) => x.role = rl[(i * 5) % 12]); if (b === 'xiyou') S.xy.tang = S.seats.find(x => x.role === 'villager').n; }); RM.gid = S.id;
   for (let night = 1; night <= 2 && S.night !== undefined; night++) {
    for (let g = 0; g < 20 && S.night; g++) {
     const key = curKey();

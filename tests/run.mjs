@@ -28,7 +28,7 @@ await part('首页选板子', async () => {
   await size(375, 812); const tapB = async n => { const [x, y] = await ev(rect(`[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent==='${n}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(200); };
   await ev("openNames();document.querySelectorAll('.nms input')[0].value='小明';saveNames()"); ok('首页录名字后仍在首页', await ev("home&&document.querySelector('.home').textContent.includes('已录 1/12')"));
   await tapB('恶魔守卫'); ok('点板子进入第 1 夜', await ev("!home&&S.board==='demon'&&S.day===1&&S.night&&S.names[0]==='小明'&&document.querySelectorAll('.seat').length===12"));
-  await reload(); ok('没录东西再打开仍是首页', await ev('home')); await tapB('狼王守卫'); await ev('advAt=-1e4'); await ev("document.querySelector('.wf .pri').click()"); await reload(); ok('走过一步再打开留在对局', await ev("!home&&S.board==='wkguard'&&S.n.step===1")); await ev('newGame()'); await ev("startGame('std')"); await ev("setRole(0,'seer')"); await reload(); ok('有进行中的对局直接回对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
+  await reload(); ok('没录东西再打开仍是首页', await ev('home')); await tapB('狼王守卫'); await ev('S.cardOk=true;render();advAt=-1e4'); await ev("document.querySelector('.wf .pri').click()"); await reload(); ok('走过一步再打开留在对局', await ev("!home&&S.board==='wkguard'&&S.n.step===1")); await ev('newGame()'); await ev("startGame('std')"); await ev("setRole(0,'seer')"); await reload(); ok('有进行中的对局直接回对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
   await ev("openMenu();newGame();close_()"); ok('换板子取消不影响对局', await ev("!home&&S.seats[0].role==='seer'")); await ev("startGame('mech');doUndo()"); ok('撤销换板子回到对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
   await ev("S.names=Array(12).fill('');startGame('hybrid');close_()");
 });
@@ -44,6 +44,7 @@ await part('12 板模拟与场景', async () => {
 });
 await reload();
 await part('西游杀', async () => { const r = JSON.parse(await ev(src('xiyou.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('西游杀整局数 ' + r.out.games, r.out.games >= 100, r.out); ok('西游杀覆盖觉醒、击杀、记票', r.out.awake > 0 && r.out.kills > 0 && r.out.votes > 0, r.out); });
+await part('防流局', async () => { const r = JSON.parse(await ev(src('flow.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('防流局用例数', r.pass >= 25, r.pass); });
 await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcup.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('世界杯用例数', r.pass >= 40, r.pass); });
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
@@ -77,7 +78,7 @@ await part('隐藏模式', async () => {
   await ev('close_();S.hide=false;render()'); ok('关闭隐藏后正常', all(await ev(seen)) !== '' && !await ev("!!document.querySelector('header [data-peek]')")); await ev("openLog()"); ok('普通日志不遮', await ev("getComputedStyle(document.querySelector('#sheet .log span')).color!=='rgba(0, 0, 0, 0)'")); await ev('close_()');
 });
 await part('防连点', async () => {
-  const r = await ev("(()=>{startGame('std');const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
+  const r = await ev("(()=>{startGame('std');S.cardOk=true;render();const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
   ok('连点只算一次、系统时间回拨不卡按钮', r.join() === '1,1,2', r);
 });
 await part('发言计时', async () => {

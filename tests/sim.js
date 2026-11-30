@@ -10,7 +10,7 @@ const rowOf=l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.
 const rb=l=>{const r=rowOf(l);return r&&r.querySelector('button');};
 const none=()=>document.querySelector('.pkf .btn').click();
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
-const next=()=>{const b=B('下一步');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
+const next=()=>{if(stepsOf()[S.n.step]==='close'&&S.day===1&&!S.cardOk){const r=[...document.querySelectorAll('.side .row')].find(r=>r.querySelector('span').textContent==='身份牌');if(r)r.querySelector('button').click();}const b=B('下一步');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
 const FLOW={hybrid:['天黑 混血儿 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],std:['天黑 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],
 wkguard:['天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算'],demon:['天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算'],
 beauty:['天黑 守卫 狼人 狼美人 女巫 预言家 骑士 天亮结算','天黑 守卫 狼人 狼美人 女巫 预言家 天亮结算'],magician:['天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算'],
@@ -107,7 +107,7 @@ for(const bd of Object.keys(FLOW)){
    if(!skip&&alive.size){rb('放逐').click();if(Math.random()<.1){none();X.lastEx=0;}else{const e=pick([...alive]);tap(e);alive.delete(e);X.lastEx=e;if(deck[e-1]==='beauty'&&n.charm)alive.delete(n.charm);}
     chk('exile');if(X.lastEx&&Math.random()<.2){const also=deck[X.lastEx-1]==='beauty'&&n.charm&&!D.has(n.charm)&&S.d.also.length?n.charm:0;B('更正').click();alive.add(X.lastEx);if(also)alive.add(also);chk('revoke');rb('放逐').click();none();X.lastEx=0;}}
    else if(!skip){rb('放逐').click();none();X.lastEx=0;}
-   B('天黑了').click();
+   B('天黑了').click();if(B('仍然天黑'))B('仍然天黑').click();
   }}catch(e){bad.push('g'+g+' '+e.message);}
  }
  out[bd]=nights+' nights'+(bad.length?' BAD '+bad.join(' | '):' ok');
@@ -128,7 +128,7 @@ setup('bros',BR);end({trade:{n:6,skill:'poison'},knife:0});ok('交易狼弟商�
 setup('bros',BR);S.n.step=6;S.n.check=6;render();ok('狼弟验好人',document.querySelector('.side .res').textContent.includes('好人'));S.day=2;S.seats[4].dead='exile';S.n=freshNight();S.n.step=3;render();ok('狼弟觉醒必刀',document.querySelector('.wf .pri').disabled);S.n.bknife=9;S.n.knife=9;S.n.guard=9;S.n.step=6;S.n.check=6;render();ok('觉醒验狼',document.querySelector('.side .res').textContent.includes('狼人'));ok('双刀守不住',resolve().D.join()==='9');
 setup('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);end({charm:9,knife:0,poison:5});ok('狼美人夜死殉情',resolve().D.join()==='5,9');end({charm:9,knife:0,poison:null});confirmDawn();pickDuel();tap(5);ok('决斗不殉情',S.seats[4].dead==='duel'&&!S.seats[8].dead&&B('天黑了'));doUndo();doExile(5);ok('放逐殉情',S.seats[8].dead==='love');revokeExile();ok('更正殉情',!S.seats[8].dead&&!S.seats[4].dead);doDie(4,'shot');ok('枪杀殉情',S.seats[8].dead==='love');
 setup('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);S.n.knife=0;confirmDawn();pickDuel();tap(9);ok('决斗好人骑士死',S.seats[2].dead==='duel'&&!S.d&&!rb('骑士决斗'));
-setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0,poison:3});ok('猎魔人免毒',resolve().D.length===0);end({poison:null,knife:0});confirmDawn();boom(one('bloodmoon').n,'');B('天黑了').click();S.n.step=3;render();ok('封印预言家',rb('查验').disabled);end({hunt:null,knife:9});ok('封印夜狼可刀',resolve().D.join()==='9');
+setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0,poison:3});ok('猎魔人免毒',resolve().D.length===0);end({poison:null,knife:0});confirmDawn();boom(one('bloodmoon').n,'');B('天黑了').click();if(B('仍然天黑'))B('仍然天黑').click();S.n.step=3;render();ok('封印预言家',rb('查验').disabled);end({hunt:null,knife:9});ok('封印夜狼可刀',resolve().D.join()==='9');
 S.day=3;S.sealed=0;end({hunt:9,knife:0});ok('狩猎好人',resolve().D.join()==='3');end({hunt:6});ok('狩猎狼',resolve().D.join()==='6');
 setup('mech',['medium','witch','hunter','guard','mechwolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.mech={n:2,role:'witch',day:1};S.day=2;end({mpoison:9,guard:9});ok('机械毒穿盾',resolve().D.join()==='9');S.n.step=5;S.n.check=5;render();ok('通灵验机械狼=女巫',document.querySelector('.side .res').textContent.includes('女巫'));
 setup('demon',['seer','witch','hunter','guard','demon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:5});ok('恶魔自刀不死',resolve().D.length===0&&document.querySelector('.side').textContent.includes('恶魔夜间免死'));end({knife:9,poison:5});ok('恶魔毒不死',resolve().D.join()==='9');end({knife:5,poison:null});confirmDawn();ok('恶魔天亮存活',!S.seats[4].dead&&S.log.some(l=>l.x==='恶魔夜间免死'));doExile(5);ok('恶魔可放逐',S.seats[4].dead==='exile');
