@@ -24,7 +24,7 @@ for(const bd of Object.keys(BOARDS)){for(let run=0;run<6;run++){
   // invariants
   if(localStorage.getItem(KEY)!==JSON.stringify(S))note('not persisted',(e.textContent||'').trim().slice(0,30));
   const n=S.n,w=one('witch');
-  for(const r of ROLES){const u=used(r.k);if(u>cntOf(r.k)&&!(r.k==='wolf'&&u<=packWant()))note('role over count '+bd,r.k+u);}
+  for(const r of ROLES){const u=used(r.k),enh=bd==='avengers'&&['gargoyle','wolfking','beauty'].includes(r.k)&&u<=1;if(u>cntOf(r.k)&&!enh&&!(r.k==='wolf'&&u<=packWant()))note('role over count '+bd,r.k+u);} // 复仇者联盟：被强化的黑法师各一人，计入黑法师名额
   if(S.seats.filter(s=>s.badge).length>1)note('two badges');
   if(S.night&&n.anti&&w&&w.n===n.knife)note('self save');
   if(S.night&&n.anti&&n.poison)note('both potions');
