@@ -1,4 +1,4 @@
-const VER='v50'; // 与 sw.js 的版本号一致
+const VER='v51'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -484,8 +484,8 @@ const canUse=(k,c)=>woke(k)||(c!=='A'&&gotNow(k,c)); // B、C 获得当晚立即
 const hunting=k=>!woke(k)&&!wokeOld(k); // 觉醒后不再寻宝
 const elCMain=()=>{if(woke('erlang'))return true;const r=huntRes('erlang')[0];return !!(r&&r.got&&r.c==='C');}; // 哮天犬在二郎神主环节使用（紫霞之前）
 // 西游杀的平民用西游风格的图
-const PICK={haaland:'knight',var:'seer',referee:'witch',keeper:'guard',mbappe:'wolfking',gkwolf:'wolf'}; // 世界杯借用相近身份的图
-const pic=(k,b=S.board)=>k==='villager'&&b==='xiyou'?'villager-xy':PICK[k]||k;
+// 西游杀、世界杯的平民（观众）和世界杯的狼人（球员）用各自风格的图
+const pic=(k,b=S.board)=>k==='villager'&&b==='xiyou'?'villager-xy':b==='worldcup'&&(k==='villager'||k==='wolf')?k+'-wc':k;
 const ring12=x=>[x===1?12:x-1,x,x===12?1:x+1];
 // 唐僧：离孙悟空座位最近的平民，两边一样近取顺时针方向（顺大于逆）
 function findTang(){
