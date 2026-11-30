@@ -1,4 +1,4 @@
-const VER='v44'; // 与 sw.js 的版本号一致
+const VER='v45'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -705,8 +705,15 @@ const electing=()=>!S.night&&!S.badgeDone&&!S.badgeLost&&(S.day===1||(S.day===2&
 const present=s=>!s.dead||(s.dead==='night'&&s.at===`第${S.day}夜`);
 const runners=()=>S.seats.filter(s=>present(s)&&S.police.includes(s.n)&&!S.out.includes(s.n)).map(s=>s.n);
 const nums=a=>a.length?a.join('、')+'号':'<i>未录入</i>';
+// 联机上警报名：S.su={d:第几天,st:1 报名中 | 2 报名结束,no:[不上警的]}
+const suSt=()=>S.su&&S.su.d===S.day?S.su.st:0;
+function suOpen(){if(!electing())return;upd(()=>{S.police=[];S.out=[];S.v=null;S.su={d:S.day,st:1,no:[]};});}
+function suClose(){if(suSt()!==1)return;if(S.police.length)return upd(()=>S.su.st=2);commit('',()=>{S.su.st=2;sheriff_(0);});}
 function electPanel(){
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）')+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
+ if(roomDealt()&&suSt()<2){const st=suSt(),pr=S.seats.filter(present),ans=pr.filter(x=>S.police.includes(x.n)||(st&&S.su.no.includes(x.n))).length;
+  return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
+   say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
+ return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水，警下玩家在手机上投票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
   row('警长投票',voteState('sheriff'),roomDealt()?'手机投票':'记票',"openVote('sheriff')",!runners().length)+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
@@ -1609,7 +1616,7 @@ function teamOf(key,s){
  if(key==='ids'&&BD().pack.includes(s.role))return S.seats.filter(x=>BD().pack.includes(x.role));
  return [];}
 const curKey=()=>S.night?(stepsOf()[Math.min(S.n.step,stepsOf().length-1)]||''):'';
-const taskKey=()=>S.night?`${S.id}|${S.day}n|${curKey()}|${S.n.step}`:S.v?`${S.id}|${S.day}d|v${S.v.kind}${S.v.round}`:`${S.id}|${S.day}d`;
+const taskKey=()=>S.night?`${S.id}|${S.day}n|${curKey()}|${S.n.step}`:S.v?`${S.id}|${S.day}d|v${S.v.kind}${S.v.round}`:`${S.id}|${S.day}d|e${suSt()}`;
 // 从环节面板里读出可操作的选择（和法官看到的按钮一致，含禁用状态）
 function actOf(on){let m;
  if(m=on.match(/^pickT\('(\w+)'\)$/)){const f=m[1];return {ty:'seat',o:()=>PO.T(f),cur:()=>S.n[f]};}
@@ -1631,8 +1638,9 @@ function askSay(h){return tpl(h.replace(/<br\s*\/?>/g,'\n')).textContent.split('
 const NOTE_OK=/^(之前已有|已学习|学到|幸运儿 |毒药已用|守护已用|紫霞仙子加持|可进舞池的玩家不足|已在第|整局只能收服)/;
 // 给 n 号的任务（只含他自己该知道的内容）
 function taskFor(n,key,x){
- const s=seat(n),o={k:taskKey(),t:label()};if(s.dead)o.dead=CAUSE[s.dead]||'已出局';
+ const s=seat(n),o={k:taskKey(),t:label()};if(s.dead&&!(electing()&&present(s)))o.dead=CAUSE[s.dead]||'已出局'; // 竞选时昨夜死讯还没公布
  if(!S.night){
+  if(electing()&&present(s)){const st=suSt();if(st===1)o.pol={on:S.police.includes(n),no:S.su.no.includes(n)};else if(st===2&&!S.v&&runners().includes(n))o.out=1;}
   if(S.v&&voters().includes(n))o.vote={t:VN[S.v.kind]+(S.v.round>1?' · PK':''),c:cands(),cur:S.v.m[n]||0,bound:!!boundTo(n)};
   return o;}
  o.t+=' · '+x.t;
@@ -1663,6 +1671,9 @@ function roomAns(t){for(const [p,v] of Object.entries(t)){if(!v||!v.c||RM.seen[p
  unseal(RM.jk.priv,v.c).then(x=>{if(RM)applyAns(p,JSON.parse(x));}).catch(()=>{});}}
 function applyAns(pub,a){
  const k=seatOf(RM.seats,pub),n=k?+k.slice(1):0;if(!n||!roomDealt()||a.gid!==S.id||a.k!==taskKey())return;
+ if(a.id==='pol'){if(S.night||!electing()||suSt()!==1||!present(seat(n)))return;const on=!!a.v;
+  upd(()=>{S.police=S.police.filter(x=>x!==n);S.su.no=S.su.no.filter(x=>x!==n);(on?S.police:S.su.no).push(n);S.police.sort((x,y)=>x-y);});toast(`${n}号 ${on?'上警':'不上警'}`);return;}
+ if(a.id==='out'){if(S.night||!electing()||suSt()!==2||S.v||!runners().includes(n))return;upd(()=>{S.out.push(n);S.out.sort((x,y)=>x-y);});toast(`${n}号 退水`);return;}
  if(a.id==='vote'){if(S.night||!S.v||!voters().includes(n)||boundTo(n))return;const v=+a.v;
   if(cands().includes(v))S.v.m[n]=v;else delete S.v.m[n];save();render();if($('#bg').classList.contains('show')&&$('#sheet .pk.vv'))drawVote(true);toast(`${n}号 已投票`);return;}
  if(seat(n).dead)return;
@@ -1681,11 +1692,13 @@ const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),rnd=a=>a[Math.floor(Math.r
 function roomBotAct(all){
  for(const [pub,t] of Object.entries(all)){if(!isBot(pub)||t.dead&&!t.vote)continue;
   const n=+seatOf(RM.seats,pub).slice(1);
-  const todo=t.vote?[{id:'vote'}]:(t.acts||[]).filter(e=>!e.dis);
+  const todo=t.vote?[{id:'vote'}]:t.pol?[{id:'pol'}]:t.out?[{id:'out'}]:(t.acts||[]).filter(e=>!e.dis);
   for(const e of todo){const dk=pub+'|'+t.k+'|'+e.id;if(RM.bd[dk])continue;RM.bd[dk]=1;
    setTimeout(()=>{if(!RM||taskKey()!==t.k)return;const v=botPick(n,e.id);if(v!==undefined)applyAns(pub,{gid:S.id,k:t.k,id:e.id,v});},600+Math.random()*1400);}}}
 // 按当前局面重新算一次再选：狼人跟队友刀口、尽量不刀狼；投票随机投别人
 function botPick(n,id){
+ if(id==='pol')return Math.random()<.35?1:0;
+ if(id==='out')return Math.random()<.2?1:undefined;
  if(id==='vote'){if(S.night||!S.v)return;const c=cands().filter(q=>q!==n);return c.length&&Math.random()<.9?rnd(c):0;}
  const key=curKey(),t=taskFor(n,key,STEPS[key]()),e=(t.acts||[]).find(a=>a.id===id);if(!e||e.dis)return;
  if(e.ty==='tog')return Math.random()<.5?!e.cur:undefined;
@@ -1754,6 +1767,9 @@ function plTaskHTML(m,s){const k=PL.task,nm=i=>s['s'+i]?s['s'+i].name:'',E=xesc;
    if(e.none)h+=`<button class="btn wide" onclick="plAct(${j},0)">${E(e.none)}</button>`;
   });
   h+=note('点选即提交给法官，法官进入下一步前可以改。')+'</div>';}
+ else if(k.pol){const p=k.pol;
+  h+=`<div class="pla on"><h3>${ic('badge')} 警长竞选</h3><p>你要上警竞选警长吗？</p><div class="opts"><button class="btn ${p.on?'act':''}" onclick="plSend('pol',1)">上警</button><button class="btn ${p.no?'act':''}" onclick="plSend('pol',0)">不上警</button></div>${note(p.on?'你已上警，法官结束报名前可以改。':p.no?'你选择不上警，可以投警长票；法官结束报名前可以改。':'还没选（不选算不上警）。')}</div>`;}
+ else if(k.out)h+=`<div class="pla on"><h3>${ic('badge')} 警上发言</h3><p>你在警上。想放弃竞选可以退水，退水后不能再当选，也不能投警长票。</p><button class="btn wide" onclick="if(confirm('确定退水？'))plSend('out',1)">退水</button></div>`;
  else if(k.vote){const v=k.vote;
   h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3>`+(v.bound?note('你被观音收服，投票自动跟观音。'):
    grid(n=>v.cur===n,n=>v.c.includes(n)?`plVote(${n})`:'')+`<button class="btn wide ${v.cur?'':'act'}" onclick="plVote(0)">弃票</button>`+note(v.cur?`你投给了 ${v.cur}号，可以改。`:'还没投（不投算弃票）。'))+'</div>';}
@@ -1776,7 +1792,7 @@ function plRender(){
  if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
  if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
  h+=row('名字',PL.name,'改名','plRename()');
- const th=dealt&&me&&PL.my?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote));if(top)h+=th;
+ const th=dealt&&me&&PL.my?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.pol||PL.task.out));if(top)h+=th;
  if(PL.my){const r=R[PL.my.role],b=m.board;
   h+=`<button class="plc ${PL.show?'on':''}" onclick="plFlip()">${PL.show?`<small>${PL.my.n}号 · 你的身份</small><img src="img/${pic(r.k,b)}.png" alt=""><b>${r.n}</b><span class="cp ${r.c}">${CAMPN[r.c]}阵营</span><p>${roleInfo(r.k,b)}</p><small>点一下盖住（8 秒后自动盖住）</small>`:`<span class="cb">${ic('eye')}</span><b>点击查看身份</b><small>看的时候别让别人看到屏幕</small>`}</button>`;}
  else if(dealt&&me)h+=`<div class="res">正在解开你的身份…</div>`;

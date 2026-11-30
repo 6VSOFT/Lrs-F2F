@@ -93,6 +93,28 @@ try {
  await sleep(300); ok('上一步的旧提交不录入', S.n.check === W[0]);
  await phone(hu - 1); ok('猎人手机看到开枪状态', PL.task.info.some(t => /开枪/.test(t)) && !PL.task.info.some(t => /拇指/.test(t)), PL.task);
  upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); ok('天亮', !S.night && seat(V[1]).dead && seat(W[2]).dead);
+ // 首个白天：手机报名上警 → 警下手机投票 → 选出警长后公布死讯
+ const pan = () => { const d = document.createElement('div'); d.innerHTML = dayPanel(); return d.textContent; };
+ ok('联机竞选先开始上警报名，死讯后公布', electing() && pan().includes('上警报名') && !pan().includes('昨晚，'), pan().slice(0, 400));
+ suOpen(); suClose(); ok('无人上警，结束报名警徽直接流失', S.badgeLost && !electing() && S.log.some(x => /警徽流失/.test(x.x)) && pan().includes('昨晚，'));
+ upd(() => { S.badgeLost = false; S.su = null; S.log = S.log.filter(x => !/警徽流失/.test(x.x)); });
+ suOpen(); const ca = [W[0], V[1], se], nv = S.seats.find(x => !x.dead && !ca.includes(x.n) && x.n !== V[1]).n;
+ await phone(V[1] - 1); ok('昨夜出局的玩家竞选时还看不到死讯，可以上警', !!PL.task.pol && !PL.task.dead && app().includes('警长竞选'), PL.task);
+ for (const n of ca) { await phone(n - 1); await until(() => PL.task.pol); plSend('pol', 1); }
+ await phone(nv - 1); await until(() => PL.task.pol); plSend('pol', 0);
+ ok('手机上警自动记入', await until(() => ca.slice().sort((x, y) => x - y).join() === S.police.join() && S.su.no.includes(nv)), S.police);
+ await phone(se - 1); plSend('pol', 0); ok('报名结束前可以改成不上警', await until(() => !S.police.includes(se) && S.su.no.includes(se)));
+ plSend('pol', 1); await until(() => S.police.includes(se));
+ suClose(); ok('结束报名进入警上发言', suSt() === 2 && electing() && pan().includes('警长投票'));
+ await phone(W[0] - 1); ok('警上玩家手机有退水', await until(() => PL.task.out) && app().includes('退水'));
+ plSend('out', 1); ok('手机退水自动记入', await until(() => S.out.includes(W[0])));
+ await phone(nv - 1); ok('警下玩家此时没有退水', !PL.task.out && !PL.task.pol);
+ openVote('sheriff'); close_();
+ await phone(V[1] - 1); ok('警上玩家不能投警长票', await until(() => PL.task.k === taskKey()) && !PL.task.vote);
+ const sv = voters(); ok('上过警的（含退水）都不投票', !sv.some(n => S.police.includes(n)) && sv.includes(nv));
+ for (const n of sv.slice(0, 3)) { await phone(n - 1); await until(() => PL.task.vote); plVote(se); }
+ ok('警下玩家手机投警长票', await until(() => sv.slice(0, 3).every(n => S.v.m[n] === se)), S.v);
+ voteOk(); ok('选出警长后公布昨夜死讯', seat(se).badge && !electing() && pan().includes('昨晚，'), pan().slice(0, 300));
  openVote('exile'); close_();
  const vs = S.seats.filter(s => !s.dead).map(s => s.n).slice(0, 3);
  for (const n of vs) { await phone(n - 1); await until(() => PL.task.vote); plVote(V[2]); }
@@ -172,7 +194,11 @@ try {
    await sleep(2200); const x = STEPS[key](); if (allBot && !(x.ok === undefined || x.ok)) stuck.push(key + '(ok)'); }
   upd(() => S.n.step++); }
  ok('机器人夜里自动操作，各环节都能往下走', !stuck.length && did.includes('wolf') && S.n.knife, {stuck, did, n: S.n});
- upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); openVote('exile'); close_();
+ upd(() => S.n.step = stepsOf().length - 1); confirmDawn(); suOpen();
+ ok('机器人手机报名上警或不上警', await until(() => S.seats.filter(x => present(x) && botN.has(x.n)).every(x => S.police.includes(x.n) || S.su.no.includes(x.n)), 5000), S.su);
+ suClose(); if (electing()) { await sleep(2200); openVote('sheriff'); close_(); const sv = voters().filter(n => botN.has(n));
+  ok('机器人投警长票', await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(sv.length / 2), 5000), S.v); voteOk(); } else ok('机器人投警长票', S.badgeLost);
+ openVote('exile'); close_();
  const bv = voters().filter(n => botN.has(n));
  ok('机器人自动投票，不投自己', await until(() => Object.keys(S.v.m).filter(n => botN.has(+n)).length >= Math.ceil(bv.length / 2), 5000) && await sleep(2200) === undefined && Object.entries(S.v.m).every(([n, v]) => +n !== v), S.v.m);
  ok('真人的票不会被机器人代投', bv.length === voters().filter(n => botN.has(n)).length && !voters().filter(n => !botN.has(n)).some(n => S.v.m[n] !== undefined), S.v.m);
