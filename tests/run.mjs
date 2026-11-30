@@ -20,7 +20,7 @@ await part('静态检查', async () => {
 });
 
 const srv = await serve(), B = await browser(); const {ev, size, reload, cdp} = B;
-await size(375, 812); await B.go(srv.url, 3500);
+await size(375, 812); await B.go(srv.url, 3500); await ev("localStorage.setItem('lrs-tally','1');tallyOn=true"); // 测试走逐人记票
 await part('首页选板子', async () => {
   ok('首次打开是选板子', await ev("home&&document.querySelectorAll('.home .bd').length===Object.keys(BOARDS).length&&!document.querySelector('.seat')&&!document.querySelector('.stats')"));
   ok('首页不调暗', !await ev("document.documentElement.classList.contains('dim')"));

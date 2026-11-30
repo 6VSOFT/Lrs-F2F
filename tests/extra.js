@@ -56,11 +56,11 @@ try {
   ok('刀口号码不念', !/5|【|】/.test(t) && t.includes('这名玩家'), t);
   ok('括号里的法官提示不念', !t.includes('（') && !t.includes('使用请比'), t);
   voiceOn = false; said.length = 0; S.n.step = stepsOf().indexOf('hunter'); render(); ok('关闭时换步不自动念', said.length === 0);
-  openMenu(); SB('口令语音播报').click(); ok('菜单开启播报', voiceOn && localStorage.getItem('lrs-voice') === '1' && sh().includes('已开启'));
+  openSettings(); SB('口令语音播报').click(); ok('菜单开启播报', voiceOn && localStorage.getItem('lrs-voice') === '1' && sh().includes('已开启'));
   close_(); said.length = 0; document.querySelector('.wf .pri').click(); ok('开启后换步自动念', said.length === 1 && said[0].includes('白痴'), said);
   render(); render(); ok('同一步不重复念', said.length === 1);
   document.querySelector('.wf .btn').click(); ok('上一步也念', said.length === 2 && said[1].includes('猎人'), said);
-  openMenu(); SB('播报语速').click(); ok('语速可调', voiceRate === 1.2 && localStorage.getItem('lrs-voice-rate') === '1.2'); SB('播报语速').click(); SB('播报语速').click(); ok('语速循环', voiceRate === .8); SB('播报语速').click();
+  openSettings(); SB('播报语速').click(); ok('语速可调', voiceRate === 1.2 && localStorage.getItem('lrs-voice-rate') === '1.2'); SB('播报语速').click(); SB('播报语速').click(); ok('语速循环', voiceRate === .8); SB('播报语速').click();
   SB('口令语音播报').click(); ok('菜单关闭播报', !voiceOn && localStorage.getItem('lrs-voice') === '0'); close_();
   // 按一次播放、再按暂停、再按继续
   const sb = () => document.querySelector('.spk button');

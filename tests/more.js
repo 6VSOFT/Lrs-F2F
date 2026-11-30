@@ -53,7 +53,7 @@ try {
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  S.hide = false; tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  S.hide = true; tapSeat(0); ok('隐藏模式座位弹层不说明', !sh().includes(RI.seer)); S.hide = false; close_();
- home = true; render(); ok('首页有身份速查和统计', !!AB('身份速查') && !!AB('对局统计')); home = false; render();
+ home = true; render(); ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据')); home = false; render();
  // ---------- 对局统计 ----------
  const sd = STD.map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
  const nm = ['小明', '阿强', '', '', '', '', '', '', '老王', '', '', '<b>x'];

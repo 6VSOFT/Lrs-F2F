@@ -38,7 +38,7 @@ const en=l=>ev(`(()=>{const b=Q.rb(${JSON.stringify(l)});return !!b&&!b.disabled
 const side=()=>ev("document.querySelector('.side').textContent");
 const res1=()=>ev("(document.querySelector('.side .res')||{textContent:''}).textContent");
 const need=(c,m)=>{if(!c)throw Error(m);};
-await cdp('Page.navigate',{url:URL_});await sleep(4000);await nav();
+await cdp('Page.navigate',{url:URL_});await sleep(4000);await nav();await ev("localStorage.setItem('lrs-tally','1');tallyOn=true"); // 走逐人记票
 const BOARDS=JSON.parse(await ev('JSON.stringify(BOARDS)')),R=JSON.parse(await ev('JSON.stringify(R)')),SK={check:'查验',poison:'毒药',gun:'猎枪'},CA=JSON.parse(await ev('JSON.stringify(CAUSE)'));
 const W=new Set(['mask','wolf','wolfking','demon','beauty','elder','younger','gargoyle','mechwolf','nightmare','bloodmoon','erlang','tianbing']);
 const NAMES=['小明','阿强','Amy李','美玲','老王老王老王老王','Ken','张三丰','大飞','阿珍','小白','Leo','陈大文'];

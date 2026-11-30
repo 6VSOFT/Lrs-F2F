@@ -1,4 +1,4 @@
-const VER='v54'; // 与 sw.js 的版本号一致
+const VER='v55'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -958,7 +958,7 @@ function dayPanel(){
  if(!d&&electing())body+=electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`);
  else body+=deathNews();
  if(!d){
-  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+row('投票明细',voteState('exile'),'记票',"openVote('exile')");
+  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyUI()?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):'');
   if(kn&&!kn.dead&&!S.knightUsed)body+=row('骑士决斗','未使用','决斗','pickDuel()');
   if(bm&&!bm.dead)body+=row('血月使徒','存活','自爆',`askBoom(${bm.n})`);
   if(S.hide||S.seats.some(x=>!x.dead&&canBoom(x)))body+=row('狼人自爆','未发生','自爆','pickBoom()');
@@ -1034,7 +1034,7 @@ function electPanel(){
   return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
    say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
  return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
-  row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length)+row('警长','<i>未选</i>','选择','pickSheriff()');
+  (tallyUI()?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
 function sheriff_(n){
@@ -1191,9 +1191,11 @@ function enforce(){
 let home=false;
 function homeHTML(){
  const nm=S.names.filter(x=>x).length;
- return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p><div class="bds">${boardsHTML()}</div>
-  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button></div></main>`;
+ return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
+  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openOnline()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：建房或加入'}</small></button></div></main>`;
 }
+function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
+function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}
 function render(){
  if(PL)return plRender();
  if(pubOn)return pubRender();
@@ -1330,31 +1332,48 @@ function logHTML(g=S){if(!g.log.length)return '<ul class="log"><li>暂无记录<
  const ps=[];let cur=null;
  g.log.forEach(l=>{if(/^—— 天[亮黑] ——$/.test(l.x))return;if(!cur||cur.t!==l.t){cur={t:l.t,a:[]};ps.push(cur);}cur.a.push(l.x);});
  return ps.map(p=>{const n=p.t.includes('夜');return `<div class="lgp ${n?'n':'d'}"><div class="lgh">${ic(n?'moon':'sun')} ${p.t}</div><ul class="log">${p.a.map(logItem).join('')}</ul></div>`;}).join('');}
+const grp=t=>`<div class="lbl" style="grid-column:1/-1;margin-top:6px"><strong>${t}</strong></div>`;
 function openMenu(){
  sheet(`<h2>菜单</h2><div class="opts">
+  ${grp('主持')}
   <button class="btn" ${undo.length?'':'disabled'} onclick="doUndo()">${ic('undo')} 撤销上一步<small>含夜间录入</small></button>
   <button class="btn" onclick="openLog()">${ic('log')} 对局记录</button>
   <button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>已录 ${S.names.filter(x=>x).length}/12</small></button>
+  <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
+  <button class="btn" onclick="lwNext()">${ic('log')} 夜间死者遗言<small>${LWN[lwRule]}（放逐的都有）</small></button>
+  <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、常亮、调暗、语音</small></button>
+  ${grp('记录与数据')}
   <button class="btn" onclick="copyLog()">${ic('copy')} 复制复盘文本</button>
   <button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button>
-  <button class="btn" ${navigator.wakeLock?'':'disabled'} onclick="togWake()">${ic('sun')} 屏幕常亮<small>${!navigator.wakeLock?'此浏览器不支持':!wakeOn?'已关闭':wake?'已开启':'未生效，请关省电模式'}</small></button>
-  <button class="btn" onclick="lwNext()">${ic('log')} 夜间死者遗言<small>${LWN[lwRule]}（放逐的都有）</small></button>
-  <button class="btn" onclick="togDim()">${ic('moon')} 夜间调暗、口令大字<small>${dimOn?'已开启':'已关闭'}</small></button>
-  <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
-  <button class="btn" ${TTS?'':'disabled'} onclick="togVoice()">${ic('vol')} 口令语音播报<small>${!TTS?'此浏览器不支持':voiceOn?'已开启，换步自动朗读':'已关闭'}</small></button>
-  <button class="btn" ${TTS?'':'disabled'} onclick="voiceRateNext()">${ic('vol')} 播报语速<small>${voiceRate}×</small></button>
-  <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
   <button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button>
   <button class="btn" onclick="askImage()">${ic('pic')} 复盘长图<small>生成图片分享</small></button>
-  <button class="btn" onclick="openRoom()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'玩家手机选座、随机发牌'}</small></button>
+  <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
+  ${grp('可选')}
+  <button class="btn" onclick="openRoom()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：玩家手机选座、看身份'}</small></button>
   <button class="btn" onclick="openPub()">${ic('tv')} 大屏公开模式<small>给玩家看，不显示身份</small></button>
-  <button class="btn danger" onclick="newGame()" style="grid-column:span 2">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
+  <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
+}
+function openSettings(){
+ sheet(`<h2>${ic('more')} 设置</h2><div class="opts">
+  <button class="btn" onclick="togTally()">${ic('vote')} 逐人记票<small>${tallyOn?'已开启：记录谁投谁，自动算票':'已关闭：只点被放逐的人'}</small></button>
+  <button class="btn" ${navigator.wakeLock?'':'disabled'} onclick="togWake()">${ic('sun')} 屏幕常亮<small>${!navigator.wakeLock?'此浏览器不支持':!wakeOn?'已关闭':wake?'已开启':'未生效，请关省电模式'}</small></button>
+  <button class="btn" onclick="togDim()">${ic('moon')} 夜间调暗、口令大字<small>${dimOn?'已开启':'已关闭'}</small></button>
+  <button class="btn" ${TTS?'':'disabled'} onclick="togVoice()">${ic('vol')} 口令语音播报<small>${!TTS?'此浏览器不支持':voiceOn?'已开启，换步自动朗读':'已关闭'}</small></button>
+  <button class="btn" ${TTS?'':'disabled'} onclick="voiceRateNext()">${ic('vol')} 播报语速<small>${voiceRate}×</small></button>
+  <button class="btn" onclick="openMenu()">← 返回菜单</button></div>`);
 }
 function doUndo(){if(!undo.length)return;const {hide,names,id}=S;S=norm(JSON.parse(undo.pop()));undoDirty='pop';home=false;S.hide=hide;S.names=names;
  if(S.id!==id)saveHist(loadHist().filter(g=>g.id!==S.id)); // 撤销“新开一局”：这一局又在进行，从历史移出
  save();close_();render();toast('已撤销');}
-function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}<div class="bds">${boardsHTML()}</div>`);}
-const boardsHTML=()=>`${Object.entries(BOARDS).map(([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${b.desc}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="img/${x}.png" alt="">`).join('')}</span></button>`).join('')}`;
+function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}${boardsHTML()}`);}
+const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${b.desc}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="img/${x}.png" alt="">`).join('')}</span></button>`;
+// 常用板子：按本机历史对局次数取前 5 个，不够用前几个默认板子补齐；当前板子也算常用
+function topBoards(){const c={};loadHist().forEach(g=>c[g.board]=(c[g.board]||0)+1);
+ const ks=Object.keys(BOARDS),a=ks.filter(k=>c[k]).sort((x,y)=>c[y]-c[x]||ks.indexOf(x)-ks.indexOf(y)).slice(0,5);
+ for(const k of ks){if(a.length>=5)break;if(!a.includes(k))a.push(k);}
+ if(!home&&!a.includes(S.board))a.push(S.board);return a;}
+const boardsHTML=()=>{const t=topBoards(),rest=Object.entries(BOARDS).filter(([k])=>!t.includes(k));
+ return `<div class="bds">${t.map(k=>bdBtn([k,BOARDS[k]])).join('')}</div>`+(rest.length?`<details class="more"><summary>更多板子（${rest.length} 个）</summary><div class="bds">${rest.map(bdBtn).join('')}</div></details>`:'');};
 // 误点可从菜单“撤销上一步”找回
 function startGame(k){const {hide,names}=S;close_();archive();tmReset();home=false;snap();S=Object.assign(fresh(k),{hide,names});save();render();toast('已开新局：'+BD().name);}
 function copyLog(id){
@@ -1420,6 +1439,10 @@ try{
  if(tms.some(t=>t.end))tmTickOn();
 }catch(e){}
 
+/* ---------- 逐人记票（默认关：只点被放逐的人） ---------- */
+let tallyOn=false;try{tallyOn=localStorage.getItem('lrs-tally')==='1';}catch(e){}
+const tallyUI=()=>tallyOn||roomDealt();
+function togTally(){tallyOn=!tallyOn;try{localStorage.setItem('lrs-tally',tallyOn?'1':'0');}catch(e){}render();openSettings();}
 /* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
 const LWN={first:'只有首夜有',all:'每夜都有',none:'都没有'};let lwRule='first';
 try{const v=localStorage.getItem('lrs-lw');if(LWN[v])lwRule=v;}catch(e){}
@@ -1428,7 +1451,7 @@ const nightWords=()=>lastNight().length>0&&(lwRule==='all'||(lwRule==='first'&&S
 /* ---------- 夜间调暗大字 ---------- */
 let dimOn=true;
 try{dimOn=localStorage.getItem('lrs-dim')!=='0';}catch(e){}
-function togDim(){dimOn=!dimOn;try{localStorage.setItem('lrs-dim',dimOn?'1':'0');}catch(e){}render();openMenu();}
+function togDim(){dimOn=!dimOn;try{localStorage.setItem('lrs-dim',dimOn?'1':'0');}catch(e){}render();openSettings();}
 
 /* ---------- 屏幕常亮 ---------- */
 // 需要 https 或 localhost；切到后台会被系统释放，回到前台或点屏幕时重新申请
@@ -1445,7 +1468,7 @@ async function holdWake(){
 async function togWake(){
  wakeOn=!wakeOn;try{localStorage.setItem('lrs-wake',wakeOn?'1':'0');}catch(e){}
  if(wakeOn)await holdWake();else if(wake){const w=wake;wake=null;w.release();}
- openMenu();
+ openSettings();
 }
 document.addEventListener('visibilitychange',holdWake);
 document.addEventListener('pointerup',holdWake);
@@ -1453,7 +1476,7 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-lw'];
+const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-lw','lrs-tally'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
@@ -1495,7 +1518,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
 // 用设备自带的语音（断网可用）；刀口等号码不念，由法官比划
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),RATES=[.8,1,1.2,1.4];
 let voiceOn=false,voiceRate=1,spoke='',booted=false;
-function loadPrefs(){try{const lw=localStorage.getItem('lrs-lw');lwRule=LWN[lw]?lw:'first';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
+function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')==='1';const lw=localStorage.getItem('lrs-lw');lwRule=LWN[lw]?lw:'first';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
 function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';const c=e.cloneNode(true);
@@ -1520,8 +1543,8 @@ function spkTap(key){if(!TTS)return;
 function speak(){if(!TTS)return;sp.key='step';sp.text=sayText();sp.pos=0;spPlay(sp.text,0);}
 // 换到新的一步：先停掉上一步的朗读；开启自动播报时念新的一步（刚打开页面不自动念，浏览器也不允许）
 function autoSpeak(){if(home||!S.night){if(sp.state!=='idle'&&TTS)spStop();return;}const k=S.id+'|'+S.day+'|'+S.n.step;if(k===spoke)return;spoke=k;if(!TTS)return;if(booted&&voiceOn)speak();else if(sp.state!=='idle')spStop();}
-function togVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lrs-voice',voiceOn?'1':'0');}catch(e){}if(TTS&&!voiceOn)spStop();openMenu();if(voiceOn)toast('已开启：每到新的一步自动朗读');}
-function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.length];try{localStorage.setItem('lrs-voice-rate',String(voiceRate));}catch(e){}openMenu();}
+function togVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lrs-voice',voiceOn?'1':'0');}catch(e){}if(TTS&&!voiceOn)spStop();openSettings();if(voiceOn)toast('已开启：每到新的一步自动朗读');}
+function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.length];try{localStorage.setItem('lrs-voice-rate',String(voiceRate));}catch(e){}openSettings();}
 
 /* ---------- 西游杀状态面板 ---------- */
 function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r=>r.c):[];
@@ -1907,7 +1930,7 @@ function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=r
   <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
   ${dl?'':`<div class="lbl" style="margin-top:14px"><strong>板子</strong>${home?'先选一个板子再发牌':BD().desc}</div>
   <div class="pk bdp">${Object.entries(BOARDS).map(([k,b])=>`<button class="${!home&&S.board===k?'cur':''}" onclick="roomBoard('${k}')">${b.name}</button>`).join('')}</div>`}
-  ${dl?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=12?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 12 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
+  ${dl||!TESTM?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=12?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 12 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
   <button class="btn pri wd" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomPhys()">${ic('tag')} ${dl&&S.phys?'重新开局':'实体牌开局'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'玩家抽实体身份牌，法官夜里录入身份'}</small></button>
   <button class="btn wd" style="width:100%;margin-top:8px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl&&!S.phys?'重新随机发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'系统分配身份，发到玩家手机'}</small></button>
   ${!dl?note('坐满 12 人后开局：用实体牌时，玩家抽卡看身份，法官主持夜间流程时按睁眼的人手动录入身份；神狼夜间技能都由法官和玩家现场确认，手机只用于白天上警和投票。用随机发牌时，系统分配身份并发到各人手机。'):S.phys?note('已用实体牌开局，座位和名字已录入；身份在夜间流程中手动录入。'):note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。')}</div>`,true);}
@@ -2045,6 +2068,7 @@ function applyAns(pub,a){
  if(key==='wolf'){if(RM.wp.k!==a.k)RM.wp={k:a.k,m:{}};RM.wp.m[n]=v||0;roomAskSoon();}
  toast(`${n}号 ${RM.req[pub]&&RM.req[pub].bot?'机器人':'手机'}：${e.l}`);}
 // 测试用机器人：在法官这台机器上替机器人随机操作和投票（每个环节每项只做一次，稍等一会儿再提交，像真人一样）
+let TESTM=/[?&]test=1/.test(location.search); // 网址加 ?test=1 才显示“加机器人”
 const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),seatBot=n=>{const x=RM&&RM.seats['s'+n];return !!(x&&isBot(x.pub));},rnd=a=>a[Math.floor(Math.random()*a.length)];
 function roomBotAct(all){
  for(const [pub,t] of Object.entries(all)){if(!isBot(pub)||t.dead&&!t.vote)continue;

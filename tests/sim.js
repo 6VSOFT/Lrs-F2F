@@ -193,7 +193,7 @@ day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,gu
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:9,guard:0});ok('用过枪夜死不提示',!SD().includes('开枪'));confirmDawn();ok('用过枪夜死白天无枪',!SD().includes('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'check'}});ok('查验幸运儿无枪',!rb('开枪'));
 day('wkguard',WK,{knife:3});S.hide=true;render();ok('隐藏不露猎人',!SD().includes('猎人')&&!!rb('开枪'));S.hide=false;render();
-openMenu();ok('常亮菜单',SH().includes('屏幕常亮'));close_();}
+openSettings();ok('常亮菜单',SH().includes('屏幕常亮'));close_();}
 // ---- v23
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent,sh=()=>document.querySelector('#sheet');
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,...o});confirmDawn();close_();};

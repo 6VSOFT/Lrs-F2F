@@ -25,7 +25,7 @@ let code;
 try {
  localStorage.removeItem('lrs-room'); localStorage.removeItem('lrs-player'); RM = null; PL = null;
  S.names = Array(12).fill(''); startGame('std'); close_();
- ok('首页有联机建房、加入房间', (home = true, render(), app().includes('联机建房') && app().includes('加入房间')));
+ ok('首页有联机房间入口，里面有建房和加入', (home = true, render(), app().includes('联机房间') && (openOnline(), sh().includes('联机建房') && sh().includes('加入房间')))); close_();
  home = false; render();
  await openRoom(); code = RM && RM.code;
  ok('建房得到 4 位房号', /^\d{4}$/.test(code), code);
@@ -161,7 +161,7 @@ try {
  home = true; roomSheet(); ok('房间面板有板子选择', sh().includes('先选一个板子') && document.querySelector('#sheet').innerHTML.includes('roomBoard('));
  roomBoard('wkguard'); ok('房间里选板子开新局', !home && S.board === 'wkguard' && sh().includes('联机房间') && /class="cur"[^>]*roomBoard\('wkguard'\)/.test(document.querySelector('#sheet').innerHTML));
  // 测试机器人
- startGame('std'); roomSheet(); ok('有加机器人按钮', sh().includes('加机器人'));
+ startGame('std'); roomSheet(); ok('正式使用不显示加机器人', !sh().includes('加机器人')); TESTM = true; roomSheet(); ok('测试模式有加机器人按钮', sh().includes('加机器人'));
  await Promise.all(P.slice(5, 12).map(p => fetch(fbU(code + '/req/' + p.pub), {method: 'DELETE'}))); ok('7 人离开', await until(() => Object.keys(RM.seats).length === 4), RM.seats);
  const real = Object.keys(RM.seats).length; await roomBots();
  ok('机器人补满到 12 人', await until(() => Object.keys(RM.seats).length === 12 && Object.values(RM.seats).filter(x => /^机器人/.test(x.name)).length === 12 - real), RM.seats);

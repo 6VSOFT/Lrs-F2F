@@ -249,6 +249,7 @@ html:not(.peek) .mask .log .vb{visibility:hidden}
 .ros small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .ros .out{border-style:dashed;background:transparent}.ros .out img{filter:grayscale(1);opacity:.5}
 .bds{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.more{margin-top:12px}.more summary{cursor:pointer;padding:10px 4px;color:var(--muted);font-size:15px}.more summary:hover{color:var(--ink)}
 .bd{font-weight:600;display:grid!important;grid-template-columns:1fr auto;justify-items:start;text-align:left;gap:2px 12px!important;min-height:64px}
 .bd small{grid-column:1;text-wrap:balance}.bd .bi{grid-column:2;grid-row:1/3;display:flex}.bd .bi img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;margin-left:-6px}
 .hs{display:grid;gap:8px}.hs .btn{display:block;text-align:left;padding:12px 16px}.hs b{font-weight:600}.hs small{margin-top:2px}.hs small.wolf{color:var(--wolf)}.hs small.good{color:var(--vill)}
@@ -287,7 +288,7 @@ html:not(.peek) .mask .log .vb{visibility:hidden}
  .lay{display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;align-items:start}
  .side{margin-bottom:0}
  .stats .in{max-width:1432px}
- .home{max-width:1180px;margin:0 auto}.home .bds{grid-template-columns:repeat(3,1fr);gap:16px}.home .bd{grid-template-columns:1fr;justify-items:start;padding:16px 20px 12px;min-height:0}.home .bd .bi{grid-column:1;grid-row:3;margin-top:12px}.home .bd .bi img{width:88px;height:88px;margin:0 -6px 0 -10px}
+ .home{max-width:1180px;margin:0 auto}.home .bds{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.home .bd .bi{overflow:hidden;max-width:100%}.home .bd{grid-template-columns:1fr;justify-items:start;padding:16px 20px 12px;min-height:0}.home .bd .bi{grid-column:1;grid-row:3;margin-top:12px}.home .bd .bi img{width:88px;height:88px;margin:0 -6px 0 -10px}
  .home .opts{max-width:560px}
  .seatsec{position:sticky;top:calc(var(--head) + 16px);display:flex;flex-direction:column;height:calc(100dvh - var(--head) - var(--bar) - 40px);min-height:520px}
  .grid{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}

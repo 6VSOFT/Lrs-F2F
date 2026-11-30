@@ -48,6 +48,19 @@ try {
  ok('只有首夜有：第二夜死者没有遗言', side().includes('夜间出局没有遗言') && !side().includes('请 6号 发表遗言'));
  lwRule = 'all'; render(); ok('每夜都有：第二夜也有遗言', side().includes('请 6号 发表遗言'));
  openMenu(); ok('菜单可改遗言规则', document.querySelector('#sheet').textContent.includes('夜间死者遗言')); close_();
+ // 精简：记票默认关，只点被放逐的人
+ const t0 = tallyOn; tallyOn = false; setup({knife: 5}); confirmDawn(); close_(); render();
+ ok('记票关闭时不显示警长投票记票', !rowOf('警长投票') && !!rowOf('警长'));
+ sheriff_(0); render(); ok('记票关闭时不显示投票明细', !rowOf('投票明细') && !!rowOf('放逐'));
+ openSettings(); ok('设置里可开逐人记票', document.querySelector('#sheet').textContent.includes('逐人记票') && document.querySelector('#sheet').textContent.includes('已关闭'));
+ [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes('逐人记票')).click(); ok('开启后显示投票明细', tallyOn && !!rowOf('投票明细'));
+ tallyOn = t0; close_();
+ // 精简：常用板子在前，其余收进“更多板子”
+ home = true; render(); const hb = document.querySelectorAll('.home > .bds .bd').length, mb = document.querySelectorAll('.home details.more .bd').length;
+ ok('首页常用板子 5 个，其余收起', hb === 5 && hb + mb === Object.keys(BOARDS).length && !document.querySelector('.home details.more').open, [hb, mb]);
+ ok('首页记录类收成一个入口', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计'));
+ const h0 = loadHist(); saveHist([...Array(3)].map((_, i) => ({...JSON.parse(JSON.stringify(S)), id: 'tb' + i, board: 'xiyou', names: S.names, log: [{t: '', x: ''}]}))); render();
+ ok('常玩的板子排到前面', document.querySelector('.home > .bds .bd').textContent.startsWith('西游杀')); saveHist(h0); home = false; render();
  // 平安夜
  lwRule = 'first'; setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
