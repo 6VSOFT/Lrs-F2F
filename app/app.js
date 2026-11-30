@@ -1,4 +1,4 @@
-const VER='v52'; // 与 sw.js 的版本号一致
+const VER='v53'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -740,7 +740,7 @@ const STEPS={
    ok:ws.length===wt&&bd.ids.every(k=>pk(k)||!!one(k))};},
  dawn:()=>{
   const r=resolve(),nd=nightDead(r),unk=S.seats.filter(s=>!s.role).length,guns=r.D.filter(d=>gunTonight(seat(d)));
-  return {t:'天亮结算',say:S.day===1||S.elLater?'“天亮了，请睁眼。”<br>（先进行警长竞选，竞选结束后再公布昨夜死讯）':'“天亮了，请睁眼。”<br>（天亮后公布昨夜死讯）',
+  return {t:'天亮结算',say:S.day===1||S.elLater?'“所有人请睁眼，现在开始警长竞选。”<br>（先竞选警长，竞选结束后再宣布天亮、公布昨夜死讯）':'“天亮了，请睁眼。”<br>（天亮后公布昨夜死讯）',
    body:res(!nd.length,nd.length?'昨夜死亡：'+nd.map(snv).join('、'):'平安夜')+r.N.map(note).join('')+
     guns.map(d=>note(`${S.hide?lab(d):gunName(seat(d))}${noShoot(d)?noShoot(d)+'，不可开枪。':'夜间死亡，可以开枪。'}`)).join('')+
     (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份。`):'')};}
@@ -753,7 +753,7 @@ function wizard(){
  return `<div class="wiz ${S.hide&&key!=='close'&&key!=='sheriff'?'mask':''}"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="dots">${dots}</div></div>
   ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
   <div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
-  ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">确认 · 天亮 →</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
+  ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
 }
 
 /* ---------- 选座 ---------- */
@@ -910,14 +910,14 @@ function nextNight(){
 // S.d：今天的结果 {n:放逐座位(0=无人), flip:白痴翻牌, also:[连带殉情], skip:'duel'|'boom' 直接入夜, duel/boom:对应座位, lost:自爆吞掉警徽}；null=尚未投票
 // 昨夜死讯：有警长竞选时，选完警长再公布（所有板子）
 const lastNight=()=>S.seats.filter(s=>s.dead==='night'&&s.at===`第${S.day}夜`).map(s=>s.n);
-function deathNews(){const nd=lastNight();return `<div class="dn">${say(nd.length?`“昨晚，${nd.join('号、')}号玩家出局。”<br>（出局玩家按局规发表遗言）`:'“昨晚是平安夜。”')}</div>`;}
+function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。”<br>（出局玩家按局规发表遗言）`:`“${dn}昨晚是平安夜。”`)}</div>`;}
 function dayPanel(){
  const d=S.d,s=d&&d.n?seat(d.n):null,kn=one('knight'),bm=one('bloodmoon');
  let body='';
  if(!d&&electing())body+=electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`);
  else body+=deathNews();
  if(!d){
-  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+row('投票明细',voteState('exile'),roomDealt()?'手机投票':'记票',"openVote('exile')");
+  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+row('投票明细',voteState('exile'),'记票',"openVote('exile')");
   if(kn&&!kn.dead&&!S.knightUsed)body+=row('骑士决斗','未使用','决斗','pickDuel()');
   if(bm&&!bm.dead)body+=row('血月使徒','存活','自爆',`askBoom(${bm.n})`);
   if(S.hide||S.seats.some(x=>!x.dead&&canBoom(x)))body+=row('狼人自爆','未发生','自爆','pickBoom()');
@@ -992,13 +992,13 @@ function electPanel(){
  if(roomDealt()&&suSt()<2){const st=suSt(),pr=S.seats.filter(present),ans=pr.filter(x=>S.police.includes(x.n)||(st&&S.su.no.includes(x.n))).length;
   return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
    say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水，警下玩家在手机上投票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
-  row('警长投票',voteState('sheriff'),roomDealt()?'手机投票':'记票',"openVote('sheriff')",!runners().length)+row('警长','<i>未选</i>','选择','pickSheriff()');
+ return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
+  row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length)+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
 function sheriff_(n){
  L(`警长竞选：上警 ${S.police.length?S.police.join('、')+'号':'—'}${S.out.length?`，退水 ${S.out.join('、')}号`:''} → ${n?lab(n)+' 当选警长':'警徽流失'}`);
- S.seats.forEach(s=>s.badge=s.n===n);S.v=null;S.elLater=false;S.talk=null; // 选完警长重新安排发言
+ S.seats.forEach(s=>s.badge=s.n===n);S.v=null;if(S.elLater)S.elDay=S.day;S.elLater=false;S.talk=null; // 选完警长重新安排发言
  if(n)S.badgeDone=true;else S.badgeLost=true;
 }
 // 警长出局：移交或撕毁
@@ -1042,7 +1042,7 @@ function voteResult(){
 function drawVote(keep){
  const r=tally(),c=cands(),vs=voters(),of=n=>r.t.find(x=>x.n===n),res=voteResult();
  if(!c.includes(window._vc))window._vc=0;
- sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note((roomDealt()?'联机：玩家在自己手机上投票，自动记入下表；也可以手动改。':'')+'先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}
+ sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note((roomDealt()?'联机：真人玩家现场投票，由法官在下表记录（机器人会自动投）。':'')+'先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}
   <div class="lbl" style="margin-top:12px">被投的玩家</div><div class="pk vc">${c.map(n=>`<button class="${n===window._vc?'cur':''}" onclick="voteFor(${n})"><b>${n}</b><small>${S.names[n-1]||''}</small><small class="vk">${of(n)?of(n).k+' 票':'0'}</small></button>`).join('')}</div>
   <div class="lbl" style="margin-top:12px">投票的玩家</div><div class="pk vv">${vs.map(n=>{const t=voteOf(n),o=c.includes(t);return `<button class="${o&&t===window._vc?'cur':''}" onclick="voteBy(${n})"><b>${n}${seat(n).badge?''+ic('badge')+'':''}</b><small>${S.names[n-1]||''}</small><small class="vk">${o?'→ '+t+'号':'弃票'}</small></button>`;}).join('')}</div>
   <div class="pkf"><button class="btn" onclick="voteClear()">清空</button><button class="btn pri" style="flex:2" onclick="adv(voteOk)">${res.t}</button></div>`,keep);
@@ -1948,7 +1948,7 @@ function taskFor(n,key,x){
  const s=seat(n),o={k:taskKey(),t:label()};if(s.dead&&!(electing()&&present(s)))o.dead=CAUSE[s.dead]||'已出局'; // 竞选时昨夜死讯还没公布
  if(!S.night){
   if(electing()&&present(s)){const st=suSt();if(st===1)o.pol={on:S.police.includes(n),no:S.su.no.includes(n)};else if(st===2&&!S.v&&runners().includes(n))o.out=1;}
-  if(S.v&&voters().includes(n))o.vote={t:VN[S.v.kind]+(S.v.round>1?' · PK':''),c:cands(),cur:S.v.m[n]||0,bound:!!boundTo(n)};
+  if(S.v&&voters().includes(n)){const t=VN[S.v.kind]+(S.v.round>1?' · PK':'');if(seatBot(n))o.vote={t,c:cands(),cur:S.v.m[n]||0,bound:!!boundTo(n)};else o.hand={t,c:cands(),bound:!!boundTo(n)};} // 真人现场投票，法官手动记票
   return o;}
  o.t+=' · '+x.t;
  if(s.dead||!seatBot(n)||!actorsOf(key).some(a=>a.n===n)){o.w=1;return o;} // 真人夜里只闭眼，技能由法官现场确认
@@ -1982,7 +1982,8 @@ function applyAns(pub,a){
  if(a.id==='pol'){if(S.night||!electing()||suSt()!==1||!present(seat(n)))return;const on=!!a.v;
   upd(()=>{S.police=S.police.filter(x=>x!==n);S.su.no=S.su.no.filter(x=>x!==n);(on?S.police:S.su.no).push(n);S.police.sort((x,y)=>x-y);});toast(`${n}号 ${on?'上警':'不上警'}`);return;}
  if(a.id==='out'){if(S.night||!electing()||suSt()!==2||S.v||!runners().includes(n))return;upd(()=>{S.out.push(n);S.out.sort((x,y)=>x-y);});toast(`${n}号 退水`);return;}
- if(a.id==='vote'){if(S.night||!S.v||!voters().includes(n)||boundTo(n))return;const v=+a.v;
+ if(a.id==='vote'){if(S.night||!S.v||!voters().includes(n)||boundTo(n)||!isBot(pub))return; // 只收机器人的票，真人由法官记录
+ const v=+a.v;
   if(cands().includes(v))S.v.m[n]=v;else delete S.v.m[n];save();render();if($('#bg').classList.contains('show')&&$('#sheet .pk.vv'))drawVote(true);toast(`${n}号 已投票`);return;}
  if(seat(n).dead||!isBot(pub))return; // 夜间技能只收机器人的
  const key=curKey();if(!actorsOf(key).some(x=>x.n===n))return;
@@ -2083,7 +2084,9 @@ function plTaskHTML(m,s){const k=PL.task,nm=i=>s['s'+i]?s['s'+i].name:'',E=xesc;
  else if(k.vote){const v=k.vote;
   h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3>`+(v.bound?note('你被关阴嬷收服，投票自动跟关阴嬷。'):
    grid(n=>v.cur===n,n=>v.c.includes(n)?`plVote(${n})`:'')+`<button class="btn wide ${v.cur?'':'act'}" onclick="plVote(0)">弃票</button>`+note(v.cur?`你投给了 ${v.cur}号，可以改。`:'还没投（不投算弃票）。'))+'</div>';}
- else h+=`<div class="pla"><h3>${ic('sun')} ${E(k.t)}</h3><p>白天发言讨论。法官开始投票时，这里会出现投票。</p></div>`;
+ else if(k.hand){const v=k.hand;
+  h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3><p>${v.bound?'你被关阴嬷收服，投票自动跟关阴嬷。':'请按法官口令现场投票（举手或指向你要投的人），由法官记录。'}</p>${v.bound?'':note('可投：'+v.c.map(n=>n+'号').join('、'))}</div>`;}
+ else h+=`<div class="pla"><h3>${ic('sun')} ${E(k.t)}</h3><p>白天发言讨论。法官开始投票时，这里会提示。</p></div>`;
  if(m.vr&&!k.w&&!k.acts)h+=`<div class="lbl" style="margin-top:12px"><strong>最近投票结果</strong></div><div class="note">${E(m.vr)}</div>`;
  return h;}
 function plSit(n){if(!PL)return;fbPatch(PL.code+'/req/'+PL.pub,{seat:n,name:PL.name,key:PL.key,ts:{'.sv':'timestamp'}}).catch(()=>toast('网络不稳，请重试'));}
@@ -2102,7 +2105,7 @@ function plRender(){
  if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
  if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
  h+=row('名字',PL.name,'改名','plRename()');
- const phys=!!(dealt&&m.phys),th=dealt&&me&&(PL.my||phys)?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.pol||PL.task.out));if(top)h+=th;
+ const phys=!!(dealt&&m.phys),th=dealt&&me&&(PL.my||phys)?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.hand||PL.task.pol||PL.task.out));if(top)h+=th;
  if(PL.my){const r=R[PL.my.role],b=m.board;
   h+=`<button class="plc ${PL.show?'on':''}" onclick="plFlip()">${PL.show?`<small>${PL.my.n}号 · 你的身份</small><img src="img/${pic(r.k,b)}.png" alt=""><b>${r.n}</b><span class="cp ${r.c}">${CAMPN[r.c]}阵营</span><p>${roleInfo(r.k,b)}</p><small>点一下盖住（8 秒后自动盖住）</small>`:`<span class="cb">${ic('eye')}</span><b>点击查看身份</b><small>看的时候别让别人看到屏幕</small>`}</button>`;}
  else if(dealt&&me)h+=phys?`<div class="pla"><h3>${ic('eye')} 实体身份牌</h3><p>本局用实体卡牌：请看你抽到的身份牌，别让别人看到。夜里的技能听法官口令现场确认，白天可在手机上上警和投票。</p></div>`:`<div class="res">正在解开你的身份…</div>`;

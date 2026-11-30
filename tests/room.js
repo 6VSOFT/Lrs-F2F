@@ -99,16 +99,17 @@ try {
  openVote('sheriff'); close_();
  await phone(V[1] - 1); ok('警上玩家不能投警长票', await until(() => PL.task.k === taskKey()) && !PL.task.vote);
  const sv = voters(); ok('上过警的（含退水）都不投票', !sv.some(n => S.police.includes(n)) && sv.includes(nv));
- for (const n of sv.slice(0, 3)) { await phone(n - 1); await until(() => PL.task.vote); plVote(se); }
- ok('警下玩家手机投警长票', await until(() => sv.slice(0, 3).every(n => S.v.m[n] === se)), S.v);
+ for (const n of sv.slice(0, 3)) { await phone(n - 1); await until(() => PL.task.k === taskKey()); ok('真人手机不投警长票，只提示现场投票', !PL.task.vote && !!PL.task.hand && app().includes('由法官记录')); plVote(se); }
+ await sleep(800); ok('真人手机提交的票不会记入', sv.slice(0, 3).every(n => S.v.m[n] === undefined), S.v);
+ sv.slice(0, 3).forEach(n => S.v.m[n] = se); save();
  voteOk(); ok('选出警长后公布昨夜死讯', seat(se).badge && !electing() && pan().includes('昨晚，'), pan().slice(0, 300));
  openVote('exile'); close_();
  const vs = S.seats.filter(s => !s.dead).map(s => s.n).slice(0, 3);
- for (const n of vs) { await phone(n - 1); await until(() => PL.task.vote); plVote(V[2]); }
- ok('手机投票自动记入记票', await until(() => vs.every(n => S.v.m[n] === V[2])), S.v);
- ok('投票时结果不公开', !room().meta.vr);
- await phone(vs[0] - 1); plVote(0); ok('手机改成弃票', await until(() => S.v.m[vs[0]] === undefined));
- await phone(V[1] - 1); ok('出局玩家不能投票', !!PL.task.dead && !PL.task.vote && app().includes('你已出局'));
+ for (const n of vs) { await phone(n - 1); await until(() => PL.task.k === taskKey()); plVote(V[2]); }
+ ok('放逐投票由法官手动记录', await sleep(800) === undefined && vs.every(n => S.v.m[n] === undefined) && !!PL.task.hand && PL.task.hand.c.includes(V[2]), S.v);
+ vs.forEach(n => S.v.m[n] = V[2]); save();
+ ok('投票时结果不公开', !(room().meta.vr || '').includes('放逐投票'), room().meta.vr);
+ await phone(V[1] - 1); ok('出局玩家不能投票', !!PL.task.dead && !PL.task.vote && !PL.task.hand && app().includes('你已出局'));
  voteOk(); ok('确认后放逐', S.d && S.d.n === V[2]);
  ok('法官确认后所有手机看到投票结果', await until(() => room().meta.vr && room().meta.vr.includes('放逐投票') && app().includes('最近投票结果')), room().meta.vr);
  // 每个板子走两夜：机器人的每个环节都能自动提交，让“下一步”可点（临时把各座位当成机器人）
