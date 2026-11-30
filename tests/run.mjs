@@ -140,7 +140,7 @@ await part('旧存档与断网', async () => {
   await ev(`(()=>{const o=JSON.parse(localStorage.getItem(KEY));for(const k of ['id','out','v','elLater','board','police','names','lastGuard','lucky','mech','mechUsed','awakeDay','sealed','d','badgeDone','badgeLost'])delete o[k];o.n={step:5,knife:1,anti:false,poison:null,check:null};o.model=2;o.log=[];'hybrid,wolf,wolf,wolf,wolf,seer,hunter,idiot,witch,villager,villager,villager'.split(',').forEach((k,i)=>{o.seats[i].role=k;o.seats[i].dead=null;});o.day=2;o.night=false;o.seats[0].dead=o.seats[5].dead='night';addEventListener('beforeunload',()=>localStorage.setItem(KEY,JSON.stringify(o)));})()`);
   await reload(); ok('旧存档可读', await ev("S.board==='hybrid'&&S.day===2&&S.seats[0].role==='hybrid'&&[...document.querySelectorAll('.st b')].map(e=>e.textContent).join()==='4,3,3,10'"));
   await ev('doExile(2);close_()'); await srv.stop(); await reload(2500);
-  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false))).then(a=>a.filter(Boolean).length)") === fs.readdirSync(path.join(APP, 'img')).length);
+  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false))).then(a=>a.filter(Boolean).length)") === fs.readdirSync(path.join(APP, 'img')).length);
   await ev('nextNight()'); ok('断网可继续', await ev('S.day===3&&S.night'));
 });
 await part('大屏新窗口', async () => {
