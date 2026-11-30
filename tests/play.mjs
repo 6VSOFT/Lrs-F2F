@@ -71,9 +71,9 @@ async function game(bd){
  const open_=()=>Object.keys(how).map(Number).filter(x=>today(x)&&gunNow(x)&&!bad(x)&&!(SH.has(x)&&SH.get(x)[0]));
  const pend_=()=>open_().filter(x=>!SH.has(x));
  const X={lg:0,ld:0,lc:0,sw:[],awake:null,sealed:0,lastEx:0,polled:[],danced:[],lastMask:0};const how={};let nights=0;
- const XY=bd==='xiyou',XM={wukong:{A:0,B:0,C:0,used:false,awake:0},erlang:{A:0,B:0,C:0,used:false,awake:0},lastZx:0,bound:0,gyUsed:false};
+ const XY=bd==='xiyou',XM={wukong:{A:0,B:0,C:0,awake:0},erlang:{A:0,B:0,C:0,awake:0},lastZx:0,bound:0,gyUsed:false};
  const dist=(a,b)=>{const q=Math.abs(a-b);return Math.min(q,12-q);};
- const tang=XY?deck.map((k,i)=>k==='villager'?i+1:0).filter(Boolean).sort((a,b)=>dist(a,at('wukong'))-dist(b,at('wukong'))||b-a)[0]:0;
+ const tang=XY?deck.map((k,i)=>k==='villager'?i+1:0).filter(Boolean).sort((a,b)=>dist(a,at('wukong'))-dist(b,at('wukong'))||(((a-at('wukong'))%12+12)%12===dist(a,at('wukong'))?0:1)-(((b-at('wukong'))%12+12)%12===dist(b,at('wukong'))?0:1))[0]:0; // 同样近取顺时针
  const kindOf=x=>isW(x)?'A':['wukong','zixia','guanyin','heixiong'].includes(deck[x-1])?'B':'C';
  const TRN={wukong:{A:'火眼金睛',B:'定海神针',C:'镇魔圈'},erlang:{A:'天眼',B:'三尖两刃刀',C:'哮天犬'}};
  const bindOn=()=>XY&&XM.bound&&alive.has(XM.bound)&&alive.has(at('guanyin'))&&XM.bound!==at('guanyin');
@@ -145,12 +145,12 @@ async function game(bd){
    if(n.hunt)add(isW(n.hunt)?n.hunt:at('witchhunter'),'hunt');if(n.trade&&isW(n.trade.n))add(at('merchant'),'trade');
    if(n.dream&&n.dream===X.ld)add(n.dream,'dream');if(has('dreamer')&&n.dream&&D.has(at('dreamer')))add(n.dream,'dream');if(has('beauty')&&n.charm&&D.has(at('beauty')))add(n.charm,'love');
    if(pool.length===3){const cw=x=>n.mkM===x?!isW(x):isW(x),w=pool.filter(cw),g=pool.filter(x=>!cw(x)),o=w.length===1?w[0]:g.length===1?g[0]:0;if(o){add(o,'dance');G.danceOut=(G.danceOut||0)+1;}}return D;};
-  const xyDeaths=()=>{const D=new Map(),wk=at('wukong'),el=at('erlang'),gy=at('guanyin'),woke=k=>n[(k==='wukong'?'wk':'el')+'W']!==undefined?n[(k==='wukong'?'wk':'el')+'W']:!!XM[k].awake&&XM[k].awake<d,inv=woke('wukong');
+  const xyDeaths=()=>{const D=new Map(),wk=at('wukong'),el=at('erlang'),gy=at('guanyin'),aw=k=>!!n[(k==='wukong'?'wk':'el')+'W'],inv=aw('wukong');
    const add=x=>{if(x&&alive.has(x)&&!D.has(x)&&!(inv&&x===wk))D.set(x,'xy');};
-   const ring=alive.has(wk)&&n.wkH&&n.wkH.C&&n.wkC?[n.wkC===1?12:n.wkC-1,n.wkC,n.wkC===12?1:n.wkC+1].filter(x=>x!==wk):[];
-   if(n.knife>0&&!ring.includes(n.knife)&&!(n.gyS&&alive.has(gy)&&n.knife!==gy))add(n.knife);
-   if(n.elB&&alive.has(el)){if(woke('erlang')){if(!ring.includes(n.elB))add(n.elB);}else if(n.elB===wk)add(wk);}
-   if(n.wkB&&alive.has(wk)){if(woke('wukong')){if(n.wkB!==wk)D.set(n.wkB,'xy');}else if(n.wkB===el)D.set(el,'xy');}
+   const self=alive.has(wk)&&n.wkC===wk,ring=alive.has(wk)&&n.wkC&&!self?[n.wkC===1?12:n.wkC-1,n.wkC,n.wkC===12?1:n.wkC+1].filter(x=>x!==wk):[];
+   if(n.knife>0&&!ring.includes(n.knife)&&!(self&&n.knife===wk)&&!(n.gyS&&alive.has(gy)&&n.knife!==gy))add(n.knife);
+   if(n.elB&&alive.has(el)&&!ring.includes(n.elB)&&(aw('erlang')||n.elB===wk))add(n.elB);
+   if(n.wkB&&alive.has(wk)&&(aw('wukong')||n.wkB===el))D.set(n.wkB,'xy');
    if(D.has(gy)&&XM.bound&&alive.has(XM.bound))D.set(XM.bound,'love');return D;};
   const noGun=x=>{const c=deaths().get(x);return c==='poison'?'被毒杀':c==='dream'?'死于梦中':c==='love'?'殉情':n.fear===x?'被恐惧':X.sealed===d&&!isW(x)?'被血月封印':'';};
   const T2=async(label,f,list,o={})=>{need(await en(label),'closed row '+label);await rb(label);if(!list.length||(o.none&&rnd()<(o.p||.25))){await none();n[f]=0;}else{n[f]=pick(list);await pk(n[f]);}
@@ -203,25 +203,33 @@ async function game(bd){
      else{const k=X.learn.role;if(k==='witch'&&!X.mp&&rnd()<.6)await T2('毒药','mpoison',A);if(k==='guard'&&!X.mgd&&rnd()<.6)await T2('守护','mguard',A);if(k==='medium'){await T2('查验','mcheck',A.filter(x=>x!==at('mechwolf')));need((await res1()).endsWith('：'+exact(n.mcheck)),'mcheck');}if(k==='wolf'&&!A.some(x=>deck[x-1]==='wolf'))await T2('多刀','mknife',A,{none:1});}}}
    if(key==='lucky'){if(d===1&&n.trade)need((await side()).includes(isW(n.trade.n)?'不拍':'轻拍幸运儿'),'lucky note');if(d>1&&X.lucky&&!X.lucky.used&&alive.has(X.lucky.n)&&X.lucky.sk!=='gun'){X.lucky.sk==='check'?await T2('查验','lcheck',A.filter(x=>x!==X.lucky.n),{none:1}):await T2('毒药','lpoison',A,{none:1});}}
    if(XY){
-    const woke=k=>!!XM[k].awake&&XM[k].awake<d,owns=(k,c)=>!!XM[k][c]&&XM[k][c]<d;
-    const boost=k=>up('zixia')&&n.zx===at(k)&&!(k==='wukong'&&n.elC===at('zixia'));
-    if(key==='zixia'){await ident('zixia');if(up('zixia'))await T2('加持','zx',A.filter(x=>x!==XM.lastZx));}
+    const old=k=>!!XM[k].awake&&XM[k].awake<d,awN=k=>up(k)&&!XM[k].awake&&!!(XM[k].A&&XM[k].B&&XM[k].C),hunt=k=>!awN(k)&&!old(k);
+    const zxS=()=>n.elCm&&n.elC===at('zixia'),boost=k=>up('zixia')&&!zxS()&&n.zx===at(k)&&hunt(k),ALL=Array.from({length:12},(_,i)=>i+1);
+    const resTxt=()=>ev("[...document.querySelectorAll('.side .res')].map(e=>e.textContent).join('|')");
+    const doHunt=async(k,i)=>{const f=k==='wukong'?'wk':'el',me=at(k);n[f+'H']=n[f+'H']||{...XM[k]};const have=n[f+'H'],T=n[f+'T']||[];
+     const x=pick(A.filter(y=>y!==me&&!T.includes(y)));await rb(i?'额外寻宝':'寻宝');await pk(x);n[f+'T']=[...T,x];
+     if(!(await st()).seats[x-1].role){need(!await ev("!!Q.btn('下一步')"),'unrecorded next');await seatT(x);await btn('录入身份');await tap(`[...document.querySelectorAll('.rp button')].find(b=>b.textContent.includes(${JSON.stringify(R[deck[x-1]].n)}))`);G.xyRec=(G.xyRec||0)+1;}
+     let exp,got='';if(x===tang){G.tangHunt=(G.tangHunt||0)+1;exp=`${x}号：没有宝物`;}else{const c=kindOf(x);if(!have[c]){have[c]=d;got=c;}exp=got?`${x}号：获得 ${c}`:`${x}号：没有宝物`;}
+     const shown=await ev("[...document.querySelectorAll('.side .res')].map(e=>(e.textContent.match(/^(\\d+号：(?:获得 [ABC]|没有宝物))/)||[])[1]).filter(Boolean).join('|')");
+     need(shown===exp,`hunt ${shown} exp ${exp}`);G.hunt=(G.hunt||0)+1;
+     for(const c of ['B','C'])need((c===got)===!!(await ev(`!!Q.row(${JSON.stringify(TRN[k][c])})`)),c+' row '+k+' got '+got);
+     if(got==='B')await T2(TRN[k].B,f+'B',A.filter(y=>y!==me),{none:1,p:.4});
+     if(got==='C'){if(k==='wukong')await T2(TRN[k].C,'wkC',ALL,{none:1,p:.2});else{await T2(TRN[k].C,'elC',A.filter(y=>y!==me&&y!==at('wukong')),{none:1,p:.2});if(n.elC&&!i)n.elCm=1;}}};
+    if(key==='zixia'){await ident('zixia');if(up('zixia')){if(zxS())need(!await en('加持'),'zx sealed');else await T2('加持','zx',A.filter(x=>x!==XM.lastZx));}}
     for(const k of ['erlang','wukong'])if(key===k){
      await ident(k);const f=k==='wukong'?'wk':'el',me=at(k);
      if(up(k)){
-      const mx=1+(boost(k)?1:0),ts=shuf(A.filter(x=>x!==me)).slice(0,mx);if(mx>1)need(!await en('寻宝 第2次'),'hunt2 waits');for(let i=0;i<ts.length;i++){await rb(mx>1?'寻宝 第'+(i+1)+'次':'寻宝');await pk(ts[i]);}n[f+'T']=ts;if(mx>1)G.split=(G.split||0)+1;
-      for(const x of ts)if(!(await st()).seats[x-1].role){need(!await ev("!!Q.btn('下一步')"),'unrecorded next');await seatT(x);await btn('录入身份');await tap(`[...document.querySelectorAll('.rp button')].find(b=>b.textContent.includes(${JSON.stringify(R[deck[x-1]].n)}))`);G.xyRec=(G.xyRec||0)+1;}
-      const have={...XM[k]},exp=ts.map(x=>{if(x===tang){G.tangHunt=(G.tangHunt||0)+1;return `${x}号：无法获取`;}const c=kindOf(x),got=!have[c];if(got)have[c]=d;return `${x}号：${got?'得 '+c:'无法获取'}`;});
-      const shown=(await ev("[...document.querySelectorAll('.side .res')].map(e=>e.textContent).filter(t=>/号：(得|无法获取)/.test(t)).join('|')")).split('|').filter(Boolean).map(t=>t.replace(/(得 [ABC]|已有 [ABC]).*/,'$1'));
-      need(shown.join()===exp.join(),`hunt ${shown} exp ${exp}`);G.hunt=(G.hunt||0)+ts.length;
-      const wk2=woke(k)||(!XM[k].awake&&!!(have.A&&have.B&&have.C));n[f+'H']=have;n[f+'W']=wk2;
-      need(!!have.C===!!(await ev(`!!Q.row(${JSON.stringify(TRN[k].C)})`)),'C row '+k);
-      if(!!have.C&&rnd()<.6){if(k==='wukong'){await rb(TRN[k].C);n.wkC=1+ri(12);await pk(n.wkC);}else await T2(TRN[k].C,'elC',A.filter(x=>x!==me&&x!==at('wukong')),{none:1});}
-      need((!!have.B&&!XM[k].used)===!!(await ev(`!!Q.row(${JSON.stringify(TRN[k].B)})`)),'B row '+k);
-      if(!!have.B&&!XM[k].used&&rnd()<.5)await T2(TRN[k].B,f+'B',A.filter(x=>x!==me));
-      if(wk2){await T2('查验身份',f+'A',A.filter(x=>x!==me));need((await ev("[...document.querySelectorAll('.side .res')].map(e=>e.textContent).join('|')")).includes('身份：'+R[deck[n[f+'A']-1]].n),'awake check');}
+      if(awN(k)){n[f+'W']=1;need(!await ev("!!Q.row('寻宝')"),'awake no hunt');
+       await T2(TRN[k].A,f+'A',A.filter(x=>x!==me));const t=deck[n[f+'A']-1];need((await resTxt()).includes('身份：'+(t==='villager'?'猴孙':R[t].n)),'awake check');
+       await T2(TRN[k].B,f+'B',A.filter(x=>x!==me),{none:1,p:.5});
+       if(k==='wukong')await T2(TRN[k].C,'wkC',ALL,{none:1,p:.5});else{await T2(TRN[k].C,'elC',A.filter(x=>x!==me&&x!==at('wukong')),{none:1,p:.5});if(n.elC)n.elCm=1;}
+       G.awake=(G.awake||0)+1;}
+      else if(old(k))need((await side()).includes('不再寻宝'),'old no hunt '+k);
+      else await doHunt(k,0);
      }
     }
+    for(const [kk,k] of [['wkX','wukong'],['elX','erlang']])if(key===kk&&up(k)){if(boost(k)){await doHunt(k,1);G.split=(G.split||0)+1;}else need(!await ev("!!Q.row('额外寻宝')"),'no extra '+k);}
+
     if(key==='guanyin'){await ident('guanyin');const gy=at('guanyin');if(up('guanyin')&&n.elC!==gy){const cn=!XM.gyUsed&&n.knife>0&&n.knife!==gy;need(!!(await ev("!!Q.btn('使用')"))===cn,'gy save btn');if(cn&&rnd()<.5){await btn('使用');n.gyS=1;}if(XM.bound)need(!await ev("!!(Q.row('收服')&&Q.row('收服').querySelector('button'))"),'bind once');else if(rnd()<.6)await T2('收服','gyB',A.filter(x=>x!==gy));}}
     if(key==='heixiong'){await ident('heixiong');const h=at('heixiong');if(up('heixiong')&&n.elC!==h){const near=dir=>{for(let i=1;i<12;i++){const x=((h-1+dir*i)%12+12)%12+1;if(alive.has(x)&&x!==h)return x;}return 0;};const pair=[...new Set([near(-1),near(1)].filter(Boolean))],wf=pair.some(isW),t2=pair.includes(tang),say=t2?!wf:wf;const t=await res1();need(t.includes('咆哮（有狼）')===say&&t.includes(pair.join('、')),'bear '+t+' exp '+say);if(t2)G.bearFlip=(G.bearFlip||0)+1;}}
    }
@@ -239,7 +247,7 @@ async function game(bd){
   for(const x of dl)if(gunK(x)&&noGun(x))NG.add(x);if(n.learn&&!X.learn){X0={role:deck[n.learn-1]};if(X0.role==='hunter'&&D.has(at('mechwolf')))NG.add(at('mechwolf'));}if(n.trade&&!isW(n.trade.n)){L0={n:n.trade.n,sk:n.trade.sk};if(L0.sk==='gun'&&D.has(L0.n))NG.add(L0.n);}
   await adv('确认');for(const x of dl)kill(x,'night',`第${d}夜`);
   await chk('dawn');if(rnd()<.2)await reload().then(async()=>{if(win)await ev('0');});
-  if(XY){for(const k of ['erlang','wukong']){const f=k==='wukong'?'wk':'el';if(n[f+'B'])XM[k].used=true;for(const x of n[f+'T']||[]){if(x===tang)continue;const c=kindOf(x);if(!XM[k][c])XM[k][c]=d;}if(!XM[k].awake&&XM[k].A&&XM[k].B&&XM[k].C){XM[k].awake=d;G.awake=(G.awake||0)+1;}const sx=(await st()).xy[k];need(JSON.stringify([sx.A,sx.B,sx.C,sx.usedB,sx.awake])===JSON.stringify([XM[k].A,XM[k].B,XM[k].C,XM[k].used,XM[k].awake]),'treasure '+k);}if(n.gyS)XM.gyUsed=true;if(n.gyB&&!XM.bound)XM.bound=n.gyB;XM.lastZx=n.zx||0;if(d===1)need((await st()).xy.tang===tang,'tang');}
+  if(XY){for(const k of ['erlang','wukong']){const f=k==='wukong'?'wk':'el';if(n[f+'W'])XM[k].awake=d;if(n[f+'H'])for(const c of 'ABC')XM[k][c]=n[f+'H'][c];const sx=(await st()).xy[k];need(JSON.stringify([sx.A,sx.B,sx.C,sx.awake])===JSON.stringify([XM[k].A,XM[k].B,XM[k].C,XM[k].awake]),'treasure '+k+JSON.stringify([sx,XM[k]]));}if(n.gyS)XM.gyUsed=true;if(n.gyB&&!XM.bound)XM.bound=n.gyB;XM.lastZx=n.zx||0;if(d===1)need((await st()).xy.tang===tang,'tang');}
   X.lg=n.guard||0;X.ld=n.dream||0;X.lc=n.charm||0;if(n.swap)X.sw.push(...n.swap);if(n.dance)X.danced.push(...n.dance);if(has('mask'))X.lastMask=n.mkM||0;if(n.anti)X.uA=1;if(n.poison)X.uP=1;if(n.aw)X.awake=d;
   if(n.trade){X.traded=1;if(!isW(n.trade.n))X.lucky={n:n.trade.n,sk:n.trade.sk,used:0};}if(X.lucky&&(n.lcheck||n.lpoison))X.lucky.used=1;if(n.learn&&!X.learn)X.learn={role:deck[n.learn-1]};if(n.mpoison)X.mp=1;if(n.mguard)X.mgd=1;
   if(win)break;

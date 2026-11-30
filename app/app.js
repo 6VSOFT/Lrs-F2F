@@ -1,4 +1,4 @@
-const VER='v47'; // 与 sw.js 的版本号一致
+const VER='v48'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -16,7 +16,7 @@ const ROLES=[
  ['hybrid','混血儿','villager'],['villager','平民','villager'],
  ['wolf','狼人','wolf'],['wolfking','狼王','wolf'],['demon','恶魔','wolf'],['beauty','狼美人','wolf'],['elder','狼兄','wolf'],['younger','狼弟','wolf'],
  ['gargoyle','石像鬼','wolf'],['mechwolf','机械狼','wolf'],['nightmare','噩梦之影','wolf'],['bloodmoon','血月使徒','wolf'],
- ['dancer','舞者','god'],['mask','假面','wolf'],['wukong','孙悟空','god'],['zixia','紫霞仙子','god'],['guanyin','观音','god'],['heixiong','黑熊精','god'],['erlang','二郎神','wolf'],['tianbing','天兵','wolf']].map(([k,n,c])=>({k,n,c}));
+ ['dancer','舞者','god'],['mask','假面','wolf'],['wukong','孙悟空','god'],['zixia','紫霞仙子','god'],['guanyin','关阴嬷','god'],['heixiong','黑熊精','god'],['erlang','二郎神','wolf'],['tianbing','天将','wolf']].map(([k,n,c])=>({k,n,c}));
 const R=Object.fromEntries(ROLES.map(r=>[r.k,r]));
 // cnt：各身份张数（合计 12）；pack：首夜一起睁眼的狼；mark：在狼人环节里单独确认的特殊狼
 // n1 / n2：首夜 / 第 2 夜起的流程
@@ -50,9 +50,9 @@ const BOARDS={
  // 西游杀：两位领袖每晚“寻宝”，集齐三件宝物觉醒；离孙悟空最近的平民是唐僧（本人不知道）
  masq:{name:'假面舞会',desc:'预女舞白 + 4民 + 3狼 + 假面',cnt:{seer:1,witch:1,dancer:1,idiot:1,villager:4,wolf:3,mask:1},pack:['wolf'],
   n1:'close wolf maskId witch seer dancerId idiot dawn',n2:'close dancer wolf mask witch seer dawn'},
- xiyou:{name:'西游杀',desc:'悟空紫霞观音黑熊 + 4民 + 二郎神 + 3天兵',cnt:{wukong:1,zixia:1,guanyin:1,heixiong:1,villager:4,erlang:1,tianbing:3},pack:['tianbing'],wn:'天兵',
+ xiyou:{name:'西游杀',desc:'悟空紫霞关阴嬷黑熊 + 4民 + 二郎神 + 3天将',cnt:{wukong:1,zixia:1,guanyin:1,heixiong:1,villager:4,erlang:1,tianbing:3},pack:['tianbing'],wn:'天将',
   ids:['zixia','erlang','wukong','tianbing','guanyin','heixiong'],
-  n1:'close ids zixia erlang wukong wolf guanyin heixiong dawn',n2:'close zixia erlang wukong wolf guanyin heixiong dawn'}};
+  n1:'close ids wukong erlang zixia wkX elX wolf guanyin heixiong dawn',n2:'close wukong erlang zixia wkX elX wolf guanyin heixiong dawn'}};
 for(const b of Object.values(BOARDS)){b.n1=b.n1.split(' ');b.n2=b.n2.split(' ');}
 const CAUSE={exile:'放逐出局',night:'夜间阵亡',shot:'枪杀出局',duel:'决斗出局',boom:'自爆出局',love:'殉情出局'};
 const SKILL={check:'查验',poison:'毒药',gun:'猎枪'};
@@ -119,10 +119,10 @@ const seatsOf=k=>S.seats.filter(s=>s.role===k);
 const one=k=>seatsOf(k)[0];
 const seat=n=>S.seats[n-1];
 const isWolf=s=>!!(s&&s.role&&R[s.role].c==='wolf');
-const inPack=s=>isWolf(s)&&(BD().pack.includes(s.role)||(s.role==='erlang'&&wokeOld('erlang'))||(s.role==='nightmare'&&S.day>1)||(s.role==='younger'&&S.awakeDay!==null&&S.awakeDay<S.day));
+const inPack=s=>isWolf(s)&&(BD().pack.includes(s.role)||(s.role==='erlang'&&(wokeOld('erlang')||woke('erlang')))||(s.role==='nightmare'&&S.day>1)||(s.role==='younger'&&S.awakeDay!==null&&S.awakeDay<S.day));
 const XY=()=>S.xy;
 const wokeOld=k=>!!S.xy[k].awake&&S.xy[k].awake<S.day; // 之前的夜晚已觉醒
-const woke=k=>wokeOld(k)||(S.night&&!S.xy[k].awake&&'ABC'.split('').every(c=>owns(k,c))); // 今晚集齐也当夜觉醒
+const woke=k=>{const t=S.xy[k],s=S.seats.find(x=>x.role===k);return !!S.night&&!!s&&(!s.dead||s.at===`第${S.day}夜`)&&(t.awake===S.day||(!t.awake&&'ABC'.split('').every(c=>t[c]&&t[c]<S.day)));}; // 集齐三件后的下一夜觉醒（最早第三夜），当晚三件宝物再各用一次
 const packWant=()=>BD().pack.reduce((a,k)=>a+cntOf(k),0);
 const nm=n=>S.names[n-1]?' '+S.names[n-1]:'';
 const lab=n=>`${n}号${nm(n)}`;
@@ -182,7 +182,7 @@ function blocked(k){
  if(s.dead)return 'dead';
  if(S.n.fear===s.n&&k!=='nightmare')return 'fear';
  if(S.sealed===S.day&&R[k].c==='god')return 'seal';
- if(S.board==='xiyou'&&S.n.elC===s.n&&['guanyin','heixiong'].includes(k))return 'dog'; // 哮天犬：观音、黑熊精在二郎神之后行动；紫霞已先行动，孙悟空免疫
+ if(S.board==='xiyou'&&S.n.elC===s.n&&(['guanyin','heixiong'].includes(k)||(k==='zixia'&&elCMain())))return 'dog'; // 哮天犬封印之后行动的身份；额外寻宝得到的哮天犬封不到已行动的紫霞；孙悟空免疫
  return '';
 }
 const BLK={dead:'已出局：照常念口令，空喊流程。',fear:'今夜被噩梦之影恐惧，不能使用技能，口令照念。',seal:'今夜被血月封印，不能使用技能，口令照念。',dog:'今夜被哮天犬封印，不能使用技能，口令照念。'};
@@ -193,7 +193,7 @@ const awakeTonight=()=>{const e=one('elder'),y=one('younger');return !!(e&&e.dea
 // 查验结果：狼弟觉醒前验出好人
 const seerWolf=s=>isWolf(s)&&!(s.role==='younger'&&S.awakeDay===null&&!awakeTonight());
 const learned=()=>S.mech||(S.n.learn?{n:S.n.learn,role:seat(S.n.learn).role,day:S.day}:null);
-const exactName=s=>!s.role?'未录入':R[s.role==='mechwolf'&&learned()&&learned().role?learned().role:s.role].n;
+const exactName=s=>!s.role?'未录入':s.role==='villager'&&S.board==='xiyou'?'猴孙':R[s.role==='mechwolf'&&learned()&&learned().role?learned().role:s.role].n;
 const packFeared=()=>{const f=S.n.fear&&seat(S.n.fear);return !!(f&&inPack(f));};
 function resolve(){
  const n=S.n,C={},N=[];
@@ -251,23 +251,27 @@ function noShoot(x){
 /* ---------- 西游杀 ---------- */
 const TR={wukong:{A:'火眼金睛',B:'定海神针',C:'镇魔圈'},erlang:{A:'天眼',B:'三尖两刃刀',C:'哮天犬'}};
 // 宝物功能（简短）
-const TRF={wukong:{A:'觉醒后查验身份',B:'击杀二郎神，一次',C:'每晚护一人及左右'},erlang:{A:'觉醒后查验身份',B:'击杀孙悟空，一次',C:'每晚封印一人技能'}};
+const TRF={wukong:{A:'觉醒时验具体身份',B:'获得当晚用：点中二郎神则其出局',C:'获得当晚用：护一人及左右'},erlang:{A:'觉醒时验具体身份',B:'获得当晚用：点中齐天大圣则其出局',C:'获得当晚用：封印一人技能'}};
 const trN=(k,c)=>`${c} ${TR[k][c]}（${TRF[k][c]}）`;
 const LEAD={wukong:'孙悟空',erlang:'二郎神'};
 const kindOf=s=>isWolf(s)?'A':R[s.role].c==='god'?'B':'C'; // 点到狼人 A，神职 B，平民（含唐僧）C
-const owns=(k,c)=>{const t=XY()[k][c];return (!!t&&t<S.day)||(S.night&&huntRes(k).some(r=>r.got&&r.c===c));}; // 之前拿到或今晚刚寻到，当夜即可使用
+const gotNow=(k,c)=>!!S.night&&huntRes(k).some(r=>r.got&&r.c===c);
+const canUse=(k,c)=>woke(k)||(c!=='A'&&gotNow(k,c)); // B、C 获得当晚立即使用；觉醒当晚三件宝物再各用一次
+const hunting=k=>!woke(k)&&!wokeOld(k); // 觉醒后不再寻宝
+const elCMain=()=>{if(woke('erlang'))return true;const r=huntRes('erlang')[0];return !!(r&&r.got&&r.c==='C');}; // 哮天犬在二郎神主环节使用（紫霞之前）
 // 西游杀的平民用西游风格的图
 const pic=(k,b=S.board)=>k==='villager'&&b==='xiyou'?'villager-xy':k;
 const ring12=x=>[x===1?12:x-1,x,x===12?1:x+1];
-// 唐僧：离孙悟空座位最近的平民，两边一样近取号码大的
+// 唐僧：离孙悟空座位最近的平民，两边一样近取顺时针方向（顺大于逆）
 function findTang(){
  const w=one('wukong'),v=seatsOf('villager');if(!w||v.length!==cntOf('villager'))return 0;
  const d=x=>{const a=Math.abs(x-w.n);return Math.min(a,12-a);};
- return v.map(s=>s.n).sort((a,b)=>d(a)-d(b)||b-a)[0];
+ const cw=x=>((x-w.n)%12+12)%12===d(x)?0:1; // 顺时针（号码递增方向）优先
+ return v.map(s=>s.n).sort((a,b)=>d(a)-d(b)||cw(a)-cw(b))[0];
 }
-// 紫霞加持：点中领袖则该领袖今晚多寻宝一次；被哮天犬封印的紫霞不能再加持之后行动的孙悟空
-function boosted(k){const z=one('zixia'),t=S.n.zx&&seat(S.n.zx);return !!(z&&!z.dead&&t&&t.role===k&&!(k==='wukong'&&S.n.elC===z.n));}
-const picks=k=>1+(boosted(k)?1:0);
+// 紫霞加持：点中领袖则该领袖今晚在“额外寻宝”环节多寻宝一次；被哮天犬封印的紫霞不能加持
+function boosted(k){const z=one('zixia'),t=S.n.zx&&seat(S.n.zx);return !!(z&&!z.dead&&!blocked('zixia')&&t&&t.role===k&&hunting(k));}
+const picks=k=>hunting(k)?1+(boosted(k)?1:0):0; // 主环节寻宝 1 次，紫霞加持后在额外环节再寻 1 次
 // 今晚寻宝的结果（按点的顺序）；已有的类别、点到唐僧都是“无法获取”
 function huntRes(k){
  const have={...XY()[k]},T=S.n[k==='wukong'?'wkT':'elT']||[];
@@ -284,27 +288,28 @@ function bearSide(){
 }
 function xyResolve(die,C,N){
  const n=S.n,wk=one('wukong'),el=one('erlang'),gy=one('guanyin');
- const inv=wk&&woke('wukong'); // 觉醒的齐天大圣夜里不死
- const kill=(x,c)=>{if(!x)return;if(inv&&x===wk.n){N.push('齐天大圣已觉醒，今夜无敌。');return;}die(x,c);};
- const ring=wk&&!wk.dead&&owns('wukong','C')&&n.wkC>0?ring12(n.wkC).filter(x=>x!==wk.n):[]; // 镇魔圈不护孙悟空自己
+ const inv=wk&&!wk.dead&&woke('wukong'); // 齐天大圣觉醒当晚无敌
+ const kill=(x,c)=>{if(!x)return;if(inv&&x===wk.n){N.push('齐天大圣觉醒，今夜无敌。');return;}die(x,c);};
+ const self=!!(wk&&!wk.dead&&n.wkC>0&&n.wkC===wk.n); // 镇魔圈选自己：只护自己不被狼刀
+ const ring=wk&&!wk.dead&&n.wkC>0&&!self?ring12(n.wkC).filter(x=>x!==wk.n):[]; // 护 3 人（死者也占位），对孙悟空自己无效
  const K=n.knife||0;
  if(K){
-  if(ring.includes(K))N.push(`${K}号 在镇魔圈内，狼刀无效。`);
-  else if(n.gyS&&gy&&!gy.dead&&K!==gy.n)N.push(`观音以甘露水救下 ${K}号。`);
+  if(ring.includes(K)||(self&&K===wk.n))N.push(`${K}号 受镇魔圈保护，狼刀无效。`);
+  else if(n.gyS&&gy&&!gy.dead&&K!==gy.n)N.push(`关阴嬷以甘露水救下 ${K}号。`);
   else kill(K,'knife');
  }
  if(n.elB>0&&el&&!el.dead){
   const T=n.elB;
-  if(woke('erlang')){if(ring.includes(T))N.push(`${T}号 在镇魔圈内，三尖两刃刀无效。`);else kill(T,'trident');}
-  else if(wk&&T===wk.n)kill(T,'trident');
+  if(ring.includes(T))N.push(`${T}号 在镇魔圈内，三尖两刃刀无效。`);
+  else if(woke('erlang')||(wk&&T===wk.n))kill(T,'trident');
   else N.push('三尖两刃刀没有点中齐天大圣，无效。');
  }
  if(n.wkB>0&&wk&&!wk.dead){
   const T=n.wkB;
-  if(woke('wukong'))die(T,'pin');else if(el&&T===el.n)die(T,'pin');else N.push('定海神针没有点中二郎神，无效。');
+  if(woke('wukong')||(el&&T===el.n))die(T,'pin');else N.push('定海神针没有点中二郎神，无效。');
  }
  const b=XY().bound;
- if(gy&&C[gy.n]&&b&&!seat(b).dead&&!C[b]){die(b,'love');N.push(`观音出局，被收服的 ${b}号 殉情。`);}
+ if(gy&&C[gy.n]&&b&&!seat(b).dead&&!C[b]){die(b,'love');N.push(`关阴嬷出局，被收服的 ${b}号 殉情。`);}
 }
 function xyEnforce(){
  const n=S.n,F=freshNight(),x=XY();
@@ -312,7 +317,7 @@ function xyEnforce(){
   const f=k==='wukong'?'wk':'el',s=one(k);
   if(!s||s.dead){n[f+'T']=[];n[f+'B']=n[f+'C']=n[f+'A']=null;continue;}
   n[f+'T']=(n[f+'T']||[]).filter((t,i,a)=>t&&!seat(t).dead&&t!==s.n&&a.indexOf(t)===i).slice(0,picks(k));
-  if(!owns(k,'B')||x[k].usedB)n[f+'B']=null;if(!owns(k,'C'))n[f+'C']=null;if(!woke(k))n[f+'A']=null;
+  for(const c of 'ABC')if(!canUse(k,c))n[f+c]=null;
   for(const g of ['B','A'])if(n[f+g]===s.n)n[f+g]=null;
  }
  const gy=one('guanyin');
@@ -326,52 +331,74 @@ function xyDawnLog(){
  if(who('zixia'))L(`紫霞仙子：${n.zx>0?`加持 ${n.zx}号${boosted('erlang')||boosted('wukong')?'（领袖多寻宝一次）':''}`:'未行动'}`);
  for(const k of ['erlang','wukong']){
   if(!who(k))continue;const f=k==='wukong'?'wk':'el',nm=LEAD[k];
-  if(n[f+'C']>0)L(`${nm}：${TR[k].C} ${n[f+'C']}号`);
+  if(n[f+'C']>0)L(`${nm}：${TR[k].C} ${n[f+'C']}号${k==='wukong'&&n.wkC===one(k).n?'（只护自己）':''}`);
   if(n[f+'B']>0)L(`${nm}：${TR[k].B} 击 ${n[f+'B']}号`);
-  if(n[f+'A']>0)L(`${nm}查验：${n[f+'A']}号 → ${exactName(seat(n[f+'A']))}`);
+  if(n[f+'A']>0)L(`${nm}验身份：${n[f+'A']}号 → ${exactName(seat(n[f+'A']))}`);
   const h=huntRes(k);if(h.length)L(`${nm}寻宝：`+h.map(r=>`${r.x}号 ${r.tang?'无法获取（唐僧）':r.c?(r.got?'得 '+r.c+' '+TR[k][r.c]:'无法获取（已有 '+r.c+'）'):'未录入'}`).join('｜'));
  }
- if(who('guanyin'))L(`观音：${n.gyS?'甘露水救 '+n.knife+'号':'未用甘露水'}｜${n.gyB>0?'收服 '+n.gyB+'号':'未收服'}`);
+ if(who('guanyin'))L(`关阴嬷：${n.gyS?'甘露水救 '+n.knife+'号':'未用甘露水'}｜${n.gyB>0?'收服 '+n.gyB+'号':'未收服'}`);
  const b=bearSide();if(b&&who('heixiong')&&!blocked('heixiong'))L(`黑熊精：两侧 ${b.pair.join('、')}号 → ${b.say?'咆哮（报有狼）':'不咆哮（报没狼）'}${b.tang?'（唐僧在旁，结果反转）':''}`);
 }
 function xyCarry(){
  const n=S.n,x=XY();
  for(const k of ['erlang','wukong']){
-  const f=k==='wukong'?'wk':'el',t=x[k];
-  if(n[f+'B']>0)t.usedB=true;
+  const t=x[k],aw=woke(k),had=t.A&&t.B&&t.C;
   for(const r of huntRes(k))if(r.got)t[r.c]=S.day;
-  if(!t.awake&&t.A&&t.B&&t.C){t.awake=S.day;L(`${LEAD[k]}集齐三件宝物，觉醒`);}
+  if(aw&&!t.awake){t.awake=S.day;L(`${LEAD[k]}觉醒：三件宝物再各用一次${k==='wukong'?'，当晚无敌':'，之后每晚和天将一起刀人'}`);}
+  else if(!had&&t.A&&t.B&&t.C)L(`${LEAD[k]}集齐三件宝物，下一夜觉醒`);
  }
  if(n.gyS)x.gyUsed=true;if(n.gyB>0&&!x.bound)x.bound=n.gyB; // 整局只收服一人
  x.lastZx=n.zx||0;
 }
 function pickHunt(k,i=0){const o=PO.hunt(k,i);seatPicker(o.title,o);}
-function leadStep(k){
- const s=one(k),f=k==='wukong'?'wk':'el',t=XY()[k],dead=s&&s.dead,ex=k==='wukong'?'二郎神':'齐天大圣';
- let body=idRow(k)+(dead?note(R[k].n+BLK.dead):'');
+function leadStep(k,ex){
+ const s=one(k),f=k==='wukong'?'wk':'el',t=XY()[k],dead=s&&s.dead,opp=k==='wukong'?'二郎神':'齐天大圣',nm=LEAD[k],i=ex?1:0;
+ const T=S.n[f+'T']||[],h=huntRes(k),r=h[i];
+ const rs=r=>!r?'':r.tang?res(0,`${r.x}号：没有宝物`):!r.c?res(0,`${r.x}号：身份未录入，请先点座位录入`):r.got?res(1,`${r.x}号：获得 ${trN(k,r.c)}`):res(0,`${r.x}号：没有宝物（已有 ${r.c}）`);
+ const cNote=k==='wukong'?'护该号码及左右共 3 人今夜不被狼刀和三尖两刃刀杀死（死者也占位），对孙悟空自己无效；选自己则只护自己不被狼刀。':`封印该号码今夜的技能（${ex?'':'紫霞仙子、'}关阴嬷、黑熊精之后不能行动）；对齐天大圣无效。`;
+ const use=c=>c==='B'?tgt(TR[k].B,f+'B',{none:'不使用'})+note(`获得当晚立即使用：点中${opp}则其出局，点错无效。`):c==='C'?tgt(TR[k].C,f+'C',{none:'不使用'})+note('获得当晚立即使用：'+cNote):note(`得到 A ${TR[k].A}：觉醒时才能使用。`);
+ const done=c=>S.n[f+c]!==null;
+ let body=(ex?'':idRow(k))+(dead?note(R[k].n+BLK.dead):''),say,ok=has(k);
+ if(ex){
+  say=eye(k)+'如果你得到紫霞仙子加持，请再点一个号码寻宝。”<br>（没有加持则空喊；法官用手势告知结果）'+shut(k);
+  if(s&&!dead){
+   if(!boosted(k))body+=note(`今晚${nm}没有得到紫霞仙子加持（或已觉醒），没有额外寻宝：照常念口令。`);
+   else{body+=res(1,'紫霞仙子加持：再寻宝一次')+row('额外寻宝',T[1]?lab(T[1]):'<i>未选</i>','选择',`pickHunt('${k}',1)`)+rs(r);
+    const g=r&&r.got?r.c:'';if(g)body+=use(g);
+    ok=ok&&!!T[1]&&!!(r&&(r.c||r.tang))&&(!g||g==='A'||done(g));}
+  }
+  return {t:nm+' · 额外寻宝',say,body,ok};
+ }
+ if(s&&!dead&&woke(k)){
+  say=eye(k)+'你已集齐三件宝物，觉醒！今晚可以同时使用三件宝物：验一人具体身份、击杀一人、'+(k==='wukong'?'镇魔圈守护':'哮天犬封印')+'。”'+shut(k);
+  body+=res(1,`${nm}觉醒`)+note(k==='wukong'?'齐天大圣今晚无敌，不会死亡。':'二郎神从今晚起在天将环节睁眼一起刀人。')+
+   tgt(TR[k].A+'（验具体身份）',f+'A',{none:'不使用'})+(S.n[f+'A']>0?res(1,`身份：${exactName(seat(S.n[f+'A']))}`):'')+
+   tgt(TR[k].B+'（击杀任意一人）',f+'B',{none:'不使用'})+tgt(TR[k].C,f+'C',{none:'不使用'})+note(cNote);
+  return {t:nm+' · 觉醒',say,body,ok:'ABC'.split('').every(done)};
+ }
+ say=eye(k)+'请点一个号码寻宝。”<br>（法官用手势告知是否获得及宝物名称；获得 B、C 须立即使用）'+shut(k);
  if(s&&!dead){
   const have='ABC'.split('').filter(c=>t[c]).map(c=>trN(k,c)).join('、');
   body+=note(`之前已有：${have||'无'}${t.awake?'（已觉醒）':''}`);
-  const T=S.n[f+'T']||[],h=huntRes(k),max=picks(k);
-  const rs=r=>!r?'':r.tang?res(0,`${r.x}号：无法获取`):!r.c?res(0,`${r.x}号：身份未录入，请先点座位录入`):r.got?res(1,`${r.x}号：得 ${trN(k,r.c)}`):res(0,`${r.x}号：无法获取`);
-  body+=(boosted(k)?note('紫霞仙子加持：今晚分开寻宝两次，先告知第 1 次结果，再点第 2 次。'):'')+
-   Array.from({length:max},(_,i)=>row(max>1?`寻宝 第${i+1}次`:'寻宝',T[i]?lab(T[i]):'<i>未选</i>','选择',`pickHunt('${k}',${i})`,i>0&&!(h[i-1]&&(h[i-1].c||h[i-1].tang)))+rs(h[i])).join('')+
-   note('点到狼人得 A、神职得 B、平民得 C；点到唐僧或已有的同类宝物，都显示“无法获取”；新宝物当夜即可使用，集齐三件当夜觉醒。');
-  if(owns(k,'C'))body+=tgt(TR[k].C,f+'C',{none:'不使用'})+note(k==='wukong'?'保护该号码及左右共 3 人今夜不被狼刀和三尖两刃刀杀死，死者也占位；不护孙悟空自己。':'封印该号码今夜的技能：观音、黑熊精今晚不能行动；点紫霞则孙悟空今晚拿不到加持；对齐天大圣无效。');
-  if(owns(k,'B')&&!t.usedB)body+=tgt(TR[k].B+'（一次）',f+'B',{none:'不使用'})+note(woke(k)?'已觉醒：可直接击杀任意一人。':`点中${ex}则其直接死亡，点错无效。`);
-  if(woke(k))body+=tgt('查验身份',f+'A')+(S.n[f+'A']>0?res(1,`身份：${exactName(seat(S.n[f+'A']))}`):'');
+  if(wokeOld(k)){body+=note(`${nm}已觉醒，不再寻宝${k==='erlang'?'；在天将环节一起刀人':''}：照常念口令。`);return {t:nm,say,body,ok};}
+  body+=row('寻宝',T[0]?lab(T[0]):'<i>未选</i>','选择',`pickHunt('${k}',0)`)+rs(r)+
+   note('点到天将得 A、神职得 B、平民得 C；每件宝物只能得一次，点到同类或唐僧都没有宝物。B、C 获得当晚立即使用；集齐三件后下一夜觉醒。');
+  const g=r&&r.got?r.c:'';if(g)body+=use(g);
+  ok=ok&&!!T[0]&&!!(r&&(r.c||r.tang))&&(!g||g==='A'||done(g));
  }
- return {t:LEAD[k],say:eye(k)+'请点人寻宝，然后使用宝物。”<br>（法官用手势告知寻宝结果）'+shut(k),body,ok:has(k)&&(!s||dead||((S.n[f+'T']||[]).length===picks(k)&&huntRes(k).every(r=>r.c||r.tang)))};
+ return {t:nm,say,body,ok};
 }
 const XYSTEPS={
  zixia:()=>{const b=blocked('zixia');return {t:'紫霞仙子',say:eye('zixia')+'今晚你要加持谁？”<br>（比划号码）'+shut('zixia'),
-  body:idRow('zixia')+blkNote('zixia')+tgt('加持','zx',{dis:b})+note(`点中孙悟空或二郎神，该领袖今晚多寻宝一次。不能连续两晚点同一人${XY().lastZx?`（昨晚点 ${XY().lastZx}号）`:''}。`),ok:has('zixia')&&(!!b||!!S.n.zx)};},
+  body:idRow('zixia')+blkNote('zixia')+tgt('加持','zx',{dis:b})+note(`点中齐天大圣或二郎神，该领袖今晚可以额外寻宝一次（在之后的额外寻宝环节）。不能连续两晚点同一人${XY().lastZx?`（昨晚点 ${XY().lastZx}号）`:''}。`),ok:has('zixia')&&(!!b||!!S.n.zx)};},
  erlang:()=>leadStep('erlang'),
  wukong:()=>leadStep('wukong'),
+ wkX:()=>leadStep('wukong',1),
+ elX:()=>leadStep('erlang',1),
  guanyin:()=>{const b=blocked('guanyin'),n=S.n,g=one('guanyin'),self=g&&n.knife===g.n,ok2=!b&&!XY().gyUsed&&n.knife>0&&!self;
-  return {t:'观音',say:(n.knife>0?`“观音请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否使用甘露水？`:'“观音请睁眼。昨晚无人被袭击。')+(XY().bound?'”':'<br>今晚你要收服谁？”')+'<br>“观音请闭眼。”',
-   body:idRow('guanyin')+blkNote('guanyin')+`<div class="row"><span>甘露水</span><b>${XY().gyUsed?'已用':n.gyS?'救 '+n.knife+'号':'可用'}</b><button class="btn ${n.gyS?'act':''}" ${ok2||n.gyS?'':'disabled'} onclick="upd(()=>S.n.gyS=!S.n.gyS)">${n.gyS?'取消':'使用'}</button></div>`+(self?note('观音不能自救。'):'')+
-    (XY().bound?row('收服',`已用（${XY().bound}号${seat(XY().bound).dead?'，已出局':''}）`):tgt('收服（一次）','gyB',{none:'不收服',dis:b}))+note('整局只能收服一人。被收服的玩家投票自动跟观音；观音出局时他一同殉情。'),ok:has('guanyin')};},
+  return {t:'关阴嬷',say:(n.knife>0?`“关阴嬷请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否使用甘露水？`:'“关阴嬷请睁眼。昨晚无人被袭击。')+(XY().bound?'”':'<br>今晚你要收服谁？”')+'<br>“关阴嬷请闭眼。”',
+   body:idRow('guanyin')+blkNote('guanyin')+`<div class="row"><span>甘露水</span><b>${XY().gyUsed?'已用':n.gyS?'救 '+n.knife+'号':'可用'}</b><button class="btn ${n.gyS?'act':''}" ${ok2||n.gyS?'':'disabled'} onclick="upd(()=>S.n.gyS=!S.n.gyS)">${n.gyS?'取消':'使用'}</button></div>`+(self?note('关阴嬷不能自救。'):'')+
+    (XY().bound?row('收服',`已用（${XY().bound}号${seat(XY().bound).dead?'，已出局':''}）`):tgt('收服（一次）','gyB',{none:'不收服',dis:b}))+note('整局只能收服一人。被收服的玩家投票自动跟关阴嬷；关阴嬷出局时他一同殉情。'),ok:has('guanyin')};},
  heixiong:()=>{const b=blocked('heixiong'),h=one('heixiong'),x=h&&!h.dead&&!b?bearSide():null;
   return {t:'黑熊精',say:eye('heixiong')+'”<br>（两侧有狼就“咆哮”：法官给确认手势）'+shut('heixiong'),
    body:idRow('heixiong')+blkNote('heixiong')+(x?res(!x.say,`两侧 ${x.pair.join('、')}号：${x.say?'咆哮（有狼）':'不咆哮（没狼）'}`)+(x.tang?note('唐僧在黑熊精旁边：结果已反转。'):''):''),ok:has('heixiong')};}
@@ -418,8 +445,8 @@ const STEPS={
   const wn=BD().wn||'狼人';
   return {t:wn,say:(S.day===1&&!BD().ids?'“狼人请睁眼，请确认彼此身份。'+(mk?R[mk].n+'请举手示意。':'')+'今晚你们要袭击谁？请统一意见。”<br>（狼人比划号码，法官确认落刀目标）':`“${wn}请睁眼。今晚袭击谁？”`)+`<br>“${wn}请闭眼。”`,
    body:(S.day===1&&!BD().ids?row(`狼人 ${ws.length}/${wt}`,ws.length?ws.join('、')+'号':'<i>未录入</i>','选择','pickWolves()')+(mk?row(R[mk].n,val(m&&m.n),'选择',`pickOne('${mk}')`,ws.length!==wt):''):'')+
-    (S.board==='xiyou'&&!alive&&S.day>1?note('天兵已全部出局，二郎神觉醒前不能刀人：选“空刀”。'):S.day>1&&!alive?note(solo.length?`狼队已全部出局，${solo.map(s=>R[s.role].n).join('、')}带刀（比划手势告知）。`:'狼队已全部出局，选“空刀”。'):'')+
-    (S.board==='xiyou'&&wokeOld('erlang')?note('二郎神已觉醒，与天兵一起商量刀人。'):'')+note(S.board==='xiyou'?'天庭阵营全局不能自爆。':'').replace('<div class="note"></div>','')+(pf?note('狼队有人被恐惧，今夜不能刀人。'):'')+tgt('刀口','knife',{none:'空刀',dis:pf}),
+    (S.board==='xiyou'&&!alive&&S.day>1?note('天将已全部出局，二郎神觉醒前不能刀人：选“空刀”。'):S.day>1&&!alive?note(solo.length?`狼队已全部出局，${solo.map(s=>R[s.role].n).join('、')}带刀（比划手势告知）。`:'狼队已全部出局，选“空刀”。'):'')+
+    (S.board==='xiyou'&&(wokeOld('erlang')||woke('erlang'))?note('二郎神已觉醒，与天将一起商量刀人。'):'')+note(S.board==='xiyou'?'天庭阵营全局不能自爆。':'').replace('<div class="note"></div>','')+(pf?note('狼队有人被恐惧，今夜不能刀人。'):'')+tgt('刀口','knife',{none:'空刀',dis:pf}),
    ok:S.n.knife!==null&&(S.day>1||!!BD().ids||(ws.length===wt&&(!mk||!!m)))};},
  beauty:()=>{const b=blocked('beauty');return {t:'狼美人',say:eye('beauty')+'今晚你要魅惑谁？”<br>（比划号码）'+shut('beauty'),
   body:idRow('beauty')+blkNote('beauty')+tgt('魅惑','charm',{none:'不魅惑',dis:b})+note(`狼美人出局时，被魅惑者一同殉情且不能发动技能；被骑士决斗出局则不触发。不能连续两夜魅惑同一人${S.lastCharm?`（昨夜魅惑 ${S.lastCharm}号）`:''}，不能自刀、自爆。`),ok:has('beauty')&&(!!b||S.n.charm!==null)};},
@@ -525,7 +552,7 @@ const TG={
  bknife:['狼弟袭击谁？',alive],learn:['机械狼学习谁？',s=>alive(s)&&notMe(s,'mechwolf'),'不学习'],mcheck:['机械狼查验谁？',s=>alive(s)&&notMe(s,'mechwolf')],
  mpoison:['机械狼毒谁？',alive,'不使用'],mguard:['机械狼守护谁？',alive,'不使用'],mknife:['机械狼多刀谁？',alive,'不使用'],
 
- zx:['紫霞加持谁？',s=>alive(s)&&s.n!==XY().lastZx],gyB:['观音收服谁？',s=>alive(s)&&notMe(s,'guanyin'),'不收服'],
+ zx:['紫霞加持谁？',s=>alive(s)&&s.n!==XY().lastZx],gyB:['关阴嬷收服谁？',s=>alive(s)&&notMe(s,'guanyin'),'不收服'],
  wkB:['定海神针击谁？',s=>alive(s)&&notMe(s,'wukong'),'不使用'],elB:['三尖两刃刀击谁？',s=>alive(s)&&notMe(s,'erlang'),'不使用'],
  wkC:['镇魔圈护谁？（含左右）',()=>true,'不使用'],elC:['哮天犬封印谁？',s=>alive(s)&&notMe(s,'wukong')&&notMe(s,'erlang'),'不使用'],
  wkA:['齐天大圣查验谁？',s=>alive(s)&&notMe(s,'wukong')],elA:['二郎神查验谁？',s=>alive(s)&&notMe(s,'erlang')],
@@ -535,7 +562,7 @@ const TG={
 const PO={
  T:f=>{const [t,ok,none]=TG[f];return {title:typeof t==='function'?t():t,ok,none:none?{label:none,value:f==='poison'?null:0}:null,done:v=>upd(()=>{const pf=packFeared();S.n[f]=v;if(f==='knife')S.n.anti=false;if(pf&&!packFeared())S.n.knife=null;})};},
  hunt:(k,i)=>{const f=k==='wukong'?'wkT':'elT',me=one(k),T=S.n[f]||[],other=T.filter((x,j)=>j!==i);
-  return {title:`${LEAD[k]}${picks(k)>1?`第 ${i+1} 次`:''}寻宝：点谁？`,ok:s=>alive(s)&&(!me||s.n!==me.n)&&!other.includes(s.n),done:x=>upd(()=>{const a=[...(S.n[f]||[])];a[i]=x;S.n[f]=a.slice(0,i+1);})};},
+  return {title:`${LEAD[k]}${i?'额外':''}寻宝：点谁？`,ok:s=>alive(s)&&(!me||s.n!==me.n)&&!other.includes(s.n),done:x=>upd(()=>{const a=[...(S.n[f]||[])];a[i]=x;S.n[f]=a.slice(0,i+1);})};},
  dance:()=>({title:'舞者与哪三位共舞？',multi:true,max:3,min:3,sel:S.n.dance||[],ok:s=>danceable().includes(s.n),done:l=>upd(()=>S.n.dance=l)}),
  model:()=>({title:'榜样是几号？',ok:s=>notMe(s,'hybrid'),done:n=>upd(()=>S.model=n)}),
  swap:()=>({title:'交换哪两位？',multi:true,max:2,min:2,sel:S.n.swap||[],ok:s=>alive(s)&&!S.swapped.includes(s.n),none:{label:'不交换',value:[]},done:l=>upd(()=>S.n.swap=l)}),
@@ -658,7 +685,7 @@ function dayPanel(){
   if(!h||!h.t)body+=note(!x.dead?`${ic('gun')} ${w} 有猎枪，白天可以开枪。`:x.dead!=='night'?`${ic('gun')} ${w} ${x.dead==='exile'?'被放逐':'出局'}，可以开枪。`:x.ng===''?`${ic('gun')} ${w} 昨夜死亡，可以开枪。`:`${w} 昨夜死亡，可以开枪；被毒杀则不可开枪。`);
   body+=row('开枪',`${lab(x.n)}：${!h?'<i>未选</i>':h.t?'带走 '+lab(h.t):'不开枪'}`,h&&h.t?'更正':'开枪',h&&h.t?`revokeShot(${x.n})`:`pickShot(${x.n})`);
  });
- if(S.board==='xiyou'){const g=one('guanyin'),b=XY().bound;if(g&&!g.dead&&b&&!seat(b).dead)body+=note(`法官宣布：观音收服了 ${lab(b)}，他的投票自动跟观音。`);}
+ if(S.board==='xiyou'){const g=one('guanyin'),b=XY().bound;if(g&&!g.dead&&b&&!seat(b).dead)body+=note(`法官宣布：关阴嬷收服了 ${lab(b)}，他的投票自动跟关阴嬷。`);}
  if(S.badgeLost)body+=note(''+ic('badge')+' 警徽已流失，本局没有警长。');
  const ex=S.seats.find(x=>x.badge&&x.dead);
  if(ex)body+=note(''+ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'处理','passBadge()');
@@ -740,7 +767,7 @@ function voters(){
 }
 // 警长放逐投票算 1.5 票
 const weight=n=>S.v.kind!=='exile'?1:(seat(n).badge?1.5:1)+(S.board==='xiyou'&&XY().tang===n?.5:0); // 放逐时唐僧多 0.5 票（本人不知道）；警长投票人人 1 票
-// 观音收服的玩家：投票自动跟观音
+// 关阴嬷收服的玩家：投票自动跟关阴嬷
 const boundTo=n=>{if(S.board!=='xiyou')return 0;const g=one('guanyin'),b=XY().bound;return g&&b===n&&!g.dead&&!seat(b).dead&&g.n!==n?g.n:0;};
 const voteOf=n=>boundTo(n)?S.v.m[boundTo(n)]:S.v.m[n];
 function tally(){
@@ -770,7 +797,7 @@ function drawVote(keep){
 }
 function voteFor(n){window._vc=n;drawVote(true);}
 function voteBy(n){
- if(boundTo(n))return toast('被观音收服：自动跟观音投票');
+ if(boundTo(n))return toast('被关阴嬷收服：自动跟关阴嬷投票');
  if(!window._vc)return toast('先点被投的玩家');
  if(S.v.m[n]===window._vc)delete S.v.m[n];else S.v.m[n]=window._vc;
  save();render();drawVote(true);
@@ -1198,8 +1225,8 @@ function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.leng
 /* ---------- 西游杀状态面板 ---------- */
 function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r=>r.c):[];
  const line=k=>{const t=x[k],s=one(k),nw=now(k),aw=t.awake||(S.night&&woke(k));
-  return `<div class="xr"><b>${LEAD[k]}${s&&s.dead?'<small>已出局</small>':''}</b>${'ABC'.split('').map(c=>{const on=!!t[c]||nw.includes(c),sub=c==='B'&&t.usedB?'已用':t[c]?`第${t[c]}夜得`:nw.includes(c)?'今晚得':'未得';
-   return `<span class="${on?'on':''} ${c==='B'&&t.usedB?'used':''}">${c} ${TR[k][c]}<small class="f">${TRF[k][c]}</small><small>${sub}</small></span>`;}).join('')}<span class="${aw?'on':''}">觉醒<small>${t.awake?`第${t.awake}夜`:aw?'今晚':'未觉醒'}</small></span></div>`;};
+  return `<div class="xr"><b>${LEAD[k]}${s&&s.dead?'<small>已出局</small>':''}</b>${'ABC'.split('').map(c=>{const on=!!t[c]||nw.includes(c),sub=t[c]?`第${t[c]}夜得`:nw.includes(c)?'今晚得':'未得';
+   return `<span class="${on?'on':''}">${c} ${TR[k][c]}<small class="f">${TRF[k][c]}</small><small>${sub}</small></span>`;}).join('')}<span class="${aw?'on':''}">觉醒<small>${t.awake?`第${t.awake}夜`:aw?'今晚':t.A&&t.B&&t.C?'下一夜':'未觉醒'}</small></span></div>`;};
  const b=x.bound;
  return `<div class="xyp ${S.hide?'mask':''}"><div class="lbl"><strong>西游状态</strong></div>${line('wukong')}${line('erlang')}
   <div class="xi"><span>唐僧<small>${x.tang?x.tang+'号':'未定'}</small></span><span>甘露水<small>${x.gyUsed?'已用':'未用'}</small></span><span>收服<small>${b?b+'号'+(seat(b).dead?' 已出局':''):'未用'}</small></span><span>紫霞上次<small>${x.lastZx?x.lastZx+'号':'—'}</small></span></div></div>`;}
@@ -1264,7 +1291,7 @@ const RI={seer:'每晚查验一名玩家：好人还是狼人。',
  witchhunter:'从第 2 夜起可狩猎一名玩家：是狼人则其天亮死亡，是好人则猎魔人死亡。免疫女巫的毒药。',
  hybrid:'首夜选一名玩家做榜样。属平民阵营，被预言家查验永远是好人。',
  villager:'没有技能，靠发言和投票找出狼人。',
- villagerXY:'没有技能。离孙悟空最近的平民是唐僧（本人不知道）：查验显示平民，投票多算 0.5 票，寻宝点到唐僧无法获取宝物。',
+ villagerXY:'没有技能。离齐天大圣最近的猴孙是唐僧（本人不知道；两边一样近取顺时针方向）：被验具体身份为猴孙，放逐投票算 1.5 票（警长投票 1 票），被寻宝点到没有宝物。',
  wolf:'每晚和狼队一起刀一名玩家；白天可以自爆，直接进入黑夜。',
  wolfking:'狼人。出局时可以开枪带走一名玩家；被毒杀等情况不能开枪。',
  demon:'狼人。每晚查验一名玩家是不是神职；夜间免死，狼刀和毒药对其无效。',
@@ -1275,11 +1302,11 @@ const RI={seer:'每晚查验一名玩家：好人还是狼人。',
  mechwolf:'狼人，不入狼窝。整局可学习一名玩家的身份并获得其技能（下一夜起可用）；其他狼人全部出局后带刀。不能自爆。',
  nightmare:'狼人，首夜不与狼队相认。每晚恐惧一名玩家，使其当夜不能使用技能；恐惧到狼人则狼队当夜不能刀人。',
  bloodmoon:'狼人。白天自爆后，当夜所有神职的技能被封印。',
- wukong:'好人领袖。每晚点人寻宝（点到狼人得 A、神职得 B、平民得 C）：A 火眼金睛（觉醒后查验身份）、B 定海神针（击杀二郎神，一次）、C 镇魔圈（每晚护一人及左右）。集齐三件当夜觉醒，觉醒后夜里不死。',
- zixia:'每晚加持一名玩家；加持到孙悟空或二郎神，其当晚分开寻宝两次。不能连续两晚加持同一人。',
- guanyin:'甘露水整局一次，救当晚的刀口（不能自救）；整局只能收服一人，被收服者投票跟观音，观音出局时一同殉情。',
- heixiong:'每晚得知左右两侧最近的存活玩家里有没有狼；唐僧在旁边时结果反转。',
- erlang:'天庭领袖。每晚点人寻宝（点到狼人得 A、神职得 B、平民得 C）：A 天眼（觉醒后查验身份）、B 三尖两刃刀（击杀孙悟空，一次）、C 哮天犬（每晚封印一人技能）。集齐三件当夜觉醒，下一夜起和天兵一起刀人。',
+ wukong:'好人领袖。每晚点一个号码寻宝：点到天将得 A 火眼金睛；点到神职得 B 定海神针，当晚立即使用，点中二郎神则其出局；点到平民得 C 镇魔圈，当晚立即使用，护一人及左右共 3 人不被刀（含三尖两刃刀，死者也占位，对自己无效；选自己则只护自己不被狼刀）。每件宝物只能得一次，点到同类或唐僧没有宝物。集齐三件后下一夜觉醒：当晚三件宝物再各用一次（A 验具体身份、B 击杀任意一人、C 同样功能），当晚无敌。',
+ zixia:'每晚点一名玩家；点到齐天大圣或二郎神，该领袖当晚可以额外寻宝一次。不能连续两晚点同一人。',
+ guanyin:'甘露水整局一次，夜里救当晚被刀的人（只能救别人）；宝瓶咒整局一次，收服一名玩家，白天宣布；被收服者本人不知道，投票跟关阴嬷，关阴嬷出局时一同出局。',
+ heixiong:'每晚得知左右两侧最近的存活玩家里有没有二郎神阵营，有就咆哮；唐僧在一侧时，另一侧的结果反转。',
+ erlang:'天庭领袖。每晚点一个号码寻宝：点到天将得 A 天眼；点到神职得 B 三尖两刃刀，当晚立即使用，点中齐天大圣则其出局；点到平民得 C 哮天犬，当晚立即使用，封印一人当晚的技能（对齐天大圣无效）。每件宝物只能得一次，点到同类或唐僧没有宝物。集齐三件后下一夜觉醒：当晚三件宝物再各用一次（A 验具体身份、B 击杀任意一人、C 同样功能），之后每晚在天将环节一起刀人。',
  tianbing:'天庭阵营，每晚一起刀一名玩家。不能自爆。',
  dancer:'从第 2 夜起每晚选 3 人共舞（可以选自己），每人整局只进一次舞池。天亮时舞池里人数少的阵营出局（3 人同阵营则无事），解药救不了；舞者在舞池时，舞池 3 人免疫狼刀。免疫女巫毒药。',
  mask:'狼人，不与狼队相认。从第 2 夜起，先询问一名玩家是否在舞池，再可给一人戴面具，使其在共舞计数里阵营反转（可以给自己，不能连续两晚同一人）。免疫女巫毒药；普通狼人全部出局后带刀。'};
@@ -1289,7 +1316,7 @@ function openGuide(b=S.board){const bd=BOARDS[b]||BD();
  sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${x.name}</button>`).join('')}</div>
   <div class="lbl"><strong>${bd.name}</strong>${bd.desc}</div>
   <div class="rg">${Object.keys(bd.cnt).map(k=>{const r=R[k];return `<div class="${r.c}"><img src="img/${pic(k,b)}.png" alt=""><div><b>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></b><p>${roleInfo(k,b)}</p></div></div>`;}).join('')}</div>
-  ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、观音、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天兵全体出局，好人获胜。':'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。')}`);}
+  ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、关阴嬷、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天将全体出局，好人获胜。':'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。')}`);}
 
 /* ---------- 对局统计 ---------- */
 // 只用本机的历史对局（和当前对局）计算
@@ -1611,7 +1638,7 @@ async function roomPhys(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).l
 
 /* 联机行动：每位玩家在自己手机上用身份夜间操作、白天投票 */
 // 本环节由谁操作（含已出局的，手机上显示已出局）
-const ACTR={bros:['elder','younger'],mediumId:['medium'],gargoyleId:['gargoyle'],mech:['mechwolf'],mechgun:['mechwolf'],dancerId:['dancer'],maskId:['mask']};
+const ACTR={wkX:['wukong'],elX:['erlang'],bros:['elder','younger'],mediumId:['medium'],gargoyleId:['gargoyle'],mech:['mechwolf'],mechgun:['mechwolf'],dancerId:['dancer'],maskId:['mask']};
 function actorsOf(key){
  if(!S.night||!key)return [];
  if(key==='wolf'){const a=S.seats.filter(s=>inPack(s)&&!s.dead);return a.length?a:S.seats.filter(s=>isWolf(s)&&!inPack(s)&&!s.dead&&s.role!=='younger'&&s.role!=='erlang');}
@@ -1780,7 +1807,7 @@ function plTaskHTML(m,s){const k=PL.task,nm=i=>s['s'+i]?s['s'+i].name:'',E=xesc;
   h+=`<div class="pla on"><h3>${ic('badge')} 警长竞选</h3><p>你要上警竞选警长吗？</p><div class="opts"><button class="btn ${p.on?'act':''}" onclick="plSend('pol',1)">上警</button><button class="btn ${p.no?'act':''}" onclick="plSend('pol',0)">不上警</button></div>${note(p.on?'你已上警，法官结束报名前可以改。':p.no?'你选择不上警，可以投警长票；法官结束报名前可以改。':'还没选（不选算不上警）。')}</div>`;}
  else if(k.out)h+=`<div class="pla on"><h3>${ic('badge')} 警上发言</h3><p>你在警上。想放弃竞选可以退水，退水后不能再当选，也不能投警长票。</p><button class="btn wide" onclick="if(confirm('确定退水？'))plSend('out',1)">退水</button></div>`;
  else if(k.vote){const v=k.vote;
-  h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3>`+(v.bound?note('你被观音收服，投票自动跟观音。'):
+  h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3>`+(v.bound?note('你被关阴嬷收服，投票自动跟关阴嬷。'):
    grid(n=>v.cur===n,n=>v.c.includes(n)?`plVote(${n})`:'')+`<button class="btn wide ${v.cur?'':'act'}" onclick="plVote(0)">弃票</button>`+note(v.cur?`你投给了 ${v.cur}号，可以改。`:'还没投（不投算弃票）。'))+'</div>';}
  else h+=`<div class="pla"><h3>${ic('sun')} ${E(k.t)}</h3><p>白天发言讨论。法官开始投票时，这里会出现投票。</p></div>`;
  if(m.vr&&!k.w&&!k.acts)h+=`<div class="lbl" style="margin-top:12px"><strong>最近投票结果</strong></div><div class="note">${E(m.vr)}</div>`;
