@@ -158,7 +158,7 @@ let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住�
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
 function close_(){$('#bg').classList.remove('show');}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
-const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s.dead||s.badge);
+const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.cardOk&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
 /* ---------- 胜负：屠边 ---------- */
 // 神职全部出局或平民（含混血儿）全部出局 → 狼人胜；狼人全部出局 → 好人胜。同时达成按狼刀在先
