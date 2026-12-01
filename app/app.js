@@ -1,4 +1,4 @@
-const VER='v62'; // 与 sw.js 的版本号一致
+const VER='v63'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -291,10 +291,10 @@ function thorAwake(){
  return S.day>=w;
 }
 const odinCount=()=>(S.n.odin||[]).filter(x=>isWolf(seat(x))).length;
-// 美国队长得票：普通人每晚默投，累计 6 票觉醒
+// 美国队长得票：普通人每晚默投，累计 5 票觉醒
 const capTonight=()=>{const c=one('cap');return c?Object.entries(S.n.cv||{}).filter(([v,t])=>t===c.n&&seat(+v).role==='villager'&&!seat(+v).dead).length:0;};
 const capVotes=tonight=>S.av.votes+(tonight&&S.night?capTonight():0);
-const avAssemble=()=>{const c=one('cap');return !S.av.assembled&&!!c&&!c.dead&&capVotes(true)>=6;};
+const avAssemble=()=>{const c=one('cap');return !S.av.assembled&&!!c&&!c.dead&&capVotes(true)>=5;};
 // 洛基：首夜随机给一个黑法师和一个复仇者阵营的号码，不说谁是谁
 function avLoki(){
  const lk=one('loki'),d=one('doom'),ms=S.seats.filter(s=>s.role==='wolf').map(s=>s.n);if(!lk||!d||ms.length<3)return null;
@@ -338,7 +338,7 @@ function avDawnLog(){
  }
  if(who('cap'))L(`美国队长：${n.guard>0?'盾守 '+n.guard+'号'+(n.curse===n.guard?'（被诅咒，盾无效）':''):'不守'}`);
  const cv=Object.entries(n.cv||{});if(cv.length)L(`普通人默投：${cv.map(([v,t])=>v+'→'+t).join('、')}｜美国队长今晚 ${capTonight()} 票，累计 ${capVotes(true)} 票`);
- if(avAssemble())L('美国队长累计 6 票觉醒：Avengers assemble！英雄们睁眼互认');
+ if(avAssemble())L('美国队长累计 5 票觉醒：Avengers assemble！英雄们睁眼互认');
 }
 function avCarry(){
  const n=S.n,A=S.av;
@@ -389,11 +389,11 @@ const AVSTEPS={
   body:idRow('cap')+blkNote('cap')+tgt('盾牌守护','guard',{none:'不守',dis:b})+(g&&c===g?res(0,`${g}号 被毁灭诅咒，盾无效`):'')+note(`可以守自己，不能连续两晚守同一人${S.lastGuard?`（昨晚守 ${S.lastGuard}号）`:''}。盾挡黑魔法攻击和狼王的枪。`),ok:has('cap')&&(!!b||S.n.guard!==null)};},
  civ:()=>{const vs=S.seats.filter(s=>s.role==='villager'&&!s.dead),cv=S.n.cv||{};
   return {t:'愤怒的普通人',say:'“愤怒的普通人，请闭着眼睛，比划一个号码，认出你心中的美国队长。”<br>（普通人不睁眼，法官逐一记录）',
-   body:(vs.length?vs.map(s=>row(`${s.n}号 投给`,cv[s.n]?cv[s.n]+'号':'<i>未选</i>','选择',`pickCiv(${s.n})`)).join(''):note('先录入其他身份，普通人会自动补齐。'))+res(1,`美国队长今晚 ${capTonight()} 票，累计 ${capVotes(true)}/6`)+note('普通人投中美国队长的票累计到 6 张，美国队长觉醒，英雄们睁眼互认一次。'),
+   body:(vs.length?vs.map(s=>row(`${s.n}号 投给`,cv[s.n]?cv[s.n]+'号':'<i>未选</i>','选择',`pickCiv(${s.n})`)).join(''):note('先录入其他身份，普通人会自动补齐。'))+res(1,`美国队长今晚 ${capTonight()} 票，累计 ${capVotes(true)}/5`)+note('普通人投中美国队长的票累计到 5 张，美国队长觉醒，英雄们睁眼互认一次。'),
    ok:vs.length>0&&vs.every(s=>cv[s.n])};},
  assemble:()=>{const go=avAssemble(),hs=['strange','loki','cap','thor'].map(k=>one(k)).filter(s=>s&&!s.dead).map(s=>s.n);
   return {t:'复仇者集结',say:go?'“Avengers assemble！美国队长的集结呼唤响起，复仇者们请睁眼，互相确认身份。”<br>“复仇者们请闭眼。”':'“（美国队长尚未觉醒，本环节不念口令）”',
-   body:go?res(1,`美国队长累计 ${capVotes(true)} 票觉醒：${hs.join('、')}号 睁眼互认`):note(S.av.assembled?`复仇者已在第 ${S.av.assembled} 夜集结过。`:`美国队长累计 ${capVotes(true)}/6 票，未觉醒。`),ok:true};}
+   body:go?res(1,`美国队长累计 ${capVotes(true)} 票觉醒：${hs.join('、')}号 睁眼互认`):note(S.av.assembled?`复仇者已在第 ${S.av.assembled} 夜集结过。`:`美国队长累计 ${capVotes(true)}/5 票，未觉醒。`),ok:true};}
 };
 
 /* ---------- 世界杯 ---------- */
@@ -1599,7 +1599,7 @@ function talkBox(){if(!talkOn())return row('发言顺序','<i>未安排</i>','�
 /* ---------- 身份技能速查 ---------- */
 const RI={strange:'第一晚预言家（验金水或查杀）；第二晚熊（法官宣布咆哮与否）；第三晚通灵师（验具体身份）；第四晚观星（选三个号码，得知其中毁灭阵营人数）；第五晚起退休。',
  loki:'第一夜法官随机给两个号码：一个是黑法师，一个是复仇者阵营，不说谁是谁。',
- cap:'每晚用盾守护一人（可以守自己，不能连续两晚守同一人），挡黑魔法攻击和狼王的枪；守到被毁灭诅咒的人，盾无效。普通人每晚默投累计 6 票时觉醒：英雄们睁眼互认一次。',
+ cap:'每晚用盾守护一人（可以守自己，不能连续两晚守同一人），挡黑魔法攻击和狼王的枪；守到被毁灭诅咒的人，盾无效。普通人每晚默投累计 5 票时觉醒：英雄们睁眼互认一次。',
  thor:'雷神之锤整局一次，夜里击毙一人（对美队无效，能破毁灭博士盔甲，点到被诅咒的人反弹回自己）。被黑魔法攻击延迟一晚死亡。第一夜盲选三人献祭，三人都出局后觉醒奥丁神力：每晚点四个号码得知毁灭阵营人数，4 人全中复仇者获胜。',
  doom:'能量盔甲自动免疫一整夜的黑魔法、金水查验或雷神之锤，用过一次失效。第 1–3 夜每晚强化一位黑法师（石像鬼、狼王、狼美人各一次）；每晚诅咒一个号码（不重复）：盾无效、雷神之锤反弹。第一夜得知献祭号码；第四晚起和黑法师一起刀人。',
  haaland:'好人队长。每晚出招：进攻、防守、补水（进攻对防守，防守得 1 分；防守对补水，补水得 1 分；补水对进攻，进攻得 1 分）；整局一次可以改为互攻，点中 Mbappe 得 2 分。',

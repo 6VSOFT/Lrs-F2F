@@ -59,9 +59,9 @@ try {
  // 狼王的枪被盾挡
  setup({enhT: 10, enhK: 'wolfking', guard: 5, curse: 6}); dawn(); ok('盾守的人记录下来', S.av.shield === 5 && S.seats[9].role === 'wolfking'); doExile(10); pickShot(10); ok('狼王的枪打不到盾守的人', pkb(5).disabled && !pkb(6).disabled); close_();
  // 普通人默投与集结
- setup({cv: {5: 3, 6: 3, 7: 3, 8: 1}, curse: 6}); at('civ'); ok('普通人投票显示', side().includes('美国队长今晚 3 票，累计 3/6'));
+ setup({cv: {5: 3, 6: 3, 7: 3, 8: 1}, curse: 6}); at('civ'); ok('普通人投票显示', side().includes('美国队长今晚 3 票，累计 3/5'));
  S.n.step = stepsOf().length - 1; dawn(); ok('累计票数', S.av.votes === 3 && !S.av.assembled);
- nightN({cv: {5: 3, 6: 3, 7: 3, 8: 2}, curse: 7}); at('assemble'); ok('累计 6 票当晚集结', side().includes('觉醒') && avAssemble());
+ nightN({cv: {5: 3, 6: 3, 7: 3, 8: 2}, curse: 7}); at('assemble'); ok('累计满 5 票当晚集结', side().includes('觉醒') && avAssemble());
  S.n.step = stepsOf().length - 1; dawn(); ok('集结只一次', S.av.assembled === 2 && S.av.votes === 6); nightN({cv: {5: 3}}); ok('之后不再集结', !avAssemble());
  setup(); at('civ'); ok('普通人都投完才能下一步', !B('下一步'));
  // 奥丁神力
