@@ -57,10 +57,10 @@ try {
  home = false; render();
  // 发言顺序：单死选死左/死右，双死选警左/警右
  setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); B('遗言说完').click(); openTalk();
- ok('单死从死者旁边开始', window._tk.st === 6 && document.querySelector('#sheet').textContent.includes('死右') && document.querySelector('#sheet').textContent.includes('死左'), window._tk.st);
- talkSet('dir', -1); ok('死左从死者另一边开始', window._tk.st === 4 && S.seats[8].badge && talkOrder(window._tk).at(-1) === 9, [window._tk.st, talkOrder(window._tk)]); close_();
+ ok('单死从死者旁边开始', window._tk.st === 6 && document.querySelector('#sheet').textContent.includes('死左：号码递增') && document.querySelector('#sheet').textContent.includes('死左'), window._tk.st);
+ talkSet('dir', -1); ok('死右从死者另一边开始', window._tk.st === 4 && S.seats[8].badge && talkOrder(window._tk).at(-1) === 9, [window._tk.st, talkOrder(window._tk)]); close_();
  setup({knife: 5, poison: 6}); confirmDawn(); close_(); const dn = lastNight().length; sheriff_(9); render(); openTalk();
- ok('双死从警长旁边开始', dn === 2 && (window._tk.st === 10 && document.querySelector('#sheet').textContent.includes('警右')), [dn, window._tk.st]); close_();
+ ok('双死从警长旁边开始', dn === 2 && (window._tk.st === 10 && document.querySelector('#sheet').textContent.includes('警左：号码递增') && document.querySelector('#sheet').textContent.includes('警右：号码递减')), [dn, window._tk.st]); close_();
  // 平安夜
  setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }

@@ -1,4 +1,4 @@
-const VER='v59'; // 与 sw.js 的版本号一致
+const VER='v60'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1563,6 +1563,7 @@ const talkOn=()=>!S.night&&!!S.talk&&S.talk.day===S.day&&S.talk.o.length>0;
 const talkGone=n=>S.talk.k==='police'?!present(seat(n)):!!seat(n).dead;
 const talkCur=()=>talkOn()&&S.talk.i<S.talk.o.length?S.talk.o[S.talk.i]:0;
 const talkNext=()=>{if(!talkOn())return 0;const t=S.talk;for(let j=t.i+1;j<t.o.length;j++)if(!talkGone(t.o[j]))return t.o[j];return 0;};
+// 左＝号码递增，右＝号码递减
 // 有警长时：昨夜单死，警长选死左/死右（从死者旁边开始）；双死及以上或平安夜，照旧警左/警右（从警长旁边开始）
 const talkDead=d=>{const nd=talkChief(d)?lastNight():[];return nd.length===1?nd[0]:0;};
 function talkDefault(){const d=window._tk,c=talkChief(d),a=talkPool(d.k).filter(x=>x!==c),m=talkDead(d)||c;
@@ -1573,7 +1574,7 @@ function openTalk(){const t=S.talk&&S.talk.day===S.day?S.talk:null,pol=electing(
 function drawTalk(keep){const d=window._tk,c=talkChief(d),o=talkOrder(d),pol=electing()&&runners().length>0,dd=talkDead(d),sd=c?(dd?'死':'警'):'';
  sheet(`<h2>${ic('talk')} 发言顺序</h2>
   <div class="seg">${pol?`<button class="btn ${d.k==='police'?'act':''}" onclick="talkSet('k','police')">警上发言</button>`:''}<button class="btn ${d.k==='day'?'act':''}" onclick="talkSet('k','day')">${pol?'全体发言':'白天发言'}</button></div>
-  <div class="seg"><button class="btn ${d.dir>0?'act':''}" onclick="talkSet('dir',1)">${sd?sd+'右：':''}号码递增 →</button><button class="btn ${d.dir<0?'act':''}" onclick="talkSet('dir',-1)">← ${sd?sd+'左：':''}号码递减</button></div>
+  <div class="seg"><button class="btn ${d.dir>0?'act':''}" onclick="talkSet('dir',1)">${sd?sd+'左：':''}号码递增 →</button><button class="btn ${d.dir<0?'act':''}" onclick="talkSet('dir',-1)">← ${sd?sd+'右：':''}号码递减</button></div>
   ${c?note(dd?`昨夜单死（${dd}号），请警长 ${c}号 选死左或死右：从 ${dd}号 旁边开始发言，警长最后发言（归票）。`:`${lastNight().length>1?'昨夜双死及以上，':''}请警长 ${c}号 选警左或警右：从 ${c}号 旁边开始发言，警长最后发言（归票）。`):`<div class="lbl"><strong>起点</strong>点号码选第一个发言的人</div>
   <div class="pk">${talkPool(d.k).map(n=>`<button class="${n===d.st?'cur':''}" onclick="talkSet('st',${n})"><b>${n}</b><small>${S.names[n-1]||'&nbsp;'}</small></button>`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="talkRand()">随机起点</button>`}

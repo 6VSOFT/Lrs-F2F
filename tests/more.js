@@ -28,8 +28,8 @@ try {
  talkStep(1); talkStep(1); ok('最后一位后结束', talkCur() === 0 && app().includes('发言结束') && tms.every(t => !t.end));
  sheriff_(3); settle(); ok('选出警长后清掉旧顺序', !talkOn()); openTalk();
  ok('选出警长后默认全体发言', window._tk.k === 'day' && sh().includes('警长 3号') && sh().includes('死右') && sh().includes('死左') && !sh().includes('随机起点'));
- ok('昨夜单死 5 号：死右从 6 号开始，警长 3 号最后', talkOrder(window._tk).join() === '6,7,8,9,10,11,12,1,2,4,3', talkOrder(window._tk));
- talkSet('dir', -1); ok('死左从 4 号开始，警长最后', talkOrder(window._tk).join() === '4,2,1,12,11,10,9,8,7,6,3', talkOrder(window._tk));
+ ok('昨夜单死 5 号：死左从 6 号开始，警长 3 号最后', talkOrder(window._tk).join() === '6,7,8,9,10,11,12,1,2,4,3', talkOrder(window._tk));
+ talkSet('dir', -1); ok('死右从 4 号开始，警长最后', talkOrder(window._tk).join() === '4,2,1,12,11,10,9,8,7,6,3', talkOrder(window._tk));
  talkSet('dir', 1);
  ok('白天不排已出局玩家', !talkOrder(window._tk).includes(5));
  SB('开始发言').click(); ok('玩家用 90 秒', !!tms[1].end && !tms[0].end && tms[1].dur === 90);
