@@ -19,6 +19,7 @@ try {
  ok('第一天先竞选警长', cur().includes('竞选警长') && now().includes('警长竞选'), cur());
  sheriff_(0); render();
  ok('竞选后公布死讯并听遗言', cur().includes('死讯·遗言') && now().includes('请 5号 发表遗言') && side().includes('请 5号 发表遗言'), now());
+ ok('普通玩家遗言 1 分 30 秒', now().includes('（1 分 30 秒）'), now());
  B('遗言说完').click(); ok('遗言说完进入发言', cur().includes('发言') && S.ack.includes('1n'), cur());
  doExile(9); ok('放逐后请被放逐者发遗言', cur().includes('遗言') && now().includes('请 9号 发表遗言'));
  adv(askNight); ok('遗言没说完，天黑前提醒', document.querySelector('#bg.show') && document.querySelector('#sheet').textContent.includes('请 9号 发表遗言') && S.day === 1);
@@ -27,6 +28,7 @@ try {
  adv(askNight); ok('都做完直接天黑', S.night && S.day === 2);
  // 猎人开枪、警徽移交挡住天黑
  setup({knife: 3}); confirmDawn(); close_(); sheriff_(3); render();
+ ok('警长遗言 2 分钟', now().includes('警长 2 分钟'), now());
  ok('猎人昨夜出局要先问开枪', [...document.querySelectorAll('.flow i')].some(i => i.textContent === '开枪'));
  B('遗言说完').click();
  ok('现在提示猎人开枪', now().includes('3号 可以开枪'), now());

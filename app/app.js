@@ -1,4 +1,4 @@
-const VER='v57'; // 与 sw.js 的版本号一致
+const VER='v58'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -927,12 +927,12 @@ function dayFlow(){
  const bx=S.seats.find(x=>x.badge&&x.dead),hb=w=>bx&&(w==='n'?bx.dead==='night':bx.dead!=='night');
  if(S.day===1||el||S.elDay===S.day)add('el','竞选警长',!el,'警长竞选：上警、发言、退水、警下投票，选出警长或警徽流失');
  const nw=nightWords();
- add('news',nw?'死讯·遗言':'公布死讯',!el&&acked('n'),nd.length?`公布昨夜死讯（${nd.join('、')}号出局）`+(nw?`，请 ${nd.join('、')}号 发表遗言`:'，夜间出局没有遗言'):'宣布“昨晚是平安夜”',nw?'遗言说完':'已公布');
+ add('news',nw?'死讯·遗言':'公布死讯',!el&&acked('n'),nd.length?`公布昨夜死讯（${nd.join('、')}号出局）`+(nw?`，请 ${nd.join('、')}号 发表遗言${lwTime(nd)}`:'，夜间出局没有遗言'):'宣布“昨晚是平安夜”',nw?'遗言说完':'已公布');
  const gn=pendGun('n');if(gn.length||gunners().some(x=>x.dead==='night'&&x.shot))add('gunN','开枪',!gn.length,`${gn.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
  if(hb('n')||acked('bn'))add('bdgN','警徽',!hb('n'),`警长 ${bx?bx.n:''}号 已出局：先移交或撕毁警徽`);
  add('talk','发言',!!d||!!S.v,'安排发言顺序，依次发言（可用下方发言顺序和计时）');
  add('vote','放逐',!!d,'请投票：点“放逐”选出今天被放逐的玩家（可先记票）');
- if(d&&d.n&&!d.skip)add('words','遗言',acked('x'),`请 ${d.n}号 发表遗言`,'遗言说完');
+ if(d&&d.n&&!d.skip)add('words','遗言',acked('x'),`请 ${d.n}号 发表遗言${lwTime([d.n])}`,'遗言说完');
  const gx=pendGun('x');if(gx.length||gunners().some(x=>x.dead&&x.dead!=='night'&&x.shot))add('gunX','开枪',!gx.length,`${gx.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
  if(hb('x'))add('bdgX','警徽',false,`警长 ${bx.n}号 已出局：移交或撕毁警徽`);
  add('night','天黑',false,'今天的流程都完成了，可以天黑');
@@ -1381,17 +1381,18 @@ function copyFallback(t){
 }
 /* ---------- 发言计时 ---------- */
 // end 是到点的时间戳（0=未在走），切到后台或刷新后仍然准
-const TDS=[60,90,120,180,300];
-// 两个计时器，默认 2:00 和 1:30；同一时间只走一个，开始一个会暂停另一个
+// 时长固定：只有警长发言、遗言 2 分钟，其余一律 1 分 30 秒
+const TDS=[120,90];
+// 两个计时器 2:00 和 1:30；同一时间只走一个，开始一个会暂停另一个
 let tms=[{dur:120,left:120e3,end:0},{dur:90,left:90e3,end:0}],tmInt=0,audio=null;
-const TML=['警长发言','玩家发言']; // 第 1 个给警长（默认 120 秒），第 2 个给其他玩家（默认 90 秒）
+const TML=['警长发言','玩家发言']; // 第 1 个给警长（120 秒），第 2 个给其他玩家（90 秒），发言和遗言都一样
 const tmLeft=t=>t.end?Math.max(0,t.end-Date.now()):t.left;
 const tmText=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function tmSave(){try{localStorage.setItem('lrs-timer',JSON.stringify(tms));}catch(e){}}
 const timerHTML=()=>tmOne(tms[1],1)+tmOne(tms[0],0); // 玩家发言在上
 function tmOne(t,i){
  const l=tmLeft(t),run=!!t.end&&l>0;
- return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><button class="btn" onclick="tmDur(${i})">${t.dur}秒</button><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
+ return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><small>${i?'1分30秒':'2分钟'}</small><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
 }
 function tmDraw(){tms.forEach((t,i)=>{const e=$('#tm'+i);if(e)e.outerHTML=tmOne(t,i);});}
 function tmTickOn(){clearInterval(tmInt);tmInt=setInterval(tmTick,200);}
@@ -1412,7 +1413,6 @@ function tmGo(i){
 }
 // 不带参数则全部重置
 function tmReset(i){tms.forEach((t,k)=>{if(i===undefined||k===i){t.end=0;t.left=t.dur*1e3;}});tmSave();}
-function tmDur(i){const t=tms[i];t.dur=TDS[(TDS.indexOf(t.dur)+1)%TDS.length];tmReset(i);tmDraw();}
 // 震动 + 三声提示；iPhone 不支持震动，只有声音
 function tmAlarm(){
  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);}catch(e){}
@@ -1421,9 +1421,9 @@ function tmAlarm(){
 try{
  const a=JSON.parse(localStorage.getItem('lrs-timer')); // v24 只存了一个计时器
  (Array.isArray(a)?a:[a]).slice(0,2).forEach((t,i)=>{
-  if(!t||!TDS.includes(t.dur)||!(t.left>=0)||!(t.end>=0))return;
-  const x=tms[i]={dur:t.dur,left:Math.min(t.left,t.dur*1e3),end:0};
-  if(t.end&&t.end<=Date.now())x.left=0;else if(t.end&&t.end-Date.now()<=t.dur*1e3)x.end=t.end;
+  if(!t||!(t.left>=0)||!(t.end>=0))return;
+  const d=TDS[i],x=tms[i]={dur:d,left:Math.min(t.left,d*1e3),end:0}; // 时长固定，旧存档里改过的时长不再沿用
+  if(t.end&&t.end<=Date.now())x.left=0;else if(t.end&&t.end-Date.now()<=d*1e3)x.end=t.end;
  });
  if(tms.some(t=>t.end))tmTickOn();
 }catch(e){}
@@ -1544,7 +1544,9 @@ function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r
 
 /* ---------- 发言顺序 ---------- */
 // S.talk：{k:'day' 白天 | 'police' 警上, dir:1 号码递增 | -1 递减, st:起点, last:警长最后发言, o:顺序, i:当前第几位, day}
-// 轮到警长用“警长发言”计时（默认 120 秒），其他人用“玩家发言”（默认 90 秒）
+// 轮到警长用“警长发言”计时（120 秒），其他人用“玩家发言”（90 秒）
+// 遗言时长：警长 2 分钟，其他人 1 分 30 秒
+const lwTime=a=>a.some(n=>seat(n).badge)?'（警长 2 分钟，其他人 1 分 30 秒）':'（1 分 30 秒）';
 const talkTm=n=>n&&n===chief()?0:1;
 function talkTime(){const n=talkCur();if(!n)return;const k=talkTm(n);tmReset(k);tmGo(k);}
 const talkPool=k=>(k==='police'?runners():S.seats.filter(s=>!s.dead).map(s=>s.n)).sort((a,b)=>a-b);
