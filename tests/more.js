@@ -1,4 +1,4 @@
-// 发言顺序、身份速查、对局统计、复盘长图、大屏公开模式（在页面里执行，返回 JSON）
+// 发言顺序、身份速查、对局统计、复盘长图（在页面里执行，返回 JSON）
 (async () => {
 ADV = 0;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
@@ -48,8 +48,8 @@ try {
  const miss = []; for (const [b, x] of Object.entries(BOARDS)) for (const k of Object.keys(x.cnt)) if (!roleInfo(k, b) || roleInfo(k, b).length < 10) miss.push(b + ':' + k);
  ok('每个板子每个身份都有说明', !miss.length, miss);
  ok('西游平民说明唐僧', roleInfo('villager', 'xiyou').includes('唐僧') && !roleInfo('villager', 'std').includes('唐僧'));
- openMenu(); ok('菜单有四个新入口', ['身份速查', '对局统计', '复盘长图', '大屏公开模式'].every(t => sh().includes(t)));
- SB('身份速查').click(); ok('速查打开当前板子', sh().includes('标准版 预女猎白') && document.querySelectorAll('#sheet .rg>div').length === 6);
+ openMenu(); ok('菜单有四个新入口', ['身份速查', '对局统计', '复盘长图'].every(t => sh().includes(t)) && !sh().includes('大屏'));
+ SB('身份速查').click(); ok('速查打开当前板子', sh().includes('预女猎白预女猎白 + 4民') && document.querySelectorAll('#sheet .rg>div').length === 6);
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  S.hide = false; tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  S.hide = true; tapSeat(0); ok('隐藏模式座位弹层不说明', !sh().includes(RI.seer)); S.hide = false; close_();
@@ -90,7 +90,7 @@ try {
  ok('神民只显示神民表现', ![...document.querySelectorAll('#sheet .pl')].find(e => e.textContent.includes('小明')).textContent.includes('屠神率'));
  saveHist([['std', 'good', 3], ['std', 'wolf', 5], ['std', null, 2], ['xiyou', 'wolf', 4]].map(([b, w, d], i) => ({id: 's' + i, end: Date.now() - i * 1e6, board: b, day: d, win: w ? {side: w, why: 'x'} : null, names: nm, seats: sd, log: [{t: '第1夜', x: 'x'}]})));
  openStats(); ok('玩家显示总胜率、神民胜率、狼人胜率', sh().includes('总胜率') && sh().includes('神民胜率') && sh().includes('狼人胜率') && [...document.querySelectorAll('#sheet .pl')].find(e => e.textContent.includes('老王')).textContent.includes('67%'));
- ok('统计页内容', sh().includes('对局统计') && sh().includes('好人胜') && sh().includes('标准版') && sh().includes('西游杀') && sh().includes('小明') && sh().includes('不上传'));
+ ok('统计页内容', sh().includes('对局统计') && sh().includes('好人胜') && sh().includes('预女猎白') && sh().includes('西游杀') && sh().includes('小明') && sh().includes('不上传'));
  ok('统计含当前对局', statGames().length === 5 && statGames()[0].id === S.id);
  ok('统计页可回历史', !!SB('历史对局')); SB('历史对局').click(); ok('历史页有统计入口', !!SB('对局统计'));
  saveHist([]); S.log = []; openStats(); ok('没有对局时提示', sh().includes('还没有对局')); close_();
@@ -108,24 +108,9 @@ try {
  S.police = [1, 3]; save(); openVote('sheriff'); S.v.m = {2: 1, 4: 3}; voteOk(); openLog();
  ok('记录页有导出 Excel', !!SB('导出 Excel')); await exportGameXlsx(); HTMLAnchorElement.prototype.click = oc3;
  const gt = new TextDecoder().decode(new Uint8Array(await window._xlsx.blob.arrayBuffer()));
- ok('单局 Excel', /^狼人杀对局-标准版 预女猎白-\d{8}-\d{4}\.xlsx$/.test(gx || '') && ['玩家', '过程', '投票', '预言家', '狼刀', '警长投票', '第一轮'].every(w => gt.includes(w)), gx);
+ ok('单局 Excel', /^狼人杀对局-预女猎白-\d{8}-\d{4}\.xlsx$/.test(gx || '') && ['玩家', '过程', '投票', '预言家', '狼刀', '警长投票', '第一轮'].every(w => gt.includes(w)), gx);
  archive(); const hid = S.id; openHist(hid); ok('历史详情有长图按钮', !!SB('长图')); ok('历史详情有导出 Excel', !!SB('导出 Excel'));
  await makeImage(hid); ok('历史对局生成长图', !!document.querySelector('#sheet img.lp') && sh().includes('返回'));
- // ---------- 大屏公开模式 ----------
- day1([1, 3], 5);
- openPub(); ok('大屏说明', sh().includes('不显示任何身份') && !!SB('本机全屏显示') && !!SB('新窗口打开'));
- SB('本机全屏显示').click(); const pt = app();
- ok('大屏不显示身份', !/预言家|女巫|猎人|白痴|狼人|平民/.test(pt) && !document.querySelector('#app img,#app .seat'), pt.slice(0, 200));
- ok('大屏显示名字和阶段', pt.includes('小明') && pt.includes('第1天') && pt.includes('警长竞选'));
- ok('竞选时不公布昨夜死讯', !document.querySelector('.ps.out') && pt.includes('上警'));
- sheriff_(3); settle(); ok('公布后显示出局', document.querySelectorAll('.ps.out').length === 1 && app().includes('警长') && !app().includes('上警'));
- window._tk = {k: 'day', dir: 1, st: 1, last: false}; talkGo(); ok('大屏显示发言人和计时', app().includes('1号 小明 发言中') && document.querySelector('.ps.now') && /\d:\d\d/.test(document.querySelector('#ptm').textContent));
- doExile(9); ok('放逐公开', app().includes('放逐') && document.querySelectorAll('.ps.out').length === 2);
- S.hide = true; render(); ok('隐藏模式下大屏照常', app().includes('小明') && !/预言家|狼人/.test(app())); S.hide = false;
- nextNight(); ok('夜里显示天黑', app().includes('天黑请闭眼') && document.documentElement.classList.contains('pubm') && !document.documentElement.classList.contains('dim'));
- doDie(5, 'night'); ok('夜里手动标的死亡不显示', document.querySelectorAll('.ps.out').length === 2);
- AB('返回法官界面').click(); ok('返回法官界面', !pubOn && !!document.querySelector('.seat') && !document.documentElement.classList.contains('pubm'));
- pubOn = true; render(); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); ok('Esc 退出大屏', !pubOn);
  ok('数据已存盘', localStorage.getItem(KEY) === JSON.stringify(S));
  ok('页面无 undefined', !/undefined|NaN/.test(app()));
  // ---------- 竞选后再公布死讯（所有板子） ----------
@@ -158,6 +143,6 @@ try {
  close_(); day1(); sheriff_(3); settle(); tapSeat(2); SB('移交 / 撕毁警徽').click(); SB('撕毁警徽').click();
  tapSeat(2); ok('撕毁后不再显示', !SB('移交 / 撕毁警徽')); close_(); doUndo(); ok('撕毁可撤销', seat(3).badge && !S.badgeLost);
 } catch (e) { T.push('EXC ' + e.message + ' ' + e.stack); }
-pubOn = false; close_(); render(); ADV = 350;
+close_(); render(); ADV = 350;
 return JSON.stringify({pass, fails: T});
 })()

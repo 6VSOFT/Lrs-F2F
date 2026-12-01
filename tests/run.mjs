@@ -27,8 +27,8 @@ await part('首页选板子', async () => {
   for (const [w, h] of [[320, 568], [375, 812], [768, 1024], [1280, 800], [1920, 1080]]) { await size(w, h); await sleep(120); ok('首页宽度 ' + w, await ev("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.home button')].every(b=>b.scrollWidth<=b.clientWidth+1&&b.offsetHeight>=44)")); }
   await size(375, 812); const tapB = async n => { const [x, y] = await ev(rect(`[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent==='${n}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(200); };
   await ev("openNames();document.querySelectorAll('.nms input')[0].value='小明';saveNames()"); ok('首页录名字后仍在首页', await ev("home&&document.querySelector('.home').textContent.includes('已录 1/12')"));
-  await tapB('恶魔守卫'); ok('点板子进入第 1 夜', await ev("!home&&S.board==='demon'&&S.day===1&&S.night&&S.names[0]==='小明'&&document.querySelectorAll('.seat').length===12"));
-  await reload(); ok('没录东西再打开仍是首页', await ev('home')); await tapB('狼王守卫'); await ev('S.cardOk=true;render();advAt=-1e4'); await ev("document.querySelector('.wf .pri').click()"); await reload(); ok('走过一步再打开留在对局', await ev("!home&&S.board==='wkguard'&&S.n.step===1")); await ev('newGame()'); await ev("startGame('std')"); await ev("setRole(0,'seer')"); await reload(); ok('有进行中的对局直接回对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
+  await tapB('机械狼通灵师'); ok('点板子进入第 1 夜', await ev("!home&&S.board==='mech'&&S.day===1&&S.night&&S.names[0]==='小明'&&document.querySelectorAll('.seat').length===12"));
+  await reload(); ok('没录东西再打开仍是首页', await ev('home')); await tapB('狼王守卫'); await ev('advAt=-1e4'); await ev("document.querySelector('.wf .pri').click()"); await reload(); ok('走过一步再打开留在对局', await ev("!home&&S.board==='wkguard'&&S.n.step===1")); await ev('newGame()'); await ev("startGame('std')"); await ev("setRole(0,'seer')"); await reload(); ok('有进行中的对局直接回对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
   await ev("openMenu();newGame();close_()"); ok('换板子取消不影响对局', await ev("!home&&S.seats[0].role==='seer'")); await ev("startGame('mech');doUndo()"); ok('撤销换板子回到对局', await ev("!home&&S.board==='std'&&S.seats[0].role==='seer'"));
   await ev("S.names=Array(12).fill('');startGame('hybrid');close_()");
 });
@@ -50,7 +50,7 @@ await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('a
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
 await part('联机房间', async () => { const r = JSON.parse(await ev(src('room.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('联机用例数', r.pass >= 85, r.pass); });
-await part('发言顺序、速查、统计、长图、大屏', async () => { const r = JSON.parse(await ev(src('more.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新功能用例数', r.pass >= 45, r.pass); });
+await part('发言顺序、速查、统计、长图', async () => { const r = JSON.parse(await ev(src('more.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新功能用例数', r.pass >= 45, r.pass); });
 await reload();
 await part('专项探测', async () => { const r = JSON.parse(await ev(src('probe.js'))); r.forEach(x => ok(x, x.startsWith('PASS'))); ok('探测数', r.length >= 16, r.length); });
 await reload();
@@ -78,7 +78,7 @@ await part('隐藏模式', async () => {
   await ev('close_();S.hide=false;render()'); ok('关闭隐藏后正常', all(await ev(seen)) !== '' && !await ev("!!document.querySelector('header [data-peek]')")); await ev("openLog()"); ok('普通日志不遮', await ev("getComputedStyle(document.querySelector('#sheet .log span')).color!=='rgba(0, 0, 0, 0)'")); await ev('close_()');
 });
 await part('防连点', async () => {
-  const r = await ev("(()=>{startGame('std');S.cardOk=true;render();const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
+  const r = await ev("(()=>{startGame('std');const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
   ok('连点只算一次、系统时间回拨不卡按钮', r.join() === '1,1,2', r);
 });
 await part('发言计时', async () => {
@@ -123,7 +123,7 @@ await part('复制', async () => {
   ok('剪贴板', (await ev("navigator.clipboard.readText().catch(e=>'ERR')")).startsWith('【狼人杀法官记录】')); const ct = (await ev('navigator.clipboard.readText()')).replace(/\r/g, ''); ok('复制遇｜换行', ct.includes('身份：甲1号\n　　　　乙2号\n　　　　丙3号') && !ct.includes('｜'), ct.slice(-80)); await ev('close_()');
 });
 await part('界面宽度', async () => {
-  const views = {elect: "S.police=[1,3];S.night=false;S.day=1;S.badgeDone=S.badgeLost=false;S.d=null;render()", vote: "openVote('exile')", menu: 'openMenu()', hist: 'openHistory()', upd: 'close_();newSW={};render()', hide: "newSW=null;S.hide=true;S.night=true;S.n.step=2;render()", hidelog: 'openLog()', unhide: 'close_();S.hide=false;render()', talk: "S.night=false;S.day=1;S.d=null;S.badgeDone=false;S.police=[1,3,5];render();openTalk()", talkbox: "talkGo();render()", guide: "openGuide('xiyou')", guide2: "openGuide('bros')", stats: 'openStats()', pubv: 'openPub()', pub: 'close_();pubOn=true;render()', pubn: 'S.night=true;render()', unpub: 'pubExit()'};
+  const views = {elect: "S.police=[1,3];S.night=false;S.day=1;S.badgeDone=S.badgeLost=false;S.d=null;render()", vote: "openVote('exile')", menu: 'openMenu()', hist: 'openHistory()', upd: 'close_();newSW={};render()', hide: "newSW=null;S.hide=true;S.night=true;S.n.step=2;render()", hidelog: 'openLog()', unhide: 'close_();S.hide=false;render()', talk: "S.night=false;S.day=1;S.d=null;S.badgeDone=false;S.police=[1,3,5];render();openTalk()", talkbox: "talkGo();render()", guide: "openGuide('xiyou')", guide2: "openGuide('bros')", stats: 'openStats()'};
   for (const [w, h] of [[320, 568], [375, 812], [430, 932], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1920, 1080]]) {
     await size(w, h); await sleep(120);
     const r = await ev(`(()=>{const bad=[];const keep=JSON.stringify(S);S.names=['小明','阿强','Amy李','美玲','老王老王老王老王','Ken','张三丰','大飞','阿珍','小白','Leo','陈大文'];
@@ -144,22 +144,7 @@ await part('旧存档与断网', async () => {
   ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false))).then(a=>a.filter(Boolean).length)") === fs.readdirSync(path.join(APP, 'img')).length);
   await ev('nextNight()'); ok('断网可继续', await ev('S.day===3&&S.night'));
 });
-await part('大屏新窗口', async () => {
-  await srv.stop().catch(() => {}); const s2 = await serve(), b = await browser(); await b.size(1280, 720); await b.go(s2.url, 2500);
-  await b.ev(`(()=>{startGame('std');'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.names[0]='小明';S.police=[1,3];S.n.knife=5;S.n.step=stepsOf().length-1;settle();confirmDawn();close_();return 1})()`);
-  const before = await b.ev('localStorage.getItem(KEY)'); await b.go(s2.url + '?screen#screen', 2000);
-  ok('大屏窗口只读', await b.ev('SCREEN&&pubOn') && await b.ev('localStorage.getItem(KEY)') === before);
-  const t = () => b.ev("document.querySelector('#app').innerText");
-  ok('大屏不显示身份', !/预言家|女巫|猎人|白痴|狼人|平民/.test(await t()) && (await t()).includes('小明') && !await b.ev("!!document.querySelector('.seat,img')"));
-  ok('竞选时不公布昨夜死讯', !await b.ev("document.querySelectorAll('.ps.out').length") && (await t()).includes('警长竞选') && (await t()).includes('上警'));
-  ok('大屏没有返回按钮', !await b.ev("!!document.querySelector('.pf .btn')"));
-  // 模拟法官窗口改了存档
-  await b.ev("(()=>{const o=JSON.parse(localStorage.getItem(KEY));o.seats.forEach(s=>s.badge=s.n===3);o.badgeDone=true;o.talk={k:'day',dir:1,st:1,last:false,o:[1,2,3,4,6,7,8,9,10,11,12],i:0,day:1};const v=JSON.stringify(o);localStorage.setItem(KEY,v);dispatchEvent(new StorageEvent('storage',{key:KEY,newValue:v}));return 1})()");
-  ok('跟着更新', await b.ev("document.querySelectorAll('.ps.out').length") === 1 && (await t()).includes('1号 小明 发言中') && (await t()).includes('警长'));
-  await b.ev("(()=>{const v=JSON.stringify([{dur:120,left:120000,end:Date.now()+65000},{dur:90,left:90000,end:0}]);dispatchEvent(new StorageEvent('storage',{key:'lrs-timer',newValue:v}));return 1})()"); await sleep(600);
-  ok('大屏计时跟着走', /^1:0[45]$/.test(await b.ev("document.querySelector('#ptm b')?.textContent")), await b.ev("document.querySelector('#ptm')?.textContent"));
-  ok('大屏无错误', !b.errs.length, b.errs); await b.close(); await s2.stop();
-});
+await srv.stop().catch(() => {});
 ok('无脚本错误', !B.errs.length, B.errs); await B.close();
 
 await part('新版升级', async () => {

@@ -25,7 +25,7 @@ let code;
 try {
  localStorage.removeItem('lrs-room'); localStorage.removeItem('lrs-player'); RM = null; PL = null;
  S.names = Array(12).fill(''); startGame('std'); close_();
- ok('首页有联机房间入口，里面有建房和加入', (home = true, render(), app().includes('联机房间') && (openOnline(), sh().includes('联机建房') && sh().includes('加入房间')))); close_();
+ ok('首页不放联机房间入口；菜单里仍可建房、加入', (home = true, render(), !app().includes('联机房间') && (openOnline(), sh().includes('联机建房') && sh().includes('加入房间')))); close_();
  home = false; render();
  await openRoom(); code = RM && RM.code;
  ok('建房得到 4 位房号', /^\d{4}$/.test(code), code);
@@ -116,7 +116,7 @@ try {
  const bad = [], seen = new Set(), bk0 = {}; for (const [p, r] of Object.entries(RM.req)) { bk0[p] = r.bot; r.bot = 1; }
  for (const b of Object.keys(BOARDS)) {
   startGame(b); close_(); const rl = []; for (const [k, c] of Object.entries(BD().cnt)) for (let i = 0; i < c; i++) rl.push(k);
-  upd(() => { S.cardOk = true; S.seats.forEach((x, i) => x.role = rl[(i * 5) % 12]); if (b === 'xiyou') S.xy.tang = S.seats.find(x => x.role === 'villager').n; }); RM.gid = S.id;
+  upd(() => { S.seats.forEach((x, i) => x.role = rl[(i * 5) % 12]); if (b === 'xiyou') S.xy.tang = S.seats.find(x => x.role === 'villager').n; }); RM.gid = S.id;
   for (let night = 1; night <= 2 && S.night !== undefined; night++) {
    for (let g = 0; g < 20 && S.night; g++) {
     const key = curKey();

@@ -10,7 +10,7 @@ const rowOf=l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.
 const rb=l=>{const r=rowOf(l);return r&&r.querySelector('button');};
 const none=()=>document.querySelector('.pkf .btn').click();
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
-const next=()=>{if(stepsOf()[S.n.step]==='close'&&S.day===1&&!S.cardOk){const r=[...document.querySelectorAll('.side .row')].find(r=>r.querySelector('span').textContent==='身份牌');if(r)r.querySelector('button').click();}const b=B('下一步');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
+const next=()=>{const b=B('下一步');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
 const FLOW={hybrid:['天黑 混血儿 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],std:['天黑 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],
 wkguard:['天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算'],demon:['天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算'],
 beauty:['天黑 守卫 狼人 狼美人 女巫 预言家 骑士 天亮结算','天黑 守卫 狼人 狼美人 女巫 预言家 天亮结算'],magician:['天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算'],

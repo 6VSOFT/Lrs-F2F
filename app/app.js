@@ -1,4 +1,4 @@
-const VER='v55'; // 与 sw.js 的版本号一致
+const VER='v56'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -26,7 +26,7 @@ const B4={seer:1,witch:1,hunter:1,villager:4,wolf:3};
 const BOARDS={
  hybrid:{name:'预女猎白混',desc:'预女猎白混 + 3民 + 4狼',cnt:{seer:1,witch:1,hunter:1,idiot:1,hybrid:1,villager:3,wolf:4},pack:['wolf'],
   n1:'close hybrid wolf witch seer hunter idiot dawn',n2:'close wolf witch seer hunter dawn'},
- std:{name:'标准版 预女猎白',desc:'预女猎白 + 4民 + 4狼',cnt:{...B4,idiot:1,wolf:4},pack:['wolf'],
+ std:{name:'预女猎白',desc:'预女猎白 + 4民 + 4狼',cnt:{...B4,idiot:1,wolf:4},pack:['wolf'],
   n1:'close wolf witch seer hunter idiot dawn',n2:'close wolf witch seer hunter dawn'},
  wkguard:{name:'狼王守卫',desc:'预女猎守 + 4民 + 3狼 + 狼王',cnt:{...B4,guard:1,wolfking:1},pack:['wolf','wolfking'],mark:'wolfking',
   n1:'close guard wolf witch seer hunter wolfking dawn',n2:'close guard wolf witch seer hunter wolfking dawn'},
@@ -158,7 +158,7 @@ let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住�
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
 function close_(){$('#bg').classList.remove('show');}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
-const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.cardOk&&!S.seats.some(s=>s.role||s.dead||s.badge);
+const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
 /* ---------- 胜负：屠边 ---------- */
 // 神职全部出局或平民（含混血儿）全部出局 → 狼人胜；狼人全部出局 → 好人胜。同时达成按狼刀在先
@@ -636,11 +636,6 @@ const say=t=>`<div class="say">${t}</div>`;
 const note=t=>`<div class="note">${t}</div>`;
 const val=(n,none)=>n?lab(n):n===0?(none||'不使用'):'<i>未选</i>';
 const res=(good,t)=>`<div class="res ${good?'good':'bad'}">${t}</div>`;
-// 第 1 夜开始前核对身份牌：张数和板子一致才能开始
-const cardRank=k=>R[k].c==='wolf'?2:R[k].c==='god'?0:1; // 神职、平民、狼人
-function cardCheck(){if(S.day>1)return '';const c=BD().cnt,tot=Object.values(c).reduce((a,b)=>a+b,0);
- return `<div class="lbl"><strong>核对身份牌</strong>${tot} 张</div><div class="note">${Object.entries(c).sort(([a],[b])=>cardRank(a)-cardRank(b)).map(([k,v])=>`${R[k].n}${v>1?' ×'+v:''}`).join('、')}</div>`+
-  row('身份牌',S.cardOk?'已核对':'<i>未核对</i>',S.cardOk?'重新核对':'牌已核对',"upd(()=>S.cardOk=!S.cardOk)")+(S.cardOk?'':note('先数一遍牌：种类和张数都对上，再洗牌发牌，然后点“牌已核对”开始。'));}
 const eye=k=>`“${R[k].n}请睁眼。`, shut=k=>`<br>“${R[k].n}请闭眼。”`;
 // 首夜录入身份的一行
 const idRow1=k=>row(R[k].n,val(one(k)&&one(k).n),'选择',`pickOne('${k}')`);
@@ -650,7 +645,7 @@ const has=k=>S.day>1||!!one(k);
 const tgt=(label,field,o={})=>row(label,val(S.n[field],o.none),'选择',`pickT('${field}')`,o.dis);
 const gun=(k,x)=>{const s=x||one(k);if(!s)return '';if(s.dead)return `<div class="res">${R[k].n}已出局 · 空喊约 5 秒</div>`;const w=noShoot(s.n);return w?res(0,`${ic('no')} 今晚${w} · 不可开枪（倒拇指/摇手）`):res(1,''+ic('ok')+' 可以开枪（大拇指）');};
 const STEPS={
- close:()=>({t:'天黑',say:'“天黑请闭眼。”',ok:S.day>1||!!S.cardOk,body:cardCheck()+note('确认所有玩家已闭眼。'+(S.day>1?'即使神职已出局，后续每个环节也要照常念完口令（空喊），防止场外信息泄露。':''))+
+ close:()=>({t:'天黑',say:'“天黑请闭眼。”',body:note('确认所有玩家已闭眼。'+(S.day>1?'即使神职已出局，后续每个环节也要照常念完口令（空喊），防止场外信息泄露。':''))+
   (S.sealed===S.day?note(''+ic('moon')+' 血月之夜：所有神职技能今夜被封印。'):'')+
   (pristine()?row('板子',BD().name,'换板子','newGame()')+row('玩家',S.names.some(x=>x)?`已录 ${S.names.filter(x=>x).length}/12`:'<i>未录名字</i>','录名字','openNames()'):'')}),
  hybrid:()=>({t:'混血儿',say:'“混血儿请睁眼。请指定你的榜样（1-12号）。”<br>（用手势确认榜样号码）<br>“混血儿请闭眼。”',
@@ -1192,14 +1187,12 @@ let home=false;
 function homeHTML(){
  const nm=S.names.filter(x=>x).length;
  return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
-  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openOnline()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：建房或加入'}</small></button></div></main>`;
+  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button></div></main>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}
 function render(){
  if(PL)return plRender();
- if(pubOn)return pubRender();
- document.documentElement.classList.remove('pubm');
  let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板，${Object.keys(BOARDS).length} 个板子`:`${BD().name}，${BD().desc}`}</small></h1>
   ${home?'':`${S.hide?`<button class="ib" data-peek title="按住查看">按住看</button>`:''}<button class="ib ${S.hide?'on':''}" onclick="togHide()" title="${S.hide?'显示身份':'隐藏身份'}" aria-label="${S.hide?'显示身份':'隐藏身份'}">${ic(S.hide?'eyeoff':'eye')}</button>`}
   <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
@@ -1349,8 +1342,7 @@ function openMenu(){
   <button class="btn" onclick="askImage()">${ic('pic')} 复盘长图<small>生成图片分享</small></button>
   <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
   ${grp('可选')}
-  <button class="btn" onclick="openRoom()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：玩家手机选座、看身份'}</small></button>
-  <button class="btn" onclick="openPub()">${ic('tv')} 大屏公开模式<small>给玩家看，不显示身份</small></button>
+  <button class="btn" onclick="openOnline()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：玩家手机选座、看身份'}</small></button>
   <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
 }
 function openSettings(){
@@ -1367,11 +1359,9 @@ function doUndo(){if(!undo.length)return;const {hide,names,id}=S;S=norm(JSON.par
  save();close_();render();toast('已撤销');}
 function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}${boardsHTML()}`);}
 const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${b.desc}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="img/${x}.png" alt="">`).join('')}</span></button>`;
-// 常用板子：按本机历史对局次数取前 5 个，不够用前几个默认板子补齐；当前板子也算常用
-function topBoards(){const c={};loadHist().forEach(g=>c[g.board]=(c[g.board]||0)+1);
- const ks=Object.keys(BOARDS),a=ks.filter(k=>c[k]).sort((x,y)=>c[y]-c[x]||ks.indexOf(x)-ks.indexOf(y)).slice(0,5);
- for(const k of ks){if(a.length>=5)break;if(!a.includes(k))a.push(k);}
- if(!home&&!a.includes(S.board))a.push(S.board);return a;}
+// 常用板子：固定这几个，其余收进“更多板子”；当前板子也算常用
+const TOPB=['hybrid','wkguard','mech','xiyou','worldcup','avengers'];
+function topBoards(){const a=[...TOPB];if(!home&&!a.includes(S.board))a.push(S.board);return a;}
 const boardsHTML=()=>{const t=topBoards(),rest=Object.entries(BOARDS).filter(([k])=>!t.includes(k));
  return `<div class="bds">${t.map(k=>bdBtn([k,BOARDS[k]])).join('')}</div>`+(rest.length?`<details class="more"><summary>更多板子（${rest.length} 个）</summary><div class="bds">${rest.map(bdBtn).join('')}</div></details>`:'');};
 // 误点可从菜单“撤销上一步”找回
@@ -1741,37 +1731,6 @@ async function saveImage(){const m=lastImg;if(!m)return;
  }catch(e){if(e&&e.name==='AbortError')return;}
  const a=document.createElement('a');a.href=m.url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();toast('已保存：'+m.name);}
 
-/* ---------- 大屏公开模式 ---------- */
-// 只显示公开信息：号码、名字、存活、警长、阶段、发言人、计时；不显示任何身份
-const SCREEN=location.hash==='#screen'; // 新窗口打开的大屏，只读不写
-let pubOn=SCREEN,pubInt=0;
-function openPub(){sheet(`<h2>${ic('tv')} 大屏公开模式</h2>${note('给玩家看的画面：只显示号码、名字、存活与出局、警长、当前阶段、发言人和计时，不显示任何身份。昨夜死讯在公布前不会显示。')}
- <div class="opts" style="margin-top:12px"><button class="btn pri" onclick="pubEnter()">${ic('tv')} 本机全屏显示<small>点“返回法官界面”回来</small></button><button class="btn" onclick="pubWindow()">${ic('tv')} 新窗口打开<small>拖到投屏或外接屏</small></button></div>
- ${note('新窗口跟着本机的对局自动更新。数据只存在本机，其他手机或平板无法同步。')}`);}
-function pubEnter(){close_();pubOn=true;render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
-function pubExit(){pubOn=false;clearInterval(pubInt);pubInt=0;try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}render();}
-function pubWindow(){close_();const w=window.open(location.pathname+'#screen','lrs-screen');if(!w)toast('浏览器拦截了新窗口');}
-// 已公布的出局：当夜（及第 1 天竞选时）的夜间死亡还没宣布
-const pubDead=s=>!!s.dead&&!(s.dead==='night'&&s.at===`第${S.day}夜`&&(S.night||electing()));
-const PUBC={exile:'放逐',boom:'自爆',duel:'决斗'};
-function pubTimer(){const run=tms.find(t=>t.end&&tmLeft(t)>0),t=run||tms.find(t=>t.left<t.dur*1e3);return t?{l:tmLeft(t),run:!!run,n:TML[tms.indexOf(t)]}:null;}
-function pubTimerHTML(){const t=pubTimer();return t?`<div class="ptm ${t.l<=0?'over':t.l<=1e4?'low':''}" id="ptm"><small>${t.n}</small><b>${t.l<=0?'时间到':tmText(t.l)}</b></div>`:'<div class="ptm" id="ptm"></div>';}
-function pubHTML(){
- const cur=talkCur(),nx=talkNext(),al=S.seats.filter(s=>!pubDead(s)).length,el=!S.night&&electing();
- const ph=S.win?winText():S.night?'天黑请闭眼':el?'警长竞选':S.d?'今天的放逐已完成':'发言与投票';
- return `<main class="pub" id="top"><div class="ph"><div><small>${BD().name}</small><b>${label()}</b><span>${ph}</span></div>${pubTimerHTML()}</div>
-  ${cur?`<div class="pnow">${lab(cur)} 发言中${nx?`<small>下一位 ${nx}号</small>`:''}</div>`:''}
-  <div class="pg">${S.seats.map(s=>{const d=pubDead(s),t=[];if(s.badge)t.push('警长');if(s.flip)t.push('已翻牌');if(el&&S.police.includes(s.n))t.push(S.out.includes(s.n)?'退水':'上警');
-   return `<div class="ps ${d?'out':''} ${cur===s.n?'now':''} ${nx===s.n?'nx':''}"><b>${s.n}</b><span>${S.names[s.n-1]||'&nbsp;'}</span><em>${d?PUBC[s.dead]||'出局':cur===s.n?'发言中':nx===s.n?'下一位':''}</em>${t.length?`<i>${t.join(' · ')}</i>`:''}</div>`;}).join('')}</div>
-  <div class="pf"><span>存活 <b>${al}</b> 人</span>${SCREEN?'':'<button class="btn" onclick="pubExit()">返回法官界面</button>'}</div></main>`;}
-function pubRender(){$('#app').innerHTML=pubHTML();const d=document.documentElement;d.classList.add('pubm');d.classList.remove('dim');d.classList.toggle('day',!S.night);
- if(!pubInt)pubInt=setInterval(()=>{if(!pubOn){clearInterval(pubInt);pubInt=0;return;}const e=$('#ptm');if(e)e.outerHTML=pubTimerHTML();},250);}
-function pubSync(e){if(!SCREEN)return;
- if(e.key===KEY){S=load();render();}
- if(e.key==='lrs-timer'){try{const a=JSON.parse(e.newValue);if(Array.isArray(a))a.slice(0,2).forEach((t,i)=>{if(t&&TDS.includes(t.dur))tms[i]={dur:t.dur,left:+t.left||0,end:+t.end||0};});}catch(x){}}}
-addEventListener('storage',pubSync);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pubOn&&!SCREEN)pubExit();});
-
 /* ---------- 导出 Excel ---------- */
 // 在本机生成标准 .xlsx（不压缩的 zip），不依赖外部库，不上传
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -1924,7 +1883,7 @@ const roomURL=()=>location.origin+location.pathname+'?room='+RM.code;
 function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=roomDealt(),nb=Object.values(RM.req).filter(r=>r&&r.bot).length;
  sheet(`<div class="room"><h2>${ic('tv')} 联机房间 <b class="rc">${RM.code}</b></h2>
   ${RM.st==='ok'?'':`<div class="res bad">${ic('warn')} ${RM.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`}
-  ${note(`玩家用手机打开 <b>${roomURL()}</b>，或在首页点“加入房间”，输入房间号 <b>${RM.code}</b>。`)}
+  ${note(`玩家用手机打开 <b>${roomURL()}</b>，或点右上角菜单“联机房间 → 加入房间”，输入房间号 <b>${RM.code}</b>。`)}
   <div class="opts" style="margin-top:10px"><button class="btn" onclick="roomCopy()">${ic('copy')} 复制邀请链接</button><button class="btn danger" onclick="roomAskClose()">关闭房间</button></div>
   <div class="lbl" style="margin-top:14px"><strong>座位 ${n}/12</strong>${dl?'已发牌，座位已锁定':'点已坐的座位可请离'}</div>
   <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
@@ -2171,7 +2130,7 @@ function plLeave(){const c=PL.code,pub=PL.pub;if(PL.es)PL.es.close();PL=null;con
  fbDel(c+'/req/'+pub).catch(()=>{});close_();render();}
 function plRender(){
  const t=PL.tree,m=t&&t.meta,s=(t&&t.seats)||{},me=seatOf(s,PL.pub),rq=t&&t.req&&t.req[PL.pub],want=rq?Math.floor(+rq.seat||0):0,dealt=!!(m&&m.gid&&m.gid===m.cur);
- const d=document.documentElement;d.classList.remove('dim','pubm');d.classList.add('day');
+ const d=document.documentElement;d.classList.remove('dim');d.classList.add('day');
  let h=`<header><h1>狼人杀 · 玩家<small>房间 ${PL.code}${m?' · '+m.name:''}</small></h1><button class="ib" onclick="plAskLeave()" title="离开房间" aria-label="离开房间">${ic('no')}</button></header><main class="plm" id="top" tabindex="-1">`;
  if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
  if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
@@ -2190,10 +2149,10 @@ function plRender(){
 
 loadPrefs();
 home=pristine()&&!S.n.step; // 走过一步就算已开局，刷新后留在对局
-if(SCREEN)render();else settle(); // 打开旧存档时也整理一次并补判胜负；大屏窗口只读
+settle(); // 打开旧存档时也整理一次并补判胜负
 booted=true;
 // 联机：链接带房号时进房；本机之前是玩家就回到房间；之前是法官就恢复房间
-if(!SCREEN&&canRoom()){const q=new URLSearchParams(location.search).get('room'),pp=plLoad();
+if(canRoom()){const q=new URLSearchParams(location.search).get('room'),pp=plLoad();
  if(pp&&pp.on&&(!q||q===pp.code))plStart(pp);else if(q)openJoin(q);else roomResume();}
 /* ---------- 新版提示 ---------- */
 // 新版下载完先等待，用户点了才启用并刷新；对局已存盘，刷新后接着录

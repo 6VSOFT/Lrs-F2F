@@ -1,4 +1,4 @@
-// 防流局：白天流程清单、天黑前检查、遗言规则、开局核对身份牌、每步停顿计时（在页面里执行，返回 JSON）
+// 防流局：白天流程清单、天黑前检查、遗言规则、每步停顿计时（在页面里执行，返回 JSON）
 (() => {
 ADV = 0;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
@@ -11,12 +11,6 @@ const D0 = 'seer witch hunter idiot villager villager villager villager wolf wol
 const lw0 = lwRule;
 const setup = (o = {}) => { close_(); startGame('std'); D0.forEach((k, i) => S.seats[i].role = k); Object.assign(S.n, o); S.n.step = stepsOf().length - 1; settle(); close_(); };
 try {
- // 开局核对身份牌
- close_(); startGame('std'); render();
- ok('第一夜开始先核对身份牌', side().includes('核对身份牌') && side().includes('预言家、女巫、猎人、白痴、平民 ×4、狼人 ×4') && !B('下一步'));
- rowOf('身份牌').querySelector('button').click(); ok('点牌已核对后可以开始', S.cardOk && !!B('下一步'));
- doUndo(); ok('撤销后回到未核对', !S.cardOk);
- setup(); S.day = 2; render(); ok('第二夜起不再核对', !side().includes('核对身份牌'));
  // 每步停顿计时
  setup(); S.n.step = stepsOf().indexOf('seer'); render(); ok('身份环节显示停顿计时', !!document.getElementById('stT') && side().includes('停顿'));
  S.seats[0].dead = 'night'; S.seats[0].at = '第0夜'; render(); ok('身份出局提示照样停顿', side().includes('也要停顿'));
@@ -57,10 +51,9 @@ try {
  tallyOn = t0; close_();
  // 精简：常用板子在前，其余收进“更多板子”
  home = true; render(); const hb = document.querySelectorAll('.home > .bds .bd').length, mb = document.querySelectorAll('.home details.more .bd').length;
- ok('首页常用板子 5 个，其余收起', hb === 5 && hb + mb === Object.keys(BOARDS).length && !document.querySelector('.home details.more').open, [hb, mb]);
- ok('首页记录类收成一个入口', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计'));
- const h0 = loadHist(); saveHist([...Array(3)].map((_, i) => ({...JSON.parse(JSON.stringify(S)), id: 'tb' + i, board: 'xiyou', names: S.names, log: [{t: '', x: ''}]}))); render();
- ok('常玩的板子排到前面', document.querySelector('.home > .bds .bd').textContent.startsWith('西游杀')); saveHist(h0); home = false; render();
+ ok('首页常用板子固定 6 个，其余收起', hb === 6 && hb + mb === Object.keys(BOARDS).length && !document.querySelector('.home details.more').open && [...document.querySelectorAll('.home > .bds .bd')].map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, mb]);
+ ok('首页记录类收成一个入口，没有联机房间', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计') && !document.querySelector('.home').textContent.includes('联机房间'));
+ home = false; render();
  // 平安夜
  lwRule = 'first'; setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }

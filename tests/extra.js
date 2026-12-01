@@ -23,7 +23,7 @@ try {
  askImport('不是 JSON'); ok('坏文件不能导入', sh().includes('无法导入'));
  localStorage.setItem('lrs-dim', '1'); dimOn = true;
  const d2 = JSON.parse(text); d2.settings['lrs-dim'] = '0';
- askImport(JSON.stringify(d2)); ok('导入前确认', sh().includes('导入这份备份') && sh().includes('标准版'));
+ askImport(JSON.stringify(d2)); ok('导入前确认', sh().includes('导入这份备份') && sh().includes('预女猎白'));
  SB('确认导入').click();
  ok('导入后换成备份里的对局', S.id === A && S.board === 'std' && S.names[0] === '小明' && S.day === 1 && !S.night);
  ok('原对局存入历史', loadHist().some(g => g.id === B));
