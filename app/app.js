@@ -1,4 +1,4 @@
-const VER='v61'; // 与 sw.js 的版本号一致
+const VER='v62'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1187,7 +1187,7 @@ let home=false;
 function homeHTML(){
  const nm=S.names.filter(x=>x).length;
  return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
-  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button></div></main>`;
+  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}

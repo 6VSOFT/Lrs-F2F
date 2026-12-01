@@ -169,7 +169,10 @@ html.dim::after{content:"";position:fixed;inset:0;background:#000;opacity:.2;poi
 
 .home h2{font-size:26px;line-height:1.25;font-weight:600;margin:8px 0 4px}.home p{margin:0 0 16px;color:var(--muted)}
 .home .bd{min-height:76px;padding:12px 16px;border-radius:var(--r-md);background:var(--card);font-size:17px;box-shadow:0 1px 2px #0000000a}.home .bd .bi img{width:48px;height:48px;margin-left:-10px}.home .bd.act{border-color:var(--line);box-shadow:none}
-.home .opts{margin-top:16px}
+/* 首页按钮竖排：玩家名字、记录与数据、身份速查；宽屏时和一张板子卡片同宽，靠左 */
+.home .opts{margin-top:16px;grid-template-columns:1fr}
+@media (min-width:640px){.home .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.home .opts>.btn{grid-column:1}}
+@media (min-width:980px){.home .opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}}
 /* 弹层 */
 .sheet-bg{position:fixed;inset:0;background:#120d07b8;z-index:20;display:none;align-items:flex-end;justify-content:center}
 .sheet-bg.show{display:flex}
@@ -276,7 +279,7 @@ html:not(.peek) .mask .log .vb{visibility:hidden}
  .side{margin-bottom:0}
  .stats .in{max-width:1432px}
  .home{max-width:1180px;margin:0 auto}.home .bds{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.home .bd .bi{overflow:hidden;max-width:100%}.home .bd{grid-template-columns:1fr;justify-items:start;padding:16px 20px 12px;min-height:0}.home .bd .bi{grid-column:1;grid-row:3;margin-top:12px}.home .bd .bi img{width:88px;height:88px;margin:0 -6px 0 -10px}
- .home .opts{max-width:560px}
+ .home .opts{max-width:none}
  .seatsec{position:sticky;top:calc(var(--head) + 16px);display:flex;flex-direction:column;height:calc(100dvh - var(--head) - var(--bar) - 40px);min-height:520px}
  .grid{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
  .seat{min-height:0;padding-top:30px}.seat img{width:min(86%,220px);max-height:220px}
