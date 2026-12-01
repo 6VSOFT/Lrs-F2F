@@ -214,7 +214,7 @@ try {
  setup(); nightN({wkT: [6], wkC: 0, zx: 1}); at('wukong'); ok('主环节只寻宝一次', !!rowOf('寻宝') && !rowOf('额外寻宝'));
  at('wkX'); ok('紫霞加持后额外寻宝', picks('wukong') === 2 && !!rowOf('额外寻宝') && side().includes('紫霞仙子加持') && !B('下一步'));
  rb('额外寻宝').click(); ok('额外寻宝不能点同一人', pkb(6).disabled); pkb(7).click(); ok('同类不能重复得', side().includes('7号：没有宝物') && !!B('下一步'));
- { const st = n => document.querySelectorAll('.seat')[n - 1].textContent; ok('座位标出悟空第几轮寻宝', st(6).includes('悟空第一轮寻宝') && st(7).includes('悟空第二轮寻宝') && !st(6).includes('宝 ')); }
+ { const st = n => document.querySelectorAll('.seat')[n - 1].textContent; ok('座位标出悟空第几轮寻宝', st(6).includes('第1轮-悟空寻宝') && st(7).includes('第2轮-悟空寻宝') && !st(6).includes('宝 ')); }
  rb('额外寻宝').click(); pkb(3).click(); ok('额外寻宝得 B 须当晚处理', side().includes('3号：获得 B') && !!rowOf('定海神针') && !B('下一步'));
  rb('定海神针').click(); pkb(9).click(); S.n.step = stepsOf().length - 1; dawn(); ok('额外寻宝得到的 B 当晚生效', dead(9) && S.xy.wukong.B === 2 && S.xy.wukong.C === 2);
  setup(); nightN({zx: 4}); at('wkX'); ok('没有加持时额外环节空喊', !rowOf('额外寻宝') && side().includes('没有额外寻宝') && !!B('下一步'));
