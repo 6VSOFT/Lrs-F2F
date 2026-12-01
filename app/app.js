@@ -1,4 +1,4 @@
-const VER='v60'; // 与 sw.js 的版本号一致
+const VER='v61'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1193,7 +1193,7 @@ function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class
 function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}
 function render(){
  if(PL)return plRender();
- let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板，${Object.keys(BOARDS).length} 个板子`:`${BD().name}，${BD().desc}`}</small></h1>
+ let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
   ${home?'':`${S.hide?`<button class="ib" data-peek title="按住查看">按住看</button>`:''}<button class="ib ${S.hide?'on':''}" onclick="togHide()" title="${S.hide?'显示身份':'隐藏身份'}" aria-label="${S.hide?'显示身份':'隐藏身份'}">${ic(S.hide?'eyeoff':'eye')}</button>`}
   <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{
@@ -1357,7 +1357,9 @@ function doUndo(){if(!undo.length)return;const {hide,names,id}=S;S=norm(JSON.par
  if(S.id!==id)saveHist(loadHist().filter(g=>g.id!==S.id)); // 撤销“新开一局”：这一局又在进行，从历史移出
  save();close_();render();toast('已撤销');}
 function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}${boardsHTML()}`);}
-const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${b.desc}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="img/${x}.png" alt="">`).join('')}</span></button>`;
+// 板子人数概要：4神 4民 4狼
+const bdSum=b=>{const c={};for(const[k,v]of Object.entries(b.cnt)){const x=(R[k]||{}).c||'o';c[x]=(c[x]||0)+v;}return [['god','神'],['villager','民'],['wolf','狼']].filter(([x])=>c[x]).map(([x,n])=>c[x]+n).concat(Object.keys(c).filter(x=>!['god','villager','wolf'].includes(x)).map(x=>c[x]+'其他')).join(' · ');};
+const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${bdSum(b)}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="img/${x}.png" alt="">`).join('')}</span></button>`;
 // 常用板子：固定这几个，其余收进“更多板子”；当前板子也算常用
 const TOPB=['hybrid','wkguard','mech','xiyou','worldcup','avengers'];
 function topBoards(){const a=[...TOPB];if(!home&&!a.includes(S.board))a.push(S.board);return a;}
@@ -1392,7 +1394,7 @@ function tmSave(){try{localStorage.setItem('lrs-timer',JSON.stringify(tms));}cat
 const timerHTML=()=>tmOne(tms[1],1)+tmOne(tms[0],0); // 玩家发言在上
 function tmOne(t,i){
  const l=tmLeft(t),run=!!t.end&&l>0;
- return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}·遗言</span><b>${l<=0?'时间到':tmText(l)}</b><small>${i?'1分30秒':'2分钟'}</small><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
+ return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}·遗言</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
 }
 function tmDraw(){tms.forEach((t,i)=>{const e=$('#tm'+i);if(e)e.outerHTML=tmOne(t,i);});}
 function tmTickOn(){clearInterval(tmInt);tmInt=setInterval(tmTick,200);}

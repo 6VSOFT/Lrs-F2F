@@ -58,7 +58,7 @@ header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);
 
 /* 法官面板 */
 .side{margin-bottom:24px}
-.wiz{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
+.wiz{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;box-shadow:0 1px 2px #0000000d,0 8px 24px -12px #00000026}
 .wh{margin-bottom:12px}
 .wh .lbl{display:block;margin:0}
 .wh .lbl small{display:block;font-size:14px;color:var(--muted)}
@@ -67,11 +67,11 @@ header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);
 .dots i{flex:1;height:4px;border-radius:2px;background:color-mix(in oklab,var(--ink) 14%,transparent)}
 .dots i.d{background:color-mix(in oklab,var(--accent) 55%,transparent)}.dots i.c{background:var(--accent)}
 .flow{display:flex;flex-wrap:wrap;gap:4px 6px;margin:10px 0 0;font-size:12px}
-.flow i{font-style:normal;padding:2px 8px;border-radius:10px;background:color-mix(in oklab,var(--ink) 8%,transparent);color:var(--muted)}
+.flow i{font-style:normal;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--ink) 8%,transparent);color:var(--muted)}
 .flow i.d{opacity:.55}.flow i.c{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.now{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);font-size:15px;line-height:1.5}
+.now{display:flex;align-items:center;gap:10px;margin:12px 0 8px;padding:12px 14px;border-radius:var(--r-md);border:0;border-left:4px solid var(--accent);background:color-mix(in oklab,var(--accent) 14%,var(--card));font-size:15px;line-height:1.5}
 .now span{flex:1}.lwb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lwb .btn{font-size:13px;padding:6px 10px}.stt{margin:6px 0 0;font-size:12px}
-.say{background:var(--well);border-radius:var(--r-md);padding:12px 16px;font-size:16px;line-height:1.7;margin:0 0 8px}
+.say{background:var(--well);border-radius:var(--r-md);padding:12px 16px;font-size:16px;line-height:1.7;margin:0 0 8px;border-left:3px solid color-mix(in oklab,var(--accent) 45%,transparent)}
 .say .k{font-style:normal;font-weight:600}
 html.dim .say{font-size:18px}
 .row+.say{margin-top:16px}
@@ -89,9 +89,9 @@ html.dim .say{font-size:18px}
 .wf{display:flex;gap:8px;margin-top:16px}.wf .btn{flex:1}
 
 /* 计时 */
-.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:8px;background:var(--well);border-radius:var(--r-md)}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:10px;background:var(--well);border-radius:var(--r-md)}
 .tm+.tm{margin-top:8px}
-.tm span{color:var(--muted);font-size:14px;padding-left:8px}.tm .tb{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:100%}.tm b{flex:1;font-size:26px;line-height:1.2;font-weight:600;white-space:nowrap}
+.tm span{color:var(--muted);font-size:14px;padding-left:8px}.tm .tb{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:100%}.tm b{flex:1;text-align:right;padding-right:6px;font-size:28px;line-height:1.2;font-weight:600;white-space:nowrap;letter-spacing:.5px}
 .tm .btn{padding:8px 12px;white-space:nowrap}
 .tm.low b{color:var(--warn)}.tm.over b{color:var(--wolf);font-size:18px}
 
@@ -168,7 +168,7 @@ html.dim::after{content:"";position:fixed;inset:0;background:#000;opacity:.2;poi
 .winbar.upd{background:var(--card);border-color:var(--accent)}
 
 .home h2{font-size:26px;line-height:1.25;font-weight:600;margin:8px 0 4px}.home p{margin:0 0 16px;color:var(--muted)}
-.home .bd{min-height:84px;padding:12px 16px;border-radius:var(--r-md);background:var(--card);font-size:17px}.home .bd .bi img{width:48px;height:48px;margin-left:-10px}.home .bd.act{border-color:var(--line);box-shadow:none}
+.home .bd{min-height:76px;padding:12px 16px;border-radius:var(--r-md);background:var(--card);font-size:17px;box-shadow:0 1px 2px #0000000a}.home .bd .bi img{width:48px;height:48px;margin-left:-10px}.home .bd.act{border-color:var(--line);box-shadow:none}
 .home .opts{margin-top:16px}
 /* 弹层 */
 .sheet-bg{position:fixed;inset:0;background:#120d07b8;z-index:20;display:none;align-items:flex-end;justify-content:center}

@@ -84,7 +84,7 @@ await part('防连点', async () => {
 await part('发言计时', async () => {
   await ev(`(()=>{startGame('std');'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.n.knife=0;settle()})()`); ok('夜里没有计时器', !await ev("!!document.querySelector('#tm0')"));
   await ev('confirmDawn();close_()'); const v = () => ev("document.querySelector('#tm0 b').textContent"), tap = async t => { const [x, y] = await ev(rect(`[...document.querySelectorAll('#tm0 button')].find(b=>b.textContent==='${t}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(150); };
-  ok('默认 2 分钟', await v() === '2:00'); ok('时长固定，不能换', await ev("![...document.querySelectorAll('.tm button')].some(b=>/秒$/.test(b.textContent))&&document.querySelector('#tm0').textContent.includes('2分钟')&&document.querySelector('#tm1').textContent.includes('1分30秒')"));
+  ok('默认 2 分钟', await v() === '2:00'); ok('时长固定，不能换', await ev("![...document.querySelectorAll('.tm button')].some(b=>/秒$/.test(b.textContent))&&document.querySelector('#tm0').textContent.includes('警长发言')"));
   await tap('开始'); await sleep(2100); const a = await v(); ok('在走', /^1:5[678]$/.test(a), a); await ev('render()'); ok('重绘不重置', /^1:5[5678]$/.test(await v()));
   await reload(); const b = await v(); await sleep(1300); ok('刷新后继续走', await v() < b, [b, await v()]);
   await tap('暂停'); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(1200); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
