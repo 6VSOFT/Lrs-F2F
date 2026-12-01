@@ -1,4 +1,4 @@
-const VER='v56'; // 与 sw.js 的版本号一致
+const VER='v57'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -917,7 +917,7 @@ function nextNight(){
 // S.d：今天的结果 {n:放逐座位(0=无人), flip:白痴翻牌, also:[连带殉情], skip:'duel'|'boom' 直接入夜, duel/boom:对应座位, lost:自爆吞掉警徽}；null=尚未投票
 // 昨夜死讯：有警长竞选时，选完警长再公布（所有板子）
 const lastNight=()=>S.seats.filter(s=>s.dead==='night'&&s.at===`第${S.day}夜`).map(s=>s.n);
-function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。${nightWords()?`请 ${nd.join('号、')}号 发表遗言。”`:'”<br>（夜间出局没有遗言：'+LWN[lwRule].replace('有','有遗言')+'，可在菜单修改）'}`:`“${dn}昨晚是平安夜。”`)}</div>`;}
+function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。${nightWords()?`请 ${nd.join('号、')}号 发表遗言。”`:'”<br>（只有首夜出局和被放逐的玩家有遗言，今晚出局没有遗言）'}`:`“${dn}昨晚是平安夜。”`)}</div>`;}
 // 今天的流程：按顺序列出每一步，自动跳过用不到的；ack 记录法官点过“完成”的步骤
 const acked=k=>(S.ack||[]).includes(S.day+k);
 function ackStep(k){commit('',()=>{S.ack=[...(S.ack||[]),S.day+k];});}
@@ -1333,7 +1333,6 @@ function openMenu(){
   <button class="btn" onclick="openLog()">${ic('log')} 对局记录</button>
   <button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>已录 ${S.names.filter(x=>x).length}/12</small></button>
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
-  <button class="btn" onclick="lwNext()">${ic('log')} 夜间死者遗言<small>${LWN[lwRule]}（放逐的都有）</small></button>
   <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、常亮、调暗、语音</small></button>
   ${grp('记录与数据')}
   <button class="btn" onclick="copyLog()">${ic('copy')} 复制复盘文本</button>
@@ -1434,10 +1433,8 @@ let tallyOn=false;try{tallyOn=localStorage.getItem('lrs-tally')==='1';}catch(e){
 const tallyUI=()=>tallyOn||roomDealt();
 function togTally(){tallyOn=!tallyOn;try{localStorage.setItem('lrs-tally',tallyOn?'1':'0');}catch(e){}render();openSettings();}
 /* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
-const LWN={first:'只有首夜有',all:'每夜都有',none:'都没有'};let lwRule='first';
-try{const v=localStorage.getItem('lrs-lw');if(LWN[v])lwRule=v;}catch(e){}
-function lwNext(){const k=Object.keys(LWN);lwRule=k[(k.indexOf(lwRule)+1)%k.length];try{localStorage.setItem('lrs-lw',lwRule);}catch(e){}render();openMenu();}
-const nightWords=()=>lastNight().length>0&&(lwRule==='all'||(lwRule==='first'&&S.day===1));
+// 遗言：首夜出局的玩家和被放逐的玩家有遗言
+const nightWords=()=>lastNight().length>0&&S.day===1;
 /* ---------- 夜间调暗大字 ---------- */
 let dimOn=true;
 try{dimOn=localStorage.getItem('lrs-dim')!=='0';}catch(e){}
@@ -1466,7 +1463,7 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-lw','lrs-tally'];
+const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-tally'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
@@ -1508,7 +1505,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
 // 用设备自带的语音（断网可用）；刀口等号码不念，由法官比划
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),RATES=[.8,1,1.2,1.4];
 let voiceOn=false,voiceRate=1,spoke='',booted=false;
-function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')==='1';const lw=localStorage.getItem('lrs-lw');lwRule=LWN[lw]?lw:'first';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
+function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')==='1';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
 function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';const c=e.cloneNode(true);

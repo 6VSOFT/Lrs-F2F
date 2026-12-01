@@ -8,7 +8,6 @@ const side = () => document.querySelector('.side').textContent;
 const now = () => (document.querySelector('.now') || {}).textContent || '';
 const cur = () => (document.querySelector('.flow i.c') || {}).textContent || '';
 const D0 = 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ');
-const lw0 = lwRule;
 const setup = (o = {}) => { close_(); startGame('std'); D0.forEach((k, i) => S.seats[i].role = k); Object.assign(S.n, o); S.n.step = stepsOf().length - 1; settle(); close_(); };
 try {
  // 每步停顿计时
@@ -16,7 +15,7 @@ try {
  S.seats[0].dead = 'night'; S.seats[0].at = '第0夜'; render(); ok('身份出局提示照样停顿', side().includes('也要停顿'));
  S.n.step = 0; render(); ok('天黑步骤不显示计时', !document.getElementById('stT'));
  // 白天流程：第一天
- lwRule = 'first'; setup({knife: 5}); confirmDawn(); close_();
+ setup({knife: 5}); confirmDawn(); close_();
  ok('第一天先竞选警长', cur().includes('竞选警长') && now().includes('警长竞选'), cur());
  sheriff_(0); render();
  ok('竞选后公布死讯并听遗言', cur().includes('死讯·遗言') && now().includes('请 5号 发表遗言') && side().includes('请 5号 发表遗言'), now());
@@ -36,12 +35,9 @@ try {
  ok('天黑前列出开枪和警徽', sh.includes('3号 可以开枪') && sh.includes('警长 3号 已出局'), sh);
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent === '仍然天黑').click(); ok('可以选择仍然天黑', S.night && S.day === 2);
  // 遗言规则
- lwRule = 'none'; setup({knife: 5}); confirmDawn(); close_(); sheriff_(0); render();
- ok('设成都没有：死讯口令说没有遗言', side().includes('夜间出局没有遗言') && cur().includes('公布死讯') && !!B('已公布'));
- lwRule = 'first'; setup({knife: 5}); confirmDawn(); close_(); sheriff_(0); render(); B('遗言说完').click(); doExile(0); nextNight(); S.n.knife = 6; S.n.step = stepsOf().length - 1; settle(); confirmDawn(); close_();
- ok('只有首夜有：第二夜死者没有遗言', side().includes('夜间出局没有遗言') && !side().includes('请 6号 发表遗言'));
- lwRule = 'all'; render(); ok('每夜都有：第二夜也有遗言', side().includes('请 6号 发表遗言'));
- openMenu(); ok('菜单可改遗言规则', document.querySelector('#sheet').textContent.includes('夜间死者遗言')); close_();
+ setup({knife: 5}); confirmDawn(); close_(); sheriff_(0); render(); B('遗言说完').click(); doExile(0); nextNight(); S.n.knife = 6; S.n.step = stepsOf().length - 1; settle(); confirmDawn(); close_();
+ ok('第二夜起夜间出局没有遗言', side().includes('今晚出局没有遗言') && !side().includes('请 6号 发表遗言') && cur().includes('公布死讯') && !!B('已公布'));
+ openMenu(); ok('菜单不再有遗言设置', !document.querySelector('#sheet').textContent.includes('夜间死者遗言')); close_();
  // 精简：记票默认关，只点被放逐的人
  const t0 = tallyOn; tallyOn = false; setup({knife: 5}); confirmDawn(); close_(); render();
  ok('记票关闭时不显示警长投票记票', !rowOf('警长投票') && !!rowOf('警长'));
@@ -55,8 +51,8 @@ try {
  ok('首页记录类收成一个入口，没有联机房间', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计') && !document.querySelector('.home').textContent.includes('联机房间'));
  home = false; render();
  // 平安夜
- lwRule = 'first'; setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
+ setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
-lwRule = lw0; close_();
+close_();
 return JSON.stringify({pass, fails: T});
 })()
