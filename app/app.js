@@ -1,4 +1,4 @@
-const VER='v65'; // 与 sw.js 的版本号一致
+const VER='v66'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1431,7 +1431,7 @@ try{
 }catch(e){}
 
 /* ---------- 逐人记票（默认关：只点被放逐的人） ---------- */
-let tallyOn=false;try{tallyOn=localStorage.getItem('lrs-tally')==='1';}catch(e){}
+let tallyOn=true;try{tallyOn=localStorage.getItem('lrs-tally')!=='0';}catch(e){} // 默认开：记录谁投谁
 const tallyUI=()=>tallyOn||roomDealt();
 function togTally(){tallyOn=!tallyOn;try{localStorage.setItem('lrs-tally',tallyOn?'1':'0');}catch(e){}render();openSettings();}
 /* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
@@ -1507,7 +1507,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
 // 用设备自带的语音（断网可用）；刀口等号码不念，由法官比划
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),RATES=[.8,1,1.2,1.4];
 let voiceOn=false,voiceRate=1,spoke='',booted=false;
-function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')==='1';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
+function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')!=='0';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
 function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';const c=e.cloneNode(true);

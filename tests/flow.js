@@ -44,6 +44,7 @@ try {
  ok('第二夜起夜间出局没有遗言', side().includes('今晚出局没有遗言') && !side().includes('请 6号 发表遗言') && cur().includes('公布死讯') && !!B('已公布'));
  openMenu(); ok('菜单不再有遗言设置', !document.querySelector('#sheet').textContent.includes('夜间死者遗言')); close_();
  // 精简：记票默认关，只点被放逐的人
+ { const v = localStorage.getItem('lrs-tally'); localStorage.removeItem('lrs-tally'); loadPrefs(); ok('逐人记票默认开启', tallyOn === true); if (v !== null) localStorage.setItem('lrs-tally', v); loadPrefs(); }
  const t0 = tallyOn; tallyOn = false; setup({knife: 5}); confirmDawn(); close_(); render();
  ok('记票关闭时不显示警长投票记票', !rowOf('警长投票') && !!rowOf('警长'));
  sheriff_(0); render(); ok('记票关闭时不显示投票明细', !rowOf('投票明细') && !!rowOf('放逐'));
