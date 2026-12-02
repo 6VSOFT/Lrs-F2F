@@ -7,7 +7,7 @@ const pkb = n => [...document.querySelectorAll('.pk button')].find(x => x.queryS
 const rowOf = l => { const rs = [...document.querySelectorAll('.side .row')]; return rs.find(x => x.querySelector('span').textContent === l) || rs.find(x => x.querySelector('span').textContent.startsWith(l)); };
 const rb = l => { const r = rowOf(l); return r && r.querySelector('button'); };
 const side = () => document.querySelector('.side').textContent;
-// 1 Haaland 2 VAR 3 裁判 4 守门员 5-8 观众 9 Mbappe 10 狼守门员 11-12 狼
+// 1 Haaland 2 VAR 3 裁判 4 守门员 5-8 球员 9 Mbappe 10 狼守门员 11-12 狼
 const D0 = 'haaland var referee keeper villager villager villager villager mbappe gkwolf wolf wolf'.split(' ');
 const setup = (o = {}) => { close_(); startGame('worldcup'); D0.forEach((k, i) => S.seats[i].role = k); Object.assign(S.n, o); S.n.step = stepsOf().length - 1; settle(); close_(); };
 const dawn = () => { confirmDawn(); close_(); };

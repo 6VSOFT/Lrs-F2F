@@ -1,4 +1,4 @@
-const VER='v67'; // 与 sw.js 的版本号一致
+const VER='v68'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -57,7 +57,7 @@ const BOARDS={
   ids:['zixia','erlang','wukong','tianbing','guanyin','heixiong'],
   n1:'close ids wukong erlang zixia wkX elX wolf guanyin heixiong dawn',n2:'close wukong erlang zixia wkX elX wolf guanyin heixiong dawn'},
  // 世界杯：两位队长每晚对决得分，出局（放逐、黄牌、红卡）也计分，先得 5 分或屠边获胜
- worldcup:{name:'世界杯',desc:'Haaland VAR 裁判 守门员 + 4观众 + Mbappe 狼守门员 + 2狼',cnt:{haaland:1,var:1,referee:1,keeper:1,villager:4,mbappe:1,gkwolf:1,wolf:2},pack:['wolf','gkwolf'],mark:'gkwolf',
+ worldcup:{name:'世界杯',desc:'Haaland VAR 裁判 守门员 + 4球员 + Mbappe 狼守门员 + 2狼',cnt:{haaland:1,var:1,referee:1,keeper:1,villager:4,mbappe:1,gkwolf:1,wolf:2},pack:['wolf','gkwolf'],mark:'gkwolf',
   n1:'close wolf mbappe haaland var referee keeper gkwolf dawn',n2:'close wolf mbappe haaland var referee keeper gkwolf dawn'},
  // 复仇者联盟：毁灭博士第 1–3 夜把石像鬼、狼王、狼美人的能力分给黑法师（身份随之改变），第四晚起和黑法师一起刀人
  // 觉醒石像鬼（网易 56.4 深梦迷航）：首夜石像鬼转化一名狼人相邻的好人；觉醒摄梦人每晚必摄，第二晚起可让梦语者出局
@@ -501,7 +501,7 @@ const canUse=(k,c)=>woke(k)||(c!=='A'&&gotNow(k,c)); // B、C 获得当晚立即
 const hunting=k=>!woke(k)&&!wokeOld(k); // 觉醒后不再寻宝
 const elCMain=()=>{if(woke('erlang'))return true;const r=huntRes('erlang')[0];return !!(r&&r.got&&r.c==='C');}; // 哮天犬在二郎神主环节使用（紫霞之前）
 // 西游杀的平民用西游风格的图
-// 西游杀、世界杯的平民（观众）和世界杯的狼人（球员）用各自风格的图
+// 西游杀、世界杯的平民（好人队球员）和世界杯的狼人（狼队球员）用各自风格的图
 const pic=(k,b=S.board)=>k==='villager'&&b==='xiyou'?'villager-xy':(b==='worldcup'||b==='avengers')&&(k==='villager'||k==='wolf')?k+(b==='worldcup'?'-wc':'-av'):k;
 const ring12=x=>[x===1?12:x-1,x,x===12?1:x+1];
 // 唐僧：离孙悟空座位最近的平民，两边一样近取顺时针方向（顺大于逆）
@@ -1655,6 +1655,7 @@ const RI={strange:'第一晚预言家（验金水或查杀）；第二晚熊（�
  magician:'每晚可交换两名玩家的号码，当夜狼刀、毒药、查验作用到交换后的玩家；每个号码整局只能被交换一次。',
  merchant:'整局可交易一次，把查验、毒药或猎枪交给一名玩家：交给好人则其成为幸运儿；交给狼人则黑市商人死亡。',
  dreamer:'每晚必须摄梦一名玩家，梦游者当夜免疫狼刀和毒药；连续两夜摄同一人则其死亡；摄梦人夜间死亡，梦游者一同死亡。',
+ villagerWC:'好人队球员（平民），没有技能，白天靠听发言找出狼人，用投票把狼人放逐出局。',
  agargoyle:'狼人阵营，可以自爆。首夜与狼队一起行动后单独睁眼，必须选一名与狼人相邻的好人转化：转化者带着原有技能成为狼人阵营（不能自爆、不占原有坑位），第二晚起被预言家、守墓人查验为狼人；其他狼人全部出局后，转化者失去技能，入狼窝带刀。',
  adreamer:'每晚必须摄取一名玩家（不能连续两晚同一人），梦语者当晚免疫一切夜间伤害。每晚最后睁眼，得知梦语者当晚有没有行动；第二晚起可以让梦语者出局（被梦语出局不能发动技能）。',
  grave:'从第 2 夜起，得知前一天被放逐的玩家是好人还是狼人。',
@@ -1681,7 +1682,7 @@ const RI={strange:'第一晚预言家（验金水或查杀）；第二晚熊（�
  dancer:'从第 2 夜起每晚选 3 人共舞（可以选自己），每人整局只进一次舞池。天亮时舞池里人数少的阵营出局（3 人同阵营则无事），解药救不了；舞者在舞池时，舞池 3 人免疫狼刀。免疫女巫毒药。',
  mask:'狼人，不与狼队相认。从第 2 夜起，先询问一名玩家是否在舞池，再可给一人戴面具，使其在共舞计数里阵营反转（可以给自己，不能连续两晚同一人）。免疫女巫毒药；普通狼人全部出局后带刀。'};
 const CAMP={god:'神职',villager:'平民阵营',wolf:'狼人阵营'};
-const roleInfo=(k,b=S.board)=>b==='xiyou'&&k==='villager'?RI.villagerXY:RI[k]||'';
+const roleInfo=(k,b=S.board)=>b==='xiyou'&&k==='villager'?RI.villagerXY:b==='worldcup'&&k==='villager'?RI.villagerWC:RI[k]||'';
 function openGuide(b=S.board){const bd=BOARDS[b]||BD();
  sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${x.name}</button>`).join('')}</div>
   <div class="lbl"><strong>${bd.name}</strong>${bd.desc}</div>
