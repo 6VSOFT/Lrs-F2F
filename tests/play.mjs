@@ -60,7 +60,7 @@ async function game(bd){
  let s=await st();{const h=JSON.parse(await ev('JSON.stringify(loadHist().slice(0,1).map(g=>[g.id,g.log.length,!!g.win]))'));need(!prevG||!prevG[1]||(h[0]&&h[0][0]===prevG[0]&&h[0][1]===prevG[1]),'history '+JSON.stringify(h)+' exp '+JSON.stringify(prevG));need(await ev('loadHist().length<=20'),'hist max');if(prevG&&prevG[1])G.hist=(G.hist||0)+1;}
  need(s.board===bd&&s.day===1&&s.night&&!s.log.length&&s.seats.every(x=>!x.role),'new game');await sleep(1450);
  const base=[];for(const[k,c]of Object.entries(BOARDS[bd].cnt))for(let i=0;i<c;i++)base.push(k);
- const deck=shuf(base),at=k=>deck.indexOf(k)+1,isW=n=>W.has(deck[n-1]),packR=BOARDS[bd].pack;
+ const deck=shuf(base),at=k=>deck.indexOf(k)+1,isW=n=>W.has(deck[n-1]),packR=BOARDS[bd].pack;const MEET=Object.keys(BOARDS[bd].cnt).every(k=>!W.has(k)||packR.includes(k));
  const alive=new Set(Array.from({length:12},(_,i)=>i+1));let win=null,badge=0,d,X0=null,L0=null;const NG=new Set(),SH=new Map();let luckyUsed=0,hadBadge=0,lost=0,later=0;
  const elect=()=>!hadBadge&&!lost&&(d===1||(d===2&&later));
  const lk=x=>{const l=X.lucky||L0;return !!l&&l.sk==='gun'&&l.n===x;};
@@ -83,11 +83,11 @@ async function game(bd){
   const al=sortA(),nw=al.filter(isW).length,nv=al.filter(x=>['villager','hybrid'].includes(deck[x-1])).length,ng=al.length-nw-nv;
   const bar=await ev("[...document.querySelectorAll('.st b')].map(x=>+x.textContent).join()");need(bar===[nw,ng,nv,al.length].join(),w+' stats '+bar);
   need(await ev('localStorage.getItem(KEY)===JSON.stringify(S)'),w+' persist');
-  const lw=false,lg=false;
+  const lw=MEET&&nw>=ng+nv,lg=false;
   if(win==='wolf'&&!(!ng||!nv||lw)||win==='good'&&!(!nw||lg))win=null;
   if(!win)win=(!ng||!nv||lw)?'wolf':(!nw||lg)?'good':null;
   need((s.win?s.win.side:null)===win,`${w} win ${JSON.stringify(s.win)} exp ${win}`);
-  if(win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent");need(h===(win==='wolf'?'狼人屠边获胜':'好人阵营获胜'),w+' win popup '+h);const gx=pend_().length>0;need((await ev("document.querySelector('#sheet').textContent.includes('处理开枪')"))===gx,w+' gun prompt exp '+gx);G.prompt=(G.prompt||0)+(gx?1:0);}
+  if(win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent");need(h===(win==='wolf'?(/屠城/.test(s.win.why)?'狼人屠城获胜':'狼人屠边获胜'):'好人阵营获胜'),w+' win popup '+h);if(win==='wolf'&&!(!ng||!nv))need(/屠城/.test(s.win.why),w+' city '+s.win.why);const gx=pend_().length>0;need((await ev("document.querySelector('#sheet').textContent.includes('处理开枪')"))===gx,w+' gun prompt exp '+gx);G.prompt=(G.prompt||0)+(gx?1:0);}
   else need(!await ev("document.querySelector('#bg').classList.contains('show')"),w+' stray sheet');
   const t=await ev("document.body.innerText");need(!/undefined|NaN|null|\[object/.test(t),w+' bad text');
  };
@@ -295,7 +295,7 @@ async function game(bd){
  const exp=deck.map((k,i)=>`${i+1}${R[k].n}${NAMES[i]}${how[i+1]?how[i+1][1]+CA[how[i+1][0]]:''}`).join('|');need(ros.replace(/ /g,'')===exp.replace(/ /g,''),'roster '+ros+' exp '+exp);
  const logOk=await ev("(()=>{const o=S.log.map(l=>{const m=l.t.match(/第(\\d+)(夜|天)/);return m[1]*2+(m[2]==='天'?1:0)});return o.every((x,i)=>!i||o[i-1]<=x)&&S.log[0].t==='第1夜'})()");need(logOk,'log order');
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
- need(deck.every((k,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[k].n}`))&&clip.includes(BOARDS[bd].name)&&(!win||clip.includes('结果：'+(win==='wolf'?'狼人屠边获胜':'好人阵营获胜')))&&clip.includes('过程：'),'clipboard');
+ need(deck.every((k,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[k].n}`))&&clip.includes(BOARDS[bd].name)&&(!win||clip.includes('结果：'+(win==='wolf'?(/屠城/.test(s.win.why)?'狼人屠城获胜':'狼人屠边获胜'):'好人阵营获胜')))&&clip.includes('过程：'),'clipboard');
  await btn('记录').catch(()=>{});await ev('close_()');await sleep(1500);
  return {nights,win:win||'未分胜负'};
 }

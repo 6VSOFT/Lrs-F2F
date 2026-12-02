@@ -48,7 +48,7 @@ await part('防流局', async () => { const r = JSON.parse(await ev(src('flow.js
 await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcup.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('世界杯用例数', r.pass >= 40, r.pass); });
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
-await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('agarg.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('觉醒石像鬼用例数', r.pass >= 40, r.pass); });
+await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('agarg.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('觉醒石像鬼用例数', r.pass >= 41, r.pass); });
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
 await part('联机房间', async () => { const r = JSON.parse(await ev(src('room.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('联机用例数', r.pass >= 85, r.pass); });
 await part('发言顺序、速查、统计、长图', async () => { const r = JSON.parse(await ev(src('more.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新功能用例数', r.pass >= 45, r.pass); });

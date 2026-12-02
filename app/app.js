@@ -1,4 +1,4 @@
-const VER='v68'; // 与 sw.js 的版本号一致
+const VER='v69'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -167,12 +167,15 @@ function close_(){$('#bg').classList.remove('show');}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
 const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
-/* ---------- 胜负：屠边 ---------- */
+/* ---------- 胜负：屠边 / 屠城 ---------- */
 // 神职全部出局或平民（含混血儿）全部出局 → 狼人胜；狼人全部出局 → 好人胜。同时达成按狼刀在先
+// 所有狼人夜里见面的板子：存活狼人数 ≥ 神职+平民数 → 狼人达成屠城条件（转化者等没见面的狼人在场时不算）
+const allMeet=(b=BD())=>Object.keys(b.cnt).every(k=>R[k].c!=='wolf'||b.pack.includes(k));
 function judge(){
  if(S.seats.some(s=>!s.role))return null;
  const c=k=>S.seats.filter(s=>!s.dead&&campOf(s)===k).length,g=c('god'),v=c('villager'),w=c('wolf');
- let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
+ const city=w&&w>=g+v&&allMeet()&&S.seats.every(s=>s.dead||campOf(s)!=='wolf'||inPack(s));
+ let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:city?{side:'wolf',why:`存活狼人 ${w} 人 ≥ 神职+平民 ${g+v} 人，狼人达成屠城条件`}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
  if(S.board==='avengers'&&S.av.odinWin)good={side:'good',why:'奥丁神力 4 人全中'};
  if(S.board==='worldcup'){const sc=wcScore();if(sc.g>=5)good={side:'good',why:`先得 5 分（${sc.g}:${sc.w}）`};if(sc.w>=5)wolf={side:'wolf',why:`先得 5 分（${sc.w}:${sc.g}）`};}
  if(S.win){const keep=S.win.side==='wolf'?wolf:good;if(keep)return S.win;} // 先达成的结果不变
@@ -185,11 +188,12 @@ function checkWin(){
  if(o&&!j)L('更正：胜负结果取消');
  return false;
 }
-const winText=(w=S.win)=>w.side==='wolf'?`狼人${/分/.test(w.why)?'':'屠边'}获胜（${w.why}）`:`好人阵营获胜（${w.why}）`;
+const wolfWin=w=>/分/.test(w.why)?'狼人获胜':/屠城/.test(w.why)?'狼人屠城获胜':'狼人屠边获胜';
+const winText=(w=S.win)=>w.side==='wolf'?`${wolfWin(w)}（${w.why}）`:`好人阵营获胜（${w.why}）`;
 function showWin(){
  const w=S.win.side==='wolf';
  const gun=gunners().filter(s=>s.dead&&!s.shot&&!noGun(s)); // 刚出局、还没决定是否开枪的玩家
- sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="img/${k}.png" alt="">`).join('')}</div><h3>${w?(/分/.test(S.win.why)?'狼人获胜':'狼人屠边获胜'):'好人阵营获胜'}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
+ sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="img/${k}.png" alt="">`).join('')}</div><h3>${w?wolfWin(S.win):'好人阵营获胜'}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
   <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="openLog()">${ic('log')} 查看记录</button><button class="btn" onclick="close_()">继续对局</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>`);
 }
 const winBar=()=>S.win?`<div class="winbar ${S.win.side}" onclick="showWin()">${ic('cup')} ${winText()}</div>`:'';
@@ -1687,7 +1691,7 @@ function openGuide(b=S.board){const bd=BOARDS[b]||BD();
  sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${x.name}</button>`).join('')}</div>
   <div class="lbl"><strong>${bd.name}</strong>${bd.desc}</div>
   <div class="rg">${Object.keys(bd.cnt).map(k=>{const r=R[k];return `<div class="${r.c}"><img src="img/${pic(k,b)}.png" alt=""><div><b>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></b><p>${roleInfo(k,b)}</p></div></div>`;}).join('')}</div>
-  ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、关阴嬷、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天将全体出局，好人获胜。':'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。')}`);}
+  ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、关阴嬷、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天将全体出局，好人获胜。':'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。'+(allMeet(bd)?'所有狼人夜里见面：存活狼人数量大于或等于神职+平民数量时，狼人达成屠城条件获胜。':''))}`);}
 
 /* ---------- 对局统计 ---------- */
 // 只用本机的历史对局（和当前对局）计算

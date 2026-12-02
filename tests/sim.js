@@ -92,7 +92,7 @@ for(const bd of Object.keys(FLOW)){
    D.delete(deck.indexOf('demon')+1);
    B('确认').click();
    D.forEach(x=>alive.delete(x));
-   const chk=w=>{const a=S.seats.filter(s=>!s.dead).map(s=>s.n).join(),e=[...alive].sort((x,y)=>x-y).join();if(a!==e)throw Error(w+' alive '+a+' exp '+e+' '+JSON.stringify(n)+' '+deck.join());const b=[...document.querySelectorAll('.st b')].map(x=>+x.textContent);if(b[0]!==[...alive].filter(isW).length||b[b.length-1]!==alive.size)throw Error('stats');if(localStorage.getItem(KEY)!==JSON.stringify(S))throw Error('persist');const cc=f=>[...alive].filter(f).length,nw=cc(isW),nv=cc(x=>['villager','hybrid'].includes(deck[x-1])),ng=alive.size-nw-nv;const wf=!ng||!nv,gd=!nw;if(X.win==='wolf'&&!wf||X.win==='good'&&!gd)X.win=null;if(!X.win)X.win=wf?'wolf':gd?'good':null;if((S.win?S.win.side:null)!==X.win)throw Error(w+' win '+JSON.stringify(S.win)+' exp '+X.win);if(X.win){out._w=out._w||{};out._w[X.win]=(out._w[X.win]||0)+1;}};
+   const chk=w=>{const a=S.seats.filter(s=>!s.dead).map(s=>s.n).join(),e=[...alive].sort((x,y)=>x-y).join();if(a!==e)throw Error(w+' alive '+a+' exp '+e+' '+JSON.stringify(n)+' '+deck.join());const b=[...document.querySelectorAll('.st b')].map(x=>+x.textContent);if(b[0]!==[...alive].filter(isW).length||b[b.length-1]!==alive.size)throw Error('stats');if(localStorage.getItem(KEY)!==JSON.stringify(S))throw Error('persist');const cc=f=>[...alive].filter(f).length,nw=cc(isW),nv=cc(x=>['villager','hybrid'].includes(deck[x-1])),ng=alive.size-nw-nv;const city=nw>=ng+nv&&Object.keys(BOARDS[bd].cnt).every(k=>!W.includes(k)||packR.includes(k)),wf=!ng||!nv||city,gd=!nw;if(city&&ng&&nv&&!/屠城/.test((S.win||X.win&&S.win||{why:'屠城'}).why))throw Error(w+' city why '+JSON.stringify(S.win));if(X.win==='wolf'&&!wf||X.win==='good'&&!gd)X.win=null;if(!X.win)X.win=wf?'wolf':gd?'good':null;if((S.win?S.win.side:null)!==X.win)throw Error(w+' win '+JSON.stringify(S.win)+' exp '+X.win);if(X.win){out._w=out._w||{};out._w[X.win]=(out._w[X.win]||0)+1;}};
    chk('dawn');
    X.lg=n.guard||0;X.ld=n.dream||0;X.lc=n.charm||0;if(n.swap)X.sw.push(...n.swap);if(n.anti)X.uA=1;if(n.poison)X.uP=1;if(n.aw)X.awake=d;
    if(n.trade){X.traded=1;if(!isW(n.trade.n))X.lucky={n:n.trade.n,sk:n.trade.sk,used:0};}
@@ -143,6 +143,15 @@ kill('std',STD,[5,6,7]);doExile(8);ok('好人胜',S.win.side==='good'&&document.
 kill('hybrid',['hybrid','wolf','wolf','wolf','wolf','seer','hunter','idiot','witch','villager','villager','villager'],[10,11]);doExile(12);ok('混血儿在场未屠民',!S.win);doDie(0,'shot');ok('混血儿出局屠民',S.win.side==='wolf');
 kill('std',STD,[9,10,11,5,6,7]);doExile(0);nextNight();end({knife:12,poison:8});confirmDawn();ok('同时达成狼刀在先',S.win.side==='wolf');
 kill('std',STD,[1,2,4]);doExile(3);ok('猎人出局提醒开枪',document.querySelector('#sheet').textContent.includes('处理开枪'));close_();
+// 屠城：所有狼人夜里见面的板子，存活狼人数 ≥ 神职+平民数 → 狼人获胜
+kill('std',STD,[1,9,10]);ok('狼4 对 神民5 未结束',!S.win);doExile(2);ok('狼4 = 神民4 屠城',S.win&&S.win.side==='wolf'&&S.win.why.includes('存活狼人 4 人 ≥ 神职+平民 4 人'));close_();
+kill('std',STD,[1,2,9,10,5]);ok('狼3 对 神民4 未结束',!S.win);doExile(3);ok('狼3 ≥ 神民3 屠城',S.win&&S.win.side==='wolf'&&/屠城/.test(S.win.why)&&document.querySelector('#sheet h3').textContent==='狼人屠城获胜'&&S.log.at(-1).x.includes('狼人屠城获胜'));
+close_();ok('胜负条显示屠城',document.querySelector('.winbar').textContent.includes('狼人屠城获胜'));revokeExile();ok('更正取消屠城',!S.win);
+kill('gargoyle',['seer','witch','hunter','grave','gargoyle','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('石像鬼不见面：不屠城',!S.win);
+kill('nightmare',['seer','witch','hunter','dreamer','nightmare','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('噩梦之影首夜不见面：不屠城',!S.win);
+ok('速查写明屠城',(openGuide('std'),document.querySelector('#sheet').textContent.includes('屠城'))&&(openGuide('gargoyle'),!document.querySelector('#sheet').textContent.includes('屠城')));close_();
+ok('哪些板子算全部见面',['hybrid','std','wkguard','demon','beauty','magician','wkdream','blood','agarg'].every(b=>allMeet(BOARDS[b]))&&['bros','gargoyle','mech','nightmare','masq','xiyou','worldcup','avengers'].every(b=>!allMeet(BOARDS[b])));
+
 startGame('std');S.seats.forEach((s,i)=>{if(i<4)s.dead='night';});doBadge(0);ok('身份未录全不判',!S.win);close_();
 startGame('std');STD.forEach((k,i)=>S.seats[i].role=k);S.day=3;S.n.knife=2;S.n.step=2;render();ok('第3夜不可自救',!B('使用解药')&&document.querySelector('.side').textContent.includes('女巫全程不可自救'));S.n.knife=9;render();ok('可救他人',!!B('使用解药'));B('使用解药').click();S.n.knife=2;render();ok('改刀女巫清解药',!S.n.anti);openMenu();ok('菜单无自救开关',!document.querySelector('#sheet').textContent.includes('自救'));close_();
 setup('std',STD);S.n.knife=9;S.n.check=10;S.n.poison=11;save();doDie(8,'night');ok('出局刀口作废',S.n.knife===0);doDie(9,'night');doDie(10,'shot');ok('出局目标作废',S.n.check===null&&S.n.poison===null&&localStorage.getItem(KEY)===JSON.stringify(S));close_();

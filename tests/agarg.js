@@ -65,6 +65,9 @@ try {
  go('convKnife'); ok('转化者带刀', side().includes('带刀 · 大拇指'));
  go('seer'); ok('预言家环节写明失去技能', side().includes('失去原有技能'));
  S.seats[0].dead = 'exile'; S.seats[0].at = '第1天'; settle(); ok('转化者出局后好人获胜', S.win && S.win.side === 'good');
+ // 转化者没见面：狼人数 ≥ 神民数也不屠城；转化者入狼窝后才算
+ setup({conv: 1}); toNight2(0); [2, 6, 7, 8].forEach(x => { S.seats[x - 1].dead = 'exile'; S.seats[x - 1].at = '第1天'; }); settle();
+ ok('转化者不在狼窝：不屠城', !S.win && !convLost());
  // 速查
  ok('速查有两个新身份说明', roleInfo('agargoyle').includes('转化') && roleInfo('adreamer').includes('梦语'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
