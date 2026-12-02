@@ -16,7 +16,7 @@ const at = k => { S.n.step = stepsOf().indexOf(k); render(); };
 try {
  const bd = BOARDS.avengers;
  ok('复仇者联盟 12 人', Object.values(bd.cnt).reduce((a, b) => a + b, 0) === 12 && bd.name === '复仇者联盟');
- ok('首夜顺序', [].concat(bd.n1).join(' ') === 'close thor wolf doom loki strange cap civ assemble dawn', bd.n1);
+ ok('首夜顺序', [].concat(bd.n1).join(' ') === 'close thor wolf doom gargoyle beauty wolfking loki strange cap civ assemble dawn', bd.n1);
  ok('次夜顺序', [].concat(bd.n2).join(' ') === 'close thor wolf doom gargoyle beauty wolfking strange cap civ assemble dawn', bd.n2);
  // 黑法师第一夜不攻击
  setup({knife: 5}); ok('第一夜刀口记为空刀', S.n.knife === 0); dawn(); ok('第一夜没人被刀', !dead(5));
@@ -32,6 +32,7 @@ try {
  nightN({}); at('strange'); ok('第五晚起退休', side().includes('退休') && !!B('下一步'));
  // 美国队长
  setup(); nightN({knife: 5, guard: 5, curse: 6}); dawn(); ok('盾挡黑魔法', !dead(5));
+ setup(); nightN({}); at('doom'); ok('诅咒没选不能下一步', S.n.curse === null && !STEPS.doom().ok); S.n.curse = 0; S.n.enhT = 11; S.n.enhK = 'beauty'; settle(); close_(); at('doom'); ok('诅咒可以空过', STEPS.doom().ok && document.querySelector('.side').textContent.includes('空过')); S.n.guard = 5; S.n.knife = 5; dawn(); ok('空过：盾照常有效、记录写明', !dead(5) && S.log.some(l => l.x === '毁灭博士：诅咒空过') && !S.av.cursed.includes(0));
  setup(); nightN({knife: 5, guard: 5, curse: 5}); dawn(); ok('被诅咒的人盾无效', dead(5));
  setup(); nightN({guard: 5, curse: 6}); dawn(); nightN({}); at('cap'); document.querySelector('.side .row:last-of-type'); ok('不能连续两晚守同一人', S.lastGuard === 5);
  // 雷神索尔
@@ -54,6 +55,13 @@ try {
  nightN({}); at('gargoyle'); ok('第二夜石像鬼验身份', !!rowOf('查验')); at('beauty'); ok('没强化的能力照常空喊', side().includes('还没有黑法师得到狼美人的能力') && !!B('下一步'));
  at('doom'); ok('已给的能力不再出现', !optList('enhK').some(x => x[0] === 'gargoyle'));
  ok('诅咒号码不能重复', !TG.curse[1](seat(6)) && TG.curse[1](seat(7)));
+ setup(); ok('强化可以点任何人（除了自己）', TG.enhT[1](seat(7)) && TG.enhT[1](seat(1)) && !TG.enhT[1](seat(one('doom').n))); S.n.enhT = 7; S.n.enhK = 'beauty'; S.n.curse = 0; at('doom'); ok('点到非黑法师提示落空', document.querySelector('.side').textContent.includes('不是黑法师')); S.n.step = stepsOf().length - 1; dawn(); ok('落空：身份不变、能力用掉、记录写明', S.seats[6].role !== 'beauty' && !avEnhLeft().includes('beauty') && S.log.some(l => l.x.includes('落空')));
+ // 强化当晚生效
+ setup({enhT: 10, enhK: 'gargoyle', curse: 0}); ok('选好强化后当晚就是石像鬼', S.seats[9].role === 'gargoyle' && !!one('gargoyle')); at('gargoyle'); ok('首夜石像鬼当晚查验', !!rowOf('查验'));
+ S.n.enhK = 'wolfking'; settle(); ok('改选能力：换成狼王', S.seats[9].role === 'wolfking' && !one('gargoyle')); at('wolfking'); ok('狼王当晚得知能否开枪', side().includes('开枪'));
+ S.n.enhT = 11; settle(); ok('改选人：原来的换回黑法师', S.seats[9].role === 'wolf' && S.seats[10].role === 'wolfking');
+ S.n.enhT = null; settle(); ok('取消强化：换回黑法师', S.seats[10].role === 'wolf' && !S.n.enhP);
+ S.n.enhT = 12; S.n.enhK = 'beauty'; settle(); S.n.charm = 5; S.n.step = stepsOf().length - 1; dawn(); ok('狼美人当晚魅惑生效', S.seats[11].role === 'beauty' && S.av.enh.beauty === 12 && S.charmed === 5, S.charmed);
  setup(); nightN({}); nightN({}); nightN({}); at('doom'); ok('第四晚起不再强化', !rowOf('强化黑法师')); ok('第四晚起毁灭博士一起刀人', inPack(seat(9)));
  setup(); nightN({}); ok('第四晚前毁灭博士不刀人', !inPack(seat(9)));
  // 狼王的枪被盾挡
