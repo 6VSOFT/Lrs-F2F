@@ -25,7 +25,7 @@ export async function serve(hook) {
 export async function browser(args = []) {
   if (!BIN) throw Error('找不到 Edge / Chrome，可用环境变量 CHROME 指定');
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'lrs-'));
-  const p = spawn(BIN, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--disable-gpu', ...(process.env.CI ? ['--no-sandbox'] : []), ...args, 'about:blank'], {stdio: 'ignore'});
+  const p = spawn(BIN, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--disable-gpu', '--mute-audio', ...(process.env.CI ? ['--no-sandbox'] : []), ...args, 'about:blank'], {stdio: 'ignore'});
   const pf = path.join(prof, 'DevToolsActivePort');
   let port; for (let i = 0; i < 120 && !port; i++) { try { port = fs.readFileSync(pf, 'utf8').split('\n')[0].trim(); } catch {} if (!port) await sleep(250); }
   let t; for (let i = 0; i < 60 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch {} if (!t) await sleep(250); }
@@ -46,6 +46,8 @@ export async function browser(args = []) {
     return r.result.result.value;
   };
   await cdp('Page.enable'); await cdp('Runtime.enable');
+  // 测试全程静音：浏览器静音，朗读音量设为 0（事件照常触发）
+  await cdp('Page.addScriptToEvaluateOnNewDocument', {source: "if(window.speechSynthesis){const s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{u.volume=0;s(u);};}"});
   return {cdp, ev, errs,
     size: (w, h) => cdp('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}),
     go: async (url, ms = 2500) => { await cdp('Page.navigate', {url}); await sleep(ms); },

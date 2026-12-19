@@ -259,6 +259,7 @@ rb('首个发言').click();ok('重抽',S.talk&&S.talk.k==='police'&&S.log.at(-1)
 rb('退水').click();tap(S.talk.o[1]);B('确定').click();ok('退水者跳过',talkGone(S.talk.o[1]));
 pickPolice();[1,5,9].forEach(tap);B('确定').click();ok('取消上警清除',!S.talk&&!rb('首个发言'));}
 {close_();setup('wkguard',WK);seat(5).dead='exile';seat(5).at='第0天';end({knife:7,guard:0,dream:9});confirmDawn();close_();sheriff_(1);settle();openTalk();
+{const g=norm({talk:{k:'day',st:3,dir:1,last:true,o:[3,4,7,8,9,10,11,12,1,6],i:1,day:2}});ok('旧存档警长排最后的顺序改回按座位',g.talk.o.join()==='3,4,6,7,8,9,10,11,12,1'&&g.talk.i===1,g.talk);const h=norm({talk:{k:'day',st:3,dir:-1,last:true,o:[3,1,12,11,10,9,8,7,4,6],i:2,day:2}});ok('旧存档逆序也改回按座位',h.talk.o.join()==='3,1,12,11,10,9,8,7,6,4'&&h.talk.o[h.talk.i]===12,h.talk);}
 ok('截图场景死左',talkOrder(window._tk).join()==='8,9,10,11,12,1,2,3,4,6',talkOrder(window._tk));talkSet('dir',-1);ok('截图场景死右',talkOrder(window._tk).join()==='6,4,3,2,1,12,11,10,9,8',talkOrder(window._tk));
 talkSet('dir',1);[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('开始发言')).click();S.talk.i=S.talk.o.indexOf(1)-1;talkStep(1);ok('轮到警长 2 分钟',talkCur()===1&&!!tms[0].end&&tms[0].dur===120&&!tms[1].end);tmReset();close_();
 setup('wkguard',WK);end({knife:0,guard:0,dream:9});confirmDawn();close_();sheriff_(4);settle();openTalk();ok('平安夜警左警长最后',talkOrder(window._tk).join()==='5,6,7,8,9,10,11,12,1,2,3,4',talkOrder(window._tk));close_();}

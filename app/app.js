@@ -1,4 +1,4 @@
-const VER='v76'; // 与 sw.js 的版本号一致
+const VER='v78'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -88,6 +88,7 @@ function norm(s){
   const o=Object.assign(fresh(),s);o.n=Object.assign(freshNight(),s.n);
   if(!BOARDS[o.board])o.board='hybrid'; // 旧存档默认原板子
   o.seats.forEach(x=>{if(x.flip&&!x.dead)x.dead='exile';}); // 旧存档：已翻牌的白痴补记为出局
+  if(o.talk&&o.talk.k==='day'&&(o.talk.o||[]).length){const t=o.talk,cur=t.o[t.i],o2=talkFrom([...t.o].sort((a,b)=>a-b),t.st,t.dir);if(o2.join()!==t.o.join()){t.o=o2;t.i=Math.max(0,o2.indexOf(cur));}} // 旧存档：警长排在最后的发言顺序，改回按座位轮流
   o.xy=Object.assign(freshXY(),s.xy||{});o.wc=Object.assign(freshWC(),s.wc||{});o.av=Object.assign(freshAV(),s.av||{});
   const fl=[].concat(BOARDS[o.board][o.day===1?'n1':'n2']).join(' ').split(' ');if(o.n.step>=fl.length)o.n.step=fl.length-1;
   return o;
@@ -157,7 +158,7 @@ function commit(text,fn){
  settle();
 }
 function upd(fn){commit('',fn);}
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1400);}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',Math.max(1400,m.length*110));}
 // 弹层新打开时回到顶部；已打开时（如多选重绘）保持位置
 function sheet(h,keep){const e=$('#sheet');e.innerHTML=h;$('#bg').classList.add('show');if(!keep)e.scrollTop=0;}
 // 防连点：避免双击“下一步”时把下一个环节也跳过
@@ -889,7 +890,8 @@ const free=(s,k)=>!s.role||s.role===k||s.role==='villager';
 function pickOne(k){
  const inner=BD().pack.includes(k)&&k!=='elder'; // 狼队里的特殊狼：从已录的狼人中指认
  seatPicker(`${R[k].n}是几号？`,{ok:s=>inner?s.role==='wolf'||s.role===k:free(s,k),done:n=>upd(()=>{
-  S.seats.forEach(s=>{if(s.role===k)s.role=inner?'wolf':null;});seat(n).role=k;if(S.model===n&&k==='hybrid')S.model=null;})});
+  S.seats.forEach(s=>{if(s.role===k)s.role=inner?'wolf':null;});seat(n).role=k;if(S.model===n&&k==='hybrid')S.model=null;
+  if(S.board==='avengers'){if(S.n.enhK===k&&S.n.enhP){S.n.enhT=n;S.n.enhP=[n,k];}else if(S.av.enh[k]>0)S.av.enh[k]=n;}})}); // 复仇者：改指认被强化的黑法师，强化记录跟着改
 }
 // 舞者共舞：活着、整局没进过舞池的玩家里选 3 人
 const danceable=()=>S.seats.filter(s=>alive(s)&&!S.danced.includes(s.n)).map(s=>s.n);
@@ -1071,7 +1073,7 @@ function doExile(n){
  close_();
  if(S.night)return toast('夜间不能放逐');
  if(S.d)return toast('今天已完成放逐，需先更正');
- commit('',()=>exile_(n));
+ commit('',()=>exile_(n));lwAuto();
 }
 function exile_(n){
  const s=n?seat(n):null,flip=!!(s&&s.role==='idiot'&&!s.flip);
@@ -1177,7 +1179,7 @@ function voteOk(){
   line=`${VN[v.kind]}${v.round>1?'（PK）':''}：${r.t.map(x=>`${x.n}号 ${x.k}票（${x.who.map(n=>n+(v.kind==='exile'&&seat(n).badge?'🎖':'')).join('、')}）`).join('｜')||'无人投票'}${r.none.length&&r.t.length?`｜弃票 ${r.none.join('、')}号`:''}`;
  close_();
  if(res.pk)return commit('',()=>{L(line);L(`平票 PK：${res.pk.join('、')}号`);S.v={kind:v.kind,round:2,c:res.pk,m:{}};}),openVote(v.kind);
- commit('',()=>{L(line);v.kind==='exile'?exile_(res.n):sheriff_(res.n);});
+ commit('',()=>{L(line);v.kind==='exile'?exile_(res.n):sheriff_(res.n);});if(v.kind==='exile')lwAuto();
 }
 
 /* ---------- 狼人自爆 ---------- */
@@ -1471,7 +1473,7 @@ function copyFallback(t){
 // 时长固定：只有警长发言 2 分钟，其余（含所有人的遗言，警长也是）一律 1 分 30 秒
 const TDS=[120,90];
 // 两个计时器 2:00 和 1:30；同一时间只走一个，开始一个会暂停另一个
-let tms=[{dur:120,left:120e3,end:0},{dur:90,left:90e3,end:0}],tmInt=0,audio=null;
+let tms=[{dur:120,left:120e3,end:0},{dur:90,left:90e3,end:0}],tmInt=0;
 const TML=['警长发言','玩家发言·遗言']; // 第 1 个给警长发言（120 秒），第 2 个给其他玩家发言和所有人的遗言（90 秒）
 const tmLeft=t=>t.end?Math.max(0,t.end-Date.now()):t.left;
 const tmText=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
@@ -1482,17 +1484,19 @@ function tmOne(t,i){
  return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
 }
 function tmDraw(){tms.forEach((t,i)=>{const e=$('#tm'+i);if(e)e.outerHTML=tmOne(t,i);});}
+const tmPrev=[0,0];
 function tmTickOn(){clearInterval(tmInt);tmInt=setInterval(tmTick,200);}
 function tmTick(){
  const i=tms.findIndex(t=>t.end),t=tms[i];
  if(!t){clearInterval(tmInt);return;}
  const l=tmLeft(t);
  if(l<=0){t.end=0;t.left=0;clearInterval(tmInt);tmSave();tmDraw();if(!S.night)tmAlarm();return;}
+ if(!S.night&&tmPrev[i]>3e4&&l<=3e4)tmBuzz(2); // 最后 30 秒：震动 2 下
+ tmPrev[i]=l;
  const e=$('#tm'+i);if(e){e.querySelector('b').textContent=tmText(l);e.classList.toggle('low',l<=1e4);}
 }
 function tmGo(i){
  if(!S.night&&tmLeft(tms[i])<=0&&talkCur())return talkStep(1); // 时间到点“下一位”：换到下一个发言人
- try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){} // 手机须在点击时启用声音
  const t=tms[i],l=tmLeft(t),go=!(t.end&&l>0);
  tms.forEach(x=>{if(x.end){x.left=tmLeft(x);x.end=0;}});
  if(go){t.end=Date.now()+(l>0?l:t.dur*1e3);tmTickOn();}
@@ -1500,11 +1504,10 @@ function tmGo(i){
 }
 // 不带参数则全部重置
 function tmReset(i){tms.forEach((t,k)=>{if(i===undefined||k===i){t.end=0;t.left=t.dur*1e3;}});tmSave();}
-// 震动 + 三声提示；iPhone 不支持震动，只有声音
-function tmAlarm(){
- try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);}catch(e){}
- try{[0,.35,.7].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+.28);o.connect(g);g.connect(audio.destination);o.start(a);o.stop(a+.3);});}catch(e){}
-}
+// 静音提示：手机、平板震动 n 下（电脑和 iPhone 不支持震动，不提示）
+function tmBuzz(n){try{navigator.vibrate&&navigator.vibrate(Array.from({length:n*2-1},(_,k)=>k%2?150:350));}catch(e){}}
+// 发言时间到：震动 2 下
+function tmAlarm(){tmBuzz(2);}
 try{
  const a=JSON.parse(localStorage.getItem('lrs-timer')); // v24 只存了一个计时器
  (Array.isArray(a)?a:[a]).slice(0,2).forEach((t,i)=>{
@@ -1605,6 +1608,7 @@ function spkBtn(key,what){if(!TTS)return '';const l=spkLbl(key);return `<button 
 function drawSpk(){document.querySelectorAll('[data-spk]').forEach(b=>{const k=b.dataset.spk,l=spkLbl(k),w=k==='step'?'口令':'';b.innerHTML=`${ic('vol')} ${l}${w&&l==='朗读'?w:''}`;b.classList.toggle('on',l!=='朗读');});}
 function spPlay(t,base){const old=sp.u;sp.u=null;if(old||speechSynthesis.speaking)speechSynthesis.cancel();if(!t){sp.state='idle';return drawSpk();}
  const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^zh[-_](CN|Hans)/i.test(x.lang))||vs.find(x=>/^zh/i.test(x.lang)),u=new SpeechSynthesisUtterance(t);
+ if(vs.length&&!v){sp.state='idle';window._said=t;drawSpk();return toast('本机没有中文语音，读不出口令：请在系统设置里添加“中文（简体）”语音');} // 只有英文语音时会静音，直接提示
  u.lang='zh-CN';u.rate=voiceRate;if(v)u.voice=v;
  u.onboundary=e=>{if(sp.u===u)sp.pos=base+(e.charIndex||0);};
  u.onend=u.onerror=()=>{if(sp.u===u){sp.u=null;sp.state='idle';sp.pos=0;drawSpk();}};
@@ -1634,6 +1638,8 @@ function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r
 // 轮到警长用“警长发言”计时（120 秒），其他人用“玩家发言”（90 秒）
 // 遗言时长：全体玩家统一 1 分 30 秒（警长也一样），用下方的玩家计时
 function lwGo(n){tmReset(1);tmGo(1);}
+// 有人被放逐：自动开始 1 分 30 秒遗言倒数（决斗、自爆直接入夜的不算；已分胜负不计时）
+function lwAuto(){const d=S.d;if(d&&d.n&&!d.skip&&!S.win&&seat(d.n).dead)lwGo(d.n);}
 const lwTime=a=>'（每人 1 分 30 秒）';
 const talkTm=n=>n&&n===chief()?0:1;
 function talkTime(){const n=talkCur();if(!n)return;const k=talkTm(n);tmReset(k);tmGo(k);}

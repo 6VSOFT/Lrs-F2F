@@ -1,8 +1,9 @@
-// 通用整局驱动：用于规则复杂、尚无独立计算的板子（世界杯、觉醒石像鬼、复仇者联盟）
-// 每一步都用真实点击完成；核对身份录入、天亮死讯与结算一致、胜负弹窗、存盘、刷新、撤销、终局记录
+// 通用整局驱动：世界杯、觉醒石像鬼、复仇者联盟
+// 每一步都用真实点击完成；死亡、比分、查验、开枪资格、胜负都和 oracle-gen.mjs 的独立计算比对；另核对存盘、刷新、撤销、终局记录
 // node tests/play-gen.mjs [--url 网址] [--round 1手机触控|2桌面鼠标] [--boards a,b] [--games 1] [--seed 1]
 import fs from 'node:fs';import path from 'node:path';
 import {OUT,serve,browser,sleep} from './lib.mjs';
+import {mkOracle} from './oracle-gen.mjs';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
 const round=+arg('round',1),only=arg('boards','')&&arg('boards','').split(','),GAMES=+arg('games',1);
 const touch=round===1,[VW,VH]=touch?[390,844]:[1280,800];
@@ -86,7 +87,15 @@ async function game(bd){
  let s=await st();need(s.board===bd&&s.day===1&&s.night&&!s.log.length&&s.seats.every(x=>!x.role),'new game');await sleep(1450);
  const B0=BOARDS[bd],base=[];for(const[k,c]of Object.entries(B0.cnt))for(let i=0;i<c;i++)base.push(k);
  const deck=shuf(base),at=k=>deck.indexOf(k)+1,byName=Object.fromEntries(Object.keys(B0.cnt).map(k=>[R[k].n,k])),packR=B0.pack,wn=B0.wn||'狼人';
- let nights=0,d=0;
+ let nights=0,d=0;const OR=mkOracle(bd,deck,R);
+ const winChk=async w=>{s=await st();const e=OR.judge();need((s.win?s.win.side:null)===e,`${w} win ${JSON.stringify(s.win)} 独立计算 ${e}`);if(e)G.wins=(G.wins||0)+1;};
+ // 白天操作后：新出局的人必须和独立计算一致
+ const dayChk=async(w,pre,kind,p)=>{s=await st();const nd=s.seats.filter(x=>x.dead&&OR.alive(x.n)).map(x=>x.n).sort((a,b)=>a-b);let exp=[];
+  if(kind==='exile'&&p)exp=OR.dayKill(p,'exile',d);
+  {const sh=s.seats.find(x=>x.shot&&JSON.stringify(x.shot)!==JSON.stringify(pre.seats[x.n-1].shot));if(sh&&pre.seats[sh.n-1].shot){need(!pre.seats[sh.n-1].shot.t,w+' 已开枪又改');OR.shot.delete(sh.n);G.reShot=(G.reShot||0)+1;}
+   if(!sh){if(kind==='shot')G.sameShot=(G.sameShot||0)+1;}else{need(!!sh,w+' 没有记下开枪 '+(await ev("(document.querySelector(\"#bg.show #sheet\")||{innerText:\"\"}).innerText.slice(0,200)"))+' | '+s.log.slice(-4).map(l=>l.x).join("/"));need(OR.gunOK(sh.n,d),`${w} ${sh.n}号 按规则不能开枪`);OR.shot.add(sh.n);
+   if(sh.shot.t){need(sh.shot.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.dayKill(sh.shot.t,'shot',d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
+  need(nd.join()===exp.join(),`${w} 出局 ${nd} 独立计算 ${exp}`);await winChk(w);};
  const consistent=async w=>{
   s=await st();need(await ev('localStorage.getItem(KEY)===JSON.stringify(S)'),w+' persist');
   const jw=await ev('JSON.stringify(judge())');need(JSON.stringify(s.win)===jw||(!s.win&&jw==='null'),w+' win '+JSON.stringify(s.win)+' judge '+jw);
@@ -94,10 +103,11 @@ async function game(bd){
   if(s.win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent||document.querySelector('.winbar')&&'bar'");need(!!h,w+' no win display');}
   const t=await ev("document.body.innerText");need(!/undefined|NaN|null|\[object/.test(t),w+' bad text '+(t.match(/.{20}(undefined|NaN|null|\[object).{10}/)||[''])[0]);
  };
- for(d=1;d<=10;d++){nights++;const list=steps(bd)(d);
+ for(d=1;d<=10;d++){nights++;const list=steps(bd)(d);OR.nightStart(d);
   for(let i=0;i<list.length;i++){const key=list[i];
    const head=await ev("document.querySelector('.wh .lbl').textContent");need(head.includes(`${i+1}/${list.length}`),'step '+head+' exp '+key);
    if(key==='dawn')break;
+   if(key==='grave'&&d>1&&OR.alive(at('grave'))&&!(at('grave')===OR.O.conv&&OR.convLost())){const t=await ev("document.querySelector('.wiz').innerText");need(t.includes(OR.graveSays()),'守墓人 '+t.slice(0,200).replace(/\n/g,'/')+' 独立计算 '+OR.graveSays());G.grave=(G.grave||0)+1;}
    const tried=new Set();
    for(let it=0;it<40;it++){
     if(await sheetOpen()){await handleSheet();continue;}
@@ -123,27 +133,32 @@ async function game(bd){
    if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');else if(rnd()<.04)await hideCheck();
    await adv(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');
   }
-  if(d===1){const nr=r=>bd==='avengers'&&packR.includes(r)?'wolf':r,got=(await st()).seats.map(x=>nr(x.role)).join(); // 毁灭博士强化的黑法师当晚换身份
-   need(got===deck.join(),'roles '+got+' exp '+deck.join());}
-  const exp=JSON.parse(await ev('JSON.stringify(nightDead(resolve()))')),dt=await side();
-  need(exp.length?dt.includes('昨夜死亡：'+exp.map(x=>`${x}号 ${NAMES[x-1]}·`).join('').slice(0,0)):dt.includes('平安夜'),'dawn text '+dt.slice(0,80)+' exp '+exp);
+  const s0=await st(),r=OR.night(d,s0.n);need(!r.bad.length,'第'+d+'夜 '+r.bad.join('；'));
+  const got=s0.seats.map(x=>x.role).join();need(got===OR.role.slice(1).join(),'roles '+got+' 独立计算 '+OR.role.slice(1).join());
+  const exp=r.D,dt=await side();
+  need(exp.length?dt.includes('昨夜死亡：'):dt.includes('平安夜'),'dawn text '+dt.slice(0,80)+' 独立计算 '+exp);
   for(const x of exp)need(dt.includes(`${x}号 ${NAMES[x-1]}`),'dawn lists '+x);
-  const before=(await st()).seats.filter(x=>!x.dead).map(x=>x.n);
+  const before=s0.seats.filter(x=>!x.dead).map(x=>x.n),L0=s0.log.length;
   await adv('确认');s=await st();
-  const nowDead=before.filter(x=>s.seats[x-1].dead);need(exp.every(x=>nowDead.includes(x)),'dawn deaths '+nowDead+' exp '+exp);G.deaths=(G.deaths||0)+exp.length;
+  const nowDead=before.filter(x=>s.seats[x-1].dead);need(nowDead.join()===exp.join(),'dawn deaths '+nowDead+' 独立计算 '+exp+' '+JSON.stringify(r.C));G.deaths=(G.deaths||0)+exp.length;
+  const lg=s.log.slice(L0).map(l=>l.x).join('\n');
+  for(const e of r.E){if(typeof e==='string')need(lg.includes(e),'记录缺少「'+e+'」：'+lg.replace(/\n/g,'/').slice(0,600));else need(e.f(lg),e.m+'：'+lg.replace(/\n/g,'/').slice(0,400));G.info=(G.info||0)+1;}
+  for(const x of exp)if(['hunter','wolfking'].includes(OR.role[x]))need(!!s.seats[x-1].ng===!!OR.ng[x],`${x}号 开枪资格 ${s.seats[x-1].ng||'可开枪'} 独立计算 ${OR.ng[x]?'不能':'能'}`);
+  await winChk('dawn');
   await consistent('dawn');if(rnd()<.2)await reload();
   if(s.win)break;
   // 白天
   for(let k=0;k<12&&!(await st()).win;k++){
    if(await sheetOpen()){if(await ev("!!Q.btn('继续对局')"))await btn('继续对局');else await handleSheet();continue;}
    const side_=await side();
-   if(/警长竞选/.test(side_)&&await en('警长')){if(rnd()<.2){await rb('警长');await none();}else{await rb('警长');const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));await pk(pick(l));}G.sheriff=(G.sheriff||0)+1;await consistent('sheriff');continue;}
+   const pre=await st();
+   if(/警长竞选/.test(side_)&&await en('警长')){if(rnd()<.2){await rb('警长');await none();}else{await rb('警长');const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));await pk(pick(l));}G.sheriff=(G.sheriff||0)+1;await consistent('sheriff');await dayChk('sheriff',pre);continue;}
    const gun=await ev("(()=>{const r=[...document.querySelectorAll('.side .row')].find(r=>r.querySelector('span').textContent==='开枪'&&r.querySelector('button')&&!r.querySelector('button').disabled&&r.querySelector('button').textContent==='开枪');return r?[...document.querySelectorAll('.side .row')].indexOf(r):-1})()");
-   if(gun>=0){await tap(`[...document.querySelectorAll('.side .row')][${gun}].querySelector('button')`);await handleSheet();G.shot=(G.shot||0)+1;await consistent('shot');continue;}
-   if(await en('警徽')){await rb('警徽');await handleSheet();G.badge++;await consistent('badge');continue;}
+   if(gun>=0){await tap(`[...document.querySelectorAll('.side .row')][${gun}].querySelector('button')`);await handleSheet();G.shot=(G.shot||0)+1;await consistent('shot');await dayChk('shot',pre,'shot');continue;}
+   if(await en('警徽')){await rb('警徽');await handleSheet();G.badge++;await consistent('badge');await dayChk('badge',pre);continue;}
    if(await ev("!!Q.btn('遗言说完')")){await btn('遗言说完');continue;}
-   if(await en('放逐')){const al=(await st()).seats.filter(x=>!x.dead).map(x=>x.n);await rb('放逐');if(rnd()<.1)await none();else{const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));await pk(pick(l));}
-    if(await sheetOpen())await handleSheet();G.exile=(G.exile||0)+1;await consistent('exile');continue;}
+   if(await en('放逐')){const al=(await st()).seats.filter(x=>!x.dead).map(x=>x.n);let ex=0;await rb('放逐');if(rnd()<.1)await none();else{const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));ex=pick(l);await pk(ex);}
+    if(await sheetOpen())await handleSheet();G.exile=(G.exile||0)+1;await consistent('exile');await dayChk('exile',pre,'exile',ex);continue;}
    break;
   }
   s=await st();if(s.win)break;
@@ -162,7 +177,7 @@ let failed=0;
 for(const bd of Object.keys(BOARDS)){if(only&&!only.includes(bd))continue;const c0=clicks,t0=Date.now();
  out.boards[bd]='';
  for(let g=0;g<GAMES;g++){const s1=seed;try{const r=await game(bd);out.boards[bd]+=`ok ${r.nights}夜${r.win} `;}
- catch(e){failed++;if(process.env.DEBUG)try{console.log(await ev("JSON.stringify({log:S.log.slice(-14).map(l=>l.t+' '+l.x),wiz:(document.querySelector('.wiz')||{innerText:''}).innerText.slice(0,900),sheet:document.querySelector('#bg.show')?document.querySelector('#sheet').innerText.slice(0,400):''},null,1)"));}catch{}out.boards[bd]+=`FAIL ${e.message.slice(0,500)} (seed ${s1}) `;try{out.boards[bd]+=await ev("S.day+(S.night?'夜':'天')+' '+(S.night?stepsOf()[S.n.step]:'')")}catch{};await shot(`fail-${round}-${bd}.png`);await B_.reload();await nav();}}
+ catch(e){failed++;if(process.env.DEBUG)console.log(e.stack);if(process.env.DEBUG)try{console.log(await ev("JSON.stringify({log:S.log.slice(-14).map(l=>l.t+' '+l.x),wiz:(document.querySelector('.wiz')||{innerText:''}).innerText.slice(0,900),sheet:document.querySelector('#bg.show')?document.querySelector('#sheet').innerText.slice(0,400):''},null,1)"));}catch{}out.boards[bd]+=`FAIL ${e.message.slice(0,500)} (seed ${s1}) `;try{out.boards[bd]+=await ev("S.day+(S.night?'夜':'天')+' '+(S.night?stepsOf()[S.n.step]:'')")}catch{};await shot(`fail-${round}-${bd}.png`);await B_.reload();await nav();}}
  out.boards[bd]+=`${clicks-c0}次操作 ${Math.round((Date.now()-t0)/1000)}s`;console.log(bd,out.boards[bd]);
 }
 out.clicks=clicks;out.did=G;out.errs=errs;console.log(JSON.stringify(out));

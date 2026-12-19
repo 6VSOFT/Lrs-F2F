@@ -23,7 +23,7 @@ try {
  [...document.querySelectorAll('.now button')].find(b => b.textContent.includes('开始遗言计时')).click(); ok('遗言计时用玩家 1 分 30 秒倒数', !!tms[1].end && !tms[0].end && document.querySelector('#tm1').textContent.includes('玩家发言·遗言'));
  tmReset(); tmDraw();
  B('遗言说完').click(); ok('遗言说完进入发言', cur().includes('发言') && S.ack.includes('1n'), cur());
- doExile(9); ok('放逐后请被放逐者发遗言', cur().includes('遗言') && now().includes('请 9号 发表遗言'));
+ doExile(9); ok('放逐后请被放逐者发遗言', cur().includes('遗言') && now().includes('请 9号 发表遗言')); ok('放逐后自动开始遗言倒数', !!tms[1].end && !tms[0].end && tmLeft(tms[1]) > 85e3, tms[1]); tmReset(); tmDraw(); { let c = 0; const V0 = navigator.vibrate; navigator.vibrate = p => { c += (p.length + 1) / 2; return true; }; tmReset(); tmGo(0); ok('开始倒数不震动', c === 0, c); tms[0].end = Date.now() + 30500; tmTick(); ok('还剩 30 秒以上不震动', c === 0, c); tms[0].end = Date.now() + 29800; tmTick(); ok('最后 30 秒震动 2 下', c === 2, c); tmTick(); ok('30 秒提示只震一次', c === 2, c); tms[0].end = Date.now() - 1; tmTick(); ok('发言时间到震动 2 下', c === 4, c); navigator.vibrate = V0; tmReset(); tmDraw(); }
  adv(askNight); ok('遗言没说完，天黑前提醒', document.querySelector('#bg.show') && document.querySelector('#sheet').textContent.includes('请 9号 发表遗言') && S.day === 1);
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent === '回去处理').click(); ok('回去处理不入夜', !S.night);
  B('遗言说完').click(); ok('都做完后显示可以天黑', cur().includes('天黑'));
@@ -36,7 +36,7 @@ try {
  B('遗言说完').click();
  ok('现在提示猎人开枪', now().includes('3号 可以开枪'), now());
  ok('警长出局要移交警徽', [...document.querySelectorAll('.flow i')].some(i => i.textContent === '警徽'));
- doExile(0); adv(askNight); const sh = document.querySelector('#sheet').textContent;
+ doExile(0); ok('无人放逐不计时', !tms[1].end); adv(askNight); const sh = document.querySelector('#sheet').textContent;
  ok('天黑前列出开枪和警徽', sh.includes('3号 可以开枪') && sh.includes('警长 3号 已出局'), sh);
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent === '仍然天黑').click(); ok('可以选择仍然天黑', S.night && S.day === 2);
  // 遗言规则

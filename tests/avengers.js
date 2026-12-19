@@ -84,6 +84,7 @@ try {
  setup(); [5, 6, 7].forEach(x => { S.seats[x - 1].dead = 'exile'; S.seats[x - 1].at = '第1天'; }); settle(); nightN({knife: 8, curse: 1}); dawn(); ok('普通人全灭毁灭阵营获胜', S.win && S.win.side === 'wolf');
  ok('身份说明', !!RI.strange && !!RI.loki && !!RI.cap && !!RI.thor && !!RI.doom);
  setup({enhT: 10, enhK: 'wolfking', curse: 0}); at('loki'); { const p = S.av.loki, mg = S.seats.filter(x => ['wolf', 'wolfking'].includes(x.role)).map(x => x.n); ok('首夜强化后洛基仍拿到两个号码', !!p && p.length === 2 && p.filter(x => mg.includes(x)).length === 1 && STEPS.loki().ok, p); }
+ setup({enhT: 10, enhK: 'beauty', curse: 0}); pickOne('beauty'); pkb(11).click(); ok('改指认狼美人，强化记录跟着改', S.seats[10].role === 'beauty' && S.seats[9].role === 'wolf' && S.n.enhT === 11 && JSON.stringify(S.n.enhP) === '[11,"beauty"]', S.n); dawn(); ok('改指认后记录强化的是新号码', S.av.enh.beauty === 11 && S.log.some(l => l.x.includes('强化 11号 → 狼美人')), S.av.enh);
  close_(); startGame('avengers'); at('wolf'); ok('首夜录入三位黑法师', side().includes('狼人 0/3') && side().includes('第一夜不攻击'));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
