@@ -1,4 +1,4 @@
-const VER='v74'; // 与 sw.js 的版本号一致
+const VER='v75'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -825,12 +825,13 @@ function stepTimer(key){const k=S.id+'|'+S.day+'|'+S.n.step;if(k!==stK){stK=k;st
 setInterval(()=>{const e=document.getElementById('stT');if(e)e.textContent=Math.floor((Date.now()-stAt)/1000);},1000);
 function wizard(){
  const st=stepsOf(),total=st.length;if(S.n.step>=total)S.n.step=total-1;
- const key=st[S.n.step],x=STEPS[key](),ok=x.ok===undefined||x.ok;
+ const key=st[S.n.step],x=STEPS[key](),sl=!!R[key]&&blocked(key)==='seal',ok=sl||x.ok===undefined||x.ok;
+ if(sl)x.body=note(`${ic('moon')} ${R[key].n}今夜被血月封印：不能使用技能，口令照念，停顿后直接跳过。`); // 血月之夜：神职只能跳过
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz ${S.hide&&key!=='close'&&key!=='sheriff'?'mask':''}"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="dots">${dots}</div></div>
   ${say(x.say,x.tts)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
   <div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
-  ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
+  ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">${sl?'跳过 →':'下一步 →'}</button>`}</div></div>`;
 }
 
 /* ---------- 选座 ---------- */
@@ -915,7 +916,12 @@ function pickCiv(n){const o=PO.civ(n);seatPicker(o.title,o);}
 const optList=f=>f==='enhK'?avEnhLeft().map(k=>[k,R[k].n]):wcMoves(f);
 function pickOpt(f){sheet(`<h2>${f==='enhK'?'强化能力':R[f==='hK'?'haaland':'mbappe'].n+' 出招'}</h2><div class="opts">${optList(f).map(([v,t])=>`<button class="btn ${S.n[f]===v?'act':''}" onclick="close_();setOpt('${f}','${v}')">${t}</button>`).join('')}</div>`);}
 function setOpt(f,v){if(!optList(f).some(m=>m[0]===v))return;upd(()=>{S.n[f]=v;});}
-function pickPolice(){seatPicker('哪些玩家上警？',{multi:true,sel:S.police,done:l=>upd(()=>{S.police=l;S.out=S.out.filter(x=>l.includes(x));if(S.v&&S.v.kind==='sheriff')S.v=null;})});}
+function pickPolice(){seatPicker('哪些玩家上警？',{multi:true,sel:S.police,done:l=>upd(()=>{S.police=l;S.out=S.out.filter(x=>l.includes(x));if(S.v&&S.v.kind==='sheriff')S.v=null;polDraw();})});}
+// 上警名单定下后，随机抽警上首个发言的人和方向（顺序＝号码递增，逆序＝号码递减）
+function polDraw(log){const a=runners().sort((x,y)=>x-y);if(!a.length){if(S.talk&&S.talk.k==='police')S.talk=null;return;}
+ const r=new Uint32Array(2);crypto.getRandomValues(r);const d={k:'police',st:a[r[0]%a.length],dir:r[1]%2?1:-1,last:true};
+ S.talk={...d,o:talkOrder(d),i:0,day:S.day};if(log!==false)L(`警上发言：随机从 ${d.st}号 开始，${d.dir>0?'顺序（号码递增）':'逆序（号码递减）'}`);}
+function polRedraw(){if(!runners().length)return;commit('',()=>polDraw());toast(`${S.talk.st}号 先发言，${S.talk.dir>0?'顺序':'逆序'}`);}
 function pickOut(){seatPicker('哪些玩家退水？',{multi:true,sel:S.out,ok:s=>S.police.includes(s.n),done:l=>upd(()=>{S.out=l;if(S.v&&S.v.kind==='sheriff')S.v=null;})});}
 function pickTrade(){
  seatPicker('与谁交易？',{...PO.trade(),done:n=>{
@@ -1097,14 +1103,15 @@ const nums=a=>a.length?a.join('、')+'号':'<i>未录入</i>';
 // 联机上警报名：S.su={d:第几天,st:1 报名中 | 2 报名结束,no:[不上警的]}
 const suSt=()=>S.su&&S.su.d===S.day?S.su.st:0;
 function suOpen(){if(!electing())return;upd(()=>{S.police=[];S.out=[];S.v=null;S.su={d:S.day,st:1,no:[]};});}
-function suClose(){if(suSt()!==1)return;if(S.police.length)return upd(()=>S.su.st=2);commit('',()=>{S.su.st=2;sheriff_(0);});}
+function suClose(){if(suSt()!==1)return;if(S.police.length)return upd(()=>{S.su.st=2;polDraw();});commit('',()=>{S.su.st=2;sheriff_(0);});}
 function electPanel(){
  if(roomDealt()&&suSt()<2){const st=suSt(),pr=S.seats.filter(present),ans=pr.filter(x=>S.police.includes(x.n)||(st&&S.su.no.includes(x.n))).length;
   return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
    say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
+ return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
   (tallyUI()?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
+const polRow=()=>{const t=S.talk&&S.talk.k==='police'&&S.talk.day===S.day?S.talk:null;return runners().length?row('首个发言',t?`${t.st}号起 · ${t.dir>0?'顺序 →':'← 逆序'}`:'<i>未抽</i>',t?'重抽':'随机','polRedraw()'):'';};
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
 function sheriff_(n){
  L(`警长竞选：上警 ${S.police.length?S.police.join('、')+'号':'—'}${S.out.length?`，退水 ${S.out.join('、')}号`:''} → ${n?lab(n)+' 当选警长':'警徽流失'}`);
@@ -1420,8 +1427,6 @@ function openMenu(){
   <button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button>
   <button class="btn" onclick="askImage()">${ic('pic')} 复盘长图<small>生成图片分享</small></button>
   <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
-  ${grp('可选')}
-  <button class="btn" onclick="openOnline()">${ic('tv')} 联机房间<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'可选：玩家手机选座、看身份'}</small></button>
   <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
 }
 function openSettings(){
@@ -1625,7 +1630,7 @@ function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r
   <div class="xi"><span>唐僧<small>${x.tang?x.tang+'号':'未定'}</small></span><span>甘露水<small>${x.gyUsed?'已用':'未用'}</small></span><span>收服<small>${b?b+'号'+(seat(b).dead?' 已出局':''):'未用'}</small></span><span>紫霞上次<small>${x.lastZx?x.lastZx+'号':'—'}</small></span></div></div>`;}
 
 /* ---------- 发言顺序 ---------- */
-// S.talk：{k:'day' 白天 | 'police' 警上, dir:1 号码递增 | -1 递减, st:起点, last:警长最后发言, o:顺序, i:当前第几位, day}
+// S.talk：{k:'day' 白天 | 'police' 警上, dir:1 号码递增 | -1 递减, st:起点, last:旧字段（已不用）, o:顺序, i:当前第几位, day}
 // 轮到警长用“警长发言”计时（120 秒），其他人用“玩家发言”（90 秒）
 // 遗言时长：全体玩家统一 1 分 30 秒（警长也一样），用下方的玩家计时
 function lwGo(n){tmReset(1);tmGo(1);}
@@ -1634,20 +1639,21 @@ const talkTm=n=>n&&n===chief()?0:1;
 function talkTime(){const n=talkCur();if(!n)return;const k=talkTm(n);tmReset(k);tmGo(k);}
 const talkPool=k=>(k==='police'?runners():S.seats.filter(s=>!s.dead).map(s=>s.n)).sort((a,b)=>a-b);
 const chief=()=>{const c=S.seats.find(s=>s.badge&&!s.dead);return c?c.n:0;};
-const talkChief=d=>d.k==='day'?chief():0; // 有警长时警长固定最后发言
+const talkChief=d=>d.k==='day'?chief():0; // 有警长时由警长选左右方向；警长按座位轮到就发言，只是计时 2 分钟
 // 从 st 起按方向排一圈；st 不在名单里时，从它下一个（按方向）开始
 function talkFrom(a,st,dir){if(!a.length)return [];let i=a.indexOf(st);
  if(i<0){i=dir>0?a.findIndex(x=>x>st):a.length-1-[...a].reverse().findIndex(x=>x<st);if(i<0||i>=a.length)i=dir>0?0:a.length-1;}
  return a.map((_,k)=>a[((i+dir*k)%a.length+a.length)%a.length]);}
-function talkOrder(d){const a=talkPool(d.k),c=talkChief(d),b=a.filter(x=>x!==c);return c&&a.includes(c)?[...talkFrom(b,d.st,d.dir),c]:talkFrom(a,d.st,d.dir);}
+function talkOrder(d){return talkFrom(talkPool(d.k),d.st,d.dir);}
 const talkOn=()=>!S.night&&!!S.talk&&S.talk.day===S.day&&S.talk.o.length>0;
-const talkGone=n=>S.talk.k==='police'?!present(seat(n)):!!seat(n).dead;
+const talkGone=n=>S.talk.k==='police'?!present(seat(n))||S.out.includes(n):!!seat(n).dead; // 警上：退水的人跳过
 const talkCur=()=>talkOn()&&S.talk.i<S.talk.o.length?S.talk.o[S.talk.i]:0;
 const talkNext=()=>{if(!talkOn())return 0;const t=S.talk;for(let j=t.i+1;j<t.o.length;j++)if(!talkGone(t.o[j]))return t.o[j];return 0;};
 // 左＝号码递增，右＝号码递减
 // 有警长时：昨夜单死，警长选死左/死右（从死者旁边开始）；双死及以上或平安夜，照旧警左/警右（从警长旁边开始）
 const talkDead=d=>{const nd=talkChief(d)?lastNight():[];return nd.length===1?nd[0]:0;};
-function talkDefault(){const d=window._tk,c=talkChief(d),a=talkPool(d.k).filter(x=>x!==c),m=talkDead(d)||c;
+// 死左/死右：从死者旁边开始（警长挨着死者就由警长先说）；警左/警右：从警长旁边开始，警长自然最后
+function talkDefault(){const d=window._tk,c=talkChief(d),dd=talkDead(d),a=talkPool(d.k).filter(x=>dd||x!==c),m=dd||c;
  d.st=c?(d.dir>0?a.find(x=>x>m)||a[0]:[...a].reverse().find(x=>x<m)||a.at(-1))||0:a.includes(d.st)?d.st:a[0]||0;}
 function openTalk(){const t=S.talk&&S.talk.day===S.day?S.talk:null,pol=electing()&&runners().length>0;
  window._tk={k:t&&(t.k==='day'||pol)?t.k:pol?'police':'day',dir:t?t.dir:1,st:t?t.st:0,last:t?t.last:true};
@@ -1656,13 +1662,13 @@ function drawTalk(keep){const d=window._tk,c=talkChief(d),o=talkOrder(d),pol=ele
  sheet(`<h2>${ic('talk')} 发言顺序</h2>
   <div class="seg">${pol?`<button class="btn ${d.k==='police'?'act':''}" onclick="talkSet('k','police')">警上发言</button>`:''}<button class="btn ${d.k==='day'?'act':''}" onclick="talkSet('k','day')">${pol?'全体发言':'白天发言'}</button></div>
   <div class="seg"><button class="btn ${d.dir>0?'act':''}" onclick="talkSet('dir',1)">${sd?sd+'左：':''}号码递增 →</button><button class="btn ${d.dir<0?'act':''}" onclick="talkSet('dir',-1)">← ${sd?sd+'右：':''}号码递减</button></div>
-  ${c?note(dd?`昨夜单死（${dd}号），请警长 ${c}号 选死左或死右：从 ${dd}号 旁边开始发言，警长最后发言（归票）。`:`${lastNight().length>1?'昨夜双死及以上，':''}请警长 ${c}号 选警左或警右：从 ${c}号 旁边开始发言，警长最后发言（归票）。`):`<div class="lbl"><strong>起点</strong>点号码选第一个发言的人</div>
+  ${c?note(dd?`昨夜单死（${dd}号），请警长 ${c}号 选死左或死右：从 ${dd}号 旁边开始，依次发言，轮到警长 ${c}号 时计时 2 分钟。`:`${lastNight().length>1?'昨夜双死及以上，':''}请警长 ${c}号 选警左或警右：从 ${c}号 旁边开始发言，警长最后发言（归票）。`):`<div class="lbl"><strong>起点</strong>点号码选第一个发言的人</div>
   <div class="pk">${talkPool(d.k).map(n=>`<button class="${n===d.st?'cur':''}" onclick="talkSet('st',${n})"><b>${n}</b><small>${S.names[n-1]||'&nbsp;'}</small></button>`).join('')}</div>
-  <button class="btn" style="width:100%;margin-top:8px" onclick="talkRand()">随机起点</button>`}
+  <button class="btn" style="width:100%;margin-top:8px" onclick="talkRand()">随机起点和方向</button>`}
   <div class="lbl"><strong>顺序</strong>${o.length} 人</div><div class="tko">${o.map(n=>`<span>${n}</span>`).join('')||'<i>没有可发言的玩家</i>'}</div>
   <div class="pkf"><button class="btn" onclick="close_()">取消</button><button class="btn pri" ${o.length?'':'disabled'} onclick="talkGo()">开始发言</button></div>`,keep);}
 function talkSet(f,v){const d=window._tk;d[f]=v;if(f==='k'||(f==='dir'&&talkChief(d)))talkDefault();drawTalk(true);}
-function talkRand(){const d=window._tk,c=talkChief(d),a=talkPool(d.k).filter(x=>x!==c);if(a.length)d.st=a[Math.floor(Math.random()*a.length)];drawTalk(true);}
+function talkRand(){const d=window._tk,c=talkChief(d),a=talkPool(d.k).filter(x=>x!==c);if(a.length)d.st=a[Math.floor(Math.random()*a.length)];if(!c)d.dir=Math.random()<.5?1:-1;drawTalk(true);} // 没有警长时连方向一起随机
 function talkGo(){const d=window._tk,o=talkOrder(d);if(!o.length)return;S.talk={...d,o,i:0,day:S.day};close_();save();talkTime();render();toast(`${o[0]}号 先发言`);}
 function talkStep(dl){if(!talkOn())return;const t=S.talk;let i=t.i;do i+=dl;while(i>=0&&i<t.o.length&&talkGone(t.o[i]));
  if(i<0)return;t.i=Math.min(i,t.o.length);save();
@@ -1922,7 +1928,7 @@ async function seal(jwk,t){const k=await crypto.subtle.generateKey({name:'AES-GC
  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(t));return (await encFor(jwk,new Uint8Array(await crypto.subtle.exportKey('raw',k))))+'.'+b64(iv)+'.'+b64(c);}
 async function unseal(priv,s){const [k,iv,c]=String(s).split('.'),raw=await crypto.subtle.decrypt(OAEP,await impK(priv,'decrypt'),unb64(k));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},key,unb64(c)));}
-const canRoom=()=>!!FB&&!!window.EventSource&&!!(window.crypto&&crypto.subtle);
+const canRoom=()=>false; // 联机房间已移除：不建房、不加入、不恢复旧房间
 const roomNo=()=>toast(!FB?'联机未配置':'此浏览器不支持联机（需要 https）');
 
 /* 法官 */

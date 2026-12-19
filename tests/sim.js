@@ -10,7 +10,7 @@ const rowOf=l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.
 const rb=l=>{const r=rowOf(l);return r&&r.querySelector('button');};
 const none=()=>document.querySelector('.pkf .btn').click();
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
-const next=()=>{const b=B('下一步');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
+const next=()=>{const b=B('下一步')||B('跳过 →');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
 const FLOW={hybrid:['天黑 混血儿 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],std:['天黑 狼人 女巫 预言家 猎人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎人 天亮结算'],
 wkguard:['天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 狼王 天亮结算'],demon:['天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算','天黑 守卫 狼人 女巫 预言家 猎人 恶魔 天亮结算'],
 beauty:['天黑 守卫 狼人 狼美人 女巫 预言家 骑士 天亮结算','天黑 守卫 狼人 狼美人 女巫 预言家 天亮结算'],magician:['天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算','天黑 魔术师 狼人 女巫 预言家 猎人 狼王 天亮结算'],
@@ -37,8 +37,8 @@ for(const bd of Object.keys(FLOW)){
     const T2=(label,field,list,o={})=>{const b=rb(label);if(!b||b.disabled)throw Error('no row '+label+' '+key);b.click();if(o.none&&Math.random()<(o.p||.3)){none();n[field]=0;}else{n[field]=pick(list);tap(n[field]);}};
     if(key==='dawn')break;
     if(key==='hybrid'){id('hybrid');rb('榜样').click();tap(pick(A.filter(x=>x!==at('hybrid'))));}
-    if(key==='guard'){id('guard');if(can('guard'))T2('守护','guard',A.filter(x=>x!==X.lg),{none:1});else if(!rb('守护').disabled)throw Error('guard open');}
-    if(key==='dreamer'){id('dreamer');if(can('dreamer'))T2('摄梦','dream',A.filter(x=>x!==at('dreamer')));else if(!rb('摄梦').disabled)throw Error('dream open');}
+    if(key==='guard'){id('guard');if(can('guard'))T2('守护','guard',A.filter(x=>x!==X.lg),{none:1});else if(!!(rb('守护')&&!rb('守护').disabled))throw Error('guard open');}
+    if(key==='dreamer'){id('dreamer');if(can('dreamer'))T2('摄梦','dream',A.filter(x=>x!==at('dreamer')));else if(!!(rb('摄梦')&&!rb('摄梦').disabled))throw Error('dream open');}
     if(key==='nightmare'){id('nightmare');if(up('nightmare'))T2('恐惧','fear',A.filter(x=>x!==at('nightmare')),{none:1});}
     if(key==='magician'){id('magician');if(can('magician')){const l=A.filter(x=>!X.sw.includes(x));rb('交换').click();if(l.length<2||Math.random()<.4){none();n.swap=[];}else{l.sort(()=>Math.random()-.5);tap(l[0]);tap(l[1]);B('确定').click();n.swap=l.slice(0,2);}}}
     if(key==='merchant'){id('merchant');if(can('merchant')&&!X.traded&&Math.random()<.6){rb('交易').click();const t=pick(A.filter(x=>x!==at('merchant')));tap(t);const sk=pick(['check','poison','gun']);B(SKILL[sk],document.querySelector('#sheet')).click();n.trade={n:t,sk};}}
@@ -47,14 +47,14 @@ for(const bd of Object.keys(FLOW)){
     if(key==='wolf'){
      if(d===1&&!BOARDS[bd].ids){rb('狼人 ').click();deck.forEach((k,i)=>{if(packR.includes(k)){const b=pkb(i+1);if(!b.classList.contains('cur'))tap(i+1);}});B('确定').click();const m=BOARDS[bd].mark;if(m)id(m);}
      const pf=n.fear&&(packR.includes(deck[n.fear-1])||(d>1&&deck[n.fear-1]==='nightmare'));
-     if(pf){if(!rb('刀口').disabled)throw Error('fear pack open');n.knife=0;}else T2('刀口','knife',A.filter(x=>deck[x-1]!=='beauty'),{none:1,p:.1});}
+     if(pf){if(!!(rb('刀口')&&!rb('刀口').disabled))throw Error('fear pack open');n.knife=0;}else T2('刀口','knife',A.filter(x=>deck[x-1]!=='beauty'),{none:1,p:.1});}
     if(key==='beauty'){id('beauty');if(up('beauty'))T2('魅惑','charm',A.filter(x=>x!==at('beauty')&&x!==X.lc),{none:1});}
     if(key==='witch'){id('witch');const c=can('witch'),a=c&&!X.uA&&n.knife>0&&n.knife!==at('witch'),p=c&&!X.uP;
-     if(!!B('使用解药')!==!!a)throw Error('anti '+!!a);if(!rb('毒药').disabled!==!!p)throw Error('poison');
+     if(!!B('使用解药')!==!!a)throw Error('anti '+!!a);if(!!(rb('毒药')&&!rb('毒药').disabled)!==!!p)throw Error('poison');
      const r=Math.random();if(a&&r<.4){B('使用解药').click();n.anti=1;}else if(p&&r<.75){rb('毒药').click();n.poison=pick(A);tap(n.poison);}}
     const mg=x=>n.swap&&n.swap.length?(x===n.swap[0]?n.swap[1]:x===n.swap[1]?n.swap[0]:x):x;n.mg=mg;
     const sw=x=>isW(x)&&!(deck[x-1]==='younger'&&X.awake===null&&!n.aw);
-    if(key==='seer'){id('seer');if(can('seer')){T2('查验','check',A.filter(x=>x!==at('seer')));const t=document.querySelector('.side .res').textContent;if(t.includes('狼人')!==sw(mg(n.check)))throw Error('seer '+deck[mg(n.check)-1]);}else if(!rb('查验').disabled)throw Error('seer open');}
+    if(key==='seer'){id('seer');if(can('seer')){T2('查验','check',A.filter(x=>x!==at('seer')));const t=document.querySelector('.side .res').textContent;if(t.includes('狼人')!==sw(mg(n.check)))throw Error('seer '+deck[mg(n.check)-1]);}else if(!!(rb('查验')&&!rb('查验').disabled))throw Error('seer open');}
     if(key==='mediumId')id('medium');
     const exact=x=>{const k=deck[x-1];const l=X.learn||(n.learn?{role:deck[n.learn-1]}:null);return R[k==='mechwolf'&&l?l.role:k].n;};
     if(key==='medium'&&can('medium')){T2('查验','check',A.filter(x=>x!==at('medium')));if(!document.querySelector('.side .res').textContent.endsWith('：'+exact(n.check)))throw Error('medium '+document.querySelector('.side .res').textContent+' vs '+exact(n.check));}
@@ -64,7 +64,7 @@ for(const bd of Object.keys(FLOW)){
     if(key==='gargoyleId')id('gargoyle');
     if(key==='gargoyle'&&up('gargoyle')){T2('查验','gcheck',A.filter(x=>x!==at('gargoyle')));if(!document.querySelector('.side .res').textContent.endsWith('：'+R[deck[n.gcheck-1]].n))throw Error('garg');}
     if(key==='grave'){id('grave');if(d>1&&can('grave')){const t=document.querySelector('.side .res').textContent;const e=X.lastEx;if(!e?!t.includes('无人'):t.includes('狼人')!==isW(e))throw Error('grave '+t);}}
-    if(key==='witchhunter'){id('witchhunter');if(d>1){if(can('witchhunter'))T2('狩猎','hunt',A.filter(x=>x!==at('witchhunter')),{none:1,p:.5});else if(!rb('狩猎').disabled)throw Error('hunt open');}else if(rb('狩猎'))throw Error('hunt n1');}
+    if(key==='witchhunter'){id('witchhunter');if(d>1){if(can('witchhunter'))T2('狩猎','hunt',A.filter(x=>x!==at('witchhunter')),{none:1,p:.5});else if(!!(rb('狩猎')&&!rb('狩猎').disabled))throw Error('hunt open');}else if(rb('狩猎'))throw Error('hunt n1');}
     if(key==='mech'){id('mechwolf');if(d===1){T2('学习','learn',A.filter(x=>x!==at('mechwolf')),{none:1,p:.1});}
      else if(up('mechwolf')){if(!X.learn){if(Math.random()<.5&&rb('学习')){T2('学习','learn',A.filter(x=>x!==at('mechwolf')));}}
       else{const k=X.learn.role;if(k==='witch'&&!X.mp&&Math.random()<.5)T2('毒药','mpoison',A);if(k==='guard'&&!X.mgd&&Math.random()<.5)T2('守护','mguard',A);if(k==='medium')T2('查验','mcheck',A.filter(x=>x!==at('mechwolf')));
@@ -128,7 +128,7 @@ setup('bros',BR);end({trade:{n:6,skill:'poison'},knife:0});ok('交易狼弟商�
 setup('bros',BR);S.n.step=6;S.n.check=6;render();ok('狼弟验好人',document.querySelector('.side .res').textContent.includes('好人'));S.day=2;S.seats[4].dead='exile';S.n=freshNight();S.n.step=3;render();ok('狼弟觉醒必刀',document.querySelector('.wf .pri').disabled);S.n.bknife=9;S.n.knife=9;S.n.guard=9;S.n.step=6;S.n.check=6;render();ok('觉醒验狼',document.querySelector('.side .res').textContent.includes('狼人'));ok('双刀守不住',resolve().D.join()==='9');
 setup('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);end({charm:9,knife:0,poison:5});ok('狼美人夜死殉情',resolve().D.join()==='5,9');end({charm:9,knife:0,poison:null});confirmDawn();pickDuel();tap(5);ok('决斗不殉情',S.seats[4].dead==='duel'&&!S.seats[8].dead&&B('天黑了'));doUndo();doExile(5);ok('放逐殉情',S.seats[8].dead==='love');revokeExile();ok('更正殉情',!S.seats[8].dead&&!S.seats[4].dead);doDie(4,'shot');ok('枪杀殉情',S.seats[8].dead==='love');
 setup('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);S.n.knife=0;confirmDawn();pickDuel();tap(9);ok('决斗好人骑士死',S.seats[2].dead==='duel'&&!S.d&&!rb('骑士决斗'));
-setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0,poison:3});ok('猎魔人免毒',resolve().D.length===0);end({poison:null,knife:0});confirmDawn();boom(one('bloodmoon').n,'');B('天黑了').click();if(B('仍然天黑'))B('仍然天黑').click();S.n.step=3;render();ok('封印预言家',rb('查验').disabled);end({hunt:null,knife:9});ok('封印夜狼可刀',resolve().D.join()==='9');
+setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0,poison:3});ok('猎魔人免毒',resolve().D.length===0);end({poison:null,knife:0});confirmDawn();boom(one('bloodmoon').n,'');B('天黑了').click();if(B('仍然天黑'))B('仍然天黑').click();S.n.step=3;render();ok('封印预言家',!rb('查验')||rb('查验').disabled);end({hunt:null,knife:9});ok('封印夜狼可刀',resolve().D.join()==='9');
 S.day=3;S.sealed=0;end({hunt:9,knife:0});ok('狩猎好人',resolve().D.join()==='3');end({hunt:6});ok('狩猎狼',resolve().D.join()==='6');
 setup('mech',['medium','witch','hunter','guard','mechwolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.mech={n:2,role:'witch',day:1};S.day=2;end({mpoison:9,guard:9});ok('机械毒穿盾',resolve().D.join()==='9');S.n.step=5;S.n.check=5;render();ok('通灵验机械狼=女巫',document.querySelector('.side .res').textContent.includes('女巫'));
 setup('demon',['seer','witch','hunter','guard','demon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:5});ok('恶魔自刀不死',resolve().D.length===0&&document.querySelector('.side').textContent.includes('恶魔夜间免死'));end({knife:9,poison:5});ok('恶魔毒不死',resolve().D.join()==='9');end({knife:5,poison:null});confirmDawn();ok('恶魔天亮存活',!S.seats[4].dead&&S.log.some(l=>l.x==='恶魔夜间免死'));doExile(5);ok('恶魔可放逐',S.seats[4].dead==='exile');
@@ -250,6 +250,21 @@ day('wkguard',WK);const g2=S.id;startGame('std');ok('再入历史',loadHist().so
 localStorage.removeItem(HK);for(let i=0;i<23;i++){day('wkguard',WK);startGame('std');}ok('最多20局',loadHist().length===20);ok('历史大小',localStorage.getItem(HK).length<3e5);localStorage.setItem(HK,'oops');ok('坏历史不崩',loadHist().length===0);openHistory();close_();localStorage.removeItem(HK);
 kill('std',STD,[5,6,7]);doExile(8);close_();startGame('std');openHistory();ok('历史胜负',SH().includes('好人阵营获胜'));close_();localStorage.removeItem(HK);S.names=Array(12).fill('');
 ok('无新版不显示',!SD().includes('有新版'));}
+{const day=(bd,dk)=>{close_();setup(bd,dk);end({knife:0,guard:0,dream:9});confirmDawn();close_();};const sides=new Set(),firsts=new Set();for(let k=0;k<40;k++){day('wkguard',WK);pickPolice();[1,5,9].forEach(tap);B('确定').click();const t=S.talk;
+ if(!(t&&t.k==='police'&&[1,5,9].includes(t.st)&&t.o.length===3&&t.o[0]===t.st&&t.i===0))ok('上警后随机',false);sides.add(t.dir);firsts.add(t.st);}
+ok('随机首个发言覆盖三人',firsts.size===3);ok('顺序逆序都出现',sides.size===2);
+const t=S.talk;ok('顺序正确',t.o.join()===(t.dir>0?{1:'1,5,9',5:'5,9,1',9:'9,1,5'}:{1:'1,9,5',5:'5,1,9',9:'9,5,1'})[t.st]);
+ok('面板显示',document.querySelector('.side').textContent.includes(`${t.st}号起`)&&S.log.at(-1).x.startsWith('警上发言：随机从'));
+rb('首个发言').click();ok('重抽',S.talk&&S.talk.k==='police'&&S.log.at(-1).x.startsWith('警上发言：随机从'));
+rb('退水').click();tap(S.talk.o[1]);B('确定').click();ok('退水者跳过',talkGone(S.talk.o[1]));
+pickPolice();[1,5,9].forEach(tap);B('确定').click();ok('取消上警清除',!S.talk&&!rb('首个发言'));}
+{close_();setup('wkguard',WK);seat(5).dead='exile';seat(5).at='第0天';end({knife:7,guard:0,dream:9});confirmDawn();close_();sheriff_(1);settle();openTalk();
+ok('截图场景死左',talkOrder(window._tk).join()==='8,9,10,11,12,1,2,3,4,6',talkOrder(window._tk));talkSet('dir',-1);ok('截图场景死右',talkOrder(window._tk).join()==='6,4,3,2,1,12,11,10,9,8',talkOrder(window._tk));
+talkSet('dir',1);[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('开始发言')).click();S.talk.i=S.talk.o.indexOf(1)-1;talkStep(1);ok('轮到警长 2 分钟',talkCur()===1&&!!tms[0].end&&tms[0].dur===120&&!tms[1].end);tmReset();close_();
+setup('wkguard',WK);end({knife:0,guard:0,dream:9});confirmDawn();close_();sheriff_(4);settle();openTalk();ok('平安夜警左警长最后',talkOrder(window._tk).join()==='5,6,7,8,9,10,11,12,1,2,3,4',talkOrder(window._tk));close_();}
+{close_();setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0});confirmDawn();close_();boom(5,'');nextNight();close_();
+ for(const k of ['witch','seer','witchhunter']){S.n.step=stepsOf().indexOf(k);render();const w=document.querySelector('.wiz');ok('血月封印 '+k+' 只能跳过',[...w.querySelectorAll('button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()).filter(t=>!/朗读|上一步|语音/.test(t)).join()==='跳过 →'&&w.textContent.includes('被血月封印'),[...w.querySelectorAll('button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()));}
+ S.n.step=stepsOf().indexOf('wolf');render();ok('血月之夜狼可刀',!!rb('刀口')&&!rb('刀口').disabled);openMenu();ok('菜单无联机房间',!document.querySelector('#sheet').textContent.includes('联机房间'));close_();}
 // names
 startGame('std');openNames(2);const ins=document.querySelectorAll('.nms input');ok('12 inputs',ins.length===12);ins[2].value=' 小明<b>"\' ';ins[11].value='阿强';saveNames();ok('name clean',S.names[2]==='小明b'&&S.names[11]==='阿强');ok('name shown',[...document.querySelectorAll('.seat .nm')].map(e=>e.textContent).join()==='小明b,阿强');
 S.seats[2].role='wolf';S.seats[2].dead=null;doBadge(2);ok('name in log',S.log.at(-1).x==='警徽授予 3号 小明b');doUndo();ok('name kept on undo',S.names[2]==='小明b');startGame('demon');ok('name kept on new game',S.names[11]==='阿强');pickT('guard');ok('name in picker',pkb(12).textContent.includes('阿强'));close_();

@@ -32,7 +32,7 @@ const tap=async expr=>{
 };
 const btn=t=>tap(`Q.btn(${JSON.stringify(t)})`),rb=l=>tap(`Q.rb(${JSON.stringify(l)})`),pk=n=>tap(`Q.pk(${n})`),seatT=n=>tap(`Q.seat(${n})`);
 const none=()=>tap("document.querySelector('.pkf .btn')");
-const adv=async t=>{const w=390-(Date.now()-last);if(w>0)await sleep(w);await btn(t);};
+const adv=async t=>{const w=390-(Date.now()-last);if(w>0)await sleep(w);if(await ev("!!Q.btn('继续夜晚流程')")){await btn('继续夜晚流程');G.preWin=(G.preWin||0)+1;const z=390-(Date.now()-last);if(z>0)await sleep(z);}await btn(t);};
 const st=async()=>JSON.parse(await ev("JSON.stringify(S)"));
 const en=l=>ev(`(()=>{const b=Q.rb(${JSON.stringify(l)});return !!b&&!b.disabled})()`);
 const side=()=>ev("document.querySelector('.side').textContent");
@@ -235,8 +235,8 @@ async function game(bd){
    }
    if(key==='sheriff'){X.polled=shuf(A).slice(0,2+ri(3));await rb('上警');for(const x of X.polled)await pk(x);await btn('确定');need((await st()).police.join()===[...X.polled].sort((a,b)=>a-b).join(),'police');}
    if(d===1&&key==='wolf')await shot(`live-${round}-${bd}-n.png`);
-   if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext('下一步');else if(rnd()<.04)await hideCheck();
-   await adv('下一步');
+   if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');else if(rnd()<.04)await hideCheck();
+   await adv(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');
   }
   if(d===1)need((await st()).seats.map(x=>x.role).join()===deck.join(),'roles');
   const D=deaths(),dl=[...D.keys()].sort((a,b)=>a-b);const dt=await side();

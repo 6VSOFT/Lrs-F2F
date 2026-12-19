@@ -17,7 +17,7 @@ try {
  const r0 = Math.random; Math.random = () => .99; talkRand(); Math.random = r0; ok('随机起点', window._tk.st === 9);
  talkSet('st', 5); SB('开始发言').click();
  ok('开始发言', talkCur() === 5 && talkNext() === 3 && S.talk.day === 1 && !document.querySelector('#bg').classList.contains('show'));
- ok('警上发言用玩家 90 秒计时', !!tms[1].end && !tms[0].end && app().includes('玩家发言 90 秒'));
+ ok('警上发言用玩家 90 秒计时', !!tms[1].end && !tms[0].end && app().includes('玩家发言·遗言 90 秒'));
  ok('已存盘', JSON.parse(localStorage.getItem(KEY)).talk.i === 0);
  ok('座位标出发言人', [...document.querySelectorAll('.seat')][4].querySelector('.tag.spk2') !== null);
  ok('面板显示当前与下一位', app().includes('5号 阿强 发言') && app().includes('下一位 3号'));
@@ -28,12 +28,12 @@ try {
  talkStep(1); talkStep(1); ok('最后一位后结束', talkCur() === 0 && app().includes('发言结束') && tms.every(t => !t.end));
  sheriff_(3); settle(); ok('选出警长后清掉旧顺序', !talkOn()); openTalk();
  ok('选出警长后默认全体发言', window._tk.k === 'day' && sh().includes('警长 3号') && sh().includes('死右') && sh().includes('死左') && !sh().includes('随机起点'));
- ok('昨夜单死 5 号：死左从 6 号开始，警长 3 号最后', talkOrder(window._tk).join() === '6,7,8,9,10,11,12,1,2,4,3', talkOrder(window._tk));
- talkSet('dir', -1); ok('死右从 4 号开始，警长最后', talkOrder(window._tk).join() === '4,2,1,12,11,10,9,8,7,6,3', talkOrder(window._tk));
+ ok('昨夜单死 5 号：死左从 6 号开始，警长 3 号按座位轮到', talkOrder(window._tk).join() === '6,7,8,9,10,11,12,1,2,3,4', talkOrder(window._tk));
+ talkSet('dir', -1); ok('死右从 4 号开始，警长按座位轮到', talkOrder(window._tk).join() === '4,3,2,1,12,11,10,9,8,7,6', talkOrder(window._tk));
  talkSet('dir', 1);
  ok('白天不排已出局玩家', !talkOrder(window._tk).includes(5));
  SB('开始发言').click(); ok('玩家用 90 秒', !!tms[1].end && !tms[0].end && tms[1].dur === 90);
- const tl = S.talk.o.length; S.talk.i = tl - 2; talkStep(1); ok('轮到警长用 120 秒', talkCur() === 3 && !!tms[0].end && !tms[1].end && tms[0].dur === 120 && app().includes('警长发言 120 秒'));
+ S.talk.i = S.talk.o.indexOf(3) - 1; talkStep(1); ok('轮到警长用 120 秒', talkCur() === 3 && !!tms[0].end && !tms[1].end && tms[0].dur === 120 && app().includes('警长发言 120 秒'));
  ok('计时器标明警长、玩家，玩家在上', document.querySelectorAll('.tm')[0].id === 'tm1' && document.querySelector('#tm1').textContent.includes('玩家发言') && document.querySelector('#tm0').textContent.includes('警长发言'));
  S.talk.i = 0; save(); talkStep(1);
  const nx = talkNext(); seat(nx).dead = 'shot'; seat(nx).at = label(); save(); render();

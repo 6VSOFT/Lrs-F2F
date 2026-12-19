@@ -19,7 +19,7 @@ try {
  ok('第一天先竞选警长', cur().includes('竞选警长') && now().includes('警长竞选'), cur());
  sheriff_(0); render();
  ok('竞选后公布死讯并听遗言', cur().includes('死讯·遗言') && now().includes('请 5号 发表遗言') && side().includes('请 5号 发表遗言'), now());
- ok('普通玩家遗言 1 分 30 秒', now().includes('（1 分 30 秒）'), now());
+ ok('普通玩家遗言 1 分 30 秒', now().includes('1 分 30 秒）'), now());
  [...document.querySelectorAll('.now button')].find(b => b.textContent.includes('开始遗言计时')).click(); ok('遗言计时用玩家 1 分 30 秒倒数', !!tms[1].end && !tms[0].end && document.querySelector('#tm1').textContent.includes('玩家发言·遗言'));
  tmReset(); tmDraw();
  B('遗言说完').click(); ok('遗言说完进入发言', cur().includes('发言') && S.ack.includes('1n'), cur());
@@ -30,8 +30,8 @@ try {
  adv(askNight); ok('都做完直接天黑', S.night && S.day === 2);
  // 猎人开枪、警徽移交挡住天黑
  setup({knife: 3}); confirmDawn(); close_(); sheriff_(3); render();
- ok('警长遗言 2 分钟', now().includes('警长 2 分钟'), now());
- lwGo(3); ok('警长遗言用 2 分钟倒数', !!tms[0].end && !tms[1].end); tmReset(); tmDraw();
+ ok('警长遗言也是 1 分 30 秒', now().includes('每人 1 分 30 秒'), now());
+ lwGo(3); ok('警长遗言用玩家 1 分 30 秒倒数', !!tms[1].end && !tms[0].end); tmReset(); tmDraw();
  ok('猎人昨夜出局要先问开枪', [...document.querySelectorAll('.flow i')].some(i => i.textContent === '开枪'));
  B('遗言说完').click();
  ok('现在提示猎人开枪', now().includes('3号 可以开枪'), now());
@@ -59,7 +59,7 @@ try {
  // 发言顺序：单死选死左/死右，双死选警左/警右
  setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); B('遗言说完').click(); openTalk();
  ok('单死从死者旁边开始', window._tk.st === 6 && document.querySelector('#sheet').textContent.includes('死左：号码递增') && document.querySelector('#sheet').textContent.includes('死左'), window._tk.st);
- talkSet('dir', -1); ok('死右从死者另一边开始', window._tk.st === 4 && S.seats[8].badge && talkOrder(window._tk).at(-1) === 9, [window._tk.st, talkOrder(window._tk)]); close_();
+ talkSet('dir', -1); ok('死右从死者另一边开始', window._tk.st === 4 && S.seats[8].badge && talkOrder(window._tk).join() === '4,3,2,1,12,11,10,9,8,7,6', [window._tk.st, talkOrder(window._tk)]); close_();
  setup({knife: 5, poison: 6}); confirmDawn(); close_(); const dn = lastNight().length; sheriff_(9); render(); openTalk();
  ok('双死从警长旁边开始', dn === 2 && (window._tk.st === 10 && document.querySelector('#sheet').textContent.includes('警左：号码递增') && document.querySelector('#sheet').textContent.includes('警右：号码递减')), [dn, window._tk.st]); close_();
  // 平安夜
