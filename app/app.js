@@ -1,4 +1,4 @@
-const VER='v73'; // 与 sw.js 的版本号一致
+const VER='v74'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -149,7 +149,7 @@ const used=k=>seatsOf(k).length+(k==='wolf'&&S.board==='avengers'?['gargoyle','w
 const left=k=>cntOf(k)-used(k);
 const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>200)undo.shift();undoDirty='push';};
 // 每次改动后：补平民、清掉失效录入、判胜负，再存盘和刷新界面
-function settle(){autoVillagers();sync();enforce();const w=checkWin();save();render();if(w)showWin();}
+function settle(){autoVillagers();sync();enforce();const w=checkWin();save();render();if(w)showWin();else{const k=nwKey(nightWin());if(k&&k!==nwShown){nwShown=k;if(stepsOf()[S.n.step]!=='dawn')showNightWin();}else if(!k)nwShown='';}}
 // 操作中途出错就整步还原，避免留下改了一半的状态
 function commit(text,fn){
  snap();
@@ -196,8 +196,24 @@ function showWin(){
  sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="img/${k}.png" alt="">`).join('')}</div><h3>${w?wolfWin(S.win):'好人阵营获胜'}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
   <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="openLog()">${ic('log')} 查看记录</button><button class="btn" onclick="close_()">继续对局</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>`);
 }
+// 夜里按已录入的技能预先结算：今晚的出局名单若已达成胜负条件，立即提示法官
+function nightWin(){
+ if(!S.night||S.win||S.seats.some(s=>!s.role))return null;
+ const D=resolve().D;if(!D.length)return null;
+ const bak=D.map(x=>{const s=seat(x);return [s,s.dead,s.at];});
+ try{bak.forEach(([s])=>{s.dead='night';s.at=label();});return judge();}finally{bak.forEach(([s,d,a])=>{s.dead=d;s.at=a;});}
+}
+let nwShown='';
+const nwKey=w=>w?S.id+'|'+S.day+'|'+w.side+'|'+w.why:'';
+const nwText=w=>w.side==='wolf'?wolfWin(w):'好人阵营获胜';
+const nightWinBar=()=>{const w=nightWin();return w?`<div class="winbar ${w.side}" onclick="showNightWin()">${ic('warn')} 按今晚已录入的技能结算：天亮后${nwText(w)}（${w.why}）</div>`:'';};
+function showNightWin(){const w=nightWin();if(!w)return;const st=stepsOf(),di=st.indexOf('dawn');
+ sheet(`<div class="wn ${w.side}"><h3>${ic('warn')} 已达成${w.side==='wolf'?'狼人':'好人'}获胜条件</h3><p>按今晚已录入的技能结算，天亮后：${nwText(w)}（${w.why}）</p></div>${note('后面还没行动的身份（如女巫解药、守卫）仍可能改变结果；确认无误后可以直接去天亮结算。')}
+  <div class="opts">${di>S.n.step?`<button class="btn pri" style="grid-column:span 2" onclick="close_();upd(()=>S.n.step=${di})">直接去天亮结算 →</button>`:''}<button class="btn" style="grid-column:span 2" onclick="close_()">继续夜晚流程</button></div>`);}
 const winBar=()=>S.win?`<div class="winbar ${S.win.side}" onclick="showWin()">${ic('cup')} ${winText()}</div>`:'';
 
+// 女巫的语音每晚一字不差：不管空刀、刀口是谁、解药是否已用，播报都一样，不给场上玩家透露狼队刀型
+const WITCH_TTS='女巫请睁眼。昨晚被袭击的是这名玩家，你有一瓶解药，是否使用？你有一瓶毒药，是否使用？女巫请闭眼。';
 /* ---------- 夜间判定 ---------- */
 // 技能是否被挡：dead 出局 / fear 被恐惧 / seal 被血月封印
 function blocked(k){
@@ -672,7 +688,7 @@ const XYSTEPS={
 /* ---------- 夜间流程 ---------- */
 const stepsOf=()=>S.day===1?BD().n1:BD().n2;
 const row=(a,b,btn,fn,dis)=>`<div class="row"><span>${a}</span><b>${b}</b>${btn?`<button class="btn" ${dis?'disabled':''} onclick="${fn}">${btn}</button>`:''}</div>`;
-const say=t=>`<div class="say">${t}</div>`;
+const say=(t,v)=>`<div class="say"${v?` data-tts="${v}"`:''}>${t}</div>`; // v：固定的朗读内容，代替屏幕上的口令
 const note=t=>`<div class="note">${t}</div>`;
 const val=(n,none)=>n?lab(n):n===0?(none||'不使用'):'<i>未选</i>';
 const res=(good,t)=>`<div class="res ${good?'good':'bad'}">${t}</div>`;
@@ -732,10 +748,10 @@ const STEPS={
   const n=S.n,w=one('witch'),b=blocked('witch'),self=w&&n.knife===w.n;
   const antiOk=(S.day>1||w)&&!S.used.anti&&!b&&n.knife>0&&!n.poison&&!self,poiOk=!S.used.poison&&!b&&!n.anti;
   const hide=BD().antiHide&&S.used.anti;
-  return {t:'女巫',say:(hide?'“女巫请睁眼。”<br>（解药已用，不告知刀口）':n.knife>0?`“女巫请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，你有一瓶解药，是否使用？（使用请比大拇指，不使用请摇手）”`:'“女巫请睁眼。昨晚无人被袭击。”')+'<br>“你有一瓶毒药，是否使用？（使用请比毒杀号码，不使用请摇手）”<br>“女巫请闭眼。”',
+  return {t:'女巫',tts:WITCH_TTS,say:(hide?'“女巫请睁眼。”<br>（解药已用，不告知刀口）':n.knife>0?`“女巫请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，你有一瓶解药，是否使用？（使用请比大拇指，不使用请摇手）”`:'“女巫请睁眼。昨晚无人被袭击。”')+'<br>“你有一瓶毒药，是否使用？（使用请比毒杀号码，不使用请摇手）”<br>“女巫请闭眼。”',
    body:idRow('witch')+blkNote('witch')+
     `<div class="row"><span>解药</span><b>${S.used.anti?'已用':n.anti?'救 '+n.knife+'号':'可用'}</b><button class="btn ${n.anti?'act':''}" ${antiOk||n.anti?'':'disabled'} onclick="upd(()=>S.n.anti=!S.n.anti)">${n.anti?'取消使用':'使用解药'}</button></div>`+
-    (self?note('女巫全程不可自救。'):'')+row('毒药',S.used.poison?'已用':n.poison?'毒 '+lab(n.poison):'不使用','选择',"pickT('poison')",!poiOk)+note('同一夜女巫不能同时使用解药和毒药。'),ok:has('witch')};},
+    (self?note('女巫全程不可自救。'):'')+row('毒药',S.used.poison?'已用':n.poison?'毒 '+lab(n.poison):'不使用','选择',"pickT('poison')",!poiOk)+note('同一夜女巫不能同时使用解药和毒药。')+note(ic('vol')+' 语音播报每晚固定念同一段，不念号码、不分空刀或解药已用；刀口请用手势示意女巫。'),ok:has('witch')};},
  seer:()=>{const b=blocked('seer'),c=S.n.check,t=c&&seat(mg(c));return {t:'预言家',say:eye('seer')+'今晚你要查验谁的身份？”<br>（大拇指=好人；摇手/倒拇指=狼人）'+shut('seer'),
   body:idRow('seer')+blkNote('seer')+tgt('查验','check',{dis:b})+(t?(mg(c)!==c?note(`魔术师交换：实际查验 ${mg(c)}号。`):'')+(seerWolf(t)?res(0,''+ic('wolf')+' 狼人 · 倒拇指/摇手'):res(1,''+ic('ok')+' 好人 · 大拇指'+(t.role==='hybrid'?'（混血儿永远是好人）':''))):''),ok:has('seer')&&(!!b||!!t)};},
  mediumId:()=>({t:'通灵师',say:'“通灵师请睁眼，请确认你的身份。”<br>“通灵师请闭眼。”',body:idRow('medium')+note('查验放在机械狼学习之后。'),ok:!!one('medium')}),
@@ -812,7 +828,7 @@ function wizard(){
  const key=st[S.n.step],x=STEPS[key](),ok=x.ok===undefined||x.ok;
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz ${S.hide&&key!=='close'&&key!=='sheriff'?'mask':''}"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="dots">${dots}</div></div>
-  ${say(x.say)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
+  ${say(x.say,x.tts)}${TTS?`<div class="spk">${spkBtn('step','口令')}</div>`:''}${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
   <div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
   ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">下一步 →</button>`}</div></div>`;
 }
@@ -1258,7 +1274,7 @@ function render(){
   ${home?'':`${S.hide?`<button class="ib" data-peek title="按住查看">按住看</button>`:''}<button class="ib ${S.hide?'on':''}" onclick="togHide()" title="${S.hide?'显示身份':'隐藏身份'}" aria-label="${S.hide?'显示身份':'隐藏身份'}">${ic(S.hide?'eyeoff':'eye')}</button>`}
   <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{
- h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
+ h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>S.hide?'?':al.filter(s=>s.role&&campOf(s)===k).length;
  h+=`<div class="stats"><div class="in"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div>`;
  }
@@ -1447,18 +1463,18 @@ function copyFallback(t){
 }
 /* ---------- 发言计时 ---------- */
 // end 是到点的时间戳（0=未在走），切到后台或刷新后仍然准
-// 时长固定：只有警长发言、遗言 2 分钟，其余一律 1 分 30 秒
+// 时长固定：只有警长发言 2 分钟，其余（含所有人的遗言，警长也是）一律 1 分 30 秒
 const TDS=[120,90];
 // 两个计时器 2:00 和 1:30；同一时间只走一个，开始一个会暂停另一个
 let tms=[{dur:120,left:120e3,end:0},{dur:90,left:90e3,end:0}],tmInt=0,audio=null;
-const TML=['警长发言','玩家发言']; // 第 1 个给警长（120 秒），第 2 个给其他玩家（90 秒），发言和遗言都一样
+const TML=['警长发言','玩家发言·遗言']; // 第 1 个给警长发言（120 秒），第 2 个给其他玩家发言和所有人的遗言（90 秒）
 const tmLeft=t=>t.end?Math.max(0,t.end-Date.now()):t.left;
 const tmText=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function tmSave(){try{localStorage.setItem('lrs-timer',JSON.stringify(tms));}catch(e){}}
 const timerHTML=()=>tmOne(tms[1],1)+tmOne(tms[0],0); // 玩家发言在上
 function tmOne(t,i){
  const l=tmLeft(t),run=!!t.end&&l>0;
- return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}·遗言</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
+ return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
 }
 function tmDraw(){tms.forEach((t,i)=>{const e=$('#tm'+i);if(e)e.outerHTML=tmOne(t,i);});}
 function tmTickOn(){clearInterval(tmInt);tmInt=setInterval(tmTick,200);}
@@ -1574,7 +1590,7 @@ let voiceOn=false,voiceRate=1,spoke='',booted=false;
 function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')!=='0';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
-function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';const c=e.cloneNode(true);
+function spText(key){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';if(key==='step'&&e.dataset.tts)return e.dataset.tts;const c=e.cloneNode(true);
  c.querySelectorAll('button').forEach(b=>b.remove());if(key==='step')c.querySelectorAll('.ln').forEach(l=>l.append('\n'));
  c.querySelectorAll('em.k').forEach(x=>x.textContent='这名');c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
  return c.textContent.replace(/（[^）]*）/g,'').replace(/[“”]/g,'').replace(/……/g,'，').replace(/\s+/g,' ').trim();}
@@ -1611,10 +1627,9 @@ function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r
 /* ---------- 发言顺序 ---------- */
 // S.talk：{k:'day' 白天 | 'police' 警上, dir:1 号码递增 | -1 递减, st:起点, last:警长最后发言, o:顺序, i:当前第几位, day}
 // 轮到警长用“警长发言”计时（120 秒），其他人用“玩家发言”（90 秒）
-// 遗言时长：警长 2 分钟，其他人 1 分 30 秒
-// 遗言用下方的发言倒数：警长用警长计时（2 分钟），其他人用玩家计时（1 分 30 秒）
-function lwGo(n){const k=seat(n).badge?0:1;tmReset(k);tmGo(k);}
-const lwTime=a=>a.some(n=>seat(n).badge)?'（警长 2 分钟，其他人 1 分 30 秒）':'（1 分 30 秒）';
+// 遗言时长：全体玩家统一 1 分 30 秒（警长也一样），用下方的玩家计时
+function lwGo(n){tmReset(1);tmGo(1);}
+const lwTime=a=>'（每人 1 分 30 秒）';
 const talkTm=n=>n&&n===chief()?0:1;
 function talkTime(){const n=talkCur();if(!n)return;const k=talkTm(n);tmReset(k);tmGo(k);}
 const talkPool=k=>(k==='police'?runners():S.seats.filter(s=>!s.dead).map(s=>s.n)).sort((a,b)=>a-b);
