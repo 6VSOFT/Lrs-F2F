@@ -62,8 +62,28 @@ jobs:
         with:
           name: play-${{ matrix.round }}-${{ strategy.job-index }}
           path: tests/out
+  play-gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [1, 2]
+        boards: [worldcup, agarg, avengers]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+      - run: node tests/play-gen.mjs --round ${{ matrix.round }} --boards ${{ matrix.boards }} --games 2 --seed ${{ github.run_number }}${{ matrix.round }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-gen-${{ matrix.round }}-${{ matrix.boards }}
+          path: tests/out
   deploy:
-    needs: [test, play]
+    needs: [test, play, play-gen]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

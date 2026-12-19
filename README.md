@@ -182,7 +182,7 @@ node tests/run.mjs
 node tests/play.mjs --round 1 --boards std,mech --games 1
 ```
 
-`run.mjs` 跑全部自动测试；`play.mjs` 用真实触控（round 1）或鼠标（round 2）打整局，并与独立计算比对，加 `--url` 可测在线版。推送到 main 后 GitHub 先跑这两套测试，全部通过才部署；装中文字体的步骤限时并自动重试，避免偶尔卡住导致整轮取消。
+`run.mjs` 跑全部自动测试；`play-gen.mjs` 用法相同，给世界杯、觉醒石像鬼、复仇者联盟打整局（每一步真实点击，核对身份录入、天亮死讯、胜负、存盘、刷新、撤销和终局记录）；`play.mjs` 用真实触控（round 1）或鼠标（round 2）打整局，并与独立计算比对，加 `--url` 可测在线版。推送到 main 后 GitHub 先跑这两套测试，全部通过才部署；装中文字体的步骤限时并自动重试，避免偶尔卡住导致整轮取消。
 
 ## 目录
 

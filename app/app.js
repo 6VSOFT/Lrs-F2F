@@ -1,4 +1,4 @@
-const VER='v75'; // 与 sw.js 的版本号一致
+const VER='v76'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -334,7 +334,7 @@ const capVotes=tonight=>S.av.votes+(tonight&&S.night?capTonight():0);
 const avAssemble=()=>{const c=one('cap');return !S.av.assembled&&!!c&&!c.dead&&capVotes(true)>=5;};
 // 洛基：首夜随机给一个黑法师和一个复仇者阵营的号码，不说谁是谁
 function avLoki(){
- const lk=one('loki'),d=one('doom'),ms=S.seats.filter(s=>s.role==='wolf').map(s=>s.n);if(!lk||!d||ms.length<3)return null;
+ const lk=one('loki'),d=one('doom'),ms=S.seats.filter(s=>BD().pack.includes(s.role)).map(s=>s.n);if(!lk||!d||ms.length<3)return null; // 黑法师含首夜已被强化的（狼王、狼美人、石像鬼）
  const good=S.seats.filter(s=>s.n!==lk.n&&!isWolf(s)&&s.n!==d.n).map(s=>s.n),p=S.av.loki;
  if(p&&p.length===2&&p.filter(x=>ms.includes(x)).length===1&&p.filter(x=>good.includes(x)).length===1)return p;
  const r=[ms[Math.floor(Math.random()*ms.length)],good[Math.floor(Math.random()*good.length)]];return Math.random()<.5?r:r.reverse();
@@ -1451,7 +1451,7 @@ function topBoards(){const a=[...TOPB];if(!home&&!a.includes(S.board))a.push(S.b
 const boardsHTML=()=>{const t=topBoards(),rest=Object.entries(BOARDS).filter(([k])=>!t.includes(k));
  return `<div class="bds">${t.map(k=>bdBtn([k,BOARDS[k]])).join('')}</div>`+(rest.length?`<details class="more"><summary>更多板子（${rest.length} 个）</summary><div class="bds">${rest.map(bdBtn).join('')}</div></details>`:'');};
 // 误点可从菜单“撤销上一步”找回
-function startGame(k){const {hide,names}=S;close_();archive();tmReset();home=false;snap();S=Object.assign(fresh(k),{hide,names});save();render();toast('已开新局：'+BD().name);}
+function startGame(k){const {hide,names}=S;close_();archive();tmReset();home=false;snap();S=Object.assign(fresh(k),{hide,names});settle();toast('已开新局：'+BD().name);} // settle：新局也按板子整理一次，和刷新后读出的一致
 function copyLog(id){
  const g=id?hist(id):S;if(!g)return;
  const t=[`【狼人杀法官记录】${bdName(g)}${id?' '+when(g):''}`,...(g.win?['结果：'+winText(g.win)]:[]),...g.seats.map(s=>`${s.n}号${g.names[s.n-1]?' '+g.names[s.n-1]:''} ${s.role?R[s.role].n:'-'}${s.badge?' 🎖':''}${s.dead?`（${s.at}${CAUSE[s.dead]}）`:''}`),'','过程：',...g.log.map(l=>`[${l.t}] ${l.x.split('｜').join('\n　　　　')}`)].join('\n');
