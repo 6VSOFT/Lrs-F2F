@@ -76,6 +76,7 @@ async function handleSheet(){
     else throw Error('multi picker stuck '+info.okTxt);}
    else if(info.none&&!/取消/.test(info.none)&&(rnd()<.2||!info.pk.length))await tap("[...document.querySelectorAll('#sheet .pkf .btn:not(.pri)')][0]");
    else if(info.pk.length)await pk(pick(info.pk));else await ev('close_()');}
+  else if(info.none&&!/取消/.test(info.none)){await tap("[...document.querySelectorAll('#sheet .pkf .btn:not(.pri)')][0]");G.onlyNone=(G.onlyNone||0)+1;} // 没有可选的人，只剩“空过”之类
   else if(info.opts.length){const o=pick(info.opts.filter(t=>!/取消|关闭/.test(t)));if(!o){await ev('close_()');break;}await tap(`[...document.querySelectorAll('#sheet .opts button,#sheet .seg button')].find(b=>!b.disabled&&b.textContent.trim()===${JSON.stringify(o)})`);}
   else{await ev('close_()');break;}
  }
