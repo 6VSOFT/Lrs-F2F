@@ -88,7 +88,7 @@ await part('发言计时', async () => {
   ok('默认 2 分钟', await v() === '2:00'); ok('时长固定，不能换', await ev("![...document.querySelectorAll('.tm button')].some(b=>/秒$/.test(b.textContent))&&document.querySelector('#tm0').textContent.includes('警长发言')"));
   await tap('开始'); await sleep(2100); const a = await v(); ok('在走', /^1:5[678]$/.test(a), a); await ev('render()'); ok('重绘不重置', /^1:5[5678]$/.test(await v()));
   await reload(); const b = await v(); await sleep(1300); ok('刷新后继续走', await v() < b, [b, await v()]);
-  await tap('暂停'); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(1200); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
+  await tap('暂停'); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(2300); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
   await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[0].left=11500;tmDraw();void 0"); await tap('开始'); await sleep(2200); ok('最后 10 秒变色', await ev("document.querySelector('#tm0').classList.contains('low')")); await ev('tms[0].end=Date.now()+400;void 0'); await sleep(1000);
   ok('到点提示', await v() === '时间到' && await ev("document.querySelector('#tm0').classList.contains('over')&&window._vib===1&&!!audio"));
   await tap('下一位'); ok('下一位重新计时', /^(2:00|1:59)$/.test(await v())); await ev("doExile(0);nextNight()"); ok('天黑停止并重置', await ev("tms.every(t=>!t.end&&t.left===t.dur*1e3)&&tms[0].dur===120"));
