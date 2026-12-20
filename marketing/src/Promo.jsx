@@ -1,4 +1,4 @@
-import {AbsoluteFill, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
 const C = {bg: '#1f1810', bg2: '#2b2216', card: '#3a2e20', ink: '#f3ece0', mute: '#b9a98f', gold: '#d9a75b', wolf: '#d26a5a', god: '#7fa6d6', vill: '#8fbf7a'};
 const FONT = '"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
@@ -106,7 +106,7 @@ const News = () => {
     <AbsoluteFill style={{fontFamily: FONT, padding: '150px 70px'}}>
       <Bg />
       <div style={{position: 'relative'}}>
-        <div style={{opacity: h}}><Tag color={C.vill}>最新改动 v78 – v80</Tag></div>
+        <div style={{opacity: h}}><Tag color={C.vill}>最新改动 v78 – v82</Tag></div>
         <div style={{color: C.ink, fontSize: 80, fontWeight: 800, marginTop: 26, opacity: h}}>更安静，更不漏信息</div>
         {items.map(([t, s], i) => {
           const p = spring({frame: f - 14 - i * 12, fps: 30, config: {damping: 16}});
@@ -145,14 +145,39 @@ const F = {
   f7: {kicker: '对局记录', title: '整局复盘一键导出', sub: '按夜按天记录，导出 Excel、生成复盘长图', shot: 'shots/12-log.png'},
 };
 
+// 字幕：每段一句，放在画面下方
+const CAP = {
+  hook: '面杀当法官，最怕记错、漏流程、说漏嘴',
+  title: '狼人杀法官记录：线下面杀的真人法官助手',
+  f1: '夜里每一步该念什么、该录什么，都给你列好',
+  f2: '语音帮你念口令，从不念号码，不会泄露信息',
+  f3: '天亮自动算出死讯，解药毒药守护不用心算',
+  f4: '白天流程一行写清，跟着走就不会乱',
+  f5: '投票逐人记，警长一票半，平票自动 PK',
+  f6: '发言顺序自动排，计时只震动不出声',
+  f7: '整局记录随时查，一键导出复盘',
+  news: '最新版本：口令原文直接显示，照着念更放心',
+  cta: '手机打开就能用：免费、离线、不用注册',
+};
+const Caption = ({text, dur}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [4, 12, dur - 10, dur - 3], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 96, fontFamily: FONT}}>
+      <div style={{opacity: o, transform: `translateY(${(1 - o) * 16}px)`, maxWidth: 960, padding: '18px 36px', borderRadius: 20, background: 'rgba(10,8,5,.78)', color: '#fff', fontSize: 42, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap', textAlign: 'center', textShadow: '0 2px 6px rgba(0,0,0,.8)'}}>{text}</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Promo = () => {
   let at = 0;
   return (
     <AbsoluteFill style={{background: C.bg}}>
+      <Audio src={staticFile('music.wav')} volume={f => interpolate(f, [0, 20, TOTAL - 45, TOTAL], [0, 0.55, 0.55, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
       {S.map(([k, d]) => {
         const from = at; at += d;
         const body = k === 'hook' ? <Hook /> : k === 'title' ? <Title /> : k === 'news' ? <News /> : k === 'cta' ? <Cta /> : <Feature {...F[k]} />;
-        return <Sequence key={k} from={from} durationInFrames={d}><Fade dur={d}>{body}</Fade></Sequence>;
+        return <Sequence key={k} from={from} durationInFrames={d}><Fade dur={d}>{body}</Fade><Caption text={CAP[k]} dur={d} /></Sequence>;
       })}
     </AbsoluteFill>
   );

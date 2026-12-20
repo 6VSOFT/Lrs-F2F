@@ -50,6 +50,15 @@ await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('a
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
 await reload();
 await part('朗读不泄露信息', async () => { const r = JSON.parse(await ev(src('tts.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('朗读检查步骤数 ' + r.out.ids, r.out.ids >= 300, r.out); });
+await reload(); await part('身份不能选自己当晚的目标', async () => {
+  const r = JSON.parse(await ev(`(()=>{const can=n=>window._pk.o.ok(seat(n)),out={};
+   startGame('std');S.n.step=stepsOf().indexOf('seer');render();upd(()=>S.n.check=5);pickOne('seer');out.seer=can(5);out.other=can(6);close_();
+   startGame('bros');upd(()=>S.n.trade={n:7,skill:'gun'});pickOne('merchant');out.merchant=can(7);close_();
+   startGame('worldcup');upd(()=>S.n.vc=[2,3]);pickOne('var');out.var=can(3);close_();
+   startGame('std');return JSON.stringify(out)})()`));
+  ok('预言家先点查验 5 号，不能再录成 5 号', r.seer === false, r); ok('其他号码仍可录', r.other === true, r);
+  ok('商人不能录成交易对象', r.merchant === false, r); ok('VAR 不能录成被看的人', r.var === false, r);
+});
 await reload();
 await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('agarg.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('觉醒石像鬼用例数', r.pass >= 41, r.pass); });
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
