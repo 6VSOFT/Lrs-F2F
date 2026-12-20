@@ -179,7 +179,7 @@ async function game(bd){
    if(key==='witch'){await ident('witch');const c=can('witch'),a=c&&!X.uA&&n.knife>0&&n.knife!==at('witch'),po=c&&!X.uP;
     need(!!(await ev("!!Q.btn('使用解药')"))===!!a,'anti button exp '+a);need(await en('毒药')===!!po,'poison exp '+po);
     const t=await ev("document.querySelector('.say').textContent");need(up('witch')||1,'');need(n.knife>0?t.includes(`【${n.knife}】号`):t.includes('无人被袭击'),'witch say '+t);
-    if(n.knife===at('witch'))need((await side()).includes('女巫全程不可自救'),'self note');
+    if(n.knife===at('witch')&&X.sealed!==d)need((await side()).includes('女巫全程不可自救'),'self note');
     const r=rnd();if(a&&r<.45){await btn('使用解药');n.anti=1;need(!await en('毒药'),'both potions');}else if(po&&r<.75){await rb('毒药');n.poison=pick(A);await pk(n.poison);}}
    const sw=x=>isW(x)&&!(deck[x-1]==='younger'&&X.awake===null&&!n.aw);
    if(key==='seer'){await ident('seer');if(can('seer')){await T2('查验','check',A.filter(x=>x!==at('seer')));need((await res1()).includes('狼人')===sw(mg(n.check)),'seer result '+deck[mg(n.check)-1]);}else need(!await en('查验'),'seer open');}
