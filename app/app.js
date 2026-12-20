@@ -1,4 +1,4 @@
-const VER='v78'; // 与 sw.js 的版本号一致
+const VER='v79'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -407,7 +407,7 @@ const AVSTEPS={
    if(!A.hammer)body+=tgt('雷神之锤（一次）','hammer',{none:'不使用'})+note('当场击毙一名玩家；对美国队长无效；能破毁灭博士的能量盔甲；点到被毁灭诅咒的人会反弹击中索尔自己。');
    if(aw)body+=row('奥丁神力 4 人',(n.odin||[]).length?n.odin.join('、')+'号':'<i>未选</i>','选择','pickOdin()')+((n.odin||[]).length===4?res(odinCount()<4,`其中毁灭阵营 ${odinCount()} 人${odinCount()===4?'：4 人全中，复仇者阵营获胜！':''}`):'')+note('可以点尸体；得知其中毁灭阵营的人数（0–4），4 人全中复仇者阵营直接获胜。');
   }
-  return {t:'雷神索尔',say:eye('thor')+(S.day===1?'请选三个号码作为阿拉斯加献祭。':'')+(A.hammer?'':'是否使用雷神之锤？')+(aw?'请点四个号码使用奥丁神力。':'')+'”<br>（比划号码）'+shut('thor'),body,
+  return {t:'雷神索尔',tts:'雷神索尔请睁眼。'+(S.day===1?'请选三个号码作为阿拉斯加献祭。是否使用雷神之锤？':'是否使用雷神之锤？如果奥丁神力已经觉醒，请点四个号码。')+'雷神索尔请闭眼。',say:eye('thor')+(S.day===1?'请选三个号码作为阿拉斯加献祭。':'')+(A.hammer?'':'是否使用雷神之锤？')+(aw?'请点四个号码使用奥丁神力。':'')+'”<br>（比划号码）'+shut('thor'),body,
    ok:has('thor')&&(!s||!!s.dead||!!b||((S.day>1||(n.sac||[]).length===3)&&(A.hammer||n.hammer!==null)&&(!aw||(n.odin||[]).length===4)))};},
  doom:()=>{const s=one('doom'),b=blocked('doom'),n=S.n,A=S.av,enh=S.day<=3&&avEnhLeft().length>0;let body=idRow('doom')+blkNote('doom');
   if(s&&!s.dead&&!b){
@@ -506,7 +506,7 @@ function capStep(k){
  if(s&&!s.dead&&!b)body+=row('出招',v?WCM[v]:'<i>未选</i>','选择',`pickOpt('${f}K')`)+
   `<div class="row"><span>互攻</span><b>${used?'已用过':mOn?'发动':'不发动'}</b><button class="btn ${mOn?'act':''}" ${used?'disabled':''} onclick="upd(()=>S.n.${f}M=!S.n.${f}M)">${mOn?'取消':'发动'}</button></div>`+(mOn?tgt('互攻点',f+'T'):'')+
   note(`出招每晚必须三选一：进攻对防守，防守得 1 分；防守对补水，补水得 1 分；补水对进攻，进攻得 1 分；同招不得分。互攻整局一次，出招之外另外发动：点中${opp}得 2 分${used?'（已用过）':''}。`);
- return {t:R[k].n,say:eye(k)+'请出招：进攻、防守、补水，三选一。'+(used?'':'要不要发动互攻？发动就点一个号码。')+'”<br>（比划手势）'+shut(k),body,ok:has(k)&&(!s||!!s.dead||!!b||(!!v&&(!mOn||!!S.n[f+'T'])))};
+ return {t:R[k].n,tts:R[k].n+'请睁眼。请出招：进攻、防守、补水，三选一。要不要发动互攻？发动就点一个号码。'+R[k].n+'请闭眼。',say:eye(k)+'请出招：进攻、防守、补水，三选一。'+(used?'':'要不要发动互攻？发动就点一个号码。')+'”<br>（比划手势）'+shut(k),body,ok:has(k)&&(!s||!!s.dead||!!b||(!!v&&(!mOn||!!S.n[f+'T'])))};
 }
 function gkStep(k){
  const s=one(k),b=blocked(k),sc=wcScore(true);
@@ -521,7 +521,7 @@ const WCSTEPS={
  referee:()=>{const r=one('referee'),b=blocked('referee'),n=S.n,self=!!(r&&n.knife===r.n),n1=S.day===1,dead=r&&r.dead;
   const wOk=!b&&!dead&&!S.used.anti&&n.knife>0&&!(self&&n1),redOk=!b&&!dead&&self&&n1&&!S.wc.red&&!n.anti;
   const yc=Object.entries(S.wc.yc).filter(([x,c])=>c&&!seat(+x).dead).map(([x,c])=>`${x}号 ${c} 张`).join('、');
-  return {t:'裁判',say:(n.knife>0?`“裁判请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否吹哨判无效？还是今晚要给谁黄牌？（哨子和黄牌二选一）`:'“裁判请睁眼。昨晚无人被袭击。今晚要给谁黄牌？')+''+(redOk?'你还可以发一张红卡。':'')+'”<br>“裁判请闭眼。”',
+  return {t:'裁判',tts:'裁判请睁眼。昨晚被袭击的是这名玩家，是否吹哨判无效？还是今晚要给谁黄牌？'+(n1?'如果被袭击的是你，你还可以发一张红卡。':'')+'裁判请闭眼。',say:(n.knife>0?`“裁判请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否吹哨判无效？还是今晚要给谁黄牌？（哨子和黄牌二选一）`:'“裁判请睁眼。昨晚无人被袭击。今晚要给谁黄牌？')+''+(redOk?'你还可以发一张红卡。':'')+'”<br>“裁判请闭眼。”',
    body:idRow('referee')+blkNote('referee')+(dead?'':`<div class="row"><span>哨子</span><b>${S.used.anti?'已用':n.anti?'判 '+n.knife+'号 无效':'可用'}</b><button class="btn ${n.anti?'act':''}" ${wOk||n.anti?'':'disabled'} onclick="upd(()=>S.n.anti=!S.n.anti)">${n.anti?'取消':'吹哨'}</button></div>`+
     (self&&n1?note('裁判首夜被刀：不能自吹，可以发一张红卡。'):'')+tgt('黄牌','yc',{none:'不发',dis:b||n.anti})+note(`${n.anti?'今晚已吹哨，不能再发黄牌。':''}哨子和黄牌每晚二选一；每晚可以发一张黄牌，同一人累计两张出局。${yc?'已有黄牌：'+yc+'。':''}`)+
     (redOk||n.red?tgt('红卡','red',{none:'不发'})+note('红卡：当晚直接罚下一人（整局一次）。'):'')),ok:has('referee')&&(!!b||!!dead||n.yc!==null)};},
@@ -656,7 +656,7 @@ function leadStep(k,ex){
   body+=res(1,`${nm}觉醒`)+note(k==='wukong'?'齐天大圣今晚无敌，不会死亡。':'二郎神从今晚起在天将环节睁眼一起刀人。')+
    tgt(TR[k].A+'（验具体身份）',f+'A',{none:'不使用'})+(S.n[f+'A']>0?res(1,`身份：${exactName(seat(S.n[f+'A']))}`):'')+
    tgt(TR[k].B+'（击杀任意一人）',f+'B',{none:'不使用'})+tgt(TR[k].C,f+'C',{none:'不使用'})+note(cNote);
-  return {t:nm+' · 觉醒',say,body,ok:'ABC'.split('').every(done)};
+  return {t:nm+' · 觉醒',tts:R[k].n+'请睁眼。请点一个号码寻宝。'+R[k].n+'请闭眼。',say,body,ok:'ABC'.split('').every(done)};
  }
  say=eye(k)+'请点一个号码寻宝。”<br>（法官用手势告知是否获得及宝物名称；获得 B、C 须立即使用）'+shut(k);
  if(s&&!dead){
@@ -678,7 +678,7 @@ const XYSTEPS={
  wkX:()=>leadStep('wukong',1),
  elX:()=>leadStep('erlang',1),
  guanyin:()=>{const b=blocked('guanyin'),n=S.n,g=one('guanyin'),self=g&&n.knife===g.n,ok2=!b&&!XY().gyUsed&&n.knife>0&&!self;
-  return {t:'关阴嬷',say:(n.knife>0?`“关阴嬷请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否使用甘露水？`:'“关阴嬷请睁眼。昨晚无人被袭击。')+(XY().bound?'”':'<br>今晚你要收服谁？”')+'<br>“关阴嬷请闭眼。”',
+  return {t:'关阴嬷',tts:'关阴嬷请睁眼。昨晚被袭击的是这名玩家，是否使用甘露水？今晚你要收服谁？关阴嬷请闭眼。',say:(n.knife>0?`“关阴嬷请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，是否使用甘露水？`:'“关阴嬷请睁眼。昨晚无人被袭击。')+(XY().bound?'”':'<br>今晚你要收服谁？”')+'<br>“关阴嬷请闭眼。”',
    body:idRow('guanyin')+blkNote('guanyin')+`<div class="row"><span>甘露水</span><b>${XY().gyUsed?'已用':n.gyS?'救 '+n.knife+'号':'可用'}</b><button class="btn ${n.gyS?'act':''}" ${ok2||n.gyS?'':'disabled'} onclick="upd(()=>S.n.gyS=!S.n.gyS)">${n.gyS?'取消':'使用'}</button></div>`+(self?note('关阴嬷不能自救。'):'')+
     (XY().bound?row('收服',`已用（${XY().bound}号${seat(XY().bound).dead?'，已出局':''}）`):tgt('收服（一次）','gyB',{none:'不收服',dis:b}))+note('整局只能收服一人。被收服的玩家投票自动跟关阴嬷；关阴嬷出局时他一同殉情。'),ok:has('guanyin')};},
  heixiong:()=>{const b=blocked('heixiong'),h=one('heixiong'),x=h&&!h.dead&&!b?bearSide():null;
@@ -731,7 +731,7 @@ const STEPS={
   body:idRow('merchant')+blkNote('merchant')+(done?note(`已在第${done.day}夜与 ${done.n}号 交易（${SKILL[done.skill]}），整局只能交易一次。`):
    row('交易',t?`${lab(t.n)} · ${SKILL[t.skill]}`:'不交易','选择','pickTrade()',b)+note('整局一次，不能给自己。交给好人则成为幸运儿；交给狼人（含狼弟）则黑市商人死亡，狼人不知情。')),ok:has('merchant')};},
  bros:()=>({t:'狼兄狼弟',say:'“狼兄、狼弟请睁眼，请互相确认身份。”<br>“狼弟请闭眼。狼兄请闭眼。”',body:idRow('elder')+idRow('younger')+note('狼弟首夜不入狼窝，不参与狼刀；狼兄出局前，狼弟被查验是好人。'),ok:!!(one('elder')&&one('younger'))}),
- younger:()=>{const b=blocked('younger'),aw=awakeTonight();return {t:'狼弟',say:eye('younger')+(aw?'今晚你要袭击谁？”<br>（必须选择一名玩家）':'”')+shut('younger'),
+ younger:()=>{const b=blocked('younger'),aw=awakeTonight();return {t:'狼弟',tts:'狼弟请睁眼。如果狼兄已经出局，今晚你要袭击谁？狼弟请闭眼。',say:eye('younger')+(aw?'今晚你要袭击谁？”<br>（必须选择一名玩家）':'”')+shut('younger'),
   body:blkNote('younger')+(b?'':aw?res(0,'狼兄已出局：狼弟今夜觉醒，单独刀一人')+tgt('狼弟刀','bknife')+note('不可空刀；女巫看不到这一刀。与狼队刀同一人时，解药和守护都救不了。'):S.awakeDay!==null?note('狼弟已觉醒，之后与狼队一起行动。'):note('狼兄存活，狼弟没有行动。')),ok:!!b||!aw||!!S.n.bknife};},
  wolf:()=>{
   const ws=S.seats.filter(s=>isWolf(s)&&BD().pack.includes(s.role)).map(s=>s.n),wt=packWant(),mks=[].concat(BD().mark||[]),mk=mks[0],pf=packFeared();
@@ -782,7 +782,7 @@ const STEPS={
     R[lr.role||'villager'].c==='wolf'?(packDead?tgt('多刀','mknife',{none:'不使用'}):note('继承狼刀后可多刀一人。')):
     lr.role==='hunter'?note('猎人技能：在“机械狼开枪状态”环节确认。'):note('没有可用技能。');
   }
-  return {t:'机械狼',say:eye('mechwolf')+(lr?'请使用你的技能。”':'今晚你要学习谁？”<br>（比划号码）')+shut('mechwolf'),body:idRow('mechwolf')+blkNote('mechwolf')+x+(S.day===1?note('机械狼不入狼窝，整局只能学习一次。'):packDead&&!b?note('其他狼人已全部出局：机械狼带刀，在狼人环节录刀口。'):''),ok:has('mechwolf')&&(S.day>1||S.n.learn!==null)};},
+  return {t:'机械狼',tts:'机械狼请睁眼。'+(S.day===1?'今晚你要学习谁？':'请使用你的技能；如果还没有学习，今晚你要学习谁？')+'机械狼请闭眼。',say:eye('mechwolf')+(lr?'请使用你的技能。”':'今晚你要学习谁？”<br>（比划号码）')+shut('mechwolf'),body:idRow('mechwolf')+blkNote('mechwolf')+x+(S.day===1?note('机械狼不入狼窝，整局只能学习一次。'):packDead&&!b?note('其他狼人已全部出局：机械狼带刀，在狼人环节录刀口。'):''),ok:has('mechwolf')&&(S.day>1||S.n.learn!==null)};},
  mechgun:()=>({t:'机械狼状态',say:'“机械狼请睁眼，请确认你的开枪状态。”<br>“机械狼请闭眼。”',body:S.mech&&S.mech.role==='hunter'?gun('mechwolf'):note('未学到猎人：空喊流程。')}),
  lucky:()=>{
   const lu=S.lucky,tr=S.n.trade,ls=lu&&seat(lu.n),ok2=lu&&!lu.used&&!ls.dead&&lu.day<S.day,t=S.n.lcheck&&seat(S.n.lcheck);
@@ -816,7 +816,8 @@ const STEPS={
     guns.map(d=>note(`${S.hide?lab(d):gunName(seat(d))}${noShoot(d)?noShoot(d)+'，不可开枪。':'夜间死亡，可以开枪。'}`)).join('')+
     (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份。`):'')};}
 };
-for(const k of ['gargoyle','beauty','wolfking']){const f=STEPS[k];STEPS[k]=()=>S.board==='avengers'&&!one(k)?{t:R[k].n,say:eye(k)+'”<br>（还没有黑法师得到这项能力，照常念口令）'+shut(k),body:note(`还没有黑法师得到${R[k].n}的能力：照常念口令，空喊流程。`),ok:true}:f();}
+const AV_TTS={gargoyle:'石像鬼请睁眼。今晚你要查验谁的具体身份？石像鬼请闭眼。',beauty:'狼美人请睁眼。今晚你要魅惑谁？狼美人请闭眼。',wolfking:'狼王请睁眼，请确认你的开枪状态。狼王请闭眼。'}; // 朗读不能听出这项能力有没有人拿到
+for(const k of ['gargoyle','beauty','wolfking']){const f=STEPS[k];STEPS[k]=()=>S.board==='avengers'&&!one(k)?{t:R[k].n,tts:AV_TTS[k],say:eye(k)+'”<br>（还没有黑法师得到这项能力，照常念口令）'+shut(k),body:note(`还没有黑法师得到${R[k].n}的能力：照常念口令，空喊流程。`),ok:true}:f();}
 // 每一步的停顿计时：身份出局或被封也要照常停顿，节奏一致才不泄露信息
 let stK='',stAt=0;
 function stepTimer(key){const k=S.id+'|'+S.day+'|'+S.n.step;if(k!==stK){stK=k;stAt=Date.now();}

@@ -1,0 +1,26 @@
+// 朗读不泄露信息：17 个板子随机打局，同一夜同一步的朗读内容必须一样（不随刀口、药、技能用没用、谁出局而变），且不念任何号码；天亮那步要不要竞选警长全场都知道，不算
+(() => {
+const _adv=ADV;ADV=0;
+const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
+const texts={},norm=t=>t.replace(/\s+/g,'');
+const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
+const grab=bd=>{if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=bd+'|第'+Math.min(S.day,6)+'夜|'+key;add(id,spText('step'));document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
+let steps=0;
+for(const bd of Object.keys(BOARDS)){for(let run=0;run<10;run++){startGame(bd);S.hide=run%2===1;save();render();
+ for(let i=0;i<500;i++){grab(bd);steps++;const open=document.querySelector('#bg').classList.contains('show');
+  let els=[...(open?document.querySelector('#sheet'):document.querySelector('#app')).querySelectorAll('button,.seat,.winbar')].filter(e=>!e.disabled);
+  els=els.filter(e=>!/新开一局|换板子|清空全部|确认删除|删除这一局|新版|新窗口|保存 \/ 分享|导出备份|从文件导入|联机|加入房间|朗读|暂停|继续/.test(e.textContent)&&!e.classList.contains('bd')&&!/copyLog/.test(e.getAttribute('onclick')||''));
+  if(!open&&Math.random()<.8){const s=els.filter(e=>e.closest('.side')&&!/上一步/.test(e.textContent));if(s.length)els=s;}
+  if(!els.length){if(open)close_();else break;continue;}
+  if(open&&Math.random()<.06){close_();continue;}
+  try{pick(els).click();}catch(x){}
+  if(S.win&&Math.random()<.3)break;}}}
+ADV=_adv;
+let pass=0;const fails=[],ok=(n,c,d)=>{if(c)pass++;else fails.push(n+(d===undefined?'':' '+JSON.stringify(d).slice(0,400)));};
+const ids=Object.keys(texts);
+ok('收集到足够多的步骤',ids.length>=300,ids.length);
+for(const id of ids){const v=[...texts[id]];
+ ok('朗读不念号码 '+id,v.every(t=>!/[0-9０-９]/.test(t)&&!/[一二三四五六七八九十]+号(?!码)/.test(t)),v);
+ ok('朗读不随局面变化 '+id,v.length===1,v);}
+for(const bd of Object.keys(BOARDS))ok('板子都录到朗读 '+bd,ids.some(id=>id.startsWith(bd+'|')));
+return JSON.stringify({pass,fails,out:{ids:ids.length,steps}});})()

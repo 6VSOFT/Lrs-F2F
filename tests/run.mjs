@@ -48,6 +48,9 @@ await part('防流局', async () => { const r = JSON.parse(await ev(src('flow.js
 await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcup.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('世界杯用例数', r.pass >= 40, r.pass); });
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
+await reload();
+await part('朗读不泄露信息', async () => { const r = JSON.parse(await ev(src('tts.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('朗读检查步骤数 ' + r.out.ids, r.out.ids >= 300, r.out); });
+await reload();
 await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('agarg.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('觉醒石像鬼用例数', r.pass >= 41, r.pass); });
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
 
