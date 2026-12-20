@@ -48,6 +48,7 @@ export async function browser(args = []) {
   await cdp('Page.enable'); await cdp('Runtime.enable');
   // 测试全程静音：浏览器静音，朗读音量设为 0（事件照常触发）
   await cdp('Page.addScriptToEvaluateOnNewDocument', {source: "if(window.speechSynthesis){const s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{u.volume=0;s(u);};}"});
+  await cdp('Page.addScriptToEvaluateOnNewDocument', {source: "try{localStorage.getItem('lrs-guide')||localStorage.setItem('lrs-guide','1')}catch(e){}"}); // 测试默认跳过新手引导
   return {cdp, ev, errs,
     size: (w, h) => cdp('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}),
     go: async (url, ms = 2500) => { await cdp('Page.navigate', {url}); await sleep(ms); },

@@ -1,13 +1,13 @@
 // 真实点击 / 触控打整局并与独立计算比对
 // node tests/play.mjs [--url 网址] [--round 1手机触控|2桌面鼠标] [--boards a,b] [--games 1] [--seed 1]
 import fs from 'node:fs';import path from 'node:path';
-import {OUT,serve,browser,sleep} from './lib.mjs';
+import {OUT,serve,browser,sleep,here} from './lib.mjs';import {spawnSync} from 'node:child_process';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
 const round=+arg('round',1),only=arg('boards','')&&arg('boards','').split(','),GAMES=+arg('games',1);
 const touch=round===1,[VW,VH]=touch?[390,844]:[1280,800];
 const srv=arg('url')?null:await serve();
 const URL_=arg('url')||srv.url,ORG=new URL(URL_).origin;
-let seed=+arg('seed',round*7919);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+const SEED0=+arg('seed',round*7919);let seed=SEED0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const B_=await browser(),{cdp,ev,errs}=B_;
 await cdp('Emulation.setDeviceMetricsOverride',{width:VW,height:VH,deviceScaleFactor:1,mobile:touch});
@@ -301,11 +301,21 @@ async function game(bd){
  return {nights,win:win||'未分胜负'};
 }
 let failed=0;
-for(const bd of Object.keys(BOARDS)){if(only&&!only.includes(bd))continue;const c0=clicks,t0=Date.now();
+// 世界杯、觉醒石像鬼、复仇者联盟规则差别大，交给 play-gen.mjs（独立计算 oracle-gen.mjs）跑，结果并进来
+const GEN=['worldcup','agarg','avengers'],genB=Object.keys(BOARDS).filter(b=>GEN.includes(b)&&(!only||only.includes(b)));
+for(const bd of Object.keys(BOARDS)){if(only&&!only.includes(bd))continue;if(GEN.includes(bd))continue;const c0=clicks,t0=Date.now();
  out.boards[bd]='';
  for(let g=0;g<GAMES;g++){const s1=seed;try{const r=await game(bd);out.boards[bd]+=`ok ${r.nights}夜${r.win} `;}
  catch(e){failed++;out.boards[bd]+=`FAIL ${e.message.slice(0,500)} (seed ${s1}) `;try{out.boards[bd]+=await ev("S.day+(S.night?'夜':'天')+' '+(S.night?stepsOf()[S.n.step]:'')")}catch{};await shot(`fail-${round}-${bd}.png`);await B_.reload();await nav();}}
  out.boards[bd]+=`${clicks-c0}次操作 ${Math.round((Date.now()-t0)/1000)}s`;console.log(bd,out.boards[bd]);
 }
-out.clicks=clicks;out.did=G;out.errs=errs;console.log(JSON.stringify(out));
-await B_.close();if(srv)await srv.stop();process.exit(failed||errs.length?1:0);
+out.clicks=clicks;out.did=G;out.errs=errs;
+await B_.close();if(srv)await srv.stop();
+if(genB.length){const a=[path.join(here,'play-gen.mjs'),'--round',String(round),'--games',String(GAMES),'--seed',String(SEED0),'--boards',genB.join(',')];if(arg('url'))a.push('--url',arg('url'));
+ const r=spawnSync(process.execPath,a,{encoding:'utf8',maxBuffer:64<<20}),ls=(r.stdout||'').trim().split('\n');
+ let j=null;try{j=JSON.parse(ls.at(-1));}catch{}
+ for(const b of genB){const v=j&&j.boards[b];out.boards[b]=v||'FAIL play-gen 没有结果';console.log(b,out.boards[b]);if(!v||v.includes('FAIL'))failed++;}
+ if(j){out.clicks+=j.clicks;out.errs=[...out.errs,...j.errs];}else if(r.stderr)console.log(r.stderr.slice(-2000));
+ if(r.status&&j&&!genB.some(b=>(j.boards[b]||'').includes('FAIL'))&&!j.errs.length)failed++;}
+console.log(JSON.stringify(out));
+process.exit(failed||out.errs.length?1:0);

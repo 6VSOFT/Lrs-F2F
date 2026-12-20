@@ -50,6 +50,37 @@ await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('a
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
 await reload();
 await part('朗读不泄露信息', async () => { const r = JSON.parse(await ev(src('tts.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('朗读检查步骤数 ' + r.out.ids, r.out.ids >= 300, r.out); });
+await reload(); await part('录入顺序专项（先点目标后录身份）', async () => { const r = JSON.parse(await ev(src('order.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('检查步骤数 ' + r.out.steps, r.out.steps >= 300 && r.out.locked >= 100 && r.out.refused >= 20, r.out); });
+await reload(); await part('大字模式、语音帮助、新手引导', async () => {
+  const r = JSON.parse(await ev(`(()=>{const o={};startGame('std');openSettings();const t=document.querySelector('#sheet').textContent;o.rate=/播报语速(慢|正常|较快|快)/.test(t);o.stat=/试听语音(中文语音：|未找到中文语音|语音还在加载|此浏览器不支持)/.test(t);
+   voiceHelp();o.help=document.querySelector('#sheet').textContent.includes('Windows');close_();
+   bigOn=false;localStorage.setItem('lrs-big','0');document.documentElement.classList.remove('big');togBig();close_();o.big=document.documentElement.classList.contains('big');o.saved=localStorage.getItem('lrs-big')==='1';return JSON.stringify(o)})()`));
+  ok('语速显示名称', r.rate, r); ok('设置里显示中文语音状态', r.stat, r); ok('没有声音怎么办：列出添加方法', r.help, r); ok('大字模式开启并保存', r.big && r.saved, r);
+  for (const [w, h] of [[320, 568], [375, 812], [768, 1024]]) { await size(w, h); await sleep(150); ok('大字模式不横向溢出 ' + w, await ev('document.documentElement.scrollWidth<=innerWidth+1')); }
+  await size(375, 812); await ev('togBig();close_()'); ok('大字模式关闭', !await ev("document.documentElement.classList.contains('big')"));
+  const g = JSON.parse(await ev(`(()=>{const o=[];localStorage.removeItem('lrs-guide');guideDone=false;startGame('std');o.first=!!document.getElementById('guide');S.n.step=stepsOf().indexOf('seer');render();return JSON.stringify(o)})()`));
+  ok('天黑一步不显示引导', !g.first, g); await sleep(700); ok('第一次走到要录身份的一步显示新手引导 1/3', await ev("!!document.getElementById('guide')&&document.querySelector('#guide .gc').textContent.includes('1 / 3')"));
+  await ev("document.querySelector('#guide .pri').click()"); ok('引导第 2 步框住身份录入行', await ev("document.querySelector('#guide .gc').textContent.includes('2 / 3')&&document.querySelector('#guide .gc').textContent.includes('录入区')"));
+  await ev("document.querySelector('#guide .pri').click()"); await ev("document.querySelector('#guide .pri').click()");
+  ok('引导结束并记住', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='1'"));
+  await ev("startGame('std');S.n.step=stepsOf().indexOf('seer');render()"); await sleep(700); ok('第二次开局不再显示引导', !await ev("!!document.getElementById('guide')"));
+});
+await reload(); await part('首夜先录身份、天亮前核对', async () => {
+  const r = JSON.parse(await ev(`(()=>{const o={},set=(k,n)=>{pickOne(k);window._pk.o.done(n);close_();};
+   startGame('std');S.hide=false;const st=stepsOf();S.n.step=st.indexOf('witch');render();
+   o.lockNote=!!document.querySelector('.wiz .idfirst');o.poisonLocked=[...document.querySelectorAll('.wiz .row button')].filter(b=>/pickT/.test(b.getAttribute('onclick'))).every(b=>b.disabled);
+   set('witch',6);S.n.step=st.indexOf('witch');render();o.unlocked=!document.querySelector('.wiz .idfirst')&&[...document.querySelectorAll('.wiz .row button')].some(b=>/pickT/.test(b.getAttribute('onclick'))&&!b.disabled);
+   [1,2,3].forEach(n=>seat(n).role='wolf');save();S.n.knife=5;set('seer',4);S.n.check=1;S.n.step=st.indexOf('dawn');render();
+   const before=JSON.stringify(S);render();o.pure=JSON.stringify(S)===before;
+   const t=[...document.querySelectorAll('.wiz .chk')].map(e=>e.textContent).join('|');o.review=t.includes('狼刀：5号')&&t.includes('预言家查验：1号');
+   o.idBad=[...document.querySelectorAll('.wiz .chk li.bad')].map(e=>e.textContent);o.miss=document.querySelectorAll('.seat.miss').length;
+   S.n.step=st.indexOf('wolf');render();o.wolfNoLock=!document.querySelector('.wiz .idfirst');
+   startGame('std');return JSON.stringify(o)})()`));
+  ok('未录女巫：显示先录身份提示', r.lockNote, r); ok('未录女巫：毒药按钮锁住', r.poisonLocked, r); ok('录好女巫后解锁', r.unlocked, r);
+  ok('天亮预览不改动对局', r.pure, r); ok('今夜录入列出刀口和查验', r.review, r);
+  ok('身份核对标出缺少的身份', r.idBad.some(x => x.includes('狼人') && x.includes('3/4')) && r.idBad.some(x => x.includes('猎人')), r);
+  ok('未录身份的座位标红框', r.miss === 7, r); ok('狼人步骤不锁刀口', r.wolfNoLock, r);
+});
 await reload(); await part('身份不能选自己当晚的目标', async () => {
   const r = JSON.parse(await ev(`(()=>{const can=n=>window._pk.o.ok(seat(n)),out={};
    startGame('std');S.n.step=stepsOf().indexOf('seer');render();upd(()=>S.n.check=5);pickOne('seer');out.seer=can(5);out.other=can(6);close_();
