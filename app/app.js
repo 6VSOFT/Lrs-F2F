@@ -1,7 +1,7 @@
-const VER='v83'; // 与 sw.js 的版本号一致
+const VER='v84'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
-const IC={clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
+const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
  undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
@@ -868,7 +868,8 @@ const alive=s=>!s.dead, notMe=(s,k)=>!one(k)||s.n!==one(k).n;
 const TG={
  guard:['守护谁？',s=>alive(s)&&s.n!==S.lastGuard,'空守'],dream:['摄梦谁？',s=>alive(s)&&notMe(s,'dreamer')&&!(cntOf('adreamer')&&s.n===S.lastDream)],conv:['转化谁？（狼人相邻的好人）',s=>alive(s)&&!isWolf(s)&&adj(s.n).some(x=>isWolf(seat(x)))],fear:['恐惧谁？',s=>alive(s)&&notMe(s,'nightmare'),'不恐惧'],
  knife:['刀口（狼人袭击谁）',s=>alive(s)&&s.role!=='beauty','空刀'],charm:['魅惑谁？',s=>alive(s)&&notMe(s,'beauty')&&s.n!==S.lastCharm,'不魅惑'],
- poison:['女巫毒谁？',alive,'不使用毒药'],check:[()=>`${cntOf('medium')?'通灵师':'预言家'}查验谁？`,s=>alive(s)&&notMe(s,cntOf('medium')?'medium':'seer')],
+ poison:['女巫毒谁？',alive,'不使用毒药'],check:[()=>`${cntOf('medium')?'通灵师':'预言家'}查验谁？`,alive], // 预言家、通灵师可以查验自己
+
  dcheck:['恶魔查验谁？',s=>alive(s)&&notMe(s,'demon')],gcheck:['石像鬼查验谁？',s=>alive(s)&&notMe(s,'gargoyle')],hunt:['猎魔人狩猎谁？',s=>alive(s)&&notMe(s,'witchhunter'),'不狩猎'],
  bknife:['狼弟袭击谁？',alive],learn:['机械狼学习谁？',s=>alive(s)&&notMe(s,'mechwolf'),'不学习'],mcheck:['机械狼查验谁？',s=>alive(s)&&notMe(s,'mechwolf')],
  mpoison:['机械狼毒谁？',alive,'不使用'],mguard:['机械狼守护谁？',alive,'不使用'],mknife:['机械狼多刀谁？',alive,'不使用'],
@@ -902,7 +903,7 @@ function pickT(f){const o=PO.T(f);seatPicker(o.title,o);}
 // 平民是自动补的，重选特殊身份时允许改选平民座位
 const free=(s,k)=>!s.role||s.role===k||s.role==='villager';
 // 身份当晚已点的目标：录身份时不能选这些号码（例：先点查验 5 号，预言家就不能再录成 5 号）
-const OWN={seer:['check'],medium:['check'],dreamer:['dream'],nightmare:['fear'],beauty:['charm'],demon:['dcheck'],gargoyle:['gcheck'],witchhunter:['hunt'],mechwolf:['learn','mcheck'],haaland:['hT'],mbappe:['mT'],strange:['stC','stM','stS'],doom:['curse','enhT'],thor:['hammer','sac','odin'],referee:['yc','red'],guanyin:['gyB'],wukong:['wkB','elC','wkA'],erlang:['elB','elC','elA'],mask:['mkQ'],var:['vc'],merchant:['trade']};
+const OWN={dreamer:['dream'],nightmare:['fear'],beauty:['charm'],demon:['dcheck'],gargoyle:['gcheck'],witchhunter:['hunt'],mechwolf:['learn','mcheck'],haaland:['hT'],mbappe:['mT'],strange:['stC','stM','stS'],doom:['curse','enhT'],thor:['hammer','sac','odin'],referee:['yc','red'],guanyin:['gyB'],wukong:['wkB','elC','wkA'],erlang:['elB','elC','elA'],mask:['mkQ'],var:['vc'],merchant:['trade']};
 const ownT=(k,n)=>S.night&&(OWN[k]||[]).some(f=>{const v=S.n[f];return v===n||(Array.isArray(v)&&v.includes(n))||(!!v&&typeof v==='object'&&v.n===n);});
 function pickOne(k){
  const inner=BD().pack.includes(k)&&k!=='elder'; // 狼队里的特殊狼：从已录的狼人中指认
@@ -982,12 +983,32 @@ function nightLog(r){
   if(S.board==='worldcup')wcDawnLog(r);
   if(S.board==='avengers')avDawnLog();
 }
+// 神技：天亮时记下神职当夜技能的结果，供“神技率”统计
+// e：kill 有人因技能出局（目标是狼才算追回轮次）、save 保下当夜被刀的人（是好人才算）、use 用了技能没有结果
+function jkNight(r){
+ const n=S.n,C=r.C,N=r.N.join('｜'),J=S.jk=S.jk||[],d=S.day,on=k=>{const s=one(k);return s&&!s.dead&&!blocked(k)?s:null;};
+ const K=['xiyou','avengers'].includes(S.board)?(n.knife||0):mg(n.knife||0),saved=t=>!!t&&t===K&&!C[t];
+ const ev=(k,t,e)=>{const s=one(k);if(s&&t)J.push({d,k,n:s.n,t,e});},kd=(t,...c)=>t&&c.includes(C[t])?'kill':'use';
+ if(on('witch')){if(n.poison)ev('witch',mg(n.poison),kd(mg(n.poison),'poison'));if(n.anti&&K)ev('witch',K,saved(K)?'save':'use');}
+ if(on('guard')&&n.guard)ev('guard',n.guard,saved(n.guard)?'save':'use');
+ if(on('cap')&&n.guard)ev('cap',n.guard,n.knife===n.guard&&avKnife()==='shield'?'save':'use');
+ for(const k of ['dreamer','adreamer'])if(on(k)&&n.dream)ev(k,n.dream,['dream','dreamkill'].includes(C[n.dream])?'kill':saved(n.dream)?'save':'use');
+ if(on('witchhunter')&&n.hunt)ev('witchhunter',n.hunt,kd(n.hunt,'hunt'));
+ if(on('magician')&&n.swap&&n.swap.length===2){const x=n.swap.find(t=>['knife','poison'].includes(C[t]));ev('magician',x||n.swap[0],x?'kill':'use');}
+ if(n.trade&&isWolf(seat(n.trade.n)))ev('merchant',n.trade.n,'use');
+ if(n.lpoison)ev('merchant',n.lpoison,kd(n.lpoison,'poison'));
+ if(on('dancer')&&(n.dance||[]).length===3){const o=danceOut();ev('dancer',o&&o.out||(n.dance.includes(K)&&n.dance.includes(one('dancer').n)&&saved(K)?K:n.dance[0]),o&&o.out?'kill':n.dance.includes(K)&&n.dance.includes(one('dancer').n)&&saved(K)?'save':'use');}
+ if(on('wukong')){if(n.wkB>0)ev('wukong',n.wkB,kd(n.wkB,'pin'));if(n.wkC>0){const t=[K,n.elB].find(x=>x>0&&(N.includes(`${x}号 受镇魔圈保护`)||N.includes(`${x}号 在镇魔圈内`)));ev('wukong',t||n.wkC,t?'save':'use');}}
+ if(on('guanyin')){if(n.gyS&&K)ev('guanyin',K,N.includes(`甘露水救下 ${K}号`)?'save':'use');if(n.gyB>0)ev('guanyin',n.gyB,'kill');}
+ if(on('referee')){if(n.anti&&K)ev('referee',K,saved(K)?'save':'use');if(n.red>0)ev('referee',n.red,kd(n.red,'red'));if(n.yc>0&&C[n.yc]==='yellow')ev('referee',n.yc,'kill');}
+ if(n.hammer&&one('thor'))ev('thor',n.hammer,kd(n.hammer,'hammer'));
+}
 // 预览：先写进记录再取出来，不改动对局
 function nightPreview(){const k=S.log.length;try{nightLog(resolve());}catch(e){}return S.log.splice(k).map(e=>e.x).filter(x=>!x.startsWith('身份：'));}
 function confirmDawn(){
  commit('',()=>{
   const n=S.n,r=resolve();
-  nightLog(r);
+  nightLog(r);jkNight(r);
   r.N.forEach(x=>L(x.replace(/。$/,'')));
   r.D.filter(d=>gunTonight(seat(d))).forEach(d=>{const g=seat(d).ng=noShoot(d);if(g)L(`${gunName(seat(d))}${g}，不可开枪`);}); // ng：不可开枪的原因
   if(n.learn>0&&!S.mech&&seat(n.learn).role==='hunter'&&one('mechwolf')&&r.D.includes(one('mechwolf').n)){one('mechwolf').ng='当夜刚学习';L('机械狼当夜刚学习，不可开枪');}
@@ -1287,17 +1308,21 @@ function enforce(){
  if(n.conv&&(isWolf(seat(n.conv))||!adj(n.conv).some(x=>isWolf(seat(x)))))n.conv=null;
  if(n.dkill&&(!n.dream||S.day===1))n.dkill=false;
  if(n.anti&&(!(n.knife>0)||n.poison||(w&&w.n===n.knife)))n.anti=false;
- for(const [k,f] of [['seer','check'],['medium','check'],['dreamer','dream'],['demon','dcheck'],['gargoyle','gcheck'],['mechwolf','learn'],['beauty','charm'],['nightmare','fear'],['witchhunter','hunt']])if(n[f]&&one(k)&&n[f]===one(k).n)n[f]=null;
+ for(const [k,f] of [['dreamer','dream'],['demon','dcheck'],['gargoyle','gcheck'],['mechwolf','learn'],['beauty','charm'],['nightmare','fear'],['witchhunter','hunt']])if(n[f]&&one(k)&&n[f]===one(k).n)n[f]=null;
  if(n.trade&&one('merchant')&&n.trade.n===one('merchant').n)n.trade=null;
  if(S.board==='xiyou')xyEnforce();
  if(S.board==='worldcup')wcEnforce();
  if(S.board==='avengers')avEnforce();
 }
+// 南马狼人杀（面杀）：新山，周六周日开局；微信联系（点一下复制微信号）
+const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开局',wx:[['天天','t1234t977'],['杰','gget93']]};
+const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw"><small>微信联系 · 点一下复制</small>${CLUB.wx.map(([n,w])=>`<button class="btn" onclick="copyWx('${w}')">${n}：<b>${w}</b></button>`).join('')}</div></section>`;
+async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false;
 function homeHTML(){
  const nm=S.names.filter(x=>x).length;
- return `<main class="home" id="top" tabindex="-1">${updBar()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
+ return `<main class="home" id="top" tabindex="-1">${updBar()}${clubHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/12`:'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
@@ -1306,7 +1331,7 @@ function render(){
  if(PL)return plRender();
  let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
   ${home?'':`${S.hide?`<button class="ib" data-peek title="按住查看">按住看</button>`:''}<button class="ib ${S.hide?'on':''}" onclick="togHide()" title="${S.hide?'显示身份':'隐藏身份'}" aria-label="${S.hide?'显示身份':'隐藏身份'}">${ic(S.hide?'eyeoff':'eye')}</button>`}
-  <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
+  <button class="ib" onclick="togTheme()" title="切换主题（${blueOn?'蓝白':'经典'}）" aria-label="切换主题">${ic('theme')}</button><button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>S.hide?'?':al.filter(s=>s.role&&campOf(s)===k).length;
@@ -1315,7 +1340,7 @@ function render(){
  $('#app').innerHTML=h;
  {const st=$('.wiz .spk .spt');if(st)st.textContent=sayText();} // 口令下方显示朗读的原文（不含号码），法官照着念或核对
  document.documentElement.classList.toggle('dim',dimOn&&S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
- $('meta[name=theme-color]').content=S.night?'#2b2216':'#e9e1d2';
+ $('meta[name=theme-color]').content=blueOn?'#eaf1fb':S.night?'#2b2216':'#e9e1d2';
  autoSpeak();
  if(!guideDone&&S.night&&!home&&!document.getElementById('guide')&&$('.wiz .row button[onclick^="pickOne"]'))setTimeout(()=>{if(!guideDone&&!document.getElementById('guide'))guide(0);},400); // 第一次走到要录身份的一步时显示新手引导
 }
@@ -1403,8 +1428,8 @@ const bdName=g=>BOARDS[g.board]?BOARDS[g.board].name:g.board;
 const when=g=>{const d=new Date(g.end),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
 function archive(){
  if(!S.log.length)return;
- const {id,board,day,win,names,seats,log}=S;
- saveHist([{id,end:Date.now(),board,day,win,names,seats,log},...loadHist().filter(g=>g.id!==id)]);
+ const {id,board,day,win,names,seats,log}=S,jk=S.jk||[];
+ saveHist([{id,end:Date.now(),board,day,win,names,seats,log,jk},...loadHist().filter(g=>g.id!==id)]);
 }
 function openHistory(){
  const a=loadHist();
@@ -1464,7 +1489,7 @@ function openSettings(){
   <button class="btn" onclick="togTally()">${ic('vote')} 逐人记票<small>${tallyOn?'已开启：记录谁投谁，自动算票':'已关闭：只点被放逐的人'}</small></button>
   <button class="btn" ${navigator.wakeLock?'':'disabled'} onclick="togWake()">${ic('sun')} 屏幕常亮<small>${!navigator.wakeLock?'此浏览器不支持':!wakeOn?'已关闭':wake?'已开启':'未生效，请关省电模式'}</small></button>
   <button class="btn" onclick="togDim()">${ic('moon')} 夜间调暗、口令大字<small>${dimOn?'已开启':'已关闭'}</small></button>
-  <button class="btn" onclick="togBig()">${ic('eye')} 大字模式<small>${bigOn?'已开启：整个界面放大':'已关闭'}</small></button>
+  <button class="btn" onclick="togTheme(1)">${ic('theme')} 主题<small>${blueOn?'蓝白（默认）':'经典'}</small></button><button class="btn" onclick="togBig()">${ic('eye')} 大字模式<small>${bigOn?'已开启：整个界面放大':'已关闭'}</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="togVoice()">${ic('vol')} 口令语音播报<small>${!TTS?'此浏览器不支持':voiceOn?'已开启，换步自动朗读':'已关闭'}</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceRateNext()">${ic('vol')} 播报语速<small>${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceTry()">${ic('vol')} 试听语音<small>${voiceStat()}</small></button>
@@ -1513,7 +1538,7 @@ function tmSave(){try{localStorage.setItem('lrs-timer',JSON.stringify(tms));}cat
 const timerHTML=()=>tmOne(tms[1],1)+tmOne(tms[0],0); // 玩家发言在上
 function tmOne(t,i){
  const l=tmLeft(t),run=!!t.end&&l>0;
- return `<div class="tm ${l<=0?'over':l<=1e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
+ return `<div class="tm ${l<=0?'over':l<=3e4?'low':''}" id="tm${i}"><span>${TML[i]}</span><b>${l<=0?'时间到':tmText(l)}</b><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn" onclick="tmReset(${i});tmGo(${i})">重置后开始</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?'下一位':'开始'}</button></div></div>`;
 }
 function tmDraw(){tms.forEach((t,i)=>{const e=$('#tm'+i);if(e)e.outerHTML=tmOne(t,i);});}
 const tmPrev=[0,0];
@@ -1525,7 +1550,7 @@ function tmTick(){
  if(l<=0){t.end=0;t.left=0;clearInterval(tmInt);tmSave();tmDraw();if(!S.night)tmAlarm();return;}
  if(!S.night&&tmPrev[i]>3e4&&l<=3e4)tmBuzz(2); // 最后 30 秒：震动 2 下
  tmPrev[i]=l;
- const e=$('#tm'+i);if(e){e.querySelector('b').textContent=tmText(l);e.classList.toggle('low',l<=1e4);}
+ const e=$('#tm'+i);if(e){e.querySelector('b').textContent=tmText(l);e.classList.toggle('low',l<=3e4);} // 最后 30 秒数字变红
 }
 function tmGo(i){
  if(!S.night&&tmLeft(tms[i])<=0&&talkCur())return talkStep(1); // 时间到点“下一位”：换到下一个发言人
@@ -1665,6 +1690,10 @@ function voiceHelp(){sheet(`<h2>${ic('vol')} 添加中文语音</h2>${note('朗�
 let voiceWarned=false; // 开着语音播报却没有中文语音：开局时提醒一次
 function voiceCheck(){if(voiceWarned||!voiceOn||!TTS)return;const vs=speechSynthesis.getVoices();if(vs.length&&!zhVoice()){voiceWarned=true;toast('本机没有中文语音，读不出口令：菜单 → 设置 → 没有声音怎么办');}}
 // 大字模式：整个界面放大，夜里光线暗也看得清
+// 主题：默认蓝白，可切回经典（棕色夜间 / 米色白天）
+let blueOn=true;try{blueOn=localStorage.getItem('lrs-theme')!=='classic';}catch(e){}
+document.documentElement.classList.toggle('blue',blueOn);
+function togTheme(again){blueOn=!blueOn;try{localStorage.setItem('lrs-theme',blueOn?'blue':'classic');}catch(e){}document.documentElement.classList.toggle('blue',blueOn);render();toast(blueOn?'已切换：蓝白主题':'已切换：经典主题');if(again)openSettings();}
 let bigOn=false;try{bigOn=localStorage.getItem('lrs-big')==='1';}catch(e){}
 document.documentElement.classList.toggle('big',bigOn);
 function togBig(){bigOn=!bigOn;try{localStorage.setItem('lrs-big',bigOn?'1':'0');}catch(e){}document.documentElement.classList.toggle('big',bigOn);render();openSettings();}
@@ -1801,32 +1830,49 @@ function openGuide(b=S.board){const bd=BOARDS[b]||BD();
 
 /* ---------- 对局统计 ---------- */
 // 只用本机的历史对局（和当前对局）计算
-function statGames(){const h=loadHist();return S.log.length&&!h.some(g=>g.id===S.id)?[{id:S.id,end:Date.now(),board:S.board,day:S.day,win:S.win,names:S.names,seats:S.seats,log:S.log},...h]:h;}
+function statGames(){const h=loadHist();return S.log.length&&!h.some(g=>g.id===S.id)?[{id:S.id,end:Date.now(),board:S.board,day:S.day,win:S.win,names:S.names,seats:S.seats,log:S.log,jk:S.jk||[]},...h]:h;}
 const sideOf=s=>s.role&&R[s.role]&&R[s.role].c==='wolf'?'wolf':'good';
 const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+const rounds=(ph,n)=>n?(ph/2/n).toFixed(1):'—'; // 阶段数折算成平均轮数
 const avgDay=a=>a.length?(a.reduce((x,g)=>x+(+g.day||0),0)/a.length).toFixed(1):'—';
 const bar2=(g,w)=>`<div class="sb2">${g+w?`<i class="g" style="flex:${g}"></i><i class="w" style="flex:${w}"></i>`:''}</div>`;
 function statsOf(gs){const fin=gs.filter(g=>g.win&&g.win.side),good=fin.filter(g=>g.win.side==='good').length,by={},P={};
  gs.forEach(g=>(by[g.board]=by[g.board]||[]).push(g));
- fin.forEach(g=>g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role)return;const p=P[n]=P[n]||{n:0,w:0,wolf:0,ww:0,sv:0,sg:0,ev:0,ew:0,kn:0,kg:0,xn:0,xg:0};const sd=sideOf(s),won=sd===g.win.side;p.n++;if(won)p.w++;if(sd==='wolf'){p.wolf++;if(won)p.ww++;}}));
+ fin.forEach(g=>g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role)return;const p=P[n]=P[n]||{n:0,w:0,wolf:0,ww:0,sv:0,sg:0,ev:0,ew:0,kn:0,kg:0,xn:0,xg:0,sr:0,sl:0,jn:0,jg:0};const sd=sideOf(s),won=sd===g.win.side;p.n++;if(won)p.w++;if(sd==='wolf'){p.wolf++;if(won)p.ww++;}}));
  fin.forEach(g=>skillOf(g,P));
  return {gs,fin,good,wolf:fin.length-good,by,P};}
 // 从对局记录算玩家表现：神民的警长票、放逐票；狼人的夜刀、白天放逐
-// 警徽率：神民投的警长票里，投给神民阵营的比例；投狼率：神民投的放逐票里，投给狼人的比例（不论是否放逐成功）
+// 站边率：神民首轮警长投票（不含 PK）里，投给好人阵营警上玩家的比例；投狼率：神民投的放逐票里，投给狼人的比例（不论是否放逐成功）
 // 屠神率：狼人在场的夜里，狼刀刀中神职的比例；抗推率：狼人在场的白天，实际放逐出局的是好人的比例
+// 存活率：狼人存活的阶段数 / 整局阶段数（一夜一天为一轮）
+// 神技率：神职用技能为好人追回轮次的比例——女巫毒药毒狼、猎人开枪带走狼、守卫守中狼刀、摄梦人梦亡狼人（连续两夜摄同一人 / 觉醒摄梦人梦语出局）
 const phaseKey=t=>{const m=String(t).match(/第(\d+)(夜|天)/);return m?m[1]*2-(m[2]==='夜'?1:0):0;};
 function skillOf(g,P){
  const who=n=>P[cleanName(String(g.names[n-1]||''))],st=n=>g.seats[n-1],on=(s,p)=>!s.dead||phaseKey(s.at)>=p,isGod=s=>!!(s&&s.role&&R[s.role]&&R[s.role].c==='god');
- const wolvesAt=p=>g.seats.filter(s=>s.role&&sideOf(s)==='wolf'&&on(s,p)),ex={};
+ const wolvesAt=p=>g.seats.filter(s=>s.role&&sideOf(s)==='wolf'&&on(s,p)),ex={},gd={},kf={},dr={};
+ const isW=n=>{const t=st(n);return !!(t&&t.role&&sideOf(t)==='wolf');},god=k=>{const s=g.seats.find(x=>x.role===k);return s&&isGod(s)&&who(s.n);};
+ const jx=(q,n)=>{if(!q)return;q.jn=(q.jn||0)+1;if(isW(n))q.jg=(q.jg||0)+1;};
  g.log.forEach(l=>{const p=phaseKey(l.t);
-  const v=l.x.match(/^(放逐投票|警长投票)(?:（PK）)?：([\s\S]*)$/);
-  if(v)return v[2].split('｜').forEach(t=>{const a=t.match(/^(\d+)号 [\d.]+票（(.*)）$/),c=a&&st(+a[1]);if(!c)return;
+  const v=l.x.match(/^(放逐投票|警长投票)(（PK）)?：([\s\S]*)$/);
+  if(v&&v[1]==='警长投票'&&v[2])return; // 站边率只算首轮警长投票
+  if(v)return v[3].split('｜').forEach(t=>{const a=t.match(/^(\d+)号 [\d.]+票（(.*)）$/),c=a&&st(+a[1]);if(!c)return;
    a[2].split('、').forEach(w=>{const vs=st(parseInt(w)),q=vs&&vs.role&&sideOf(vs)==='good'&&who(vs.n);if(!q)return;
     if(v[1]==='警长投票'){q.sv++;if(c.role&&sideOf(c)==='good')q.sg++;}else{q.ev++;if(c.role&&sideOf(c)==='wolf')q.ew++;}});});
-  const k=l.x.match(/^狼刀：(\d+)号/);
+  let j=!g.jk&&l.x.match(/^女巫：.*毒 (\d+)号/);if(j){jx(god('witch'),+j[1]);return;}
+  j=l.x.match(/^(\S+) (\d+)号\S* 开枪带走 (\d+)号/);if(j){const sh=st(+j[2]);if(j[1]==='幸运儿')jx(god('merchant'),+j[3]);else if(isGod(sh))jx(who(sh.n),+j[3]);return;}
+  j=l.x.match(/^骑士决斗：(\d+)号/);if(j){jx(god('knight'),+j[1]);return;}
+  if(!g.jk){j=l.x.match(/^守卫：守 (\d+)号/);if(j){gd[p]=+j[1];return;}
+  j=l.x.match(/^摄梦人：摄梦 (\d+)号/);if(j){dr[p]=+j[1];return;}
+  j=l.x.match(/^觉醒摄梦人：摄取 (\d+)号.*梦语出局/);if(j){jx(god('adreamer'),+j[1]);return;}}
+  const k=l.x.match(/^狼刀：(\d+)号/);if(k)kf[p]=+k[1];
   if(k){const t=st(+k[1]);if(t)wolvesAt(p).forEach(s=>{const q=who(s.n);if(q){q.kn++;if(isGod(t))q.kg++;}});return;}
   const e=l.x.match(/^投票放逐：(\d+)号/);if(e){ex[p]=+e[1];return;}
   if(/^更正：取消/.test(l.x)&&/的放逐|无人放逐/.test(l.x))delete ex[p];});
+ (g.jk||[]).forEach(e=>{const s=st(e.n),q=s&&isGod(s)&&who(s.n);if(!q)return;q.jn=(q.jn||0)+1;if((e.e==='kill'&&isW(e.t))||(e.e==='save'&&!isW(e.t)))q.jg=(q.jg||0)+1;});
+ Object.entries(gd).forEach(([p,n])=>{const q=god('guard');if(q){q.jn=(q.jn||0)+1;if(kf[p]===n)q.jg=(q.jg||0)+1;}});
+ Object.entries(dr).forEach(([p,n])=>{if(dr[p-2]===n)jx(god('dreamer'),n);});
+ const L=Math.max(1,...g.log.map(l=>phaseKey(l.t)));
+ g.seats.forEach(s=>{const q=s.role&&sideOf(s)==='wolf'&&who(s.n);if(!q)return;const d=s.dead&&phaseKey(s.at);q.sl=(q.sl||0)+L;q.sr=(q.sr||0)+(d?Math.min(L,d-1):L);});
  Object.entries(ex).forEach(([p,n])=>{const t=st(n);if(t&&t.role)wolvesAt(+p).filter(s=>s.n!==n).forEach(s=>{const q=who(s.n);if(q){q.xn++;if(sideOf(t)==='good')q.xg++;}});});}
 function openStats(){const t=statsOf(statGames());
  sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${t.gs.length?`
@@ -1835,7 +1881,7 @@ function openStats(){const t=statsOf(statGames());
   <div class="st2">${Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;
    return `<div><b>${bdName({board:k})}</b><small>${a.length} 局 · 好人 ${g} 胜 · 狼人 ${f.length-g} 胜 · 平均 ${avgDay(f)} 天</small>${bar2(g,f.length-g)}</div>`;}).join('')}</div>
   <div class="lbl"><strong>玩家</strong>按名字统计已分胜负的对局</div>
-  ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl"><b>${n}<small>${p.n} 局</small></b><div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>警徽率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span></div>`:''}${p.wolf?`<div class="pr2 w"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span></div>`:''}</div>`;}).join('')}</div>${note('警徽率：当神民时投的警长票，投给神民阵营的比例。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。')}`:note('录了玩家名字的对局才会统计到人。')}`
+  ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl"><b>${n}<small>${p.n} 局</small></b><div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g x3"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>站边率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span><span><b>${pct(p.jg,p.jn)}</b>神技率<small>${p.jg}/${p.jn}</small></span></div>`:''}${p.wolf?`<div class="pr2 w x3"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span><span><b>${pct(p.sr,p.sl)}</b>存活率<small>平均 ${rounds(p.sr,p.wolf)} 轮</small></span></div>`:''}</div>`;}).join('')}</div>${note('站边率：当神民时，首轮警长投票（不含 PK）投给好人阵营警上玩家的比例。神技率：当神职时，用技能为好人追回轮次的比例。追回轮次指技能让狼人出局，或保下当夜被刀的好人：女巫毒狼、救人，猎人、幸运儿枪狼，骑士决斗狼，猎魔人狩猎狼，守卫、美队守中刀口，摄梦人、觉醒摄梦人梦亡狼或挡刀，魔术师换号让刀或毒落到狼，舞者舞池出局狼或免刀，孙悟空定海神针、镇魔圈挡刀，关阴嬷甘露水、收服狼，裁判吹哨、红黄牌罚下狼，雷神之锤击杀狼；每用一次技能算一次。预言家、通灵师等只拿信息的神职不计。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。存活率：当狼人时，存活的阶段占整局的比例（一夜一天为一轮），并显示平均存活轮数。')}`:note('录了玩家名字的对局才会统计到人。')}`
   :note('还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的最近 ${HMAX} 局历史对局${S.log.length?'和当前对局':''}，不上传。`)}
   <div class="pkf"><button class="btn" onclick="openHistory()">← 历史对局</button></div>`);}
 
@@ -1926,8 +1972,8 @@ function statSheets(t){
  return [
   {name:'总览',w:[16,12],rows:[['项目','数值'],['对局数',t.gs.length],['已分胜负',t.fin.length],['好人胜',t.good],['狼人胜',t.wolf],['好人胜率',rate(t.good,t.fin.length)],['狼人胜率',rate(t.wolf,t.fin.length)],['平均天数',t.fin.length?+avgDay(t.fin):''],['导出时间',when({end:Date.now()})]]},
   {name:'各板子',w:[20,8,10,8,8,10,10],rows:[['板子','局数','已分胜负','好人胜','狼人胜','好人胜率','平均天数'],...Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;return [bdName({board:k}),a.length,f.length,g,f.length-g,rate(g,f.length),f.length?+avgDay(f):''];})]},
-  {name:'玩家',w:[12,6,6,8,8,8,10,8,8,10,8,10,8,8,8,8,8,10,8,8,10,8],rows:[['玩家','局数','胜','总胜率','神民局','神民胜','神民胜率','狼人局','狼人胜','狼人胜率','警长票','投给神民','警徽率','放逐票','投给狼人','投狼率','狼刀','刀中神职','屠神率','放逐','放逐好人','抗推率'],
-   ...Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return [n,p.n,p.w,rate(p.w,p.n),gn,gw,rate(gw,gn),p.wolf,p.ww,rate(p.ww,p.wolf),p.sv,p.sg,rate(p.sg,p.sv),p.ev,p.ew,rate(p.ew,p.ev),p.kn,p.kg,rate(p.kg,p.kn),p.xn,p.xg,rate(p.xg,p.xn)];})]},
+  {name:'玩家',w:[12,6,6,8,8,8,10,8,8,10,12,10,8,8,8,8,10,10,8,8,8,10,8,8,10,8,12,8],rows:[['玩家','局数','胜','总胜率','神民局','神民胜','神民胜率','狼人局','狼人胜','狼人胜率','首轮警长票','投给好人','站边率','放逐票','投给狼人','投狼率','神技次数','神技有效','神技率','狼刀','刀中神职','屠神率','放逐','放逐好人','抗推率','平均存活轮数','存活率'],
+   ...Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return [n,p.n,p.w,rate(p.w,p.n),gn,gw,rate(gw,gn),p.wolf,p.ww,rate(p.ww,p.wolf),p.sv,p.sg,rate(p.sg,p.sv),p.ev,p.ew,rate(p.ew,p.ev),p.jn,p.jg,rate(p.jg,p.jn),p.kn,p.kg,rate(p.kg,p.kn),p.xn,p.xg,rate(p.xg,p.xn),p.wolf?+(p.sr/2/p.wolf).toFixed(1):'',rate(p.sr,p.sl)];})]},
   {name:'对局',w:[17,18,6,10,...Array(12).fill(18)],rows:[['结束时间','板子','天数','结果',...Array.from({length:12},(_,i)=>`${i+1}号`)],
    ...t.gs.map(g=>[when({end:g.end||Date.now()}),bdName(g),+g.day||'',side(g),...g.seats.map(s=>[cleanName(String(g.names[s.n-1]||'')),s.role&&R[s.role]?R[s.role].n:'未录入',s.dead?`${s.at}${CAUSE[s.dead]||''}`:'存活'].filter(Boolean).join(' '))])]},
  ];}

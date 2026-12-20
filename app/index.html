@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b2216">
+<meta name="theme-color" content="#eaf1fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -28,6 +28,7 @@
  --head:64px;--bar:68px;--gut:16px;
  --font:system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif}
 html.day{--bg:#e9e1d2;--card:#f7f2e8;--ink:#2b2216;--muted:#66583f;--accent:#6a4e30;--accent-ink:#fbf7ef;--wolf:#9c2f1b;--god:#1f5687;--vill:#3b6427;--warn:#8a5300;--fill:#eee6d8}
+html.blue{--bg:#eaf1fb;--card:#ffffff;--ink:#13243d;--muted:#55677f;--accent:#1d5fc4;--accent-ink:#ffffff;--wolf:#c23a22;--god:#1d5fc4;--vill:#2f7a32;--warn:#9a6200;--fill:#f1f6fd;--line:#d3deee;--line2:#b4c6df;--well:#f5f8fd}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -98,7 +99,7 @@ html.big body{zoom:1.18}
 .tm+.tm{margin-top:8px}
 .tm span{color:var(--muted);font-size:14px;padding-left:8px}.tm .tb{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:100%}.tm b{flex:1;text-align:right;padding-right:6px;font-size:28px;line-height:1.2;font-weight:600;white-space:nowrap;letter-spacing:.5px}
 .tm .btn{padding:8px 12px;white-space:nowrap}
-.tm.low b{color:var(--warn)}.tm.over b{color:var(--wolf);font-size:18px}
+.tm.low b{color:var(--wolf)}.tm.over b{color:var(--wolf);font-size:18px}
 
 /* 座位 */
 .lbl{font-size:14px;color:var(--muted);margin:0 0 8px}
@@ -156,7 +157,7 @@ html:not(.peek) .mask.xyp span{color:var(--muted)!important;border-color:var(--l
 .st2 .pl>b{display:flex;align-items:baseline;gap:8px}.st2 .pl>b small{display:inline;font-weight:400}
 .pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;text-align:center}.pr span{background:var(--well);border-radius:var(--r-sm);padding:6px 2px;font-size:12px;color:var(--muted)}.pr b{display:block;font-size:18px;color:var(--ink);font-weight:600}.pr .g b{color:var(--vill)}.pr .w b{color:var(--wolf)}.pr small{display:block;font-size:11px}
 .pr2{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin-top:6px;text-align:center;align-items:stretch}.pr2 i{font-style:normal;font-size:12px;font-weight:600;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;padding:0 2px;border-radius:var(--r-sm)}.pr2.g i{color:var(--vill);background:color-mix(in oklab,var(--vill) 14%,transparent)}.pr2.w i{color:var(--wolf);background:color-mix(in oklab,var(--wolf) 14%,transparent)}
-.pr2 span{background:var(--well);border-radius:var(--r-sm);padding:6px 2px;font-size:12px;color:var(--muted)}.pr2 b{display:block;font-size:17px;color:var(--ink);font-weight:600}.pr2 small{display:block;font-size:11px}
+.pr2.x3{grid-template-columns:auto 1fr 1fr 1fr}.pr2 span{background:var(--well);border-radius:var(--r-sm);padding:6px 2px;font-size:12px;color:var(--muted)}.pr2 b{display:block;font-size:17px;color:var(--ink);font-weight:600}.pr2 small{display:block;font-size:11px}
 .sheet h2 .hb{display:flex;gap:8px;flex:none}.sheet h2 .hb .btn{padding:8px 12px;font-size:14px}
 .lp{display:block;width:100%;border-radius:var(--r-md);border:1px solid var(--line)}
 [data-peek]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pk1{width:100%;margin-bottom:12px}
@@ -173,6 +174,12 @@ html.dim::after{content:"";position:fixed;inset:0;background:#000;opacity:.2;poi
 .winbar.wolf{color:var(--wolf);background:color-mix(in oklab,var(--wolf) 16%,var(--card))}.winbar.good{color:var(--vill);background:color-mix(in oklab,var(--vill) 16%,var(--card))}
 .winbar.upd{background:var(--card);border-color:var(--accent)}
 
+.club{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:4px 0 14px;padding:14px 16px;border-radius:var(--r-md);background:linear-gradient(135deg,#3a1f1a,#2a1d18);border:1px solid #6b3a2e}
+.club .ct b{display:block;font-size:22px;font-weight:700;letter-spacing:2px;color:#f3d9b1}html.blue .club{background:linear-gradient(135deg,#1d5fc4,#3b82e0);border-color:#1d5fc4}html.blue .club .ct b{color:#fff}html.blue .club .ct span{color:#dbe8fb}html.blue .club .cw small{color:#cfe0f8}
+html.blue .club .cw .btn{background:#ffffff22;border-color:#ffffff55;color:#fff}html.blue .club .cw .btn b{color:#fff}html.blue .club .ct b i{background:#fff;color:#1d5fc4}
+html.blue .home .bd{box-shadow:0 1px 3px #1d3b6b14}
+.club .ct b i{font-style:normal;font-size:13px;font-weight:600;letter-spacing:1px;margin-left:8px;padding:2px 8px;border-radius:999px;vertical-align:4px;color:#2a1d18;background:#e0a27c}.club .ct span{font-size:15px;color:#e0a27c}
+.club .cw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.club .cw small{flex-basis:100%;color:var(--muted);font-size:12px}.club .cw .btn{gap:0;min-height:44px;padding:6px 12px;font-size:14px}.club .cw .btn b{color:#f3d9b1;margin-left:2px}
 .home h2{font-size:26px;line-height:1.25;font-weight:600;margin:8px 0 4px}.home p{margin:0 0 16px;color:var(--muted)}
 .home .bd{min-height:76px;padding:12px 16px;border-radius:var(--r-md);background:var(--card);font-size:17px;box-shadow:0 1px 2px #0000000a}.home .bd .bi img{width:48px;height:48px;margin-left:-10px}.home .bd.act{border-color:var(--line);box-shadow:none}
 /* 首页按钮竖排：玩家名字、记录与数据、身份速查；宽屏时和一张板子卡片同宽，靠左 */

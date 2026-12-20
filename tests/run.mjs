@@ -65,6 +65,27 @@ await reload(); await part('大字模式、语音帮助、新手引导', async (
   ok('引导结束并记住', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='1'"));
   await ev("startGame('std');S.n.step=stepsOf().indexOf('seer');render()"); await sleep(700); ok('第二次开局不再显示引导', !await ev("!!document.getElementById('guide')"));
 });
+await reload(); await part('蓝白主题（默认）与切换', async () => {
+  ok('默认蓝白主题', await ev("localStorage.removeItem('lrs-theme');blueOn=true;document.documentElement.classList.add('blue');render();document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(234, 241, 251)'"));
+  ok('顶栏有切换主题按钮', await ev("!!document.querySelector('header button[onclick=\"togTheme()\"]')"));
+  await ev('togTheme()'); ok('切到经典并保存', await ev("!document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='classic'"));
+  await reload(); ok('刷新后保持经典', await ev("!document.documentElement.classList.contains('blue')"));
+  await ev('togTheme()'); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
+});
+await reload(); await part('神技率：天亮结算记录神职技能', async () => {
+  const r = JSON.parse(await ev(`(()=>{const o={},go=(b,roles,f)=>{startGame(b);S.hide=false;roles.split(',').forEach((k,i)=>S.seats[i].role=k);S.names=['甲','乙','丙','丁','','','','','','','',''];f(S.n);confirmDawn();return S.jk;};
+   o.witch=go('std','witch,hunter,seer,idiot,villager,villager,villager,villager,wolf,wolf,wolf,wolf',n=>{n.knife=5;n.poison=9;});
+   o.save=go('std','witch,hunter,seer,idiot,villager,villager,villager,villager,wolf,wolf,wolf,wolf',n=>{n.knife=5;n.anti=true;});
+   o.guard=go('wkguard','guard,witch,hunter,seer,villager,villager,villager,villager,wolf,wolf,wolf,wolfking',n=>{n.knife=5;n.guard=5;});
+   o.miss=go('wkguard','guard,witch,hunter,seer,villager,villager,villager,villager,wolf,wolf,wolf,wolfking',n=>{n.knife=5;n.guard=6;});
+   S.day=2;S.night=false;S.win={side:'good',why:'x'};S.log.push({t:'第2天',x:'投票放逐：9号·狼人'});archive();
+   const t=statsOf(loadHist().filter(g=>g.id===S.id));o.p=t.P['甲'];startGame('std');return JSON.stringify(o)})()`));
+  ok('女巫毒死狼人记为杀', r.witch.length === 1 && r.witch[0].k === 'witch' && r.witch[0].t === 9 && r.witch[0].e === 'kill', r.witch);
+  ok('女巫解药救人记为保', r.save[0] && r.save[0].e === 'save' && r.save[0].t === 5, r.save);
+  ok('守卫守中狼刀记为保', r.guard[0] && r.guard[0].k === 'guard' && r.guard[0].e === 'save', r.guard);
+  ok('守卫没守中记为用过', r.miss[0] && r.miss[0].e === 'use', r.miss);
+  ok('历史对局带神技记录并计入神技率', r.p && r.p.jn === 1 && r.p.jg === 0, r.p);
+});
 await reload(); await part('首夜先录身份、天亮前核对', async () => {
   const r = JSON.parse(await ev(`(()=>{const o={},set=(k,n)=>{pickOne(k);window._pk.o.done(n);close_();};
    startGame('std');S.hide=false;const st=stepsOf();S.n.step=st.indexOf('witch');render();
@@ -81,13 +102,14 @@ await reload(); await part('首夜先录身份、天亮前核对', async () => {
   ok('身份核对标出缺少的身份', r.idBad.some(x => x.includes('狼人') && x.includes('3/4')) && r.idBad.some(x => x.includes('猎人')), r);
   ok('未录身份的座位标红框', r.miss === 7, r); ok('狼人步骤不锁刀口', r.wolfNoLock, r);
 });
-await reload(); await part('身份不能选自己当晚的目标', async () => {
+await reload(); await part('身份不能选自己当晚的目标（预言家、通灵师除外）', async () => {
   const r = JSON.parse(await ev(`(()=>{const can=n=>window._pk.o.ok(seat(n)),out={};
-   startGame('std');S.n.step=stepsOf().indexOf('seer');render();upd(()=>S.n.check=5);pickOne('seer');out.seer=can(5);out.other=can(6);close_();
+   startGame('std');S.n.step=stepsOf().indexOf('seer');render();upd(()=>S.n.check=5);pickOne('seer');out.seer=can(5);out.other=can(6);close_();upd(()=>seat(5).role='seer');window._pk=null;pickT('check');out.selfT=!!window._pk&&window._pk.o.ok(seat(5));close_();out.kept=S.n.check===5;
    startGame('bros');upd(()=>S.n.trade={n:7,skill:'gun'});pickOne('merchant');out.merchant=can(7);close_();
    startGame('worldcup');upd(()=>S.n.vc=[2,3]);pickOne('var');out.var=can(3);close_();
    startGame('std');return JSON.stringify(out)})()`));
-  ok('预言家先点查验 5 号，不能再录成 5 号', r.seer === false, r); ok('其他号码仍可录', r.other === true, r);
+  ok('预言家查验 5 号后仍可录成 5 号（可以查验自己）', r.seer === true, r); ok('其他号码仍可录', r.other === true, r);
+  ok('预言家查验目标里可以选自己', r.selfT === true, r); ok('预言家查验自己不会被清掉', r.kept === true, r);
   ok('商人不能录成交易对象', r.merchant === false, r); ok('VAR 不能录成被看的人', r.var === false, r);
 });
 await reload();
@@ -116,7 +138,8 @@ await part('隐藏模式', async () => {
   await cdp('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 20, y: y + 60}]}); await sleep(100); ok('手指滑动不中断', await ev("document.documentElement.classList.contains('peek')"));
   await cdp('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await sleep(100); ok('触控松手遮住', all(await ev(seen)) === ''); await cdp('Emulation.setTouchEmulationEnabled', {enabled: false});
   await ev('S.n.step=2;render()'); ok('说明文字遮住', await ev("document.querySelectorAll('.side .note').length>0") && all(await ev(seen)) === ''); ok('女巫口令遮住刀口号', await ev("getComputedStyle(document.querySelector('.say .k')).color") === 'rgba(0, 0, 0, 0)');
-  await ev("pickT('check')"); ok('选座不露预言家', await ev("![...document.querySelectorAll('.pk button')].some(b=>b.disabled)")); await ev('pkTap(1)'); ok('选不合法座位被拒', await ev('S.n.check===9&&document.querySelector("#toast").textContent.includes("不能选")')); await ev('close_()');
+  await ev("pickT('check')"); ok('选座不露预言家', await ev("![...document.querySelectorAll('.pk button')].some(b=>b.disabled)")); await ev("close_();seat(12).dead='exile';pickT('check')"); await ev('pkTap(12)'); ok('选不合法座位被拒（已出局）', await ev('S.n.check===9&&document.querySelector("#toast").textContent.includes("不能选")')); await ev("close_();seat(12).dead=null");
+  await ev("pickT('check')"); await ev('pkTap(1)'); ok('隐藏模式下预言家可查验自己', await ev('S.n.check===1')); await ev("close_();S.n.check=9");
   await ev("L('测试');openLog()"); ok('日志过程遮住', await ev("[...document.querySelectorAll('#sheet .log span')].every(e=>getComputedStyle(e).color==='rgba(0, 0, 0, 0)')"));
   const [lx, ly] = await ev(rect("document.querySelector('#sheet [data-peek]')")); await B.mouse('mousePressed', lx, ly); await sleep(80); ok('日志按住显示', await ev("[...document.querySelectorAll('#sheet .log span')].every(e=>getComputedStyle(e).color!=='rgba(0, 0, 0, 0)')")); await B.mouse('mouseReleased', lx, ly);
   await ev('close_();S.hide=false;render()'); ok('关闭隐藏后正常', all(await ev(seen)) !== '' && !await ev("!!document.querySelector('header [data-peek]')")); await ev("openLog()"); ok('普通日志不遮', await ev("getComputedStyle(document.querySelector('#sheet .log span')).color!=='rgba(0, 0, 0, 0)'")); await ev('close_()');
@@ -132,7 +155,7 @@ await part('发言计时', async () => {
   await tap('开始'); await sleep(2100); const a = await v(); ok('在走', /^1:5[678]$/.test(a), a); await ev('render()'); ok('重绘不重置', /^1:5[5678]$/.test(await v()));
   await reload(); const b = await v(); await sleep(1300); ok('刷新后继续走', await v() < b, [b, await v()]);
   await tap('暂停'); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(2300); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
-  await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[0].left=11500;tmDraw();void 0"); await tap('开始'); await sleep(2200); ok('最后 10 秒变色', await ev("document.querySelector('#tm0').classList.contains('low')")); await ev('tms[0].end=Date.now()+400;void 0'); await sleep(1000);
+  await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[0].left=11500;tmDraw();void 0"); await tap('开始'); await sleep(2200); ok('最后 30 秒数字变红', await ev("document.querySelector('#tm0').classList.contains('low')")); ok('变红用的是红色', await ev("(()=>{const d=document.createElement('i');d.style.color='var(--wolf)';document.body.append(d);const c=getComputedStyle(d).color;d.remove();return getComputedStyle(document.querySelector('#tm0 b')).color===c})()")); await ev('tms[0].end=Date.now()+400;void 0'); await sleep(1000);
   ok('到点提示', await v() === '时间到' && await ev("document.querySelector('#tm0').classList.contains('over')&&window._vib===1"));
   await tap('下一位'); ok('下一位重新计时', /^(2:00|1:59)$/.test(await v())); await ev("doExile(0);nextNight()"); ok('天黑停止并重置', await ev("tms.every(t=>!t.end&&t.left===t.dur*1e3)&&tms[0].dur===120"));
   // 第二个计时器

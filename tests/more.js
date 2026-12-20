@@ -53,7 +53,8 @@ try {
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  S.hide = false; tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  S.hide = true; tapSeat(0); ok('隐藏模式座位弹层不说明', !sh().includes(RI.seer)); S.hide = false; close_();
- home = true; render(); ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据')); home = false; render();
+ home = true; render(); ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
+ ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('t1234t977') && t0.includes('gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
  // ---------- 对局统计 ----------
  const sd = STD.map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
  const nm = ['小明', '阿强', '', '', '', '', '', '', '老王', '', '', '<b>x'];
@@ -70,21 +71,30 @@ try {
   {t: '第2夜', x: '狼刀：5号'}, {t: '第2天', x: '投票放逐：10号·狼人'}];
  const P2 = {}; ['小明', '阿强', '老王'].forEach(n => P2[n] = {n: 1, w: 0, wolf: 0, ww: 0, sv: 0, sg: 0, ev: 0, ew: 0, kn: 0, kg: 0, xn: 0, xg: 0});
  skillOf({names: nm, seats: sd, log: lg}, P2);
- ok('警徽率', P2['小明'].sv === 2 && P2['小明'].sg === 2 && P2['阿强'].sv === 2 && P2['阿强'].sg === 1, [P2['小明'], P2['阿强']]);
+ ok('站边率只算首轮警长投票（PK 不算）', P2['小明'].sv === 1 && P2['小明'].sg === 1 && P2['阿强'].sv === 1 && P2['阿强'].sg === 1, [P2['小明'], P2['阿强']]);
+ ok('存活率：活到最后', P2['老王'].sr === 4 && P2['老王'].sl === 4 && !P2['小明'].sl, P2['老王']);
  ok('投狼率', P2['小明'].ev === 1 && P2['小明'].ew === 1 && P2['阿强'].ev === 1 && P2['阿强'].ew === 0);
  ok('屠神率', P2['老王'].kn === 2 && P2['老王'].kg === 1, P2['老王']);
  ok('抗推率（更正的放逐不算）', P2['老王'].xn === 2 && P2['老王'].xg === 1, P2['老王']);
  ok('狼人不算警徽票', P2['老王'].sv === 0 && P2['老王'].ev === 0);
- const sd2 = sd.map(s => ({...s})); sd2[8].dead = 'exile'; sd2[8].at = '第1天'; const P3 = {老王: {...P2['老王'], kn: 0, kg: 0, xn: 0, xg: 0}};
+ const sd2 = sd.map(s => ({...s})); sd2[8].dead = 'exile'; sd2[8].at = '第1天'; const P3 = {老王: {...P2['老王'], kn: 0, kg: 0, xn: 0, xg: 0, sr: 0, sl: 0}};
  skillOf({names: nm, seats: sd2, log: lg}, P3); ok('出局后的夜刀、放逐不算', P3['老王'].kn === 1 && P3['老王'].xn === 1, P3['老王']);
+ ok('存活率：第1天出局只活 1 个阶段', P3['老王'].sr === 1 && P3['老王'].sl === 4, P3['老王']);
+ // 神技率：1 女巫甲、2 猎人乙、3 守卫丙、4 摄梦人丁，9–12 狼
+ const sdJ = ['witch', 'hunter', 'guard', 'dreamer', 'villager', 'villager', 'villager', 'villager', 'wolf', 'wolf', 'wolf', 'wolf'].map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
+ const nmJ = ['甲', '乙', '丙', '丁', '', '', '', '', '', '', '', ''], PJ = {}; nmJ.slice(0, 4).forEach(n => PJ[n] = {n: 1, w: 0, wolf: 0, ww: 0, sv: 0, sg: 0, ev: 0, ew: 0, kn: 0, kg: 0, xn: 0, xg: 0});
+ skillOf({names: nmJ, seats: sdJ, log: [{t: '第1夜', x: '守卫：守 5号'}, {t: '第1夜', x: '摄梦人：摄梦 9号'}, {t: '第1夜', x: '女巫：未用解药｜毒 9号'}, {t: '第1夜', x: '狼刀：5号'},
+  {t: '第2夜', x: '守卫：守 6号'}, {t: '第2夜', x: '摄梦人：摄梦 9号'}, {t: '第2夜', x: '女巫：未用解药｜毒 6号'}, {t: '第2夜', x: '狼刀：7号'}, {t: '第2天', x: '猎人 2号乙 开枪带走 10号·狼人'}, {t: '第2天', x: '狼王 9号 开枪带走 1号·女巫'}]}, PJ);
+ ok('神技率：女巫毒狼', PJ['甲'].jn === 2 && PJ['甲'].jg === 1, PJ['甲']); ok('神技率：猎人枪狼', PJ['乙'].jn === 1 && PJ['乙'].jg === 1, PJ['乙']);
+ ok('神技率：守卫守中狼刀', PJ['丙'].jn === 2 && PJ['丙'].jg === 1, PJ['丙']); ok('神技率：摄梦人连续两夜梦亡狼人', PJ['丁'].jn === 1 && PJ['丁'].jg === 1, PJ['丁']);
  saveHist([{id: 'k1', end: Date.now(), board: 'std', day: 2, win: {side: 'good', why: 'x'}, names: nm, seats: sd, log: lg}]);
- openStats(); ok('统计页显示神民、狼人表现', sh().includes('警徽率') && sh().includes('投狼率') && sh().includes('屠神率') && sh().includes('抗推率') && [...document.querySelectorAll('#sheet .pl')].find(e => e.textContent.includes('老王')).textContent.includes('50%'));
+ openStats(); ok('统计页显示神民、狼人表现', sh().includes('站边率') && sh().includes('投狼率') && sh().includes('屠神率') && sh().includes('抗推率') && sh().includes('存活率') && sh().includes('神技率') && sh().includes('平均 2.0 轮') && [...document.querySelectorAll('#sheet .pl')].find(e => e.textContent.includes('老王')).textContent.includes('50%'));
  let xd = null; const oc2 = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { xd = this.download; };
  await exportXlsx(); HTMLAnchorElement.prototype.click = oc2;
  ok('统计页可导出 Excel', !!SB('导出 Excel') && /^狼人杀统计-\d{8}-\d{4}\.xlsx$/.test(xd || ''), xd);
  const xb = new Uint8Array(await window._xlsx.blob.arrayBuffer()), xt = new TextDecoder().decode(xb);
  ok('Excel 文件结构', xb[0] === 0x50 && xb[1] === 0x4b && ['xl/workbook.xml', 'xl/worksheets/sheet4.xml', 'xl/styles.xml', '[Content_Types].xml'].every(f => xt.includes(f)) && window._xlsx.blob.type.includes('spreadsheetml'));
- ok('Excel 含四张表和玩家表现', ['总览', '各板子', '玩家', '对局', '警徽率', '投狼率', '屠神率', '抗推率', '老王'].every(w => xt.includes(w)));
+ ok('Excel 含四张表和玩家表现', ['总览', '各板子', '玩家', '对局', '站边率', '投狼率', '屠神率', '抗推率', '存活率', '平均存活轮数', '神技率', '老王'].every(w => xt.includes(w)));
  ok('Excel 比例存成百分比', /<c r="M2" s="2"><v>[\d.]+<\/v><\/c>/.test(xt) || xt.includes('s="2"'));
  ok('CRC 正确', crc32(new TextEncoder().encode('123456789')) === 0xCBF43926);
  ok('神民只显示神民表现', ![...document.querySelectorAll('#sheet .pl')].find(e => e.textContent.includes('小明')).textContent.includes('屠神率'));
