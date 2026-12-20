@@ -4,8 +4,8 @@ const _adv=ADV;ADV=0;
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const texts={},norm=t=>t.replace(/\s+/g,'');
 const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
-const grab=bd=>{if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=bd+'|第'+Math.min(S.day,6)+'夜|'+key;add(id,spText('step'));document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
-let steps=0;
+const grab=bd=>{if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=bd+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spk .spt');shown++;if(!e||e.textContent!==t)miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
+let steps=0,shown=0;const miss=[];
 for(const bd of Object.keys(BOARDS)){for(let run=0;run<10;run++){startGame(bd);S.hide=run%2===1;save();render();
  for(let i=0;i<500;i++){grab(bd);steps++;const open=document.querySelector('#bg').classList.contains('show');
   let els=[...(open?document.querySelector('#sheet'):document.querySelector('#app')).querySelectorAll('button,.seat,.winbar')].filter(e=>!e.disabled);
@@ -15,10 +15,10 @@ for(const bd of Object.keys(BOARDS)){for(let run=0;run<10;run++){startGame(bd);S
   if(open&&Math.random()<.06){close_();continue;}
   try{pick(els).click();}catch(x){}
   if(S.win&&Math.random()<.3)break;}}}
-ADV=_adv;
+ADV=_adv;S.hide=false;save();render(); // 隐藏身份会带到新开的局，测完关掉，免得影响后面的测试
 let pass=0;const fails=[],ok=(n,c,d)=>{if(c)pass++;else fails.push(n+(d===undefined?'':' '+JSON.stringify(d).slice(0,400)));};
 const ids=Object.keys(texts);
-ok('收集到足够多的步骤',ids.length>=300,ids.length);
+ok('口令下方显示的就是朗读内容',shown>1000&&!miss.length,[shown,miss.slice(0,5)]);ok('收集到足够多的步骤',ids.length>=300,ids.length);
 for(const id of ids){const v=[...texts[id]];
  ok('朗读不念号码 '+id,v.every(t=>!/[0-9０-９]/.test(t)&&!/[一二三四五六七八九十]+号(?!码)/.test(t)),v);
  ok('朗读不随局面变化 '+id,v.length===1,v);}
