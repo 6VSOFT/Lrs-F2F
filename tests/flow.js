@@ -11,7 +11,7 @@ const D0 = 'seer witch hunter idiot villager villager villager villager wolf wol
 const setup = (o = {}) => { close_(); startGame('std'); D0.forEach((k, i) => S.seats[i].role = k); Object.assign(S.n, o); S.n.step = stepsOf().length - 1; settle(); close_(); };
 try {
  // 每步停顿计时
- setup(); S.n.step = stepsOf().indexOf('seer'); render(); ok('身份环节显示停顿计时', !!document.getElementById('stT') && side().includes('停顿'));
+ setup(); S.n.step = stepsOf().indexOf('seer'); render(); ok('身份环节显示停顿计时', !!document.getElementById('stT') && side().includes('空喊也别念快'));
  S.seats[0].dead = 'night'; S.seats[0].at = '第0夜'; render(); ok('身份出局提示照样停顿', side().includes('也要停顿'));
  S.n.step = 0; render(); ok('天黑步骤不显示计时', !document.getElementById('stT'));
  // 白天流程：第一天
@@ -29,14 +29,14 @@ try {
  B('遗言说完').click(); ok('都做完后显示可以天黑', cur().includes('天黑'));
  adv(askNight); ok('都做完直接天黑', S.night && S.day === 2);
  // 死讯遗言：随机顺序、逐位倒数
- { const K = t => [...document.querySelectorAll('.tk button')].find(b => b.textContent === t), cu = () => (document.querySelector('.tko .cur') || {}).textContent, seen = new Set();
+ { const K = t => [...document.querySelectorAll('.tk button')].find(b => b.textContent.startsWith(t)), cu = () => (document.querySelector('.tko .cur') || {}).textContent, seen = new Set();
   for (let i = 0; i < 40; i++) { setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); seen.add(lwOrder(lastNight()).join()); } ok('双死遗言顺序会随机', seen.size === 2 && seen.has('5,6') && seen.has('6,5'), [...seen]);
   render(); const o = [...lwOrder(lastNight())]; ok('显示顺序且还没计时', now().includes(`请 ${o.join('、')}号 依次发表遗言`) && side().includes(`请 ${o.join('号、')}号 依次发表遗言`) && !cu() && !tms[1].end && !!K('重抽'), now());
   const id = S.id; S = norm(JSON.parse(JSON.stringify(S))); render(); ok('刷新后顺序不变', S.id === id && lwOrder(lastNight()).join() === o.join());
   K('开始并计时').click(); ok('第一位开始倒数 90 秒', cu() === String(o[0]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end && !tms[0].end && document.querySelectorAll('.spk2').length === 1 && document.querySelector('.spk2').textContent === '遗言', cu());
   tms[1].end = Date.now() - 1; tmTick(); const nb = [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '下一位'); ok('时间到可点下一位', !!nb); nb.click(); ok('换到第二位重新倒数', cu() === String(o[1]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end, cu());
   tms[1].end = Date.now() - 1; tmTick(); ok('最后一位时间到不再有下一位', ![...document.querySelectorAll('#tm1 button')].some(b => b.textContent === '下一位'));
-  K('上一位').click(); ok('可以回上一位', cu() === String(o[0])); K('下一位并计时').click(); K('结束遗言').click(); ok('说完停止计时', !cu() && !tms[1].end && side().includes('遗言结束'));
+  K('上一位').click(); ok('可以回上一位', cu() === String(o[0])); K('说完，下一位').click(); K('结束遗言').click(); ok('说完停止计时', !cu() && !tms[1].end && side().includes('遗言结束'));
   const s2 = new Set(); for (let i = 0; i < 40; i++) { K('重抽').click(); s2.add(S.lw.o.join()); } ok('重抽会随机并从头开始', s2.size === 2 && S.lw.i === -1 && !tms[1].end, [...s2]);
   K('开始并计时').click(); B('遗言说完').click(); ok('遗言说完停表并进入发言', cur().includes('发言') && !tms[1].end && !document.querySelector('.spk2'), cur());
   setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); render(); [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '开始').click(); ok('直接点计时器的开始也从第一位说起', cu() === String(lwOrder([5, 6])[0]) && !!tms[1].end); tmGo(1); ok('计时器仍可暂停', !tms[1].end && !!cu());
@@ -75,9 +75,17 @@ try {
  openSettings(); ok('设置里可开逐人记票', document.querySelector('#sheet').textContent.includes('逐人记票') && document.querySelector('#sheet').textContent.includes('已关闭'));
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes('逐人记票')).click(); ok('开启后显示投票明细', tallyOn && !!rowOf('投票明细'));
  tallyOn = t0; close_();
+ // 夜间直接点号码：不开窗口、一点就录；能点的号码和带头像窗口里能点的一致
+ {ADV = 0; guideDone = true; startGame('std'); close_(); const go = k => {upd(() => S.n.step = stepsOf().indexOf(k)); render();}, pb = (c, n) => [...document.querySelectorAll('.pad.' + c + ' button')].find(b => parseInt(b.textContent) === n), noSheet = () => !document.querySelector('#bg.show');
+ go('wolf'); ok('身份没录完先不显示目标号码', getComputedStyle(document.querySelector('.pad.tgp')).display === 'none');
+ [9, 10, 11, 12].forEach(n => pb('idp', n).click()); ok('点号码录齐狼人后收起', noSheet() && S.seats.filter(s => s.role === 'wolf').map(s => s.n).join() === '9,10,11,12' && !document.querySelector('.pad.idp'));
+ pb('tgp', 3).click(); ok('点号码录刀口', noSheet() && S.n.knife === 3 && pb('tgp', 3).classList.contains('on'));
+ go('seer'); ok('身份未录时不能点查验', !document.querySelector('.pad.tgp')); ok('已有身份的号码不能再点', pb('idp', 9).disabled); pb('idp', 1).click(); pb('tgp', 9).click(); ok('点号码录查验并显示结果', S.seats[0].role === 'seer' && S.n.check === 9 && noSheet() && document.querySelector('.wiz .res').textContent.includes('狼人 · 倒拇指'));
+ const pd = [...document.querySelectorAll('.pad.tgp button')].map(b => b.disabled).join(); pickT('check'); ok('号码排和头像窗口可选的一致', pd === [...document.querySelectorAll('#sheet .pk button')].map(b => b.disabled).join()); close_();
+ go('witch'); pb('idp', 2).click(); pb('tgp', 5).click(); ok('点号码录毒药', S.n.poison === 5); document.querySelector('.pad.tgp .pn').click(); ok('可改回不使用', !S.n.poison); }
  // 精简：常用板子在前，其余收进“更多板子”
- home = true; render(); const hb = document.querySelectorAll('.home > .bds .bd').length, mb = document.querySelectorAll('.home details.more .bd').length;
- ok('首页常用板子固定 6 个，其余收起', hb === 6 && hb + mb === Object.keys(BOARDS).length && !document.querySelector('.home details.more').open && [...document.querySelectorAll('.home > .bds .bd')].map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, mb]);
+ home = true; render(); const vis = () => [...document.querySelectorAll('.home > .bds .bd')].filter(b => !b.hidden), cnt = t => { setBd(t); return vis().length; }, hb = (setBd('top'), vis().length), all = cnt('all'), cats = ['easy', 'mid', 'spec'].map(cnt); setBd('top');
+ ok('首页常用板子固定 6 个；全部、入门、进阶、特殊分类不漏不重', hb === 6 && all === Object.keys(BOARDS).length && cats[0] + cats[1] + cats[2] === all && Math.min(...cats) > 0 && vis().map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, all, cats]);
  ok('首页记录类收成一个入口，没有联机房间', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计') && !document.querySelector('.home').textContent.includes('联机房间'));
  home = false; render();
  // 发言顺序：单死选死左/死右，双死选警左/警右

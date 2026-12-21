@@ -21,7 +21,7 @@ try {
  ok('已存盘', JSON.parse(localStorage.getItem(KEY)).talk.i === 0);
  ok('座位标出发言人', [...document.querySelectorAll('.seat')][4].querySelector('.tag.spk2') !== null);
  ok('面板显示当前与下一位', app().includes('5号 阿强 发言') && app().includes('下一位 3号'));
- AB('下一位并计时').click(); ok('下一位', talkCur() === 3 && !!tms[1].end);
+ AB('说完，下一位').click(); ok('下一位', talkCur() === 3 && !!tms[1].end);
  AB('上一位').click(); ok('上一位', talkCur() === 5); talkStep(1);
  tms[1].end = Date.now() - 1; tmTick(); ok('时间到显示下一位', document.querySelector('#tm1').textContent.includes('下一位'));
  tmGo(1); ok('计时“下一位”换发言人', talkCur() === 1 && !!tms[1].end);

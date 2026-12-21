@@ -37,6 +37,9 @@ const tap=async expr=>{
 const btn=t=>tap(`Q.btn(${JSON.stringify(t)})`),rb=l=>tap(`Q.rb(${JSON.stringify(l)})`),pk=n=>tap(`Q.pk(${n})`),seatT=n=>tap(`Q.seat(${n})`);
 const none=()=>tap("document.querySelector('.pkf .btn')");
 const adv=async t=>{const w=390-(Date.now()-last);if(w>0)await sleep(w);if(await ev("!!Q.btn('继续夜晚流程')")){await btn('继续夜晚流程');G.preWin=(G.preWin||0)+1;const z=390-(Date.now()-last);if(z>0)await sleep(z);}await btn(t);};
+// 夜间单选：有号码排就一半直接点号码，一半走头像窗口
+const PADQ=(l,n)=>`(()=>{const r=Q.row(${JSON.stringify(l)}),p=r&&r.nextElementSibling;return p&&p.classList.contains('pad')&&p.offsetParent?(${n}?[...p.querySelectorAll('button')].find(b=>parseInt(b.textContent)===${n}):p.querySelector('.pn')):null})()`;
+const one1=async(l,n)=>{if(rnd()<.5&&await ev('!!'+PADQ(l,n))){await tap(PADQ(l,n));need(!await ev("!!document.querySelector('#bg.show #sheet .pk')"),'号码排不该开窗口');G.pad=(G.pad||0)+1;}else{await rb(l);if(n)await pk(n);else await none();}};
 const st=async()=>JSON.parse(await ev("JSON.stringify(S)"));
 const en=l=>ev(`(()=>{const b=Q.rb(${JSON.stringify(l)});return !!b&&!b.disabled})()`);
 const side=()=>ev("document.querySelector('.side').textContent");
@@ -54,12 +57,12 @@ for(let i=0;i<12;i++){await cdp('Input.insertText',{text:NAMES[i]});if(i<11){awa
 await btn('保存');need((await st()).names.join()===NAMES.join(),'names '+(await st()).names.join());await sleep(1500);
 const G={reload:0,undo:0,hide:0,badge:0,shot:0,revoke:0,duel:0,boom:0};
 const steps=b=>d=>d===1?BOARDS[b].n1:BOARDS[b].n2;
-async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("document.querySelectorAll('.home details.more').forEach(d=>d.open=true)");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
+async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("setBd('all')");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
 async function undoNext(label){ // 下一步 → 撤销 → 再下一步
  const a=await ev('JSON.stringify(S)');await adv(label);if(rnd()<.5){await reload();G.undoReload=(G.undoReload||0)+1;}await btn('⋯');await btn('撤销上一步');const b=await ev('JSON.stringify(S)');need(a===b,'undo mismatch');G.undo++;await sleep(1450);}
 async function shot(n){const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,n),Buffer.from(r.result.data,'base64'));}
 
-const ACT="[...document.querySelectorAll('.wiz button')].filter(b=>!b.disabled&&b.offsetParent&&!/上一步|下一步|跳过 →|确认 ·|朗读|语音|停止|换板子|录名字/.test(b.textContent))";
+const ACT="[...document.querySelectorAll('.wiz button')].filter(b=>!b.disabled&&b.offsetParent&&!/上一步|下一步|跳过 →|确认 ·|朗读|语音|停止|换板子|录名字/.test(b.textContent)&&!b.closest('.pad.idp'))";
 const sheetOpen=()=>ev("document.querySelector('#bg').classList.contains('show')");
 // 处理一个弹层：选座（单选 / 多选）或选项按钮
 async function handleSheet(){if(await ev("!!document.querySelector('#sheet .wn')&&(close_(),true)"))return;
@@ -83,7 +86,7 @@ async function handleSheet(){if(await ev("!!document.querySelector('#sheet .wn')
  }
 }
 async function game(bd){
- await ev('close_()');await btn('⋯');await btn('新开一局');await ev("document.querySelectorAll('#sheet details.more').forEach(d=>d.open=true)");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
+ await ev('close_()');await btn('⋯');await btn('新开一局');await ev("setBd('all')");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
  let s=await st();need(s.board===bd&&s.day===1&&s.night&&!s.log.length&&s.seats.every(x=>!x.role),'new game');await sleep(1450);
  const B0=BOARDS[bd],base=[];for(const[k,c]of Object.entries(B0.cnt))for(let i=0;i<c;i++)base.push(k);
  const deck=shuf(base),at=k=>deck.indexOf(k)+1,byName=Object.fromEntries(Object.keys(B0.cnt).map(k=>[R[k].n,k])),packR=B0.pack,wn=B0.wn||'狼人';
@@ -114,7 +117,7 @@ async function game(bd){
    for(const v in m)k[m[v]]=(k[m[v]]||0)+(+v===bg?1.5:1);if(cu&&cs.includes(cu)){k[cu]=(k[cu]||0)+1;G.curse=(G.curse||0)+1;}
    const mx=Math.max(0,...Object.values(k)),top=Object.keys(k).filter(c=>k[c]===mx).map(Number).sort((a,b)=>a-b);
    if(rnd()<.15){await reload();await rb('投票明细');}
-   const bt=await ev("document.querySelector('#sheet .pkf .pri').textContent"),exp=!top.length?'无人投票：无人放逐':top.length===1?`放逐 ${top[0]}号 ${NAMES[top[0]-1]}`:rd===1?`平票 PK：${top.join('、')}号`:'再次平票：无人放逐';
+   const bt=(await ev("document.querySelector('#sheet .pkf .pri').textContent")).replace(/（([\d.]+) 票）$/,(_,v)=>{need(+v===mx,`按钮票数 ${v} 独立计算 ${mx}`);return '';}),exp=!top.length?'无人投票：无人放逐':top.length===1?`放逐 ${top[0]}号 ${NAMES[top[0]-1]}`:rd===1?`平票 PK：${top.join('、')}号`:'再次平票：无人放逐';
    need(bt===exp,`记票结果 ${bt} 独立计算 ${exp} ${JSON.stringify(m)} 诅咒${cu} 警长${bg}`);
    const z=390-(Date.now()-last);if(z>0)await sleep(z);await tap("document.querySelector('#sheet .pkf .pri')");G.ballot=(G.ballot||0)+1;
    OR.vote(m[at('stalker')]||0);
@@ -146,12 +149,13 @@ async function game(bd){
     rows.sort((x,y)=>(new RegExp('^(狼人|'+wn+') \\d').test(y[0])?1:0)-(new RegExp('^(狼人|'+wn+') \\d').test(x[0])?1:0)); // 先录狼队
     for(const [lb,val,on] of rows){if(!on)continue;
      if(new RegExp('^(狼人|'+wn+') \\d+/\\d+$').test(lb)&&!/\d/.test(val.replace(/\d+\/\d+/,''))){await rb(lb);const want=deck.map((k,j)=>packR.includes(k)?j+1:0).filter(Boolean);const cur=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button.cur')].map(b=>+b.querySelector('b').textContent))"));for(const x of cur)if(!want.includes(x))await pk(x);for(const x of want)if(!cur.includes(x))await pk(x);await btn('确定');did=true;G.ids=(G.ids||0)+1;break;}
-     const k=byName[lb];if(k&&!/\d+号/.test(val)){await rb(lb);await pk(at(k));did=true;if(process.env.DEBUG)console.log('  id',lb,at(k),(await st()).seats.map(x=>x.role).join());G.ids=(G.ids||0)+1;break;}
+     const k=byName[lb];if(k&&!/\d+号/.test(val)){await one1(lb,at(k));did=true;if(process.env.DEBUG)console.log('  id',lb,at(k),(await st()).seats.map(x=>x.role).join());G.ids=(G.ids||0)+1;break;}
     }
     if(did)continue;
     const next=await ev("!!Q.btn('下一步')||!!Q.btn('跳过 →')");
-    const acts=JSON.parse(await ev(`JSON.stringify(${ACT}.map((b,j)=>j+'|'+(b.closest('.row')?b.closest('.row').querySelector('span').textContent:'')+b.textContent.trim()))`)).filter(x=>!tried.has(x.split('|')[1]))
-    const idLb=x=>{const l=x.split('|')[1].replace(/(选择|修改|更正)$/,'');return !!byName[l]||new RegExp('^(狼人|'+wn+') \\d').test(l);};for(let q=acts.length-1;q>=0;q--)if(idLb(acts[q]))acts.splice(q,1); // 身份行只录一次
+    const acts=JSON.parse(await ev(`JSON.stringify(${ACT}.map((b,j)=>j+'|'+(b.closest('.pad')?'号码排':b.closest('.row')?b.closest('.row').querySelector('span').textContent:'')+b.textContent.trim()))`)).filter(x=>!tried.has(x.split('|')[1]))
+    const idLb=x=>{const l=x.split('|')[1].replace(/(选择|修改|更正|更改|看头像)$/,'');return !!byName[l]||new RegExp('^(狼人|'+wn+') \\d').test(l);};for(let q=acts.length-1;q>=0;q--)if(idLb(acts[q]))acts.splice(q,1); // 身份行只录一次
+    {const p=acts.filter(x=>x.includes('|号码排'));if(p.length>2){const kp=new Set(shuf(p).slice(0,2));for(let q=acts.length-1;q>=0;q--)if(acts[q].includes('|号码排')&&!kp.has(acts[q]))acts.splice(q,1);}} // 号码排只抽两个，免得盖过其他操作
     if(next&&(!acts.length||rnd()<.35))break;
     if(!acts.length){if(it>30)throw Error('stuck '+key+' :: '+(await ev("document.querySelector('.wiz').innerText")).replace(/\n/g,'/').slice(0,500));tried.clear();continue;}
     const a=pick(acts),[j,nm]=[+a.split('|')[0],a.split('|')[1]];tried.add(nm);

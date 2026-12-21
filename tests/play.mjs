@@ -35,6 +35,9 @@ const tap=async expr=>{
 const btn=t=>tap(`Q.btn(${JSON.stringify(t)})`),rb=l=>tap(`Q.rb(${JSON.stringify(l)})`),pk=n=>tap(`Q.pk(${n})`),seatT=n=>tap(`Q.seat(${n})`);
 const none=()=>tap("document.querySelector('.pkf .btn')");
 const adv=async t=>{const w=390-(Date.now()-last);if(w>0)await sleep(w);if(await ev("!!Q.btn('继续夜晚流程')")){await btn('继续夜晚流程');G.preWin=(G.preWin||0)+1;const z=390-(Date.now()-last);if(z>0)await sleep(z);}await btn(t);};
+// 夜间单选：有号码排就一半直接点号码，一半走头像窗口
+const PADQ=(l,n)=>`(()=>{const r=Q.row(${JSON.stringify(l)}),p=r&&r.nextElementSibling;return p&&p.classList.contains('pad')&&p.offsetParent?(${n}?[...p.querySelectorAll('button')].find(b=>parseInt(b.textContent)===${n}):p.querySelector('.pn')):null})()`;
+const one1=async(l,n)=>{if(rnd()<.5&&await ev('!!'+PADQ(l,n))){await tap(PADQ(l,n));need(!await ev("!!document.querySelector('#bg.show #sheet .pk')"),'号码排不该开窗口');G.pad=(G.pad||0)+1;}else{await rb(l);if(n)await pk(n);else await none();}};
 const st=async()=>JSON.parse(await ev("JSON.stringify(S)"));
 const en=l=>ev(`(()=>{const b=Q.rb(${JSON.stringify(l)});return !!b&&!b.disabled})()`);
 const side=()=>ev("document.querySelector('.side').textContent");
@@ -52,12 +55,12 @@ for(let i=0;i<12;i++){await cdp('Input.insertText',{text:NAMES[i]});if(i<11){awa
 await btn('保存');need((await st()).names.join()===NAMES.join(),'names '+(await st()).names.join());await sleep(1500);
 const G={reload:0,undo:0,hide:0,badge:0,shot:0,revoke:0,duel:0,boom:0};
 const steps=b=>d=>d===1?BOARDS[b].n1:BOARDS[b].n2;
-async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("document.querySelectorAll('.home details.more').forEach(d=>d.open=true)");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
+async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("setBd('all')");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
 async function undoNext(label){ // 下一步 → 撤销 → 再下一步
  const a=await ev('JSON.stringify(S)');await adv(label);if(rnd()<.5){await reload();G.undoReload=(G.undoReload||0)+1;}await btn('⋯');await btn('撤销上一步');const b=await ev('JSON.stringify(S)');need(a===b,'undo mismatch');G.undo++;await sleep(1450);}
 async function shot(n){const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,n),Buffer.from(r.result.data,'base64'));}
 async function game(bd){
- await ev('close_()');const prevG=JSON.parse(await ev('JSON.stringify([S.id,S.log.length])'));await btn('⋯');await btn('新开一局');await ev("document.querySelectorAll('#sheet details.more').forEach(d=>d.open=true)");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
+ await ev('close_()');const prevG=JSON.parse(await ev('JSON.stringify([S.id,S.log.length])'));await btn('⋯');await btn('新开一局');await ev("setBd('all')");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
  let s=await st();{const h=JSON.parse(await ev('JSON.stringify(loadHist().slice(0,1).map(g=>[g.id,g.log.length,!!g.win]))'));need(!prevG||!prevG[1]||(h[0]&&h[0][0]===prevG[0]&&h[0][1]===prevG[1]),'history '+JSON.stringify(h)+' exp '+JSON.stringify(prevG));need(await ev('loadHist().length<=20'),'hist max');if(prevG&&prevG[1])G.hist=(G.hist||0)+1;}
  need(s.board===bd&&s.day===1&&s.night&&!s.log.length&&s.seats.every(x=>!x.role),'new game');await sleep(1450);
  const base=[];for(const[k,c]of Object.entries(BOARDS[bd].cnt))for(let i=0;i<c;i++)base.push(k);
@@ -109,7 +112,7 @@ async function game(bd){
    const k={};for(const v in m)k[m[v]]=(k[m[v]]||0)+(kind==='exile'&&+v===badge?1.5:1)+(XY&&kind==='exile'&&+v===tang?.5:0); // 唐僧多 0.5 票只在放逐投票
    const mx=Math.max(0,...Object.values(k)),top=Object.keys(k).filter(c=>k[c]===mx).map(Number).sort((a,b)=>a-b);
    if(rnd()<.2){await reload();await rb(kind==='exile'?'投票明细':'警长投票');}
-   const bt=await ev("document.querySelector('#sheet .pkf .pri').textContent");
+   const bt=(await ev("document.querySelector('#sheet .pkf .pri').textContent")).replace(/（([\d.]+) 票）$/,(_,v)=>{need(+v===mx,`按钮票数 ${v} 独立计算 ${mx}`);return '';});
    const w=kind==='exile'?'放逐':'当选',fl=kind==='exile'?'无人放逐':'警徽流失';
    const exp=!top.length?'无人投票：'+fl:top.length===1?`${w} ${top[0]}号 ${NAMES[top[0]-1]}`:rd===1?`平票 PK：${top.join('、')}号`:'再次平票：'+fl;
    need(bt===exp,`ballot result "${bt}" exp "${exp}" ${JSON.stringify(m)}`);
@@ -154,13 +157,13 @@ async function game(bd){
    if(n.wkB&&alive.has(wk)&&(aw('wukong')||n.wkB===el))D.set(n.wkB,'xy');
    if(D.has(gy)&&XM.bound&&alive.has(XM.bound))D.set(XM.bound,'love');return D;};
   const noGun=x=>{const c=deaths().get(x);return c==='poison'?'被毒杀':c==='dream'?'死于梦中':c==='love'?'殉情':n.fear===x?'被恐惧':X.sealed===d&&!isW(x)?'被血月封印':'';};
-  const T2=async(label,f,list,o={})=>{need(await en(label),'closed row '+label);await rb(label);if(!list.length||(o.none&&rnd()<(o.p||.25))){await none();n[f]=0;}else{n[f]=pick(list);await pk(n[f]);}
+  const T2=async(label,f,list,o={})=>{need(await en(label),'closed row '+label);if(!list.length||(o.none&&rnd()<(o.p||.25))){await one1(label,0);n[f]=0;}else{n[f]=pick(list);await one1(label,n[f]);}
    need((await st()).n[f]===n[f],'record '+f);};
   const gunCheck=async k=>{const t=await res1();if(!up(k))need(t.includes('已出局'),'gun dead '+t);else{const w=noGun(at(k));need(w?t.includes(w)&&t.includes('不可开枪'):t.includes('可以开枪'),`gun ${k} "${t}" exp ${w}`);}};
   const list=steps(bd)(d);
   for(let i=0;i<list.length;i++){const key=list[i];
    const head=await ev("document.querySelector('.wh .lbl').textContent");need(head.includes(`${i+1}/${list.length}`),'step '+head);
-   const ident=async k=>{if(d===1&&!BOARDS[bd].ids){await rb(R[k].n);await pk(at(k));}};
+   const ident=async k=>{if(d===1&&!BOARDS[bd].ids)await one1(R[k].n,at(k));};
    if(key==='dawn')break;
    if(key==='ids'){const B0=BOARDS[bd],wn=B0.wn||'狼人';for(const k of B0.ids){need(!await ev("!!Q.btn('下一步')"),'ids next');if(B0.pack.includes(k)){await rb(wn+' ');for(let j=0;j<12;j++)if(B0.pack.includes(deck[j]))await pk(j+1);await btn('确定');}else{await rb(R[k].n);await pk(at(k));}}need(!!await ev("!!Q.btn('下一步')"),'ids done');if(XY)need((await ev('document.querySelector(".side").textContent')).includes(`唐僧是 ${tang}号`),'tang note');G.ids=(G.ids||0)+1;}
    if(key==='hybrid'){await ident('hybrid');await rb('榜样');await pk(pick(A.filter(x=>x!==at('hybrid'))));}
@@ -180,7 +183,7 @@ async function game(bd){
     need(!!(await ev("!!Q.btn('使用解药')"))===!!a,'anti button exp '+a);need(await en('毒药')===!!po,'poison exp '+po);
     const t=await ev("document.querySelector('.say').textContent");need(up('witch')||1,'');need(n.knife>0?t.includes(`【${n.knife}】号`):t.includes('无人被袭击'),'witch say '+t);
     if(n.knife===at('witch')&&X.sealed!==d)need((await side()).includes('女巫全程不可自救'),'self note');
-    const r=rnd();if(a&&r<.45){await btn('使用解药');n.anti=1;need(!await en('毒药'),'both potions');}else if(po&&r<.75){await rb('毒药');n.poison=pick(A);await pk(n.poison);}}
+    const r=rnd();if(a&&r<.45){await btn('使用解药');n.anti=1;need(!await en('毒药'),'both potions');}else if(po&&r<.75){n.poison=pick(A);await one1('毒药',n.poison);}}
    const sw=x=>isW(x)&&!(deck[x-1]==='younger'&&X.awake===null&&!n.aw);
    if(key==='seer'){await ident('seer');if(can('seer')){await T2('查验','check',A.filter(x=>x!==at('seer')));need((await res1()).includes('狼人')===sw(mg(n.check)),'seer result '+deck[mg(n.check)-1]);}else need(!await en('查验'),'seer open');}
    if(key==='mediumId')await ident('medium');
