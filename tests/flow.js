@@ -42,6 +42,16 @@ try {
   setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); render(); [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '开始').click(); ok('直接点计时器的开始也从第一位说起', cu() === String(lwOrder([5, 6])[0]) && !!tms[1].end); tmGo(1); ok('计时器仍可暂停', !tms[1].end && !!cu());
   setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); ok('单死不用抽顺序', !K('重抽') && !!K('开始并计时')); K('开始并计时').click(); ok('单死也能倒数', cu() === '5' && !!tms[1].end && !!K('结束遗言')); tmReset(); tmDraw();
  }
+ // 白天底部“上一步”
+ { const w = i => [...document.querySelectorAll('.wf .btn')].at(i), at = () => S.night ? '夜' + S.day + S.n.step : dayFlow().find(x => !x.done).k + (document.querySelector('.sg.o .sgh b') || {}).textContent, V = dayAll; dayAll = false;
+  const back = (n, f) => { const a = at(); f(); close_(); const m = at(); w(0).click(); ok('上一步：' + n, m !== a && at() === a, [a, m, at()]); f(); close_(); };
+  setup({knife: 5}); confirmDawn(); close_(); const g = S.id;
+  back('选出警长', () => commit('', () => sheriff_(9))); back('遗言说完', () => w(-1).click()); back('发言结束去投票', () => w(-1).click());
+  { const n = undo.length; dayOpen('talk'); dayOpen('vote'); w(0).click(); ok('只是翻到投票，返回时不动记录', undo.length === n && at().includes('发言')); dayOpen('vote'); }
+  back('放逐', () => doExile(8)); ok('放逐后 8 号出局', seat(8).dead === 'exile'); back('被放逐者遗言说完', () => w(-1).click()); back('误点天黑', () => adv(askNight)); ok('已入第二夜', S.night && S.day === 2 && S.id === g);
+  startGame('demon'); close_(); ok('新开局第一步不能退到上一局', w(0).disabled); dayAll = V; render();
+ }
+ { setup({knife: 5}); confirmDawn(); close_(); commit('', () => { S.police = [1, 9]; }); const vb = () => rowOf('警长投票').querySelector('button').disabled, v0 = vb(); boom(10, ''); ok('竞选没完就自爆入夜，不能再记警长票', !v0 && vb() && !S.v, [v0, vb()]); }
  // 猎人开枪、警徽移交挡住天黑
  setup({knife: 3}); confirmDawn(); close_(); sheriff_(3); render();
  ok('警长遗言也是 1 分 30 秒', now().includes('每人 1 分 30 秒'), now());

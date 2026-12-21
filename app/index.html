@@ -93,9 +93,10 @@ html.dim .say{font-size:18px}
 .chk{margin-top:12px;padding:10px 14px;border-radius:var(--r-md);background:var(--well);font-size:14px;line-height:1.6}.chk b{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:4px}.chk ul{margin:0;padding-left:18px}.chk li.bad{color:var(--wolf);font-weight:600}.chk li.bad::marker{content:"✗ "}.chk li.ok::marker{content:"✓ ";color:var(--vill)}
 html.big body{zoom:1.18}
 #guide{position:fixed;inset:0;z-index:40}#guide .gh{position:fixed;border-radius:14px;box-shadow:0 0 0 3px var(--gold,#d9a75b),0 0 0 9999px rgba(0,0,0,.62);pointer-events:none}
+#guide .gt{position:fixed;padding:0;border:0;border-radius:14px;background:none;cursor:pointer;animation:gtp 1.4s ease-in-out infinite}@keyframes gtp{50%{box-shadow:0 0 0 8px #ffffff59}}
 #guide .gc{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:var(--r-md);padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}#guide .gc small{color:var(--muted)}#guide .gc b{display:block;font-size:18px;margin:2px 0 4px}#guide .gc p{margin:0 0 12px;line-height:1.6}#guide .gb{display:flex;gap:10px;justify-content:flex-end}
 .seat.miss{outline:2px dashed var(--wolf);outline-offset:-2px}.note.idfirst{color:var(--wolf);font-weight:600}
-.wf{display:flex;gap:8px;margin-top:16px}.wf .btn{flex:1}
+.wf{display:flex;gap:8px;margin-top:16px}.wf .btn{flex:1}.wf .btn.bk{flex:0 0 auto;min-width:52px;padding:0 14px}.wf .btn{white-space:nowrap}.wf .btn.bk~.btn:not(.pri){flex:0 1 auto;padding:0 12px}
 
 /* 计时 */
 .tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:10px;background:var(--well);border-radius:var(--r-md)}
@@ -267,7 +268,7 @@ html.green .home .bd{box-shadow:0 1px 3px #1d5b3b14}
 /* 悬停与按压 */
 .btn,.ib,.seat,.pk button,.rp button{transition:background-color .12s var(--ease),border-color .12s var(--ease),transform 90ms var(--ease)}
 @media (hover:hover) and (pointer:fine){
- .btn:not(:disabled):hover,.ib:hover{background:color-mix(in oklab,var(--ink) 14%,var(--card));transform:translateY(-1px)}
+ .btn:not(:disabled):not(.bd):hover,.ib:hover{background:color-mix(in oklab,var(--ink) 14%,var(--card));transform:translateY(-1px)}
  .btn.pri:not(:disabled):hover{background:color-mix(in oklab,var(--accent) 86%,var(--ink))}
  .ib.on:hover{background:color-mix(in oklab,var(--ink) 86%,var(--bg))}
  .seat:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -349,8 +350,11 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 /* 板子卡片：场景图铺底，左上压暗放板名，角色脚踩图里的地面 */
 .bds .bd,.home .bds .bd{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#070b1ecc 0,#070b1e66 42%,#070b1e00 70%),var(--bd) center/cover #17203a;border:0;box-shadow:0 1px 4px #0a10264d;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;min-height:148px;padding:12px 16px 8px;text-shadow:0 1px 2px #000c,0 0 10px #0009}
 .bds .bd small{color:#e8edfb}.bds .bd .bi{grid-column:1;grid-row:3;align-self:end;margin-top:6px;max-width:100%;overflow:hidden}.bds .bd .bi img,.home .bds .bd .bi img{width:76px;height:76px;margin:0 -6px 0 -8px;filter:drop-shadow(0 3px 2px #0008)}
-.bds .bd .bn{font-size:18px;font-weight:700}.bds .bd.act{outline:3px solid var(--accent);outline-offset:-3px}
-@media(hover:hover){.bds .bd:hover{filter:brightness(1.1)}}
+.bds .bd .bn{font-size:18px;font-weight:700}/* 高亮：当前板子＝主色粗框＋“当前”角标；鼠标指着、键盘选到、手指按下＝浮起＋细框，背景图一直在 */
+#sheet .bds{gap:12px}.bds .bd{transition:transform .15s,box-shadow .15s,filter .15s}.bds .bd.act.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--accent),0 4px 14px #0a102640}
+.bds .bd .cu{position:absolute;right:10px;top:10px;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;line-height:1.4;font-style:normal;text-shadow:none}
+.bds .bd:focus-visible,.bds .bd:not(:disabled):active{outline:0;transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent),0 10px 22px #0a102659}
+@media(hover:hover){.bds .bd:not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent),0 10px 22px #0a102659}}
 @media(min-width:1000px){.home .bds .bd{min-height:172px}.home .bds .bd .bi img{width:88px;height:88px}}
 </style>
 </head>
@@ -358,6 +362,6 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=3026d8ee"></script>
+<script src="app.js?v=b4ebba23"></script>
 </body>
 </html>

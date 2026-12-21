@@ -72,12 +72,22 @@ await reload(); await part('大字模式、语音帮助、新手引导', async (
   ok('语速显示名称', r.rate, r); ok('设置里显示中文语音状态', r.stat, r); ok('没有声音怎么办：列出添加方法', r.help, r); ok('大字模式开启并保存', r.big && r.saved, r);
   for (const [w, h] of [[320, 568], [375, 812], [768, 1024]]) { await size(w, h); await sleep(150); ok('大字模式不横向溢出 ' + w, await ev('document.documentElement.scrollWidth<=innerWidth+1')); }
   await size(375, 812); await ev('togBig();close_()'); ok('大字模式关闭', !await ev("document.documentElement.classList.contains('big')"));
-  const g = JSON.parse(await ev(`(()=>{const o=[];localStorage.removeItem('lrs-guide');guideDone=false;startGame('std');o.first=!!document.getElementById('guide');S.n.step=stepsOf().indexOf('seer');render();return JSON.stringify(o)})()`));
-  ok('天黑一步不显示引导', !g.first, g); await sleep(700); ok('第一次走到要录身份的一步显示新手引导 1/3', await ev("!!document.getElementById('guide')&&document.querySelector('#guide .gc').textContent.includes('1 / 3')"));
-  await ev("document.querySelector('#guide .pri').click()"); ok('引导第 2 步框住身份录入行', await ev("document.querySelector('#guide .gc').textContent.includes('2 / 3')&&document.querySelector('#guide .gc').textContent.includes('录入区')"));
-  await ev("document.querySelector('#guide .pri').click()"); await ev("document.querySelector('#guide .pri').click()");
-  ok('引导结束并记住', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='1'"));
-  await ev("startGame('std');S.n.step=stepsOf().indexOf('seer');render()"); await sleep(700); ok('第二次开局不再显示引导', !await ev("!!document.getElementById('guide')"));
+  const G = "!!document.getElementById('guide')", put = (b, k) => ev(`close_();document.getElementById('guide')?.remove();guideSave('0');startGame('${b}');close_();S.n.step=stepsOf().indexOf('${k}');render()`);
+  await put('std', 'close'); await sleep(600); ok('天黑一步不显示引导', !await ev(G));
+  await put('xiyou', 'ids'); await sleep(600); ok('只录身份的一步不显示引导', !await ev(G)); await put('hybrid', 'hybrid'); await sleep(600); ok('混血儿不算神职、狼职', !await ev(G));
+  await put('std', 'wolf'); await sleep(600); ok('首个发动技能的狼人处显示引导', await ev(G + "&&document.querySelector('#guide .gc').textContent.includes('轮到狼人发动技能')"));
+  const hit = await ev("(()=>{const e=guideAt().getBoundingClientRect(),x=e.left+e.width/2,y=e.top+e.height/2,h=document.elementFromPoint(x,y),o=document.elementFromPoint(5,innerHeight-30);return [x,y,h.className,!!o.closest('#guide')||o.tagName]})()"); ok('圈住的就是真按钮的位置', hit[2] === 'gt', hit);
+  await B.mouse('mousePressed', hit[0], hit[1]); await B.mouse('mouseReleased', hit[0], hit[1]); await sleep(200);
+  ok('点 1 次就完成并打开录入', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='n'&&$('#bg').classList.contains('show')&&!!document.querySelector('#sheet .pk')"));
+  await ev("close_();startGame('wkguard');close_();S.n.step=1;render()"); await sleep(600); ok('首夜引导过就不再出现', !await ev(G));
+  await ev("close_();S.seats.forEach((s,i)=>s.role=s.role||'villager');S.night=false;S.d=null;render()"); await sleep(600); ok('首个白天再引导一次：上警', await ev(G + "&&document.querySelector('#guide .gc').textContent.includes('先竞选警长')&&guideAt().getAttribute('onclick')==='pickPolice()'"));
+  await ev("document.querySelector('#guide .gt').click()"); ok('白天点 1 次就全部完成', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='1'&&!!document.querySelector('#sheet .pk')"));
+  await ev("close_();guideSave('0');S.night=true;S.day=2;S.n.step=stepsOf().indexOf('wolf');render()"); await sleep(600); const n2 = await ev(G); await ev("S.night=false;render()"); await sleep(600); ok('第二夜、第二天不出现', !n2 && !await ev(G));
+  await ev("guideSave('1');startGame('wkguard');close_();S.n.step=1;render()"); await sleep(600); ok('第二次开局不再显示引导', !await ev(G));
+  await ev("openSettings();[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('重看新手引导')).click()"); ok('重看：当前就是技能步骤时马上显示', await ev(G + "&&document.querySelector('#guide .gc').textContent.includes('轮到守卫发动技能')"));
+  await ev("document.querySelector('#guide .gb .btn').click()"); ok('可以跳过', !await ev(G) && await ev("guideDone&&!$('#bg').classList.contains('show')"));
+  await ev("S.n.step=0;render();guideAgain()"); await sleep(500); const w0 = await ev(G); await ev("S.n.step=1;render()"); await sleep(600); ok('重看：不在技能步骤时，走到再显示', !w0 && await ev(G)); await ev('guideEnd()');
+  const miss = JSON.parse(await ev("(()=>{const o=[];for(const k in BOARDS){startGame(k);close_();if(!stepsOf().some((x,i)=>{S.n.step=i;render();return !!guideAt()}))o.push(k);S.night=false;S.seats.forEach(s=>s.role=s.role||'villager');render();if(!guideAt())o.push(k+' 白天')}startGame('std');close_();return JSON.stringify(o)})()")); ok('27 个板子首夜、首个白天都会引导到', !miss.length, miss);
 });
 await reload(); await part('角色画风：经典 / 夏日派对', async () => {
   const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
@@ -188,6 +198,15 @@ await part('座位卡片比例、白天黑夜图标', async () => {
     const sky = () => b2.ev("[...document.querySelectorAll('.wh .sky')].map(e=>e.querySelector('circle')?'日':'月').join()");
     ok('夜里标题旁是月亮', await sky() === '月', await sky()); await b2.ev("S.night=false;render()"); ok('白天标题旁是太阳', await sky() === '日', await sky()); ok('无错误', !b2.errs.length, b2.errs);
   } finally { await b2.close(); }
+});
+await part('选择板子的高亮', async () => {
+  const b3 = await browser(); try { await b3.size(1100, 900); await b3.go(srv.url, 1500); const bad = [];
+    for (const th of ['blue', 'green', 'classic']) for (const where of ['首页', '弹窗']) { await b3.ev(`close_();setTheme('${th}');startGame('hybrid');close_();` + (where === '首页' ? 'home=true;render();scrollTo(0,0)' : 'newGame()')); await sleep(200);
+      for (const i of [0, 1, 4]) { const p = JSON.parse(await b3.ev(`(()=>{const r=[...document.querySelectorAll('${where === '首页' ? '.home' : '#sheet'} .bds .bd')][${i}].getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`)); await b3.mouse('mouseMoved', p[0], p[1]); await sleep(200);
+        const r = JSON.parse(await b3.ev(`(()=>{const e=[...document.querySelectorAll('${where === '首页' ? '.home' : '#sheet'} .bds .bd')][${i}],c=getComputedStyle(e);return JSON.stringify({h:e.matches(':hover'),bg:/img\\/bd\\//.test(c.backgroundImage)})})()`)); if (!r.h || !r.bg) bad.push([th, where, i, r]); }
+      const n = await b3.ev("document.querySelectorAll('" + (where === '首页' ? '.home' : '#sheet') + " .bd .cu').length"), w = where === '首页' ? 0 : 1; if (n !== w) bad.push([th, where, '角标', n]); await b3.mouse('mouseMoved', 1, 1); }
+    ok('鼠标指着时背景图还在，弹窗里只有当前板子有角标', !bad.length, JSON.stringify(bad));
+  } finally { await b3.close(); }
 });
 await part('夜间口令大字', async () => {
   await ev("startGame('std')"); const dim = () => ev("document.documentElement.classList.contains('dim')");

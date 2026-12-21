@@ -1,4 +1,4 @@
-const VER='v98'; // 与 sw.js 的版本号一致
+const VER='v99'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -203,7 +203,7 @@ function sheet(h,keep){const e=$('#sheet');e.innerHTML=h;$('#bg').classList.add(
 // 防连点：避免双击“下一步”时把下一个环节也跳过
 let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住按钮
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
-function close_(){$('#bg').classList.remove('show');}
+function close_(){$('#bg').classList.remove('show');if(!guideDone)guideTry();}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
 const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
@@ -929,7 +929,7 @@ function wizard(){
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}${skyIc(1)}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="spk">${spkBtn('step','口令')}</div><div class="dots">${dots}</div></div>
   ${say(x.say,x.tts)}<div class="spt" aria-label="朗读内容"></div>${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
-  ${(wfHTML=`<div class="wf"><button class="btn" ${S.n.step?'':'disabled'} onclick="upd(()=>S.n.step--)">← 上一步</button>
+  ${(wfHTML=`<div class="wf"><button class="btn" ${S.n.step||sameUndo('day')?'':'disabled'} onclick="${S.n.step?'upd(()=>S.n.step--)':'goBack()'}">← 上一步</button>
   ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">${sl?'跳过 →':'下一步 →'}</button>`}</div>`,'')}</div>`;
 }
 
@@ -1239,7 +1239,8 @@ function dayPanel(){
  const main={el:['选出警长 →','pickSheriff()'],news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:['遗言说完 →',"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
   bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyUI()?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
  const sec=cur.k==='night'?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
- wfHTML=`<div class="wf">${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button></div>`;
+ const back=cur.k==='talk'&&vt?"dayOpen('talk')":sameUndo()?'goBack()':'';
+ wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button></div>`;
  return `<div class="wiz dayw"><div class="wh"><span class="lbl"><small>白天${skyIc(0)}</small><b>${label()}</b></span></div>${top}
   <div class="sgs">${list}</div>${any.length?`<div class="any"><small>随时可做</small>${any.map(([i,t,f])=>`<button class="btn" onclick="${f}">${ic(i)} ${t}</button>`).join('')}</div>`:''}${tips}</div>`;
 }
@@ -1310,7 +1311,7 @@ function electPanel(){
   return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
    say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
  return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
-  (tallyUI()?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
+  (tallyUI()?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
 const polRow=()=>{const t=S.talk&&S.talk.k==='police'&&S.talk.day===S.day?S.talk:null;return runners().length?row('首个发言',t?`${t.st}号起 · ${t.dir>0?'顺序 →':'← 逆序'}`:'<i>未抽</i>',t?'重抽':'随机','polRedraw()'):'';};
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
@@ -1516,7 +1517,7 @@ function render(){
  document.documentElement.classList.toggle('dim',dimOn&&S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
  $('meta[name=theme-color]').content=THEMES[theme][1]||(S.night?'#2b2216':'#e9e1d2');
  autoSpeak();
- if(!guideDone&&S.night&&!home&&!document.getElementById('guide')&&$('.wiz .row button[onclick^="pickOne"]'))setTimeout(()=>{if(!guideDone&&!document.getElementById('guide'))guide(0);},400); // 第一次走到要录身份的一步时显示新手引导
+ guideTry();
 }
 function seatHTML(s){
  const r=s.role&&R[s.role],tags=[],n=S.n,nt=(c,t)=>tags.push(`<span class="tag nt ${c}">${t}</span>`);
@@ -1713,16 +1714,19 @@ function openSettings(){
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceRateNext()">${ic('vol')} 播报语速<small>${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceTry()">${ic('vol')} 试听语音<small>${voiceStat()}</small></button>
   <button class="btn" onclick="voiceHelp()">${ic('book')} 没有声音怎么办<small>添加中文语音的方法</small></button>
-  <button class="btn" onclick="close_();guide(0)">${ic('redo')} 重看新手引导<small>口令区、录入区、下一步</small></button>
+  <button class="btn" onclick="guideAgain()">${ic('redo')} 重看新手引导<small>首夜、首个白天各点 1 次</small></button>
   <button class="btn" onclick="openMenu()">← 返回菜单</button></div>`);
 }
+// 底部“上一步”：退回本局上一个操作（不会退到上一局）；夜里第一步只在刚从白天进来时可退
+const sameUndo=w=>{const u=undo[undo.length-1];return !!u&&u.includes(`"id":"${S.id}"`)&&(!w||S.day>1&&u.includes('"night":false'));};
+function goBack(){doUndo();toast('已返回上一步');}
 function doUndo(){if(!undo.length)return;const {names,host,id}=S;S=norm(JSON.parse(undo.pop()));undoDirty='pop';home=false;S.names=names;S.host=host;
  if(S.id!==id)saveHist(loadHist().filter(g=>g.id!==S.id)); // 撤销“新开一局”：这一局又在进行，从历史移出
  save();close_();render();toast('已撤销');}
 function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}${boardsHTML()}`);}
 // 板子人数概要：4神 4民 4狼
 const bdSum=b=>{const c={};for(const[k,v]of Object.entries(b.cnt)){const x=(R[k]||{}).c||'o';c[x]=(c[x]||0)+v;}return [['god','神'],['villager','民'],['wolf','狼']].filter(([x])=>c[x]).map(([x,n])=>c[x]+n).concat(Object.keys(c).filter(x=>!['god','villager','wolf'].includes(x)).map(x=>c[x]+'其他')).join(' · ');};
-const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" style="--bd:url(img/bd/${k}.webp)" onclick="startGame('${k}')"><span class="bn">${b.name}</span><small>${bdSum(b)}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="${ip(x)}" alt="">`).join('')}</span></button>`;
+const bdBtn=([k,b])=>`<button class="btn bd ${!home&&S.board===k?'act cur':''}" ${!home&&S.board===k?'aria-current="true"':''} style="--bd:url(img/bd/${k}.webp)" onclick="startGame('${k}')"><span class="bn">${b.name}</span><small>${bdSum(b)}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="${ip(x)}" alt="">`).join('')}</span>${!home&&S.board===k?'<em class="cu">✓ 当前</em>':''}</button>`;
 // 常用板子：固定这几个，其余收进“更多板子”；当前板子也算常用
 const TOPB=['hybrid','wkguard','mech','xiyou','worldcup','avengers'];
 function topBoards(){const a=[...TOPB];if(!home&&!a.includes(S.board))a.push(S.board);return a;}
@@ -1933,16 +1937,23 @@ function togTheme(again){const k=Object.keys(THEMES);setTheme(k[(k.indexOf(theme
 let bigOn=false;try{bigOn=localStorage.getItem('lrs-big')==='1';}catch(e){}
 document.documentElement.classList.toggle('big',bigOn);
 function togBig(){bigOn=!bigOn;try{localStorage.setItem('lrs-big',bigOn?'1':'0');}catch(e){}document.documentElement.classList.toggle('big',bigOn);render();openSettings();}
-// 新手引导：第一次开局时依次指出口令区、录入区、下一步
-let guideDone=true;try{guideDone=localStorage.getItem('lrs-guide')==='1';}catch(e){}
-const GUIDE=[['.wiz .say','口令区','照着念这段口令；也可以点“朗读口令”让手机念（不念号码）。'],['.wiz .row:has(button[onclick^="pickOne"])','录入区','先录这个身份是几号，再点他的技能目标。'],['.wf .pri','下一步','这一步录完点这里，进入下一个身份。天亮前会列出整夜录入给你核对。']];
-function guide(i){const old=document.getElementById('guide');if(old)old.remove();
- if(i>=GUIDE.length||!S.night||home){guideDone=true;try{localStorage.setItem('lrs-guide','1');}catch(e){}return;}
- const [sel,t,d]=GUIDE[i],e=document.querySelector(sel);if(!e)return guide(i+1);
- e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),below=r.bottom<innerHeight*.55;
+// 新手引导：只在首夜和首个白天，各点 1 次。首夜圈首个发动技能的神职或狼人，首个白天圈第一个要录的（上警）；圈的是真按钮，亲手点 1 次就完成
+let guideDone=true,guideSeen='';try{const v=localStorage.getItem('lrs-guide');guideDone=v==='1';guideSeen=v==='n'||v==='d'?v:'';}catch(e){} // 存档：1 全部完成，n 只看过夜里的，d 只看过白天的
+const guidePh=()=>S.night?'n':'d';
+const guideAt=()=>{if(home||PL||S.day!==1||S.win)return null;const k=stepsOf()[S.n.step];if(S.night&&(!R[k]||R[k].c==='villager'))return null; // 只录身份的一步、混血儿和野孩子不算
+ return [...document.querySelectorAll(S.night?'.wiz .btn':'.dayw .sg.c .btn')].find(b=>!b.disabled&&!b.closest('.wf')&&/^pick/.test(b.getAttribute('onclick')||''))||null;};
+const guideDue=()=>!guideDone&&guideSeen!==guidePh()&&!document.getElementById('guide')&&!$('#bg').classList.contains('show')&&!!guideAt();
+function guideTry(){if(!guideDone&&guideDue())setTimeout(()=>{if(guideDue())guide();},400);}
+const guideSave=v=>{guideDone=v==='1';guideSeen=v==='n'||v==='d'?v:'';try{localStorage.setItem('lrs-guide',v);}catch(e){}};
+function guideEnd(tap){const g=document.getElementById('guide'),e=guideAt();if(g)g.remove();guideSave(!tap||guideSeen&&guideSeen!==guidePh()?'1':guidePh());if(tap&&e)e.click();}
+function guide(){const old=document.getElementById('guide');if(old)old.remove();
+ const e=guideAt();if(!e)return;const row=e.closest('.row'),what=row?row.querySelector('span').textContent.replace(/ ?\d+\/\d+$/,''):'',btn=e.textContent.trim(),num=what?what+'的号码':'号码',cur=S.night?null:dayFlow().find(x=>!x.done),[t,d]=S.night?[`轮到${R[stepsOf()[S.n.step]].n}发动技能`,`先照念口令，再点 1 次圈出的“${btn}”，录入${num}。<br>之后每个身份都一样：念口令 → 点选号码 → 下一步。`]:[cur.k==='el'?'天亮了，先竞选警长':'现在：'+cur.t,`先照念口令，再点 1 次圈出的“${btn}”，录入${num}。<br>之后照流程往下：写着“现在”的就是这一步，做完点最下面的按钮。`];
+ e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),below=r.bottom<innerHeight*.55,p=`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`;
  const g=document.createElement('div');g.id='guide';g.setAttribute('role','dialog');g.setAttribute('aria-label','新手引导');
- g.innerHTML=`<div class="gh" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div><div class="gc" style="${below?`top:${Math.min(r.bottom+16,innerHeight-220)}px`:`bottom:${Math.min(innerHeight-r.top+16,innerHeight-220)}px`}"><small>${i+1} / ${GUIDE.length}</small><b>${t}</b><p>${d}</p><div class="gb"><button class="btn" onclick="guide(${GUIDE.length})">跳过</button><button class="btn pri" onclick="guide(${i+1})">${i+1<GUIDE.length?'下一个 →':'知道了'}</button></div></div>`;
- document.documentElement.append(g);} // 挂在 html 上，不受大字模式缩放影响
+ g.innerHTML=`<div class="gh" style="${p}"></div><button class="gt" style="${p}" aria-label="${e.textContent.trim()}${what}" onclick="guideEnd(1)"></button><div class="gc" style="${below?`top:${Math.min(r.bottom+16,innerHeight-240)}px`:`bottom:${Math.min(innerHeight-r.top+16,innerHeight-240)}px`}"><small>新手引导</small><b>${t}</b><p>${d}</p><div class="gb"><button class="btn" onclick="guideEnd()">跳过</button></div></div>`;
+ document.documentElement.append(g);g.querySelector('.gt').focus({preventScroll:true});} // 挂在 html 上，不受大字模式缩放影响
+addEventListener('resize',()=>{if(document.getElementById('guide'))guide();});
+function guideAgain(){close_();guideSave('0');if(guideAt())guide();else toast(S.day===1&&!home&&!S.win?'走到下一个要录入的步骤时，会再引导一次':'下一局的首夜和首个白天，会再引导一次');}
 function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.length];try{localStorage.setItem('lrs-voice-rate',String(voiceRate));}catch(e){}openSettings();}
 
 /* ---------- 西游杀状态面板 ---------- */
