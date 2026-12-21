@@ -28,6 +28,20 @@ try {
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent === '回去处理').click(); ok('回去处理不入夜', !S.night);
  B('遗言说完').click(); ok('都做完后显示可以天黑', cur().includes('天黑'));
  adv(askNight); ok('都做完直接天黑', S.night && S.day === 2);
+ // 死讯遗言：随机顺序、逐位倒数
+ { const K = t => [...document.querySelectorAll('.tk button')].find(b => b.textContent === t), cu = () => (document.querySelector('.tko .cur') || {}).textContent, seen = new Set();
+  for (let i = 0; i < 40; i++) { setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); seen.add(lwOrder(lastNight()).join()); } ok('双死遗言顺序会随机', seen.size === 2 && seen.has('5,6') && seen.has('6,5'), [...seen]);
+  render(); const o = [...lwOrder(lastNight())]; ok('显示顺序且还没计时', now().includes(`请 ${o.join('、')}号 依次发表遗言`) && side().includes(`请 ${o.join('号、')}号 依次发表遗言`) && !cu() && !tms[1].end && !!K('重抽'), now());
+  const id = S.id; S = norm(JSON.parse(JSON.stringify(S))); render(); ok('刷新后顺序不变', S.id === id && lwOrder(lastNight()).join() === o.join());
+  K('开始并计时').click(); ok('第一位开始倒数 90 秒', cu() === String(o[0]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end && !tms[0].end && document.querySelectorAll('.spk2').length === 1 && document.querySelector('.spk2').textContent === '遗言', cu());
+  tms[1].end = Date.now() - 1; tmTick(); const nb = [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '下一位'); ok('时间到可点下一位', !!nb); nb.click(); ok('换到第二位重新倒数', cu() === String(o[1]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end, cu());
+  tms[1].end = Date.now() - 1; tmTick(); ok('最后一位时间到不再有下一位', ![...document.querySelectorAll('#tm1 button')].some(b => b.textContent === '下一位'));
+  K('上一位').click(); ok('可以回上一位', cu() === String(o[0])); K('下一位并计时').click(); K('结束遗言').click(); ok('说完停止计时', !cu() && !tms[1].end && side().includes('遗言结束'));
+  const s2 = new Set(); for (let i = 0; i < 40; i++) { K('重抽').click(); s2.add(S.lw.o.join()); } ok('重抽会随机并从头开始', s2.size === 2 && S.lw.i === -1 && !tms[1].end, [...s2]);
+  K('开始并计时').click(); B('遗言说完').click(); ok('遗言说完停表并进入发言', cur().includes('发言') && !tms[1].end && !document.querySelector('.spk2'), cur());
+  setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); render(); [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '开始').click(); ok('直接点计时器的开始也从第一位说起', cu() === String(lwOrder([5, 6])[0]) && !!tms[1].end); tmGo(1); ok('计时器仍可暂停', !tms[1].end && !!cu());
+  setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); ok('单死不用抽顺序', !K('重抽') && !!K('开始并计时')); K('开始并计时').click(); ok('单死也能倒数', cu() === '5' && !!tms[1].end && !!K('结束遗言')); tmReset(); tmDraw();
+ }
  // 猎人开枪、警徽移交挡住天黑
  setup({knife: 3}); confirmDawn(); close_(); sheriff_(3); render();
  ok('警长遗言也是 1 分 30 秒', now().includes('每人 1 分 30 秒'), now());

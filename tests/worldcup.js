@@ -7,7 +7,7 @@ const pkb = n => [...document.querySelectorAll('.pk button')].find(x => x.queryS
 const rowOf = l => { const rs = [...document.querySelectorAll('.side .row')]; return rs.find(x => x.querySelector('span').textContent === l) || rs.find(x => x.querySelector('span').textContent.startsWith(l)); };
 const rb = l => { const r = rowOf(l); return r && r.querySelector('button'); };
 const side = () => document.querySelector('.side').textContent;
-// 1 Haaland 2 VAR 3 裁判 4 守门员 5-8 球员 9 Mbappe 10 狼守门员 11-12 狼
+// 1 哈队 2 VAR 3 裁判 4 守门员 5-8 球员 9 姆队 10 狼守门员 11-12 狼
 const D0 = 'haaland var referee keeper villager villager villager villager mbappe gkwolf wolf wolf'.split(' ');
 const setup = (o = {}) => { close_(); startGame('worldcup'); D0.forEach((k, i) => S.seats[i].role = k); Object.assign(S.n, o); S.n.step = stepsOf().length - 1; settle(); close_(); };
 const dawn = () => { confirmDawn(); close_(); };
@@ -19,7 +19,7 @@ try {
  const bd = BOARDS.worldcup;
  ok('世界杯板子 12 人', Object.values(bd.cnt).reduce((a, b) => a + b, 0) === 12 && bd.name === '世界杯');
  ok('夜间顺序', [].concat(bd.n2).join(' ') === 'close wolf mbappe haaland var referee keeper gkwolf dawn', bd.n2);
- ok('Mbappe 不和狼队见面', !bd.pack.includes('mbappe') && bd.pack.includes('gkwolf'));
+ ok('姆队不和狼队见面', !bd.pack.includes('mbappe') && bd.pack.includes('gkwolf'));
  // 队长对决：被踢的一方得分
  const duel = (h, m) => { setup({hK: h, mK: m}); return wcDuel(); };
  ok('进攻对防守：防守方得分', (d => d.w === 1 && d.g === 0)(duel('atk', 'def')));
@@ -31,7 +31,7 @@ try {
  setup({hK: 'atk', mK: 'def'}); dawn(); ok('对决分天亮后累计', S.wc.w === 1 && sc().w === 1 && S.log.some(l => l.x.includes('队长对决')));
  // 互攻
  setup({hK: 'atk', hM: true, hT: 9, mK: 'def'}); dawn(); ok('互攻点中对面队长 +2，出招照算', S.wc.g === 2 && S.wc.w === 1 && S.wc.ma.h, S.wc);
- ok('得分原因写进记录', S.log.some(l => l.x.includes('Haaland 互攻点中 Mbappe，好人 +2')) && wcWhy().some(t => t.includes('互攻点中')) && wcWhy().some(t => t.includes('狼人 +1')));
+ ok('得分原因写进记录', S.log.some(l => l.x.includes('哈队互攻点中姆队，好人 +2')) && wcWhy().some(t => t.includes('互攻点中')) && wcWhy().some(t => t.includes('狼人 +1')));
  nightN({hM: true, hT: 9}); ok('互攻整局一次', !S.n.hM && wcMoves('hK').length === 3 && !wcMoves('hK').some(m => m[0] === 'ma'));
  setup({mK: 'atk', mM: true, mT: 5, hK: 'atk'}); dawn(); ok('互攻没点中不得分，也算用过', S.wc.w === 0 && S.wc.g === 0 && S.wc.ma.m);
  setup(); at('haaland'); ok('队长没出招不能下一步', !B('下一步') && !!rowOf('出招')); rb('出招').click(); ok('出招只有三选一', [...document.querySelectorAll('#sheet .opts button')].map(b => b.textContent).join() === '进攻,防守,补水');
@@ -39,7 +39,7 @@ try {
  rb('互攻').click(); ok('发动互攻要再点号码', S.n.hM && S.n.hK === 'atk' && !!rowOf('互攻点') && !B('下一步')); rb('互攻点').click(); pkb(9).click(); ok('点完号码可下一步', S.n.hT === 9 && !!B('下一步'));
  ok('房间模式：互攻是开关', stepActs(STEPS.haaland()).some(a => a.ty === 'tog' && a.f === 'hM'));
  // VAR
- setup({vc: [11, 5]}); ok('不同阵营为犯规', wcFoul(11, 5)); ok('同阵营没犯规', !wcFoul(5, 6) && !wcFoul(11, 10)); ok('Mbappe 算好人阵营', !wcFoul(9, 5) && wcFoul(9, 11));
+ setup({vc: [11, 5]}); ok('不同阵营为犯规', wcFoul(11, 5)); ok('同阵营没犯规', !wcFoul(5, 6) && !wcFoul(11, 10)); ok('姆队算好人阵营', !wcFoul(9, 5) && wcFoul(9, 11));
  at('var'); ok('VAR 显示结果', side().includes('11、5号：犯规'));
  // 裁判
  setup({knife: 6, anti: true}); dawn(); ok('吹哨判狼刀无效', !dead(6) && S.used.anti);
@@ -62,7 +62,7 @@ try {
  doExile(11); ok('放逐狼人好人 +1', sc().g === 1);
  setup(); dawn(); doExile(6); ok('放逐好人狼人 +1', sc().w === 1);
  revokeExile(); ok('更正放逐后分数回退', sc().w === 0);
- setup(); dawn(); doExile(9); ok('放逐 Mbappe 算狼人出局', sc().g === 1);
+ setup(); dawn(); doExile(9); ok('放逐姆队算狼人出局', sc().g === 1);
  // 先得 5 分获胜
  setup(); S.wc.g = 4; dawn(); doExile(11); ok('好人先得 5 分获胜', S.win && S.win.side === 'good' && S.win.why.includes('5 分'));
  setup(); S.wc.w = 4; dawn(); doExile(6); ok('狼人先得 5 分获胜', S.win && S.win.side === 'wolf' && S.win.why.includes('5 分') && winText().startsWith('狼人获胜'));
@@ -70,8 +70,8 @@ try {
  // 守门员看比分
  setup(); S.wc.g = 1; S.n.hK = 'hyd'; S.n.mK = 'def'; at('keeper'); ok('守门员看到比分（含今晚对决）', side().includes('比分：好人 2 : 0 狼人'));
  at('gkwolf'); ok('狼守门员也看到比分', side().includes('比分：好人 2 : 0 狼人'));
- // Mbappe 不刀人
- setup(); ok('Mbappe 不在狼队', !inPack(seat(9)) && inPack(seat(10))); S.seats[9].dead = S.seats[10].dead = S.seats[11].dead = 'night'; settle(); nightN({}); at('wolf'); ok('狼队全灭时 Mbappe 不带刀', !side().includes('带刀'));
+ // 姆队不刀人
+ setup(); ok('姆队不在狼队', !inPack(seat(9)) && inPack(seat(10))); S.seats[9].dead = S.seats[10].dead = S.seats[11].dead = 'night'; settle(); nightN({}); at('wolf'); ok('狼队全灭时姆队不带刀', !side().includes('带刀'));
  // 首夜录入狼队
  close_(); startGame('worldcup'); at('wolf'); ok('首夜狼队含狼守门员', side().includes('狼人 0/3') && !!rowOf('狼队守门员'));
  ok('身份说明', !!RI.haaland && !!RI.mbappe && !!RI.referee && !!RI.var);

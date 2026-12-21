@@ -158,7 +158,6 @@ html.big body{zoom:1.18}
 .sheet h2 .hb{display:flex;gap:8px;flex:none}.sheet h2 .hb .btn{padding:8px 12px;font-size:14px}
 .lp{display:block;width:100%;border-radius:var(--r-md);border:1px solid var(--line)}
 .pk1{width:100%;margin-bottom:12px}
-html.dim::after{content:"";position:fixed;inset:0;background:#000;opacity:.2;pointer-events:none;z-index:40}
 
 /* 底栏 */
 .stats{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px var(--gut) calc(8px + env(safe-area-inset-bottom))}
@@ -338,6 +337,15 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
  .stats .in{flex-wrap:nowrap;gap:20px;max-width:1432px}.stats .wf{width:auto;flex:5;order:0;min-width:340px}.cnt{flex:6;width:auto}.cnt .st b{font-size:24px}.cnt .btn{min-height:48px}
 }
 @media (min-width:980px){.seat img{width:min(86%,220px);max-height:220px}.lay{grid-template-columns:420px minmax(0,1fr);gap:24px}.stats .wf{flex:0 0 420px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.stamp{font-size:17px}.stamp small{font-size:13px}}
+.wh .sky{width:20px;height:20px;margin-left:6px;vertical-align:-4px}
+/* 座位卡片比例：看座位区的形状决定每行几张，高度最多是宽度的 1.5 倍，不会被拉长 */
+@media (min-width:700px){
+ .seatsec{container-type:size}
+ .grid{--c:4;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,calc(150cqw / var(--c)));align-content:start}
+ .seat img{width:min(94%,220px);max-height:220px}
+ @container (max-aspect-ratio:4/5){.grid{--c:3}}
+ @container (max-aspect-ratio:6/5){.grid:has(.seat:nth-child(9):last-child){--c:3}}
+}
 /* 板子卡片：场景图铺底，左上压暗放板名，角色脚踩图里的地面 */
 .bds .bd,.home .bds .bd{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#070b1ecc 0,#070b1e66 42%,#070b1e00 70%),var(--bd) center/cover #17203a;border:0;box-shadow:0 1px 4px #0a10264d;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;min-height:148px;padding:12px 16px 8px;text-shadow:0 1px 2px #000c,0 0 10px #0009}
 .bds .bd small{color:#e8edfb}.bds .bd .bi{grid-column:1;grid-row:3;align-self:end;margin-top:6px;max-width:100%;overflow:hidden}.bds .bd .bi img,.home .bds .bd .bi img{width:76px;height:76px;margin:0 -6px 0 -8px;filter:drop-shadow(0 3px 2px #0008)}
@@ -350,6 +358,6 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=1ac0f545"></script>
+<script src="app.js?v=3026d8ee"></script>
 </body>
 </html>

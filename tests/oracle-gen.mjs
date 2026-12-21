@@ -68,9 +68,9 @@ export function mkOracle(bd,deck,R){
   const die=(x,c)=>{if(x&&alive(x)&&!C[x])C[x]=c;};
   if(bd==='worldcup'){
    const h=orig('haaland'),m=orig('mbappe'),ref=orig('referee'),vr=orig('var'),hH=alive(h),hM=alive(m),rA=alive(ref);
-   chk(hH||!n.hK,'Haaland 出局后还出招');chk(hM||!n.mK,'Mbappe 出局后还出招');
-   chk(!(O.wc.ma.h&&n.hM),'Haaland 互攻用了两次');chk(!(O.wc.ma.m&&n.mM),'Mbappe 互攻用了两次');
-   if(hH&&!n.hK)bad.push('Haaland 没出招');if(hM&&!n.mK)bad.push('Mbappe 没出招');
+   chk(hH||!n.hK,'哈队出局后还出招');chk(hM||!n.mK,'姆队出局后还出招');
+   chk(!(O.wc.ma.h&&n.hM),'哈队互攻用了两次');chk(!(O.wc.ma.m&&n.mM),'姆队互攻用了两次');
+   if(hH&&!n.hK)bad.push('哈队没出招');if(hM&&!n.mK)bad.push('姆队没出招');
    const BEAT={def:'atk',hyd:'def',atk:'hyd'}; // 防守胜进攻，补水胜防守，进攻胜补水
    let dg=0,dw=0;
    if(hH&&n.hK&&hM&&n.mK){if(BEAT[n.hK]===n.mK)dg++;else if(BEAT[n.mK]===n.hK)dw++;}
