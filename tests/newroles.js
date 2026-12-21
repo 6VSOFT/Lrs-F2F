@@ -47,6 +47,17 @@ try {
  openNames(); nmSet('other'); ok('手填的归到其他', list(5).map(o => o.value).join() === '帅哥,美女,阿强'); ok('帅哥可以重复选', !list(5)[0].disabled);
  ok('备份含名单', bkData().names.join() === '阿强'); nmDel('阿强'); ok('可从名单删除', nmOwn().length === 0 && S.names[1] === '阿强');
  localStorage.setItem(NMK, '["<img src=x>","甲"]'); ok('名单只留安全字符', !/[<>]/.test(nmOwn().join()));
+ // 主持人：存得住，换局、撤销、历史、复制、导出都带着
+const sh = () => document.querySelector('#sheet').innerText; const H = () => document.querySelector('.hob input'); S.names = Array(12).fill(''); S.host = ''; close_(); startGame('std'); openNames();
+ const hs = () => document.querySelector('.hob select'), ht = () => document.querySelector('[aria-label="主持人模板"]');
+ ok('主持人模板默认南马群主持人', ht().selectedOptions[0].text === '南马群主持人' && [...hs().options].slice(1).map(o => o.value).join() === '天天,Anqi,Cindy,Nugget' && getComputedStyle(hs()).display !== 'none');
+ hoSet(''); ok('不用主持人模板时没有下拉', getComputedStyle(hs()).display === 'none'); close_(); openNames(); ok('再打开仍默认南马群主持人', ht().value === 'nm');
+ H().value = 'cindy'; saveNames(); ok('主持人大小写按模板统一', S.host === 'Cindy' && !nmOwn().includes('Cindy')); openNames(); hs().value = '天天'; hoPick(hs()); saveNames(); ok('录入主持人', S.host === '天天' && S.names.length === 12 && S.names.every(x => !x), S.names);
+ S.log.push({t: '第1夜', x: '测试'}); const hid = S.id; ok('文字记录、导出带主持人', (openLog(), sh().includes('主持人：天天')) && JSON.stringify(gameSheets(S)).includes('["主持人","天天"]')); close_();
+ startGame('std9'); ok('换新局保留主持人', S.host === '天天' && hist(hid).host === '天天'); openHist(hid); ok('历史对局显示主持人', sh().includes('主持人：天天'));
+ openNames(); ok('9 人板也有主持人', document.querySelectorAll('.nms input').length === 9 && H().value === '天天'); H().value = '<b>小王'; saveNames(); ok('主持人只留安全字符', S.host === 'b小王' && S.names.length === 12, S.host);
+ commit('x', () => {}); S.host = '阿明'; doUndo(); ok('撤销不丢主持人', S.host === '阿明'); ok('旧存档没有主持人也能打开', norm({board: 'std', seats: S.seats, log: []}).host === '');
+ home = true; render(); ok('首页显示主持人', app().includes('主持人 阿明')); home = false; S.host = ''; saveHist(loadHist().filter(g => g.id !== hid));
  // 角色图：两套画风都要齐全、互不相同（防止拿错图），人物身高和脚底线一致
  const KS = [...ROLES.map(r => r.k), 'villager-xy', 'villager-wc', 'wolf-wc', 'villager-av', 'wolf-av'], seen = {}, badA = [];
  for (const dir of ['', 'summer/']) for (const k of KS) {
