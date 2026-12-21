@@ -1,4 +1,4 @@
-const VER='v99'; // 与 sw.js 的版本号一致
+const VER='v101'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -8,7 +8,7 @@ const skyIc=n=>n?'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path 
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
- undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
+ undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
  wolf:'M12 13c-3 0-5 2.300-5 4.500S9 20 12 20s5-.3 5-2.500S15 13 12 13ZM6 10.500a1.800 1.800 0 1 0 0-.01M9.500 6.500a1.800 1.800 0 1 0 0-.01M14.500 6.500a1.800 1.800 0 1 0 0-.01M18 10.500a1.800 1.800 0 1 0 0-.01',ok:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.500l2.700 2.700L16 9.500',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12',
  cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4.500 3 5M17 6h3c0 3-1 4.500-3 5M12 15v5M8.500 20h7',star:'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',warn:'M12 4l9 16H3ZM12 10v4.500M12 17.500h.01'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
@@ -224,17 +224,27 @@ function judge(){
 // 返回 true 表示刚刚分出胜负
 function checkWin(){
  const o=S.win,j=judge();S.win=j;
- if(j&&(!o||o.side!==j.side)){L(`🏆 ${winText()}`);return true;}
+ if(j&&(!o||o.side!==j.side)){L(`🏆 ${winText()}`);tmReset();return true;}
  if(o&&!j)L('更正：胜负结果取消');
  return false;
 }
 const wolfWin=w=>/分/.test(w.why)?'狼人获胜':/屠城/.test(w.why)?'狼人屠城获胜':'狼人屠边获胜';
-const winText=(w=S.win)=>w.side==='wolf'?`${wolfWin(w)}（${w.why}）`:`好人阵营获胜（${w.why}）`;
+const sideWin=w=>`本局${w.side==='wolf'?'狼人':'好人'}胜利`; // 达成条件就直接判定本局结果
+const winText=(w=S.win)=>`${sideWin(w)}（${w.why}）`;
 function showWin(){
  const w=S.win.side==='wolf';
  const gun=gunners().filter(s=>s.dead&&!s.shot&&!noGun(s)); // 刚出局、还没决定是否开枪的玩家
- sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="${ip(k)}" alt="">`).join('')}</div><h3>${w?wolfWin(S.win):'好人阵营获胜'}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
-  <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="openLog()">${ic('log')} 查看记录</button><button class="btn" onclick="close_()">继续对局</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>`);
+ sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="${ip(k)}" alt="">`).join('')}</div><h3>${sideWin(S.win)}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
+  <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="openLog()">${ic('log')} 查看记录</button><button class="btn" ${sameUndo()?'':'disabled'} onclick="goBack()">← 点错了，返回</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>`);
+}
+// 已分胜负：流程停在这里，不再提示放逐、天黑；误操作用“上一步”退回
+const ended=()=>!!S.win&&!S.night&&!playOn;let playOn=false; // playOn：自动测试用，分出胜负后仍显示白天流程
+function endPanel(){
+ const gun=gunners().filter(s=>s.dead&&!noGun(s)),nd=lastNight(),over=`游戏结束，${S.win.side==='wolf'?'狼人':'好人'}胜利。`;
+ wfHTML=`<div class="wf"><button class="btn bk" ${sameUndo()?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(goBack)">← 上一步</button><button class="btn pri" style="flex:2" onclick="openLog()">查看本局记录 →</button></div>`;
+ return `<div class="wiz endw"><div class="wh"><span class="lbl"><small>对局结束 · ${label()}</small><b>${sideWin(S.win)}</b></span></div><div class="winbar ${S.win.side}" onclick="showWin()">${ic('cup')} ${S.win.why}</div>${say(`“${S.d?'':nd.length?`天亮了。昨晚，${nd.join('号、')}号玩家出局。`:'天亮了。昨晚是平安夜。'}${!S.d&&foxOut()?foxOut()+'号玩家随之出局。':''}${over}”`)}${dayTop()}
+  ${gun.map(s=>{const t=s.shot&&s.shot.t;return row('开枪',lab(s.n)+'：'+(!s.shot?'<i>未选</i>':t?'带走 '+lab(t):'不开枪'),t?'更正':'开枪',t?`revokeShot(${s.n})`:`pickShot(${s.n})`);}).join('')}
+  <div class="opts"><button class="btn" onclick="askImage()">${ic('pic')} 复盘长图</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>${note('结果已判定，流程到此结束。点错了就按“上一步”返回。')}</div>`;
 }
 // 夜里按已录入的技能预先结算：今晚的出局名单若已达成胜负条件，立即提示法官
 function nightWin(){
@@ -1196,9 +1206,9 @@ function daySum(x){const d=S.d,nd=lastNight(),c=chief();
  if(x.k==='news')return nd.length?nd.join('、')+'号 出局':'平安夜';
  if(x.k==='vote'&&d)return d.skip?'直接入夜':d.n?`${d.n}号 ${d.flip?'翻牌':'出局'}`:'无人放逐';
  return '已完成';}
-function dayPanel(){
- const d=S.d,s=d&&d.n?seat(d.n):null,kn=one('knight'),bm=one('bloodmoon'),st=dayFlow(),cur=st.find(x=>!x.done)||st[st.length-1];
- const open=dayView.at===dayAt()?dayView.k:cur.k,tk=()=>talkBox()+timerHTML();
+// 今天的放逐、自爆、决斗结果和随之出局的人（白天面板、结束画面共用）
+function dayTop(){
+ const d=S.d,s=d&&d.n?seat(d.n):null;
  let top='';
  if(d){
   top=`<div class="res ${s||d.skip?'bad':'good'}"><span>${d.skip==='duel'?`骑士决斗成功，${snv(d.duel)} 出局，直接入夜`:d.skip==='boom'?`${d.boom?snv(d.boom):'血月使徒'} 自爆，直接入夜`:!s?'今天无人放逐':d.flip?`${snv(d.n)} 翻牌，视为出局`:`${snv(d.n)} 被放逐出局`}</span>${d.skip?'':'<button class="btn" onclick="revokeExile()">更正</button>'}</div>`;
@@ -1208,6 +1218,12 @@ function dayPanel(){
   if(s&&s.role==='bloodmoon'&&!S.seats.some(x=>isWolf(x)&&!x.dead))top+=note('血月使徒作为最后一狼被放逐：可暂活入夜并多刀一人，按局规处理。');
   (d.also||[]).forEach(x=>top+=note(seat(x).dead==='fox'?`九尾狐 ${lab(x)} 九条尾巴掉光，随之出局。`:seat(x).dead==='hid'?`隐狼 ${lab(x)} 随狼队出局。`:`${lab(x)} 被魅惑，一同殉情，不能发动技能。`));
  }
+ return top;
+}
+function dayPanel(){
+ const d=S.d,s=d&&d.n?seat(d.n):null,kn=one('knight'),bm=one('bloodmoon'),st=dayFlow(),cur=st.find(x=>!x.done)||st[st.length-1];
+ const open=dayView.at===dayAt()?dayView.k:cur.k,tk=()=>talkBox()+timerHTML();
+ const top=dayTop();
  // 开枪：已出局待处理的放进“开枪”阶段，活着的放进“随时可做”
  let guns='',tips='';const any=[];
  gunners().forEach(x=>{
@@ -1489,8 +1505,8 @@ function enforce(){
  if(S.board==='avengers')avEnforce();
 }
 // 南马狼人杀（面杀）：新山，周六周日开局；微信联系（点一下复制微信号）
-const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开局',wx:[['开局 天天','t1234t977'],['App订制 阿杰','gget93']]};
-const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw"><small>微信联系 · 点一下复制</small>${CLUB.wx.map(([n,w])=>`<button class="btn" onclick="copyWx('${w}')"><span>${n}</span><b>${w}</b></button>`).join('')}</div></section>`;
+const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开局',wx:[['开局找 天天','t1234t977'],['App 订制找 阿杰','gget93']]};
+const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：刚进首页时检查一次新版
@@ -1508,7 +1524,7 @@ function render(){
   
   ${home?`<label class="ib thsel" title="角色画风">${ic('pic')}<select onchange="setArt(this.value)" aria-label="角色画风"><option value="classic" ${artSkin==='summer'?'':'selected'}>经典</option><option value="summer" ${artSkin==='summer'?'selected':''}>夏日派对</option></select></label><label class="ib thsel" title="主题">${ic('theme')}<select onchange="setTheme(this.value)" aria-label="主题">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}" ${k===theme?'selected':''}>${t[0]}</option>`).join('')}</select></label>`:''}<button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{wasHome=false;
- h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid">${S.seats.map(seatHTML).join('')}</div></section></main>`;
+ h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${ended()?endPanel():winBar()+(S.night?nightWinBar()+wizard():dayPanel())}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>al.filter(s=>s.role&&campOf(s)===k).length;
  h+=`<div class="stats"><div class="in">${wfHTML}<div class="cnt"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div></div>`;
  }

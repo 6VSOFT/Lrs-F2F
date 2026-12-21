@@ -62,7 +62,7 @@ async function shot(n){const r=await cdp('Page.captureScreenshot',{format:'png'}
 const ACT="[...document.querySelectorAll('.wiz button')].filter(b=>!b.disabled&&b.offsetParent&&!/上一步|下一步|跳过 →|确认 ·|朗读|语音|停止|换板子|录名字/.test(b.textContent))";
 const sheetOpen=()=>ev("document.querySelector('#bg').classList.contains('show')");
 // 处理一个弹层：选座（单选 / 多选）或选项按钮
-async function handleSheet(){
+async function handleSheet(){if(await ev("!!document.querySelector('#sheet .wn')&&(close_(),true)"))return;
  for(let k=0;k<6&&await sheetOpen();k++){
   if(await ev("[...document.querySelectorAll('#sheet button')].some(b=>b.textContent.includes('继续夜晚流程'))")){await tap("[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('继续夜晚流程'))");G.preWin=(G.preWin||0)+1;continue;}
   const info=JSON.parse(await ev(`JSON.stringify((()=>{const sh=document.querySelector('#sheet');const pk=[...sh.querySelectorAll('.pk button')];const ok=[...sh.querySelectorAll('.pkf .pri')][0];const nn=[...sh.querySelectorAll('.pkf .btn:not(.pri)')][0];
@@ -180,7 +180,7 @@ async function game(bd){
   if(s.win)break;
   // 白天
   for(let k=0;k<12&&!(await st()).win;k++){
-   if(await sheetOpen()){if(await ev("!!Q.btn('继续对局')"))await btn('继续对局');else await handleSheet();continue;}
+   if(await sheetOpen()){await handleSheet();continue;}
    const side_=await side();
    const pre=await st();
    if(OR.NB&&pre.d===null&&rnd()<.05){await boom(pre);continue;}

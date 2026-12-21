@@ -65,7 +65,7 @@ try {
  setup(); dawn(); doExile(9); ok('放逐姆队算狼人出局', sc().g === 1);
  // 先得 5 分获胜
  setup(); S.wc.g = 4; dawn(); doExile(11); ok('好人先得 5 分获胜', S.win && S.win.side === 'good' && S.win.why.includes('5 分'));
- setup(); S.wc.w = 4; dawn(); doExile(6); ok('狼人先得 5 分获胜', S.win && S.win.side === 'wolf' && S.win.why.includes('5 分') && winText().startsWith('狼人获胜'));
+ setup(); S.wc.w = 4; dawn(); doExile(6); ok('狼人先得 5 分获胜', S.win && S.win.side === 'wolf' && S.win.why.includes('5 分') && winText().startsWith('本局狼人胜利'));
  setup(); S.seats[4].dead = S.seats[5].dead = S.seats[6].dead = 'night'; settle(); nightN({knife: 8}); dawn(); ok('屠边仍然获胜', S.win && S.win.side === 'wolf' && S.win.why === '平民全体出局');
  // 守门员看比分
  setup(); S.wc.g = 1; S.n.hK = 'hyd'; S.n.mK = 'def'; at('keeper'); ok('守门员看到比分（含今晚对决）', side().includes('比分：好人 2 : 0 狼人'));

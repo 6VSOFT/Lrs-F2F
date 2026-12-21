@@ -1,5 +1,6 @@
 (() => {
-ADV=0;dayAll=true;
+ADV=0;dayAll=true;playOn=true; // 模拟整局时分出胜负后继续玩，多测局面
+
 const _r=render;window.render=render=function(){autoVillagers();enforce();_r();};
 const T=[];const ok=(n,c)=>{if(!c)T.push('FAIL '+n);else T.pass=(T.pass||0)+1;};
 const Any=(t,r=document)=>[...r.querySelectorAll('button')].find(b=>b.textContent.includes(t));
@@ -113,6 +114,7 @@ for(const bd of Object.keys(FLOW)){
  out[bd]=nights+' nights'+(bad.length?' BAD '+bad.join(' | '):' ok');
 }
 // scenarios
+playOn=false;
 const setup=(bd,deck)=>{startGame(bd);deck.forEach((k,i)=>S.seats[i].role=k);render();};
 const end=o=>{Object.assign(S.n,o);S.n.step=stepsOf().length-1;render();};
 try{
@@ -136,17 +138,17 @@ setup('hybrid',['hybrid','wolf','wolf','wolf','wolf','seer','hunter','idiot','wi
 setup('std',['seer','witch','hunter','idiot','wolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.names[4]='老王';S.n.knife=9;end({});confirmDawn();doExile(5);openLog();{const q=[...document.querySelectorAll('.ros>div')].map(e=>e.textContent);ok('roster 12',q.length===12);ok('roster text',q[4]==='5狼人老王第1天放逐出局'&&q[8]==='9平民第1夜夜间阵亡'&&q[0]==='1预言家');S.names=Array(12).fill('');close_();}
 const STD=['seer','witch','hunter','idiot','wolf','wolf','wolf','wolf','villager','villager','villager','villager'];
 const kill=(bd,deck,l)=>{setup(bd,deck);S.n.knife=0;end({});confirmDawn();close_();l.forEach(x=>{seat(x).dead='night';seat(x).at='第0夜';});render();};
-kill('std',STD,[1,2,3]);ok('未结束',!S.win);doExile(4);ok('白痴翻牌后神职全出局=狼胜',S.win.side==='wolf'&&S.win.why==='神职全体出局'&&document.querySelector('#sheet h3').textContent==='狼人屠边获胜'&&document.querySelector('#bg').classList.contains('show')&&document.querySelector('.side .winbar'));ok('胜利进记录',S.log.at(-1).x==='🏆 狼人屠边获胜（神职全体出局）');ok('无枪不提醒',!document.querySelector('#sheet').textContent.includes('处理开枪'));
+kill('std',STD,[1,2,3]);ok('未结束',!S.win);doExile(4);ok('白痴翻牌后神职全出局=狼胜',S.win.side==='wolf'&&S.win.why==='神职全体出局'&&document.querySelector('#sheet h3').textContent==='本局狼人胜利'&&document.querySelector('#bg').classList.contains('show')&&document.querySelector('.side .winbar'));ok('胜利进记录',S.log.at(-1).x==='🏆 本局狼人胜利（神职全体出局）');ok('无枪不提醒',!document.querySelector('#sheet').textContent.includes('处理开枪'));
 close_();revokeExile();ok('更正取消胜负',!S.win&&!document.querySelector('.winbar')&&S.log.at(-1).x==='更正：胜负结果取消');
 kill('std',STD,[9,10,11]);doExile(12);ok('平民全出局',S.win.why==='平民全体出局');doUndo();ok('撤销胜负',!S.win);
-kill('std',STD,[5,6,7]);doExile(8);ok('好人胜',S.win.side==='good'&&document.querySelector('#sheet h3').textContent==='好人阵营获胜');
+kill('std',STD,[5,6,7]);doExile(8);ok('好人胜',S.win.side==='good'&&document.querySelector('#sheet h3').textContent==='本局好人胜利');
 kill('hybrid',['hybrid','wolf','wolf','wolf','wolf','seer','hunter','idiot','witch','villager','villager','villager'],[10,11]);doExile(12);ok('混血儿在场未屠民',!S.win);doDie(0,'shot');ok('混血儿出局屠民',S.win.side==='wolf');
 kill('std',STD,[9,10,11,5,6,7]);doExile(0);nextNight();end({knife:12,poison:8});confirmDawn();ok('同时达成狼刀在先',S.win.side==='wolf');
 kill('std',STD,[1,2,4]);doExile(3);ok('猎人出局提醒开枪',document.querySelector('#sheet').textContent.includes('处理开枪'));close_();
 // 屠城：所有狼人夜里见面的板子，存活狼人数 ≥ 神职+平民数 → 狼人获胜
 kill('std',STD,[1,9,10]);ok('狼4 对 神民5 未结束',!S.win);doExile(2);ok('狼4 = 神民4 屠城',S.win&&S.win.side==='wolf'&&S.win.why.includes('存活狼人 4 人 ≥ 神职+平民 4 人'));close_();
-kill('std',STD,[1,2,9,10,5]);ok('狼3 对 神民4 未结束',!S.win);doExile(3);ok('狼3 ≥ 神民3 屠城',S.win&&S.win.side==='wolf'&&/屠城/.test(S.win.why)&&document.querySelector('#sheet h3').textContent==='狼人屠城获胜'&&S.log.at(-1).x.includes('狼人屠城获胜'));
-close_();ok('胜负条显示屠城',document.querySelector('.winbar').textContent.includes('狼人屠城获胜'));revokeExile();ok('更正取消屠城',!S.win);
+kill('std',STD,[1,2,9,10,5]);ok('狼3 对 神民4 未结束',!S.win);doExile(3);ok('狼3 ≥ 神民3 屠城',S.win&&S.win.side==='wolf'&&/屠城/.test(S.win.why)&&document.querySelector('#sheet h3').textContent==='本局狼人胜利'&&S.log.at(-1).x.includes('本局狼人胜利'));
+close_();ok('胜负条显示屠城',document.querySelector('.endw').textContent.includes('本局狼人胜利')&&document.querySelector('.winbar').textContent.includes('屠城')&&!document.querySelector('.dayw'));revokeExile();ok('更正取消屠城',!S.win&&!document.querySelector('.endw'));kill('std',STD,[1,2,9,10,5]);doExile(3);close_();{const t=document.querySelector('.endw').textContent;ok('结束画面写明放逐结果、可更正、宣布胜负',t.includes('3号')&&t.includes('被放逐出局')&&t.includes('更正')&&t.includes('游戏结束，狼人胜利。'),t);}document.querySelector('.wf .btn').click();ok('分出胜负后点上一步可返回',!S.win&&!S.seats[2].dead&&!document.querySelector('.endw'));
 kill('gargoyle',['seer','witch','hunter','grave','gargoyle','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('石像鬼不见面：不屠城',!S.win);
 kill('nightmare',['seer','witch','hunter','dreamer','nightmare','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('噩梦之影首夜不见面：不屠城',!S.win);
 ok('速查写明屠城',(openGuide('std'),document.querySelector('#sheet').textContent.includes('屠城'))&&(openGuide('gargoyle'),!document.querySelector('#sheet').textContent.includes('屠城')));close_();
@@ -247,7 +249,7 @@ let ct='';const oc=navigator.clipboard.writeText;navigator.clipboard.writeText=t
 B('删除这一局').click();ok('删除要确认',loadHist().length===1&&SH().includes('无法恢复'));B('取消',sh()).click();ok('取消回详情',SH().includes('复制'));B('删除这一局').click();B('确认删除').click();ok('删除',loadHist().length===0&&SH().includes('还没有历史'));close_();
 day('wkguard',WK);const g2=S.id;startGame('std');ok('再入历史',loadHist().some(g=>g.id===g2));doUndo();ok('撤销新开局移出历史',S.id===g2&&!loadHist().some(g=>g.id===g2)&&S.board==='wkguard');
 localStorage.removeItem(HK);for(let i=0;i<23;i++){day('wkguard',WK);startGame('std');}ok('最多20局',loadHist().length===20);ok('历史大小',localStorage.getItem(HK).length<3e5);localStorage.setItem(HK,'oops');ok('坏历史不崩',loadHist().length===0);openHistory();close_();localStorage.removeItem(HK);
-kill('std',STD,[5,6,7]);doExile(8);close_();startGame('std');openHistory();ok('历史胜负',SH().includes('好人阵营获胜'));close_();localStorage.removeItem(HK);S.names=Array(12).fill('');
+kill('std',STD,[5,6,7]);doExile(8);close_();startGame('std');openHistory();ok('历史胜负',SH().includes('本局好人胜利'));close_();localStorage.removeItem(HK);S.names=Array(12).fill('');
 ok('无新版不显示',!SD().includes('有新版'));}
 {const day=(bd,dk)=>{close_();setup(bd,dk);end({knife:0,guard:0,dream:9});confirmDawn();close_();};const sides=new Set(),firsts=new Set();for(let k=0;k<40;k++){day('wkguard',WK);pickPolice();[1,5,9].forEach(tap);B('确定').click();const t=S.talk;
  if(!(t&&t.k==='police'&&[1,5,9].includes(t.st)&&t.o.length===3&&t.o[0]===t.st&&t.i===0))ok('上警后随机',false);sides.add(t.dir);firsts.add(t.st);}

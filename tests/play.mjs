@@ -88,7 +88,7 @@ async function game(bd){
   if(win==='wolf'&&!(!ng||!nv||lw)||win==='good'&&!(!nw||lg))win=null;
   if(!win)win=(!ng||!nv||lw)?'wolf':(!nw||lg)?'good':null;
   need((s.win?s.win.side:null)===win,`${w} win ${JSON.stringify(s.win)} exp ${win}`);
-  if(win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent");need(h===(win==='wolf'?(/屠城/.test(s.win.why)?'狼人屠城获胜':'狼人屠边获胜'):'好人阵营获胜'),w+' win popup '+h);if(win==='wolf'&&!(!ng||!nv))need(/屠城/.test(s.win.why),w+' city '+s.win.why);const gx=pend_().length>0;need((await ev("document.querySelector('#sheet').textContent.includes('处理开枪')"))===gx,w+' gun prompt exp '+gx);G.prompt=(G.prompt||0)+(gx?1:0);}
+  if(win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent");need(h===(win==='wolf'?'本局狼人胜利':'本局好人胜利'),w+' win popup '+h);if(win==='wolf'&&!(!ng||!nv))need(/屠城/.test(s.win.why),w+' city '+s.win.why);const gx=pend_().length>0;need((await ev("document.querySelector('#sheet').textContent.includes('处理开枪')"))===gx,w+' gun prompt exp '+gx);G.prompt=(G.prompt||0)+(gx?1:0);}
   else need(!await ev("document.querySelector('#bg').classList.contains('show')"),w+' stray sheet');
   const t=await ev("document.body.innerText");need(!/undefined|NaN|null|\[object/.test(t),w+' bad text');
  };
@@ -296,7 +296,7 @@ async function game(bd){
  const exp=deck.map((k,i)=>`${i+1}${R[k].n}${NAMES[i]}${how[i+1]?how[i+1][1]+CA[how[i+1][0]]:''}`).join('|');need(ros.replace(/ /g,'')===exp.replace(/ /g,''),'roster '+ros+' exp '+exp);
  const logOk=await ev("(()=>{const o=S.log.map(l=>{const m=l.t.match(/第(\\d+)(夜|天)/);return m[1]*2+(m[2]==='天'?1:0)});return o.every((x,i)=>!i||o[i-1]<=x)&&S.log[0].t==='第1夜'})()");need(logOk,'log order');
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
- need(deck.every((k,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[k].n}`))&&clip.includes(BOARDS[bd].name)&&(!win||clip.includes('结果：'+(win==='wolf'?(/屠城/.test(s.win.why)?'狼人屠城获胜':'狼人屠边获胜'):'好人阵营获胜')))&&clip.includes('过程：'),'clipboard');
+ need(deck.every((k,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[k].n}`))&&clip.includes(BOARDS[bd].name)&&(!win||clip.includes('结果：'+(win==='wolf'?'本局狼人胜利':'本局好人胜利')))&&clip.includes('过程：'),'clipboard');
  await btn('记录').catch(()=>{});await ev('close_()');await sleep(1500);
  return {nights,win:win||'未分胜负'};
 }

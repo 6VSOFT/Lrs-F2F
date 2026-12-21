@@ -54,7 +54,7 @@ try {
  tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  home = true; render(); ok('首页底部有版权说明', document.querySelector('footer.cr')?.textContent === '板子和人物版权归原作者拥有，本App仅为主持记录工具。');
  ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
- ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('开局 天天t1234t977') && t0.includes('App订制 阿杰gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
+ ok('联系方式两行都有复制', document.querySelectorAll('.home .club .wxr').length === 2); ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('开局找 天天t1234t977') && t0.includes('App 订制找 阿杰gget93') && document.querySelectorAll('.club .wxr em').length === 2)(document.querySelector('.home .club')?.textContent || '')); home = false; render();
  // ---------- 对局统计 ----------
  localStorage.removeItem('lrs-stats'); stR = 'all';
  const sd = STD.map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
