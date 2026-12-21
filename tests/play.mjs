@@ -18,6 +18,7 @@ const nav=async()=>{for(let i=0;i<20;i++){try{if(await ev("typeof S==='object'&&
  btn:t=>[...Q.scope().querySelectorAll('button')].find(b=>b.textContent.includes(t)&&!b.disabled),
  row:l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.find(x=>x.querySelector('span').textContent===l)||rs.find(x=>x.querySelector('span').textContent.startsWith(l))},
  rb:l=>{const r=Q.row(l);return r?r.querySelector('button'):[...document.querySelectorAll('.any button')].find(b=>b.textContent.includes(l))},
+ gun:x=>{const r=[...document.querySelectorAll('.side .row')].filter(r=>r.querySelector('span').textContent==='开枪').find(r=>r.querySelector('b').textContent.startsWith(x+'号'));return r?r.querySelector('button'):[...document.querySelectorAll('.any button')].find(b=>b.textContent.trim().startsWith(x+'号'));}, // 活着的幸运儿在“随时可做”里
  pk:n=>[...document.querySelectorAll('.pk button')].find(b=>b.querySelector('b').textContent===String(n)),
  seat:n=>document.querySelectorAll('.seat')[n-1]}`);};
 let clicks=0,last=0;
@@ -258,13 +259,13 @@ async function game(bd){
   const follow=x=>{if(XY&&x===at('guanyin')&&XM.bound&&alive.has(XM.bound)){kill(XM.bound,'love',`第${d}天`);return XM.bound;}if(deck[x-1]==='beauty'&&n.charm&&alive.has(n.charm)){kill(n.charm,'love',`第${d}天`);return n.charm;}return 0;};
   const fire=async x=>{ // 真实点击开枪：一半走白天面板，一半走目标座位
    const t=pick(sortA().filter(v=>v!==x));
-   if(rnd()<.5){await tap(`[...document.querySelectorAll('.side .row')].filter(r=>r.querySelector('span').textContent==='开枪').find(r=>r.querySelector('b').textContent.startsWith('${x}号')).querySelector('button')`);
+   if(rnd()<.5){await tap(`Q.gun(${x})`);
     if(!SH.has(x)&&how[x]&&rnd()<.15){await none();SH.set(x,[0,d]);need((await st()).seats[x-1].shot.t===0,'no shot');return;}
     await pk(t);}
    else{const all=[...open_(),...sortA().filter(v=>gunNow(v)&&lk(v)&&!luckyUsed)].filter((v,i,a)=>a.indexOf(v)===i&&v!==t);await seatT(t);await btn('被枪带走');if(all.length>1)await tap(`[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.startsWith('${x}号'))`);}
    SH.set(x,[t,d]);if(lk(x))luckyUsed=1;kill(t,'shot',`第${d}天`);follow(t);G.shot++;await chk('shot');
    need((await st()).log.some(l=>l.x.startsWith(`${gName(x)} ${x}号 ${NAMES[x-1]} 开枪带走 ${t}号`)),'shot log');
-   if(!win&&rnd()<.25){await tap(`[...document.querySelectorAll('.side .row')].filter(r=>r.querySelector('span').textContent==='开枪').find(r=>r.querySelector('b').textContent.startsWith('${x}号')).querySelector('button')`);SH.delete(x);if(lk(x))luckyUsed=0;alive.add(t);delete how[t];await chk('unshot');G.unshot=(G.unshot||0)+1;return;}
+   if(!win&&rnd()<.25){await tap(`Q.gun(${x})`);SH.delete(x);if(lk(x))luckyUsed=0;alive.add(t);delete how[t];await chk('unshot');G.unshot=(G.unshot||0)+1;return;}
    if(!win)await badgeCare();};
   const shoots=async()=>{for(let k=0;k<4&&!win;k++){const l=[...pend_(),...sortA().filter(v=>gunNow(v)&&lk(v)&&!luckyUsed&&rnd()<.3)];if(!l.length||alive.size<2)break;if(rnd()<.12)break;await fire(pick(l));}
    if(!win&&!open_().length&&!sortA().some(v=>lk(v)&&gunNow(v)&&!luckyUsed)){await seatT(pick(sortA()));need(await ev("[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('被枪带走')).disabled"),'gun not locked');await ev('close_()');G.locked=(G.locked||0)+1;}};
