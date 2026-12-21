@@ -41,11 +41,14 @@ button{cursor:pointer}
 /* 顶栏 */
 header{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line);clip-path:inset(0 -100vmax -1px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px;min-height:var(--head);display:flex;align-items:center;gap:8px;margin-bottom:16px}
 header h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;flex:1;min-width:0}
+/* 窄屏：画风、主题下拉放不下时换到第二行，标题不被挤窄 */
+@media (max-width:560px){header{flex-wrap:wrap;row-gap:6px;column-gap:6px}header .thsel .i{display:none}header .thsel{padding:0 4px 0 8px}header h1{flex:1 0 100%}header h1+*{margin-left:auto}}
 header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skip-link{position:absolute;left:0;top:-80px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-sm);z-index:9}.skip-link:focus{top:8px}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--line);border-radius:var(--r-sm);height:44px;min-width:44px;padding:0 10px;font-size:14px;white-space:nowrap}
 .ib.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ib .i path[d^='M5 12h.01']{stroke-width:3.2}
+.thsel{position:relative;gap:4px;padding:0 6px 0 10px;cursor:pointer}.thsel select{appearance:auto;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;height:40px;padding:0 2px;cursor:pointer}.thsel select:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* 按钮 */

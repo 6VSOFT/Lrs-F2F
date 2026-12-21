@@ -14,7 +14,7 @@ await part('静态检查', async () => {
   const app = fs.readFileSync(path.join(APP, 'app.js'), 'utf8'), sw = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
   const a = app.match(/const VER='(v\d+)'/)?.[1], b = sw.match(/werewolf-judge-(v\d+)/)?.[1];
   ok('app.js 与 sw.js 版本号一致', a && a === b, [a, b]);
-  const imgs = fs.readdirSync(path.join(APP, 'img')).map(f => f.replace('.png', '')), list = sw.match(/\.\.\.'([^']+)'/)[1].split(' ');
+  const imgs = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).map(f => f.replace('.png', '')), list = sw.match(/\.\.\.'([^']+)'/)[1].split(' ');
   ok('离线清单包含全部角色图', imgs.length >= 31 && imgs.every(k => list.includes(k)) && list.length === imgs.length, imgs.filter(k => !list.includes(k)));
   JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8')); ok('manifest 可解析', true);
 });
@@ -34,7 +34,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === 6 + fs.readdirSync(path.join(APP, 'img')).length);
+  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === 6 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -65,12 +65,23 @@ await reload(); await part('大字模式、语音帮助、新手引导', async (
   ok('引导结束并记住', await ev("!document.getElementById('guide')&&localStorage.getItem('lrs-guide')==='1'"));
   await ev("startGame('std');S.n.step=stepsOf().indexOf('seer');render()"); await sleep(700); ok('第二次开局不再显示引导', !await ev("!!document.getElementById('guide')"));
 });
+await reload(); await part('角色画风：经典 / 夏日派对', async () => {
+  const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
+  ok('夏日派对图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(su), cl.filter(f => !su.includes(f)));
+  ok('默认经典画风', await ev("(()=>{localStorage.removeItem('lrs-art');artSkin='classic';render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');return !!x&&x.value==='classic'&&x.options.length===2;})()"));
+  await ev("(()=>{startGame('std');S.hide=false;S.seats[0].role='seer';const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');x.value='summer';x.dispatchEvent(new Event('change'));})()");
+  ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
+  await reload(); ok('刷新后保持夏日派对', await ev("artSkin==='summer'&&document.querySelector('header .thsel select[aria-label=\"角色画风\"]').value==='summer'"));
+  ok('夏日图能加载', await ev("new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===320);i.onerror=()=>r(false);i.src='img/summer/wolf.png';})"));
+  await ev("home=false;S.hide=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));
+  await ev("startGame('hybrid')");
+});
 await reload(); await part('蓝白主题（默认）与切换', async () => {
   ok('默认蓝白主题', await ev("localStorage.removeItem('lrs-theme');blueOn=true;document.documentElement.classList.add('blue');render();document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(234, 241, 251)'"));
-  ok('顶栏有切换主题按钮', await ev("!!document.querySelector('header button[onclick=\"togTheme()\"]')"));
-  await ev('togTheme()'); ok('切到经典并保存', await ev("!document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='classic'"));
+  ok('顶栏有主题下拉', await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');return !!x&&x.options.length===2&&x.value==='blue';})()"));
+  await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');x.value='classic';x.dispatchEvent(new Event('change'));})()"); ok('切到经典并保存', await ev("!document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='classic'"));
   await reload(); ok('刷新后保持经典', await ev("!document.documentElement.classList.contains('blue')"));
-  await ev('togTheme()'); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
+  await ev("setTheme('blue')"); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
 });
 await reload(); await part('神技率：天亮结算记录神职技能', async () => {
   const r = JSON.parse(await ev(`(()=>{const o={},go=(b,roles,f)=>{startGame(b);S.hide=false;roles.split(',').forEach((k,i)=>S.seats[i].role=k);S.names=['甲','乙','丙','丁','','','','','','','',''];f(S.n);confirmDawn();return S.jk;};
@@ -208,7 +219,7 @@ await part('旧存档与断网', async () => {
   await ev(`(()=>{const o=JSON.parse(localStorage.getItem(KEY));for(const k of ['id','out','v','elLater','board','police','names','lastGuard','lucky','mech','mechUsed','awakeDay','sealed','d','badgeDone','badgeLost'])delete o[k];o.n={step:5,knife:1,anti:false,poison:null,check:null};o.model=2;o.log=[];'hybrid,wolf,wolf,wolf,wolf,seer,hunter,idiot,witch,villager,villager,villager'.split(',').forEach((k,i)=>{o.seats[i].role=k;o.seats[i].dead=null;});o.day=2;o.night=false;o.seats[0].dead=o.seats[5].dead='night';addEventListener('beforeunload',()=>localStorage.setItem(KEY,JSON.stringify(o)));})()`);
   await reload(); ok('旧存档可读', await ev("S.board==='hybrid'&&S.day===2&&S.seats[0].role==='hybrid'&&[...document.querySelectorAll('.st b')].map(e=>e.textContent).join()==='4,3,3,10'"));
   await ev('doExile(2);close_()'); await srv.stop(); await reload(2500);
-  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false))).then(a=>a.filter(Boolean).length)") === fs.readdirSync(path.join(APP, 'img')).length);
+  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false)).concat([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/summer/'+k+'.png').then(x=>x.ok,()=>false)))).then(a=>a.filter(Boolean).length)") === 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   await ev('nextNight()'); ok('断网可继续', await ev('S.day===3&&S.night'));
 });
 await srv.stop().catch(() => {});
