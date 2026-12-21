@@ -96,8 +96,6 @@ try {
  Object.assign(S.xy.erlang, {A: 1, B: 1, C: 1, awake: 1}); Object.assign(S.xy.wukong, {A: 1, B: 1, C: 1}); S.xy.gyUsed = true; S.xy.bound = 6; S.xy.lastZx = 4; render();
  ok('觉醒、集齐待觉醒、关阴嬷、紫霞', P().includes('觉醒第1夜') && P().includes('觉醒下一夜') && P().includes('哮天犬获得当晚用：封印一人技能') && P().includes('火眼金睛觉醒时验具体身份') && P().includes('甘露水已用') && P().includes('收服6号') && P().includes('紫霞上次4号'), P());
  S.seats[5].dead = 'exile'; render(); ok('收服者出局', P().includes('6号 已出局'));
- S.hide = true; render(); ok('隐藏模式遮住面板', document.querySelector('.xyp').classList.contains('mask') && getComputedStyle(document.querySelector('.xyp small')).color === 'rgba(0, 0, 0, 0)');
- S.hide = false; render();
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
 return JSON.stringify({pass, fails: T});

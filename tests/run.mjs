@@ -83,11 +83,11 @@ await reload(); await part('角色画风：经典 / 夏日派对', async () => {
   const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
   ok('夏日派对图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(su), cl.filter(f => !su.includes(f)));
   ok('默认经典画风', await ev("(()=>{localStorage.removeItem('lrs-art');artSkin='classic';render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');return !!x&&x.value==='classic'&&x.options.length===2;})()"));
-  await ev("(()=>{startGame('std');S.hide=false;S.seats[0].role='seer';home=true;render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');x.value='summer';x.dispatchEvent(new Event('change'));home=false;render();})()"); ok('对局中顶栏只有一行，画风主题在设置里', await ev("(()=>{const h=document.querySelector('header');const a=!h.querySelector('select')&&h.getBoundingClientRect().height<70;openSettings();const t=document.querySelector('#sheet').textContent;close_();return a&&t.includes('角色画风')&&t.includes('主题');})()"));
+  await ev("(()=>{startGame('std');S.seats[0].role='seer';home=true;render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');x.value='summer';x.dispatchEvent(new Event('change'));home=false;render();})()"); ok('对局中顶栏只有一行，画风主题在设置里', await ev("(()=>{const h=document.querySelector('header');const a=!h.querySelector('select')&&h.getBoundingClientRect().height<70;openSettings();const t=document.querySelector('#sheet').textContent;close_();return a&&t.includes('角色画风')&&t.includes('主题');})()"));
   ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
   await reload(); await ev('home=true;render()'); ok('刷新后保持夏日派对', await ev("artSkin==='summer'&&document.querySelector('header .thsel select[aria-label=\"角色画风\"]').value==='summer'"));
   ok('夏日图能加载', await ev("new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===320);i.onerror=()=>r(false);i.src='img/summer/wolf.png';})"));
-  await ev("home=false;S.hide=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));
+  await ev("home=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));
   await ev("startGame('hybrid')");
 });
 await reload(); await part('蓝白主题（默认）与切换', async () => {
@@ -100,7 +100,7 @@ await reload(); await part('蓝白主题（默认）与切换', async () => {
   await ev("setTheme('blue')"); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
 });
 await reload(); await part('神技率：天亮结算记录神职技能', async () => {
-  const r = JSON.parse(await ev(`(()=>{const o={},go=(b,roles,f)=>{startGame(b);S.hide=false;roles.split(',').forEach((k,i)=>S.seats[i].role=k);S.names=['甲','乙','丙','丁','','','','','','','',''];f(S.n);confirmDawn();return S.jk;};
+  const r = JSON.parse(await ev(`(()=>{const o={},go=(b,roles,f)=>{startGame(b);roles.split(',').forEach((k,i)=>S.seats[i].role=k);S.names=['甲','乙','丙','丁','','','','','','','',''];f(S.n);confirmDawn();return S.jk;};
    o.witch=go('std','witch,hunter,seer,idiot,villager,villager,villager,villager,wolf,wolf,wolf,wolf',n=>{n.knife=5;n.poison=9;});
    o.save=go('std','witch,hunter,seer,idiot,villager,villager,villager,villager,wolf,wolf,wolf,wolf',n=>{n.knife=5;n.anti=true;});
    o.guard=go('wkguard','guard,witch,hunter,seer,villager,villager,villager,villager,wolf,wolf,wolf,wolfking',n=>{n.knife=5;n.guard=5;});
@@ -115,7 +115,7 @@ await reload(); await part('神技率：天亮结算记录神职技能', async (
 });
 await reload(); await part('首夜先录身份、天亮前核对', async () => {
   const r = JSON.parse(await ev(`(()=>{const o={},set=(k,n)=>{pickOne(k);window._pk.o.done(n);close_();};
-   startGame('std');S.hide=false;const st=stepsOf();S.n.step=st.indexOf('witch');render();
+   startGame('std');const st=stepsOf();S.n.step=st.indexOf('witch');render();
    o.lockNote=!!document.querySelector('.wiz .idfirst');o.poisonLocked=[...document.querySelectorAll('.wiz .row button')].filter(b=>/pickT/.test(b.getAttribute('onclick'))).every(b=>b.disabled);
    set('witch',6);S.n.step=st.indexOf('witch');render();o.unlocked=!document.querySelector('.wiz .idfirst')&&[...document.querySelectorAll('.wiz .row button')].some(b=>/pickT/.test(b.getAttribute('onclick'))&&!b.disabled);
    [1,2,3].forEach(n=>seat(n).role='wolf');save();S.n.knife=5;set('seer',4);S.n.check=1;S.n.step=st.indexOf('dawn');render();
@@ -153,27 +153,6 @@ await reload();
 await part('随机乱点', async () => { const rs = await split('monkey.js'), n = rs.reduce((a, r) => a + r.clicks, 0); rs.forEach(r => ok('乱点不变量', !Object.keys(r.bad).length, r.bad)); ok('乱点次数 ' + n, n > 20000, n); });
 await ev("['lrs-timer','lrs-dim','lrs-wake'].forEach(k=>localStorage.removeItem(k))"); await reload(); // 乱点会改设置
 
-await part('隐藏模式', async () => {
-  await size(390, 844);
-  await ev(`(()=>{startGame('std');'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.n.knife=5;S.n.check=9;S.n.step=3;S.hide=true;settle()})()`); await sleep(300);
-  const seen = `(()=>{const vis=e=>getComputedStyle(e).color!=='rgba(0, 0, 0, 0)';return {b:[...document.querySelectorAll('.side .row b')].some(vis),res:[...document.querySelectorAll('.side .res')].some(vis),note:[...document.querySelectorAll('.side .note')].some(vis),i:[...document.querySelectorAll('.side .row b *')].some(vis),img:[...document.querySelectorAll('.seat img')].some(e=>getComputedStyle(e).visibility!=='hidden'),rn:[...document.querySelectorAll('.seat .rn span')].some(e=>getComputedStyle(e).display!=='none')}})()`;
-  const all = o => Object.entries(o).filter(([k, v]) => v && k !== 'x').map(([k]) => k).join();
-  ok('夜间面板全部遮住', all(await ev(seen)) === '', await ev(seen));
-  const [x, y] = await ev(rect("document.querySelector('header [data-peek]')"));
-  await B.mouse('mousePressed', x, y); await sleep(120); const on = await ev(seen); ok('按住时显示', on.b && on.res && on.img && on.rn, on);
-  await B.mouse('mouseReleased', x, y); await sleep(120); ok('松手立即遮住', all(await ev(seen)) === '');
-  await B.mouse('mousePressed', x, y); await sleep(80); await ev("window.dispatchEvent(new Event('blur'))"); ok('切走立即遮住', !await ev("document.documentElement.classList.contains('peek')")); await B.mouse('mouseReleased', x, y);
-  await cdp('Emulation.setTouchEmulationEnabled', {enabled: true});
-  await cdp('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]}); await sleep(700); ok('触控长按持续显示', await ev("document.documentElement.classList.contains('peek')"));
-  await cdp('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - 20, y: y + 60}]}); await sleep(100); ok('手指滑动不中断', await ev("document.documentElement.classList.contains('peek')"));
-  await cdp('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await sleep(100); ok('触控松手遮住', all(await ev(seen)) === ''); await cdp('Emulation.setTouchEmulationEnabled', {enabled: false});
-  await ev('S.n.step=2;render()'); ok('说明文字遮住', await ev("document.querySelectorAll('.side .note').length>0") && all(await ev(seen)) === ''); ok('女巫口令遮住刀口号', await ev("getComputedStyle(document.querySelector('.say .k')).color") === 'rgba(0, 0, 0, 0)');
-  await ev("pickT('check')"); ok('选座不露预言家', await ev("![...document.querySelectorAll('.pk button')].some(b=>b.disabled)")); await ev("close_();seat(12).dead='exile';pickT('check')"); await ev('pkTap(12)'); ok('选不合法座位被拒（已出局）', await ev('S.n.check===9&&document.querySelector("#toast").textContent.includes("不能选")')); await ev("close_();seat(12).dead=null");
-  await ev("pickT('check')"); await ev('pkTap(1)'); ok('隐藏模式下预言家可查验自己', await ev('S.n.check===1')); await ev("close_();S.n.check=9");
-  await ev("L('测试');openLog()"); ok('日志过程遮住', await ev("[...document.querySelectorAll('#sheet .log span')].every(e=>getComputedStyle(e).color==='rgba(0, 0, 0, 0)')"));
-  const [lx, ly] = await ev(rect("document.querySelector('#sheet [data-peek]')")); await B.mouse('mousePressed', lx, ly); await sleep(80); ok('日志按住显示', await ev("[...document.querySelectorAll('#sheet .log span')].every(e=>getComputedStyle(e).color!=='rgba(0, 0, 0, 0)')")); await B.mouse('mouseReleased', lx, ly);
-  await ev('close_();S.hide=false;render()'); ok('关闭隐藏后正常', all(await ev(seen)) !== '' && !await ev("!!document.querySelector('header [data-peek]')")); await ev("openLog()"); ok('普通日志不遮', await ev("getComputedStyle(document.querySelector('#sheet .log span')).color!=='rgba(0, 0, 0, 0)'")); await ev('close_()');
-});
 await part('防连点', async () => {
   const r = await ev("(()=>{startGame('std');const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
   ok('连点只算一次、系统时间回拨不卡按钮', r.join() === '1,1,2', r);
@@ -218,7 +197,7 @@ await part('复制', async () => {
   ok('剪贴板', (await ev("navigator.clipboard.readText().catch(e=>'ERR')")).startsWith('【狼人杀法官记录】')); const ct = (await ev('navigator.clipboard.readText()')).replace(/\r/g, ''); ok('复制遇｜换行', ct.includes('身份：甲1号\n　　　　乙2号\n　　　　丙3号') && !ct.includes('｜'), ct.slice(-80)); await ev('close_()');
 });
 await part('界面宽度', async () => {
-  const views = {elect: "S.police=[1,3];S.night=false;S.day=1;S.badgeDone=S.badgeLost=false;S.d=null;render()", vote: "openVote('exile')", menu: 'openMenu()', hist: 'openHistory()', upd: 'close_();newSW={};render()', hide: "newSW=null;S.hide=true;S.night=true;S.n.step=2;render()", hidelog: 'openLog()', unhide: 'close_();S.hide=false;render()', talk: "S.night=false;S.day=1;S.d=null;S.badgeDone=false;S.police=[1,3,5];render();openTalk()", talkbox: "talkGo();render()", guide: "openGuide('xiyou')", guide2: "openGuide('bros')", stats: 'openStats()'};
+  const views = {elect: "S.police=[1,3];S.night=false;S.day=1;S.badgeDone=S.badgeLost=false;S.d=null;render()", vote: "openVote('exile')", menu: 'openMenu()', hist: 'openHistory()', upd: 'close_();newSW={};render()', night: "newSW=null;S.night=true;S.n.step=2;render()", log: 'openLog()', unlog: 'close_();render()', talk: "S.night=false;S.day=1;S.d=null;S.badgeDone=false;S.police=[1,3,5];render();openTalk()", talkbox: "talkGo();render()", guide: "openGuide('xiyou')", guide2: "openGuide('bros')", stats: 'openStats()'};
   for (const [w, h] of [[320, 568], [375, 812], [430, 932], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1920, 1080]]) {
     await size(w, h); await sleep(120);
     const r = await ev(`(()=>{const bad=[];const keep=JSON.stringify(S);S.names=['小明','阿强','Amy李','美玲','老王老王老王老王','Ken','张三丰','大飞','阿珍','小白','Leo','陈大文'];

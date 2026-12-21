@@ -133,7 +133,7 @@ S.day=3;S.sealed=0;end({hunt:9,knife:0});ok('狩猎好人',resolve().D.join()===
 setup('mech',['medium','witch','hunter','guard','mechwolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.mech={n:2,role:'witch',day:1};S.day=2;end({mpoison:9,guard:9});ok('机械毒穿盾',resolve().D.join()==='9');S.n.step=5;S.n.check=5;render();ok('通灵验机械狼=女巫',document.querySelector('.side .res').textContent.includes('女巫'));
 setup('demon',['seer','witch','hunter','guard','demon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:5});ok('恶魔自刀不死',resolve().D.length===0&&document.querySelector('.side').textContent.includes('恶魔夜间免死'));end({knife:9,poison:5});ok('恶魔毒不死',resolve().D.join()==='9');end({knife:5,poison:null});confirmDawn();ok('恶魔天亮存活',!S.seats[4].dead&&S.log.some(l=>l.x==='恶魔夜间免死'));doExile(5);ok('恶魔可放逐',S.seats[4].dead==='exile');
 setup('hybrid',['hybrid','wolf','wolf','wolf','wolf','seer','hunter','idiot','witch','villager','villager','villager']);ok('混血计平民',[...document.querySelectorAll('.st')].map(e=>e.textContent).join()==='4狼人,4神职,4平民,12存活');S.n.knife=0;S.model=2;end({});confirmDawn();doExile(1);ok('混血出局减平民',document.querySelectorAll('.st b')[2].textContent==='3');
-setup('std',['seer','witch','hunter','idiot','wolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.names[4]='老王';S.n.knife=9;end({});confirmDawn();doExile(5);openLog();{const q=[...document.querySelectorAll('.ros>div')].map(e=>e.textContent);ok('roster 12',q.length===12);ok('roster text',q[4]==='5狼人老王第1天放逐出局'&&q[8]==='9平民第1夜夜间阵亡'&&q[0]==='1预言家');S.hide=true;openLog();ok('roster hide',!/狼人|预言家/.test(document.querySelector('.ros').textContent)&&!document.querySelector('.ros img'));S.hide=false;S.names=Array(12).fill('');close_();}
+setup('std',['seer','witch','hunter','idiot','wolf','wolf','wolf','wolf','villager','villager','villager','villager']);S.names[4]='老王';S.n.knife=9;end({});confirmDawn();doExile(5);openLog();{const q=[...document.querySelectorAll('.ros>div')].map(e=>e.textContent);ok('roster 12',q.length===12);ok('roster text',q[4]==='5狼人老王第1天放逐出局'&&q[8]==='9平民第1夜夜间阵亡'&&q[0]==='1预言家');S.names=Array(12).fill('');close_();}
 const STD=['seer','witch','hunter','idiot','wolf','wolf','wolf','wolf','villager','villager','villager','villager'];
 const kill=(bd,deck,l)=>{setup(bd,deck);S.n.knife=0;end({});confirmDawn();close_();l.forEach(x=>{seat(x).dead='night';seat(x).at='第0夜';});render();};
 kill('std',STD,[1,2,3]);ok('未结束',!S.win);doExile(4);ok('白痴翻牌后神职全出局=狼胜',S.win.side==='wolf'&&S.win.why==='神职全体出局'&&document.querySelector('#sheet h3').textContent==='狼人屠边获胜'&&document.querySelector('#bg').classList.contains('show')&&document.querySelector('.side .winbar'));ok('胜利进记录',S.log.at(-1).x==='🏆 狼人屠边获胜（神职全体出局）');ok('无枪不提醒',!document.querySelector('#sheet').textContent.includes('处理开枪'));
@@ -168,7 +168,6 @@ setup(bd,dk);S.day=2;S.n=freshNight();const ot=role==='wolfking'?dk.map((k,i)=>W
 if(role==='hunter'){seat(dk.indexOf('witch')+1).role='witch';}
 end({knife:role==='hunter'?dk.indexOf('witch')+1:0,poison:g});confirmDawn();ok(bd+role+' 毒杀胜利',!!S.win);ok(bd+role+' 胜利弹窗不提示开枪',!document.querySelector('#sheet').textContent.includes('处理开枪'));close_();}
 setup('mech',['medium','witch','hunter','guard','mechwolf','wolf','wolf','wolf','villager','villager','villager','villager']);end({learn:3,knife:5});confirmDawn();ok('机械狼刚学不可开枪',document.querySelector('.side').textContent.includes('机械狼当夜刚学习，不可开枪'));
-setup('wkguard',WK);S.hide=true;end({knife:0,poison:5});confirmDawn();ok('隐藏不露狼王',!document.querySelector('.side').textContent.includes('狼王')&&document.querySelector('.side').textContent.includes('被毒杀，不可开枪'));S.hide=false;
 // ---- v22 自爆 / 开枪 / 常亮
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent;
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,dream:9,...o});confirmDawn();close_();};
@@ -178,7 +177,7 @@ askBoom(6);B('竞选延到明天').click();ok('竞选延后',!S.badgeLost&&S.log
 day('wkguard',WK);doBadge(0);askBoom(6);ok('有警长不问',S.d&&S.d.boom===6);
 day('wkguard',WK);boom(6,'lost');doBadge(0);ok('更正授徽清流失',!S.badgeLost);
 day('wkguard',WK);boom(5,'');ok('狼王自爆不可开枪',SD().includes('狼王自爆，不可开枪')&&!rb('开枪'));
-day('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);pickBoom();ok('狼美人不能自爆',pkb(5).disabled);close_();S.hide=true;render();pickBoom();ok('隐藏不露狼',[...document.querySelectorAll('.pk button')].every(b=>!b.disabled));tap(1);ok('隐藏选好人被拒',!S.d&&!S.seats[0].dead);S.hide=false;
+day('beauty',['seer','witch','knight','guard','beauty','wolf','wolf','wolf','villager','villager','villager','villager']);pickBoom();ok('狼美人不能自爆',pkb(5).disabled);close_();
 day('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);boom(6,'');ok('普通狼自爆不封印',!SD().includes('封印')&&!S.sealed);doRevive(5);boom(5,'');ok('血月自爆封印',SD().includes('封印')&&S.sealed===2);
 day('bros',['seer','witch','merchant','guard','elder','younger','wolf','wolf','villager','villager','villager','villager']);boom(5,'');nextNight();S.n.step=3;render();ok('狼兄自爆狼弟觉醒',SD().includes('觉醒'));
 // 开枪
@@ -201,7 +200,7 @@ day('bros',BRS,{trade:{n:9,skill:'gun'},knife:9,dream:null});ok('当夜获枪即
 day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,guard:0,poison:9});confirmDawn();ok('幸运儿毒死',SD().includes('幸运儿被毒杀，不可开枪'));
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:9,guard:0});ok('用过枪夜死不提示',!SD().includes('开枪'));confirmDawn();ok('用过枪夜死白天无枪',!SD().includes('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'check'}});ok('查验幸运儿无枪',!rb('开枪'));
-day('wkguard',WK,{knife:3});S.hide=true;render();ok('隐藏不露猎人',!SD().includes('猎人')&&!!rb('开枪'));S.hide=false;render();
+
 openSettings();ok('常亮菜单',SH().includes('屏幕常亮'));close_();}
 // ---- v23
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent,sh=()=>document.querySelector('#sheet');
@@ -274,7 +273,6 @@ openNames();B('清空全部').click();saveNames();ok('names cleared',S.names.eve
 newGame();ok('boards listed',document.querySelectorAll('#sheet .bd').length===Object.keys(BOARDS).length);close_();
 for(const b of Object.keys(BOARDS)){startGame(b);pickRole(0);ok('imgs '+b,document.querySelectorAll('.rp img').length===Object.keys(BOARDS[b].cnt).length);}close_();
 // hide: no role names in seats
-setup('demon',['seer','witch','hunter','guard','demon','wolf','wolf','wolf','villager','villager','villager','villager']);S.hide=true;render();ok('hide uniform',new Set([...document.querySelectorAll('.seat')].map(e=>getComputedStyle(e).borderTopColor)).size===1);tapSeat(4);ok('hide sheet',!document.querySelector('#sheet').textContent.includes('恶魔'));close_();S.hide=false;
 }catch(e){T.push('ERROR '+e.stack)}
 return JSON.stringify({pass:T.pass,fails:[...T],out});
 })()

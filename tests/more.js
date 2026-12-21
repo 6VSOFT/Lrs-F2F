@@ -51,11 +51,10 @@ try {
  openMenu(); ok('菜单有四个新入口', ['身份速查', '对局统计', '复盘长图'].every(t => sh().includes(t)) && !sh().includes('大屏'));
  SB('身份速查').click(); ok('速查打开当前板子', sh().includes('预女猎白预女猎白 + 4民') && document.querySelectorAll('#sheet .rg>div').length === 6);
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
- S.hide = false; tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
- S.hide = true; tapSeat(0); ok('隐藏模式座位弹层不说明', !sh().includes(RI.seer)); S.hide = false; close_();
+ tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  home = true; render(); ok('首页底部有版权说明', document.querySelector('footer.cr')?.textContent === '板子和人物版权归原作者拥有，本App仅为主持记录工具。');
  ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
- ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('t1234t977') && t0.includes('gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
+ ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('开局联系天天t1234t977') && t0.includes('App订制联系阿杰gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
  // ---------- 对局统计 ----------
  localStorage.removeItem('lrs-stats'); stR = 'all';
  const sd = STD.map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
@@ -114,7 +113,7 @@ try {
  await makeImage(); ok('长图预览', !!document.querySelector('#sheet img.lp') && lastImg && /^狼人杀复盘-\d{8}-\d{4}\.png$/.test(lastImg.name) && lastImg.blob.type === 'image/png', lastImg && lastImg.name);
  let dl = null; const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { dl = this.download; };
  await saveImage(); HTMLAnchorElement.prototype.click = oc; ok('电脑上下载图片', dl === lastImg.name);
- S.hide = true; S.win = null; askImage(); ok('隐藏模式先确认', sh().includes('显示全部玩家的身份') && !document.querySelector('#sheet img.lp')); S.hide = false;
+ 
  openLog(); ok('记录页有长图按钮', !!SB('生成复盘长图'));
  let gx = null; const oc3 = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { gx = this.download; };
  S.police = [1, 3]; save(); openVote('sheriff'); S.v.m = {2: 1, 4: 3}; voteOk(); openLog();

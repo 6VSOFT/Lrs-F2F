@@ -8,7 +8,7 @@ const vis=e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed';
 const oc=navigator.clipboard&&navigator.clipboard.writeText;if(navigator.clipboard)navigator.clipboard.writeText=()=>Promise.resolve();
 const BS=window.__boards||Object.keys(BOARDS);let clicks=0,wins=0,days=0;const stuck={};
 for(const bd of BS){for(let run=0;run<6;run++){
- startGame(bd);S.hide=run%2===1;S.names=run%3?Array(12).fill(''):['小明','阿强','J$&','美玲','老王','小李','Amy','大飞','阿珍','Ken','小白','Leo'];save();render();
+ startGame(bd);S.names=run%3?Array(12).fill(''):['小明','阿强','J$&','美玲','老王','小李','Amy','大飞','阿珍','Ken','小白','Leo'];save();render();
  let lastLog=0,same=0,lastSig='';
  for(let i=0;i<450;i++){
   const open=document.querySelector('#bg').classList.contains('show');
@@ -51,9 +51,6 @@ for(const bd of BS){for(let run=0;run<6;run++){
   if(S.log.some(l=>/undefined|NaN|null/.test(l.x)))note('bad log',S.log.find(l=>/undefined|NaN|null/.test(l.x)).x);
   // JSON round trip through load()
   if(i%40===0){const a=JSON.stringify(S);const b=JSON.stringify(load());if(a!==b)note('load roundtrip',bd);}
-  // hide leak: seats, pickers, seat sheet
-  if(S.hide){const leak=[...document.querySelectorAll('.seat .rn span,.seat img,.tag.mdl,.tag.nt')].some(x=>getComputedStyle(x).display!=='none'&&getComputedStyle(x).visibility!=='hidden'&&x.offsetParent!==null);if(leak)note('hide leak seat');
-   if(document.querySelector('#bg').classList.contains('show')){const t=document.querySelector('#sheet');if(!t.textContent.includes('删除这一局')&&t.querySelector('.pk img,.ros img,.sheet h2 img'))note('hide leak img');}}
   if(S.night&&!open){const b=[...document.querySelectorAll('.wf .pri')][0];}
   if(S.win)wins++;
  }

@@ -3,7 +3,7 @@
 ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const app = () => document.querySelector('#app').innerText;
-const go = (bd, l) => { close_(); startGame(bd); home = false; S.hide = false; l.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 0; settle(); };
+const go = (bd, l) => { close_(); startGame(bd); home = false; l.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 0; settle(); };
 const dawn = () => { confirmDawn(); sheriff_(0); settle(); }, next = () => { if (!S.d) exile_(0); settle(); nextNight(); close_(); };
 try {
  // 野孩子：榜样没出局前算平民，榜样出局后算狼人
@@ -18,7 +18,7 @@ try {
  S.n.wildM = 9; dawn(); doExile(9); ok('榜样出局，野孩子变狼', isWolf(seat(1))); revokeExile(); ok('更正后变回好人', !isWolf(seat(1)) && !S.wildT);
  // 先点刀口、后把这人录成狼美人 / 恶灵骑士：刀口作废并提醒重录
  for (const [b, k] of [['rogue', 'beauty'], ['ghost', 'ghost'], ['beauty', 'beauty']]) {
-  close_(); startGame(b); home = false; S.hide = false; [0, 1, 2, 3].forEach(i => S.seats[i].role = 'wolf'); S.n.knife = 2; settle(); ok(b + ' 刀口有效', S.n.knife === 2);
+  close_(); startGame(b); home = false; [0, 1, 2, 3].forEach(i => S.seats[i].role = 'wolf'); S.n.knife = 2; settle(); ok(b + ' 刀口有效', S.n.knife === 2);
   pickOne(k); window._pk.o.done(2); ok(b + ' 刀口作废', S.n.knife === null && seat(2).role === k, S.n.knife);
   S.n.step = stepsOf().indexOf('dawn'); render(); ok(b + ' 天亮前提醒重录', app().includes('需要重录') && !resolve().D.includes(2)); S.n.knife = 5; settle(); ok(b + ' 重录后提醒消失', !app().includes('需要重录'));
  }

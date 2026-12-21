@@ -55,7 +55,6 @@ const steps=b=>d=>d===1?BOARDS[b].n1:BOARDS[b].n2;
 async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("document.querySelectorAll('.home details.more').forEach(d=>d.open=true)");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
 async function undoNext(label){ // 下一步 → 撤销 → 再下一步
  const a=await ev('JSON.stringify(S)');await adv(label);if(rnd()<.5){await reload();G.undoReload=(G.undoReload||0)+1;}await btn('⋯');await btn('撤销上一步');const b=await ev('JSON.stringify(S)');need(a===b,'undo mismatch');G.undo++;await sleep(1450);}
-async function hideCheck(){await tap("document.querySelector('header .ib[onclick^=togHide]')");const t=await ev(`(()=>{const v=[...document.querySelectorAll('.seat')].some(s=>[...s.querySelectorAll('img,.rn span')].some(x=>{const c=getComputedStyle(x);return c.display!=='none'&&c.visibility!=='hidden'}));const b=new Set([...document.querySelectorAll('.seat:not(.dead)')].map(s=>getComputedStyle(s).borderTopColor)).size;return [v,b]})()`);need(!t[0]&&t[1]<=1,'hide leak '+t);await tap("document.querySelector('header .ib[onclick^=togHide]')");G.hide++;await sleep(1450);}
 async function shot(n){const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,n),Buffer.from(r.result.data,'base64'));}
 async function game(bd){
  await ev('close_()');const prevG=JSON.parse(await ev('JSON.stringify([S.id,S.log.length])'));await btn('⋯');await btn('新开一局');await ev("document.querySelectorAll('#sheet details.more').forEach(d=>d.open=true)");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
@@ -237,7 +236,7 @@ async function game(bd){
    }
    if(key==='sheriff'){X.polled=shuf(A).slice(0,2+ri(3));await rb('上警');for(const x of X.polled)await pk(x);await btn('确定');need((await st()).police.join()===[...X.polled].sort((a,b)=>a-b).join(),'police');}
    if(d===1&&key==='wolf')await shot(`live-${round}-${bd}-n.png`);
-   if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');else if(rnd()<.04)await hideCheck();
+   if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');
    await adv(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');
   }
   if(d===1)need((await st()).seats.map(x=>x.role).join()===deck.join(),'roles');

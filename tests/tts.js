@@ -6,7 +6,7 @@ const BS=window.__boards||Object.keys(BOARDS),full=BS.length/Object.keys(BOARDS)
 const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
 const grab=bd=>{if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=bd+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spt');shown++;if(!e||e.textContent!==(t===spText('step',1)?'':t))miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
 let steps=0,shown=0;const miss=[];
-for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);S.hide=run%2===1;save();render();
+for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);save();render();
  for(let i=0;i<500;i++){grab(bd);steps++;const open=document.querySelector('#bg').classList.contains('show');
   let els=[...(open?document.querySelector('#sheet'):document.querySelector('#app')).querySelectorAll('button,.seat,.winbar')].filter(e=>!e.disabled);
   els=els.filter(e=>!/新开一局|换板子|清空全部|确认删除|删除这一局|新版|新窗口|保存 \/ 分享|导出备份|从文件导入|联机|加入房间|朗读|暂停|继续/.test(e.textContent)&&!e.classList.contains('bd')&&!/copyLog/.test(e.getAttribute('onclick')||''));
@@ -15,7 +15,7 @@ for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);S.hide=run%2===1;s
   if(open&&Math.random()<.06){close_();continue;}
   try{pick(els).click();}catch(x){}
   if(S.win&&Math.random()<.3)break;}}}
-ADV=_adv;S.hide=false;save();render(); // 隐藏身份会带到新开的局，测完关掉，免得影响后面的测试
+ADV=_adv;save();render();
 let pass=0;const fails=[],ok=(n,c,d)=>{if(c)pass++;else fails.push(n+(d===undefined?'':' '+JSON.stringify(d).slice(0,400)));};
 const ids=Object.keys(texts);
 ok('朗读内容和屏幕口令不同时才另外列出',shown>1000*full&&!miss.length,[shown,miss.slice(0,5)]);ok('收集到足够多的步骤',ids.length>=300*full*.6,ids.length);

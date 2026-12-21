@@ -6,7 +6,7 @@ const ri = n => Math.floor(Math.random() * n), pick = a => a[ri(a.length)], all 
 const shown = () => document.querySelector('#bg').classList.contains('show');
 try {
  for (const b of Object.keys(BOARDS)) for (let g = 0; g < 4; g++) {
-  startGame(b); const deck = Object.entries(BD().cnt).flatMap(([k, c]) => Array(c).fill(k)).sort(() => Math.random() - .5); deck.forEach((k, i) => S.seats[i].role = k); S.hide = g === 3;
+  startGame(b); const deck = Object.entries(BD().cnt).flatMap(([k, c]) => Array(c).fill(k)).sort(() => Math.random() - .5); deck.forEach((k, i) => S.seats[i].role = k);
   S.n.knife = g ? S.seats.find(x => x.role === (g === 1 && cntOf('hunter') ? 'hunter' : deck.find(k => !isWolf({role: k})))).n : 0;
   S.n.step = stepsOf().length - 1; settle(); close_(); confirmDawn(); close_(); if (S.win) continue; days++;
   const path = []; let i = 0;
@@ -30,5 +30,5 @@ try {
  // 口令：念出来的内容一样时只显示一遍
  startGame('std'); S.n.step = stepsOf().indexOf('seer'); render(); ok('口令只显示一遍', document.querySelector('.wiz .spt').textContent === ''); ok('不念的部分变灰', all('.say .nr').every(x => x.textContent[0] === '（'));
 } catch (e) { T.push('ERROR ' + e.stack); }
-tmReset(); S.hide = false; save(); return JSON.stringify({pass, fails: T, days});
+tmReset(); return JSON.stringify({pass, fails: T, days});
 })()

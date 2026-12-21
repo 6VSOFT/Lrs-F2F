@@ -10,7 +10,7 @@ const tgtBtns = () => btns().filter(b => /pickT\('/.test(b.getAttribute('onclick
 for (const bd of Object.keys(BOARDS)) {
  if (BOARDS[bd].ids) continue; // 身份另有一步统一录入的板子不在首夜各步录身份
  for (let run = 0; run < 4; run++) {
-  startGame(bd); S.hide = false;
+  startGame(bd);
   // 先录好狼人（狼队里的特殊狼要从狼人中指认）
   const want = BD().cnt.wolf + BD().pack.filter(k => k !== 'wolf').reduce((a, k) => a + (BD().cnt[k] || 0), 0);
   const order = S.seats.map(s => s.n).sort(() => Math.random() - .5);
@@ -46,6 +46,6 @@ for (const bd of Object.keys(BOARDS)) {
   ok(`${bd} 天亮核对显示`, !!document.querySelector('.wiz .chk'));
  }
 }
-ADV = _adv; S.hide = false; startGame('std'); save(); render();
+ADV = _adv; startGame('std'); save(); render();
 return JSON.stringify({pass, fails, out});
 })()
