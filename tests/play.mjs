@@ -14,10 +14,10 @@ await cdp('Emulation.setDeviceMetricsOverride',{width:VW,height:VH,deviceScaleFa
 if(touch)await cdp('Emulation.setTouchEmulationEnabled',{enabled:true});
 await cdp('Browser.grantPermissions',{origin:ORG,permissions:['clipboardReadWrite','clipboardSanitizedWrite']});
 const nav=async()=>{for(let i=0;i<20;i++){try{if(await ev("typeof S==='object'&&typeof adv==='function'&&!!document.querySelector('#app header')"))break;}catch{}await sleep(250);}
- await ev(`window.Q={scope:()=>document.querySelector('#bg').classList.contains('show')?document.querySelector('#sheet'):document.querySelector('#app'),
+ await ev(`dayAll=true;render();window.Q={scope:()=>document.querySelector('#bg').classList.contains('show')?document.querySelector('#sheet'):document.querySelector('#app'),
  btn:t=>[...Q.scope().querySelectorAll('button')].find(b=>b.textContent.includes(t)&&!b.disabled),
  row:l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.find(x=>x.querySelector('span').textContent===l)||rs.find(x=>x.querySelector('span').textContent.startsWith(l))},
- rb:l=>{const r=Q.row(l);return r&&r.querySelector('button')},
+ rb:l=>{const r=Q.row(l);return r?r.querySelector('button'):[...document.querySelectorAll('.any button')].find(b=>b.textContent.includes(l))},
  pk:n=>[...document.querySelectorAll('.pk button')].find(b=>b.querySelector('b').textContent===String(n)),
  seat:n=>document.querySelectorAll('.seat')[n-1]}`);};
 let clicks=0,last=0;
@@ -253,7 +253,7 @@ async function game(bd){
   if(n.trade){X.traded=1;if(!isW(n.trade.n))X.lucky={n:n.trade.n,sk:n.trade.sk,used:0};}if(X.lucky&&(n.lcheck||n.lpoison))X.lucky.used=1;if(n.learn&&!X.learn)X.learn={role:deck[n.learn-1]};if(n.mpoison)X.mp=1;if(n.mguard)X.mgd=1;
   if(win)break;
   {const t=await side();for(const x of dl)if(gunNow(x)){const w=`${x}号 ${NAMES[x-1]} ${gName(x)}`;need(t.includes(NG.has(x)?w:w+' 昨夜死亡，可以开枪')&&(!NG.has(x)||new RegExp(w+'[^。]*不可开枪').test(t)),'day gun '+t);G.dayGun=(G.dayGun||0)+1;if(NG.has(x))G.dayNoGun=(G.dayNoGun||0)+1;}}
-  need(await ev("[...document.querySelectorAll('.wf .pri')][0].disabled"),'day ungated');
+  need(!await ev("[...document.querySelectorAll('.wf button')].some(b=>b.textContent.includes('天黑了'))"),'day ungated');
   const ask=async()=>{const q=await ev("!!Q.btn('不是竞选阶段')");need(q===!!elect(),'ask exp '+q);if(q){const k=pick(d===1?['不是竞选阶段','警徽流失','竞选延到明天']:['不是竞选阶段','警徽流失']);await btn(k);if(k==='竞选延到明天')later=1;if(k==='警徽流失'){lost=1;need((await st()).badgeLost,'lost');}}};
   const follow=x=>{if(XY&&x===at('guanyin')&&XM.bound&&alive.has(XM.bound)){kill(XM.bound,'love',`第${d}天`);return XM.bound;}if(deck[x-1]==='beauty'&&n.charm&&alive.has(n.charm)){kill(n.charm,'love',`第${d}天`);return n.charm;}return 0;};
   const fire=async x=>{ // 真实点击开枪：一半走白天面板，一半走目标座位

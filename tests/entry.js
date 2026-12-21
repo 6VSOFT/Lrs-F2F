@@ -1,6 +1,6 @@
 // 录入顺序穷举：每个板子、每个夜间目标、每个身份——先点目标，再把那个人录（改）成该身份，之后已录的目标必须仍合规则
 (() => {
-const _adv = ADV; ADV = 0; let n = 0; const bad = {}, fields = {}, note = (k, d) => { (bad[k] = bad[k] || []).push(d); };
+const _adv = ADV; ADV = 0; dayAll = true; let n = 0; const bad = {}, fields = {}, note = (k, d) => { (bad[k] = bad[k] || []).push(d); };
 const legal = f => { const v = S.n[f]; if (!(v > 0)) return true; try { return !!TG[f][1](seat(v)); } catch (e) { return false; } };
 const MU = [['sac', 'thor'], ['odin', 'thor'], ['stS', 'strange'], ['vc', 'var'], ['wkT', 'wukong'], ['elT', 'erlang']];
 for (const bd of Object.keys(BOARDS)) for (const day of [1, 2]) {

@@ -1,7 +1,7 @@
 // 录入顺序专项：首夜每一步先试着点目标（应被锁住）→ 录身份 → 随机点目标 → 再改身份时不能选自己当晚的目标
 // 在页面里执行，返回 {pass, fails, out}
 (() => {
-const _adv = ADV; ADV = 0;
+const _adv = ADV; ADV = 0; dayAll = true;
 let pass = 0; const fails = [], out = {steps: 0, locked: 0, refused: 0};
 const ok = (n, c) => { if (c) pass++; else if (fails.length < 40) fails.push(n); };
 const ri = n => Math.floor(Math.random() * n), pick = a => a[ri(a.length)];

@@ -1,6 +1,6 @@
 // 备份与恢复、口令语音播报、西游状态面板（在页面里执行，返回 JSON）
 (() => {
-ADV = 0;
+ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const sh = () => document.querySelector('#sheet').textContent;
 const SB = t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes(t) && !b.disabled);

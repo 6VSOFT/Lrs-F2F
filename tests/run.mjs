@@ -48,6 +48,7 @@ await part('12 板模拟与场景', async () => {
 await reload();
 await part('西游杀', async () => { const r = JSON.parse(await ev(src('xiyou.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('西游杀整局数 ' + r.out.games, r.out.games >= 100, r.out); ok('西游杀覆盖觉醒、击杀、记票', r.out.awake > 0 && r.out.kills > 0 && r.out.votes > 0, r.out); });
 await part('防流局', async () => { const r = JSON.parse(await ev(src('flow.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('防流局用例数', r.pass >= 25, r.pass); });
+await part('白天折叠界面', async () => { const r = JSON.parse(await ev(src('fold.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('折叠界面天数 ' + r.days, r.days >= 80, r.days); });
 await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcup.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('世界杯用例数', r.pass >= 40, r.pass); });
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
@@ -82,18 +83,18 @@ await reload(); await part('角色画风：经典 / 夏日派对', async () => {
   const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
   ok('夏日派对图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(su), cl.filter(f => !su.includes(f)));
   ok('默认经典画风', await ev("(()=>{localStorage.removeItem('lrs-art');artSkin='classic';render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');return !!x&&x.value==='classic'&&x.options.length===2;})()"));
-  await ev("(()=>{startGame('std');S.hide=false;S.seats[0].role='seer';const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');x.value='summer';x.dispatchEvent(new Event('change'));})()");
+  await ev("(()=>{startGame('std');S.hide=false;S.seats[0].role='seer';home=true;render();const x=document.querySelector('header .thsel select[aria-label=\"角色画风\"]');x.value='summer';x.dispatchEvent(new Event('change'));home=false;render();})()"); ok('对局中顶栏只有一行，画风主题在设置里', await ev("(()=>{const h=document.querySelector('header');const a=!h.querySelector('select')&&h.getBoundingClientRect().height<70;openSettings();const t=document.querySelector('#sheet').textContent;close_();return a&&t.includes('角色画风')&&t.includes('主题');})()"));
   ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
-  await reload(); ok('刷新后保持夏日派对', await ev("artSkin==='summer'&&document.querySelector('header .thsel select[aria-label=\"角色画风\"]').value==='summer'"));
+  await reload(); await ev('home=true;render()'); ok('刷新后保持夏日派对', await ev("artSkin==='summer'&&document.querySelector('header .thsel select[aria-label=\"角色画风\"]').value==='summer'"));
   ok('夏日图能加载', await ev("new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===320);i.onerror=()=>r(false);i.src='img/summer/wolf.png';})"));
   await ev("home=false;S.hide=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));
   await ev("startGame('hybrid')");
 });
 await reload(); await part('蓝白主题（默认）与切换', async () => {
   ok('默认蓝白主题', await ev("localStorage.removeItem('lrs-theme');theme='blue';paintTheme();render();document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(234, 241, 251)'"));
-  ok('顶栏有主题下拉', await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');return !!x&&[...x.options].map(o=>o.text).join()==='蓝白,绿白,经典'&&x.value==='blue';})()"));
+  await ev('home=true;render()'); ok('首页顶栏有主题下拉', await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');return !!x&&[...x.options].map(o=>o.text).join()==='蓝白,绿白,经典'&&x.value==='blue';})()"));
   await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');x.value='classic';x.dispatchEvent(new Event('change'));})()"); ok('切到经典并保存', await ev("!document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='classic'"));
-  await ev("setTheme('green')"); await reload(); ok('绿白主题刷新后保持', await ev("document.documentElement.classList.contains('green')&&!document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(233, 245, 238)'&&document.querySelector('meta[name=theme-color]').content==='#e9f5ee'&&document.querySelector('header select[aria-label=\"主题\"]').value==='green'"));
+  await ev("setTheme('green')"); await reload(); await ev('home=true;render()'); ok('绿白主题刷新后保持', await ev("document.documentElement.classList.contains('green')&&!document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(233, 245, 238)'&&document.querySelector('meta[name=theme-color]').content==='#e9f5ee'&&document.querySelector('header select[aria-label=\"主题\"]').value==='green'"));
   ok('设置里轮换三个主题', await ev("(()=>{const a=[];for(let i=0;i<3;i++){togTheme();a.push(theme);}return a.join()==='classic,blue,green';})()")); await ev("setTheme('classic')");
   await reload(); ok('刷新后保持经典', await ev("!document.documentElement.classList.contains('blue')"));
   await ev("setTheme('blue')"); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
@@ -177,29 +178,27 @@ await part('防连点', async () => {
   const r = await ev("(()=>{startGame('std');const o=Date.now;const k=ADV;ADV=350;const nx=()=>[...document.querySelectorAll('.wf .pri')][0].click();advAt=0;nx();const a=S.n.step;nx();const b=S.n.step;const t=o();Date.now=()=>t-60000;const s=performance.now();while(performance.now()-s<400);S.n.knife=0;'wolf,wolf,wolf,wolf,villager,villager,villager,villager,seer,witch,hunter,idiot'.split(',').forEach((x,i)=>S.seats[i].role=x);settle();nx();const c=S.n.step;Date.now=o;ADV=k;return [a,b,c]})()");
   ok('连点只算一次、系统时间回拨不卡按钮', r.join() === '1,1,2', r);
 });
-await part('发言计时', async () => {
+await part('发言计时', async () => { await ev('dayAll=false');
   await ev(`(()=>{startGame('std');'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.n.knife=0;settle()})()`); ok('夜里没有计时器', !await ev("!!document.querySelector('#tm0')"));
-  await ev('confirmDawn();close_()'); const v = () => ev("document.querySelector('#tm0 b').textContent"), tap = async t => { const [x, y] = await ev(rect(`[...document.querySelectorAll('#tm0 button')].find(b=>b.textContent==='${t}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(150); };
-  ok('默认 2 分钟', await v() === '2:00'); ok('时长固定，不能换', await ev("![...document.querySelectorAll('.tm button')].some(b=>/秒$/.test(b.textContent))&&document.querySelector('#tm0').textContent.includes('警长发言')"));
+  await ev('confirmDawn();close_()'); ok('默认玩家 1:30，只显示一个', await ev("document.querySelectorAll('.tm').length===1&&document.querySelector('#tm1 b').textContent==='1:30'")); await ev('tmSet(0)'); const v = () => ev("document.querySelector('#tm0 b').textContent"), tap = async t => { const [x, y] = await ev(rect(`[...document.querySelectorAll('#tm0 button')].find(b=>b.textContent==='${t}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(150); };
+  ok('默认 2 分钟', await v() === '2:00'); ok('时长固定，不能换', await ev("![...document.querySelectorAll('.tm button')].some(b=>/秒$/.test(b.textContent))&&document.querySelector('#tm0 .on').textContent.includes('警长')"));
   await tap('开始'); await sleep(2100); const a = await v(); ok('在走', /^1:5[678]$/.test(a), a); await ev('render()'); ok('重绘不重置', /^1:5[5678]$/.test(await v()));
   await reload(); const b = await v(); await sleep(1300); ok('刷新后继续走', await v() < b, [b, await v()]);
-  await tap('暂停'); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(2300); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
+  await tap('暂停'); ok('刷新后暂停仍停在警长计时', await ev("!!document.querySelector('#tm0')")); const c = await v(); await sleep(1300); ok('暂停不动', await v() === c, [c, await v()]); await tap('开始'); await sleep(2300); ok('继续', await v() < c); await tap('重置'); ok('重置', await v() === '2:00');
   await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[0].left=11500;tmDraw();void 0"); await tap('开始'); await sleep(2200); ok('最后 30 秒数字变红', await ev("document.querySelector('#tm0').classList.contains('low')")); ok('变红用的是红色', await ev("(()=>{const d=document.createElement('i');d.style.color='var(--wolf)';document.body.append(d);const c=getComputedStyle(d).color;d.remove();return getComputedStyle(document.querySelector('#tm0 b')).color===c})()")); await ev('tms[0].end=Date.now()+400;void 0'); await sleep(1000);
   ok('到点提示', await v() === '时间到' && await ev("document.querySelector('#tm0').classList.contains('over')&&window._vib===1"));
   await tap('下一位'); ok('下一位重新计时', /^(2:00|1:59)$/.test(await v())); await ev("doExile(0);nextNight()"); ok('天黑停止并重置', await ev("tms.every(t=>!t.end&&t.left===t.dur*1e3)&&tms[0].dur===120"));
   // 第二个计时器
   await ev(`(()=>{startGame('std');'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.n.knife=0;settle();confirmDawn();close_()})()`);
   const v1 = () => ev("document.querySelector('#tm1 b').textContent"), tap1 = async t => { const [x, y] = await ev(rect(`[...document.querySelectorAll('#tm1 button')].find(b=>b.textContent==='${t}')`)); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(150); };
-  ok('两个计时 2:00 与 1:30', await v() === '2:00' && await v1() === '1:30' && await ev("document.querySelectorAll('.tm').length") === 2);
-  await tap('开始'); await sleep(1300); const p0 = await v(); await tap1('开始'); await sleep(1300);
-  ok('开始一个会暂停另一个', await v() === p0 && /^1:2[789]$/.test(await v1()) && await ev("document.querySelector('#tm0').textContent.includes('开始')&&document.querySelector('#tm1').textContent.includes('暂停')"), [p0, await v(), await v1()]);
-  await reload(); const q1 = await v1(); await sleep(1300); ok('刷新后第二个继续、第一个不动', await v1() < q1 && await v() === p0, [q1, await v1(), p0, await v()]);
-  await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[1].end=Date.now()+400;void 0"); await sleep(1000); ok('第二个到点只提示自己', await v1() === '时间到' && await v() === p0 && await ev("window._vib===1&&document.querySelector('#tm1').classList.contains('over')&&!document.querySelector('#tm0').classList.contains('over')"));
-  await tap1('下一位'); ok('第二个下一位', /^1:(30|29)$/.test(await v1())); await tap1('重置'); ok('只重置自己', await v1() === '1:30' && await v() === p0);
-  await ev("tms[1].dur=90;tmReset();tmDraw()"); await tap1('开始'); await sleep(2200); const z = await v1(); await tap1('重置后开始'); const z2 = await v1(); await sleep(1300);
-  ok('重置后开始：立刻从头走', z < '1:29' && /^1:(30|29)$/.test(z2) && /^1:2[89]$/.test(await v1()) && await ev("document.querySelector('#tm1').textContent.includes('暂停')"), [z, z2, await v1()]);
-  await tap1('暂停'); await tap1('重置后开始'); ok('暂停后也可重置后开始', /^1:(30|29)$/.test(await v1()) && await ev('!!tms[1].end')); await tap('重置后开始'); ok('重置后开始会暂停另一个', await ev('!tms[1].end&&!!tms[0].end'));
-  await ev("tms[1].dur=90;tmReset();localStorage.setItem('lrs-timer',JSON.stringify({dur:180,left:100000,end:0}))"); await reload(); ok('v24 旧存档', await v() === '1:40' && await v1() === '1:30');
+  await ev('tmSet(0)'); await tap('开始'); await sleep(1300); await ev("[...document.querySelectorAll('.tms button')][0].click()"); const p0 = await ev('tmLeft(tms[0])');
+  ok('换到玩家计时会暂停警长计时', p0 < 119e3 && await ev("!tms[0].end&&!tms[1].end&&document.querySelectorAll('.tm').length===1") && await v1() === '1:30');
+  await tap1('开始'); await sleep(1300); ok('玩家计时在走，警长不动', /^1:2[789]$/.test(await v1()) && await ev('tmLeft(tms[0])') === p0);
+  await reload(); await ev("home=false;render()"); const q1 = await v1(); await sleep(1300); ok('刷新后继续走，另一个不动', await v1() < q1 && await ev('tmLeft(tms[0])') === p0, [q1, await v1()]);
+  await ev("window._vib=0;navigator.vibrate=x=>{window._vib=1;return true};tms[1].end=Date.now()+400;void 0"); await sleep(1000); ok('玩家计时到点提示', await v1() === '时间到' && await ev("window._vib===1&&document.querySelector('#tm1').classList.contains('over')"));
+  await tap1('下一位'); ok('下一位重新计时', /^1:(30|29)$/.test(await v1())); await tap1('重置'); ok('重置只重置自己', await v1() === '1:30' && await ev('tmLeft(tms[0])') === p0 && await ev('!tms[1].end'));
+  ok('按钮只留重置和开始', await ev("[...document.querySelectorAll('.tm .tb button')].map(b=>b.textContent).join()==='重置,开始'"));
+  await ev("tms[1].dur=90;tmReset();localStorage.setItem('lrs-timer',JSON.stringify({dur:180,left:100000,end:0}))"); await reload(); ok('v24 旧存档', await ev('Math.round(tmLeft(tms[0])/1e3)===100&&Math.round(tmLeft(tms[1])/1e3)===90'));
   await ev("localStorage.setItem('lrs-timer','bad')"); await reload(); ok('坏存档不崩', await ev("tms[0].dur===120&&tms[1].dur===90&&!!document.querySelector('#app header')"));
 });
 await part('夜间调暗大字', async () => {

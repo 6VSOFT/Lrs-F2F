@@ -1,6 +1,6 @@
 // 新角色规则的边角情形、玩家名字模板（在页面里执行，返回 JSON）
 (async () => {
-ADV = 0;
+ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const app = () => document.querySelector('#app').innerText;
 const go = (bd, l) => { close_(); startGame(bd); home = false; S.hide = false; l.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 0; settle(); };
@@ -38,8 +38,8 @@ try {
  dawn(); [5, 6, 7].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); [2, 3].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); ok('剩 2 条尾巴', foxTails() === 2 && !seat(1).dead, foxTails());
  S.badgeLost = true; next(); S.n.knife = 4; settle(); dawn(); ok('尾巴掉光随之出局', seat(1).dead === 'fox', foxTails()); ok('面板公布九尾狐出局', app().includes('1号玩家随之出局'));
  // 名字模板
- S.names = Array(12).fill(''); localStorage.setItem(NMK, '[]'); localStorage.removeItem('lrs-name-tpl'); nmLoad(); openNames(); const sel = () => [...document.querySelectorAll('.nms select')], list = i => [...sel()[i].options].slice(1);
- ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 17); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); nmLoad(); ok('记住不用模板', nmT === '');
+ S.names = Array(12).fill(''); localStorage.setItem(NMK, '[]'); openNames(); const sel = () => [...document.querySelectorAll('.nms select')], list = i => [...sel()[i].options].slice(1);
+ ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 17); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); close_(); openNames(); ok('换过模板，再打开仍默认南马群', nmT === 'nm' && document.querySelector('.nmt select').value === 'nm' && getComputedStyle(sel()[0]).display !== 'none');
  nmSet('nm'); ok('南马群 17 人', list(0).length === 17 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && getComputedStyle(sel()[0]).display !== 'none');
  sel()[0].value = '杰'; nmPick(sel()[0]); nmFill(sel()[1]); const I = document.querySelectorAll('.nms input');
  ok('下拉填入名字，不能重复选', I[0].value === '杰' && list(1).find(o => o.value === '杰').disabled);
@@ -61,6 +61,6 @@ try {
  ok('放大女巫', Z() && Z().textContent.includes('女巫') && Z().textContent.includes(RI.witch) && Z().querySelector('img').offsetWidth >= 200, Z() && Z().querySelector('img').offsetWidth);
  Z().querySelectorAll('.zf .btn')[2].click(); ok('下一个角色', Z().textContent.includes('猎人')); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); ok('Esc 关闭，速查还在', !Z() && document.querySelector('#bg').classList.contains('show'));
 } catch (e) { T.push('EXC ' + e.message + ' ' + e.stack); }
-localStorage.removeItem('lrs-name-tpl'); nmLoad(); localStorage.removeItem(NMK); S.names = Array(12).fill(''); close_(); startGame('std'); render(); ADV = 350;
+nmT = 'nm'; localStorage.removeItem(NMK); S.names = Array(12).fill(''); close_(); startGame('std'); render(); ADV = 350;
 return JSON.stringify({pass, fails: T});
 })()

@@ -1,6 +1,6 @@
 // 假面舞会：舞者共舞、假面询问与面具、舞池免刀、毒药免疫、舞池出局（在页面里执行，返回 JSON）
 (() => {
-ADV = 0;
+ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const side = () => document.querySelector('.side').textContent, sh = () => document.querySelector('#sheet').textContent;
 const R0 = 'seer witch dancer idiot villager villager villager villager wolf wolf wolf mask'.split(' ');

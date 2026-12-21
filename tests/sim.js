@@ -1,5 +1,5 @@
 (() => {
-ADV=0;
+ADV=0;dayAll=true;
 const _r=render;window.render=render=function(){autoVillagers();enforce();_r();};
 const T=[];const ok=(n,c)=>{if(!c)T.push('FAIL '+n);else T.pass=(T.pass||0)+1;};
 const Any=(t,r=document)=>[...r.querySelectorAll('button')].find(b=>b.textContent.includes(t));
@@ -7,7 +7,7 @@ const B=(t,r=document)=>{const b=Any(t,r);return b&&!b.disabled?b:null};
 const pkb=n=>[...document.querySelectorAll('.pk button')].find(x=>x.querySelector('b').textContent==String(n));
 const tap=n=>{const b=pkb(n);if(b.disabled)throw Error('disabled '+n+' '+window._pkTitle);b.click();};
 const rowOf=l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.find(x=>x.querySelector('span').textContent===l)||rs.find(x=>x.querySelector('span').textContent.startsWith(l));};
-const rb=l=>{const r=rowOf(l);return r&&r.querySelector('button');};
+const rb=l=>{const r=rowOf(l);return r?r.querySelector('button'):[...document.querySelectorAll('.any button')].find(b=>b.textContent.includes(l));};
 const none=()=>document.querySelector('.pkf .btn').click();
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const next=()=>{const b=B('下一步')||B('跳过 →');if(!b)throw Error('stuck at '+stepsOf()[S.n.step]+' d'+S.day);b.click();};
@@ -195,7 +195,7 @@ nextNight();shotAt(10);ok('天黑后补记',S.seats[9].dead==='shot'&&S.seats[9]
 kill('std',STD,[1,2,4]);doExile(3);ok('胜利弹窗可开枪',SH().includes('3号 开枪'));B('3号 开枪',document.querySelector('#sheet')).click();tap(5);ok('弹窗开枪',S.seats[4].dead==='shot');showWin();ok('开过枪不再提示',!SH().includes('处理开枪'));close_();
 // 幸运儿
 const BRS=['seer','witch','merchant','guard','elder','younger','wolf','wolf','villager','villager','villager','villager'];
-day('bros',BRS,{trade:{n:9,skill:'gun'}});ok('幸运儿白天可开枪',!!rb('开枪')&&SD().includes('9号 幸运儿 有猎枪'));rb('开枪').click();ok('活人无不开枪',!B('不开枪'));tap(7);ok('幸运儿开枪',S.lucky.used&&S.seats[6].dead==='shot'&&S.log.at(-1).x==='幸运儿 9号 开枪带走 7号·狼人');B('更正').click();ok('幸运儿更正',!S.lucky.used&&!S.seats[6].dead);shotAt(7);doExile(0);nextNight();end({knife:0,guard:0});S.n.step=stepsOf().indexOf('lucky');render();ok('幸运儿已用',SD().includes('已用'));S.n.step=stepsOf().length-1;confirmDawn();ok('次日无枪',!rb('开枪'));
+day('bros',BRS,{trade:{n:9,skill:'gun'}});ok('幸运儿白天可开枪',!!rb('开枪')&&SD().includes('9号 开枪'));rb('开枪').click();ok('活人无不开枪',!B('不开枪'));tap(7);ok('幸运儿开枪',S.lucky.used&&S.seats[6].dead==='shot'&&S.log.at(-1).x==='幸运儿 9号 开枪带走 7号·狼人');B('更正').click();ok('幸运儿更正',!S.lucky.used&&!S.seats[6].dead);shotAt(7);doExile(0);nextNight();end({knife:0,guard:0});S.n.step=stepsOf().indexOf('lucky');render();ok('幸运儿已用',SD().includes('已用'));S.n.step=stepsOf().length-1;confirmDawn();ok('次日无枪',!rb('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:0,guard:0});confirmDawn();doExile(9);close_();ok('用过枪的幸运儿出局无枪',!rb('开枪')&&!SD().includes('可以开枪'));
 day('bros',BRS,{trade:{n:9,skill:'gun'},knife:9,dream:null});ok('当夜获枪即死',SD().includes('幸运儿当夜刚获得猎枪，不可开枪')&&!rb('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,guard:0,poison:9});confirmDawn();ok('幸运儿毒死',SD().includes('幸运儿被毒杀，不可开枪'));
@@ -264,7 +264,7 @@ ok('截图场景死左',talkOrder(window._tk).join()==='8,9,10,11,12,1,2,3,4,6',
 talkSet('dir',1);[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('开始发言')).click();S.talk.i=S.talk.o.indexOf(1)-1;talkStep(1);ok('轮到警长 2 分钟',talkCur()===1&&!!tms[0].end&&tms[0].dur===120&&!tms[1].end);tmReset();close_();
 setup('wkguard',WK);end({knife:0,guard:0,dream:9});confirmDawn();close_();sheriff_(4);settle();openTalk();ok('平安夜警左警长最后',talkOrder(window._tk).join()==='5,6,7,8,9,10,11,12,1,2,3,4',talkOrder(window._tk));close_();}
 {close_();setup('blood',['seer','witch','witchhunter','idiot','bloodmoon','wolf','wolf','wolf','villager','villager','villager','villager']);end({knife:0});confirmDawn();close_();boom(5,'');nextNight();close_();
- for(const k of ['witch','seer','witchhunter']){S.n.step=stepsOf().indexOf(k);render();const w=document.querySelector('.wiz');ok('血月封印 '+k+' 只能跳过',[...w.querySelectorAll('button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()).filter(t=>!/朗读|上一步|语音/.test(t)).join()==='跳过 →'&&w.textContent.includes('被血月封印'),[...w.querySelectorAll('button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()));}
+ for(const k of ['witch','seer','witchhunter']){S.n.step=stepsOf().indexOf(k);render();const w=document.querySelector('.wiz');ok('血月封印 '+k+' 只能跳过',[...document.querySelectorAll('.wiz button,.wf button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()).filter(t=>!/朗读|上一步|语音/.test(t)).join()==='跳过 →'&&w.textContent.includes('被血月封印'),[...document.querySelectorAll('.wiz button,.wf button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()));}
  S.n.step=stepsOf().indexOf('wolf');render();ok('血月之夜狼可刀',!!rb('刀口')&&!rb('刀口').disabled);openMenu();ok('菜单无联机房间',!document.querySelector('#sheet').textContent.includes('联机房间'));close_();}
 // names
 startGame('std');openNames(2);const ins=document.querySelectorAll('.nms input');ok('12 inputs',ins.length===12);ins[2].value=' 小明<b>"\' ';ins[11].value='阿强';saveNames();ok('name clean',S.names[2]==='小明b'&&S.names[11]==='阿强');ok('name shown',[...document.querySelectorAll('.seat .nm')].map(e=>e.textContent).join()==='小明b,阿强');

@@ -17,10 +17,10 @@ await cdp('Emulation.setDeviceMetricsOverride',{width:VW,height:VH,deviceScaleFa
 if(touch)await cdp('Emulation.setTouchEmulationEnabled',{enabled:true});
 await cdp('Browser.grantPermissions',{origin:ORG,permissions:['clipboardReadWrite','clipboardSanitizedWrite']});
 const nav=async()=>{for(let i=0;i<20;i++){try{if(await ev("typeof S==='object'&&typeof adv==='function'&&!!document.querySelector('#app header')"))break;}catch{}await sleep(250);}
- await ev(`window.Q={scope:()=>document.querySelector('#bg').classList.contains('show')?document.querySelector('#sheet'):document.querySelector('#app'),
+ await ev(`dayAll=true;render();window.Q={scope:()=>document.querySelector('#bg').classList.contains('show')?document.querySelector('#sheet'):document.querySelector('#app'),
  btn:t=>[...Q.scope().querySelectorAll('button')].find(b=>b.textContent.includes(t)&&!b.disabled),
  row:l=>{const rs=[...document.querySelectorAll('.side .row')];return rs.find(x=>x.querySelector('span').textContent===l)||rs.find(x=>x.querySelector('span').textContent.startsWith(l))},
- rb:l=>{const r=Q.row(l);return r&&r.querySelector('button')},
+ rb:l=>{const r=Q.row(l);return r?r.querySelector('button'):[...document.querySelectorAll('.any button')].find(b=>b.textContent.includes(l))},
  pk:n=>[...document.querySelectorAll('.pk button')].find(b=>b.querySelector('b').textContent===String(n)),
  seat:n=>document.querySelectorAll('.seat')[n-1]}`);};
 let clicks=0,last=0;

@@ -1,6 +1,6 @@
 // 发言顺序、身份速查、对局统计、复盘长图（在页面里执行，返回 JSON）
 (async () => {
-ADV = 0;
+ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const sh = () => document.querySelector('#sheet').textContent, app = () => document.querySelector('#app').innerText;
 const SB = t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes(t) && !b.disabled);
@@ -34,7 +34,7 @@ try {
  ok('白天不排已出局玩家', !talkOrder(window._tk).includes(5));
  SB('开始发言').click(); ok('玩家用 90 秒', !!tms[1].end && !tms[0].end && tms[1].dur === 90);
  S.talk.i = S.talk.o.indexOf(3) - 1; talkStep(1); ok('轮到警长用 120 秒', talkCur() === 3 && !!tms[0].end && !tms[1].end && tms[0].dur === 120 && app().includes('警长发言 120 秒'));
- ok('计时器标明警长、玩家，玩家在上', document.querySelectorAll('.tm')[0].id === 'tm1' && document.querySelector('#tm1').textContent.includes('玩家发言') && document.querySelector('#tm0').textContent.includes('警长发言'));
+ dayAll = false; render(); ok('只有一个计时器，轮到警长自动换成 2 分钟', document.querySelectorAll('#tmx').length === 1 && document.querySelectorAll('.tm').length === 1 && document.querySelector('#tm0 .on').textContent.includes('警长')); dayAll = true; render();
  S.talk.i = 0; save(); talkStep(1);
  const nx = talkNext(); seat(nx).dead = 'shot'; seat(nx).at = label(); save(); render();
  talkStep(1); ok('跳过发言中途出局的玩家', talkCur() !== nx && !seat(talkCur()).dead);

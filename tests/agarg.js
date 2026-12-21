@@ -1,6 +1,6 @@
 // 觉醒石像鬼：首夜转化狼人相邻的好人、转化者阵营与技能、觉醒摄梦人摄取/行动状态/梦语出局（在页面里执行，返回 JSON）
 (() => {
-ADV = 0;
+ADV = 0; dayAll = true;
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
 const side = () => document.querySelector('.side').textContent;
 // 1 预言家 2 女巫 3 猎人 4 守墓人 5 觉醒摄梦人 6-9 平民 10 觉醒石像鬼 11 狼王 12 狼人：与狼相邻的好人是 1、9 号
