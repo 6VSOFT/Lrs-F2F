@@ -1,11 +1,11 @@
-const VER='v102'; // 与 sw.js 的版本号一致
+const VER='v103'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 // 面板标题旁的白天、黑夜示意：太阳 / 月亮加星星
 const skyIc=n=>n?'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 3.2A9 9 0 1 0 21 14.6 7.6 7.6 0 0 1 14.8 3.2Z" fill="#6d7fe0" stroke="#4453b4" stroke-width="1.4" stroke-linejoin="round"/><path d="m19 3.2.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="#f2b632"/></svg>'
  :'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6v3M12 19.4v3M1.6 12h3M19.4 12h3M4.6 4.6l2.2 2.2M17.2 17.2l2.2 2.2M4.6 19.4l2.2-2.2M17.2 6.8l2.2-2.2" stroke="#e08a00" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="5" fill="#ffc53d" stroke="#e08a00" stroke-width="1.4"/></svg>';
-const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
  undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
@@ -162,7 +162,6 @@ function save(){
   saveOk=true;
  }catch(e){if(saveOk)toast('无法存档：刷新后记录会丢失');saveOk=false;return;}
  if(undoDirty)saveUndo();
- if(RM){roomMeta();roomAskSoon();}
 }
 const label=()=>`第${S.day}${S.night?'夜':'天'}`;
 const L=x=>S.log.push({t:label(),x});
@@ -943,7 +942,7 @@ function wizard(){
  if(sl)x.body=note(`${ic('moon')} ${R[key].n}今夜被血月封印：不能使用技能，口令照念，停顿后直接跳过。`); // 血月之夜：神职只能跳过
  const dots=st.map((k,i)=>`<i class="${i<S.n.step?'d':i===S.n.step?'c':''}"></i>`).join('');
  return `<div class="wiz"><div class="wh"><span class="lbl"><small>${label()} · ${S.n.step+1}/${total}${skyIc(1)}<span class="sr"> · </span></small><b>${x.t}</b></span><div class="spk">${spkBtn('step','口令')}</div><div class="dots">${dots}</div></div>
-  ${say(x.say,x.tts)}<div class="spt" aria-label="朗读内容"></div>${stepTimer(key)}${x.body}${roomDealt()&&actorsOf(key).some(s=>!s.dead&&seatBot(s.n))?note(ic('tv')+' 联机：机器人会自动操作并录入；真人玩家的技能由法官现场确认后手动录入。'):''}
+  ${say(x.say,x.tts)}<div class="spt" aria-label="朗读内容"></div>${stepTimer(key)}${x.body}
   ${(wfHTML=`<div class="wf"><button class="btn" ${S.n.step||sameUndo('day')?'':'disabled'} onclick="${S.n.step?'upd(()=>S.n.step--)':'goBack()'}">← 上一步</button>
   ${key==='dawn'?`<button class="btn pri" style="flex:2" onclick="adv(confirmDawn)">${S.day===1||S.elLater?'确认 · 警长竞选 →':'确认 · 天亮 →'}</button>`:`<button class="btn pri" style="flex:2" ${ok?'':'disabled'} onclick="adv(()=>upd(()=>S.n.step++))">${sl?'跳过 →':'下一步 →'}</button>`}</div>`,'')}</div>`;
 }
@@ -1257,7 +1256,7 @@ function dayPanel(){
  const curse=cntOf('crow')&&S.cursed&&S.cursed.day===S.day?say(cursedToday()?`“昨晚乌鸦诅咒了 ${cursedToday()}号，放逐投票时他默认多 1 票。”`:'“昨晚乌鸦没有诅咒。”'):'';
  const body={el:()=>electing()?electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`)+tk():note(daySum(st.find(x=>x.k==='el'))),
   news:()=>electing()?note('死讯在警长竞选结束后公布。'):deathNews()+(cur.k==='news'&&cur.lw?stage(lwCur()||(lwOk(cur.lw)&&S.lw.i>0?0:lwOrder(cur.lw)[0]),lwBox(cur.lw)):''),gunN:()=>guns,gunX:()=>guns,bdgN:()=>bdg,bdgX:()=>bdg,talk:tk,rogue:()=>rg,
-  vote:()=>d?note('今天的放逐已有结果。'):curse+say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyUI()?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):''),
+  vote:()=>d?note('今天的放逐已有结果。'):curse+say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyOn?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):''),
   words:()=>d&&d.n?stage(d.n,`<div class="tkn"><b>${lab(d.n)} 遗言</b><small>1 分 30 秒</small></div>`):timerHTML(),night:()=>note('今天的流程都完成了，可以天黑。')};
  const list=st.map(x=>{const o=dayAll||x.k===open,c=x===cur;
   return `<section class="sg ${x.done?'d':c?'c':''} ${o?'o':''}"><button class="sgh" aria-expanded="${o}" onclick="dayOpen('${x.k}')"><i>${x.done?'✓':st.indexOf(x)+1}</i><b data-s="${SGT[x.k]}">${x.t}</b><small>${c?'现在':daySum(x)}</small></button>${o?`<div class="sgb">${c&&x.k!=='night'&&!(x.k==='talk'&&talkCur())?`<div class="now"><span>${x.hint}</span></div>`:''}${body[x.k]()}</div>`:''}</section>`;}).join('');
@@ -1267,7 +1266,7 @@ function dayPanel(){
  // 底部主按钮：跟着当前阶段走
  const g1=gunners().find(x=>x.dead&&!noGun(x)&&!x.shot),vt=open==='vote';
  const main={el:['选出警长 →','pickSheriff()'],news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:['遗言说完 →',"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
-  bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyUI()?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
+  bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyOn?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
  const sec=cur.k==='night'?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
  const back=cur.k==='talk'&&vt?"dayOpen('talk')":sameUndo()?'goBack()':'';
  wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button></div>`;
@@ -1332,16 +1331,9 @@ const electing=()=>!S.night&&!S.badgeDone&&!S.badgeLost&&(S.day===1||(S.day===2&
 const present=s=>!s.dead||(s.dead==='night'&&s.at===`第${S.day}夜`);
 const runners=()=>S.seats.filter(s=>present(s)&&S.police.includes(s.n)&&!S.out.includes(s.n)).map(s=>s.n);
 const nums=a=>a.length?a.join('、')+'号':'<i>未录入</i>';
-// 联机上警报名：S.su={d:第几天,st:1 报名中 | 2 报名结束,no:[不上警的]}
-const suSt=()=>S.su&&S.su.d===S.day?S.su.st:0;
-function suOpen(){if(!electing())return;upd(()=>{S.police=[];S.out=[];S.v=null;S.su={d:S.day,st:1,no:[]};});}
-function suClose(){if(suSt()!==1)return;if(S.police.length)return upd(()=>{S.su.st=2;polDraw();});commit('',()=>{S.su.st=2;sheriff_(0);});}
 function electPanel(){
- if(roomDealt()&&suSt()<2){const st=suSt(),pr=S.seats.filter(present),ans=pr.filter(x=>S.police.includes(x.n)||(st&&S.su.no.includes(x.n))).length;
-  return st===0?say('“警长竞选，想竞选的玩家请在手机上选择上警。”<br>（开始报名后，玩家手机出现上警 / 不上警；选出警长后再公布死讯）')+row('上警报名','<i>未开始</i>','开始','suOpen()')+row('警长','<i>未选</i>','选择','pickSheriff()'):
-   say('“想竞选警长的玩家，请在手机上选择上警或不上警。”')+row('已上警',nums(S.police),'修改','pickPolice()')+row('已选择',`${ans}/${pr.length} 人`,'结束报名','suClose()')+note(S.police.length?'结束报名后进入警上发言，警下玩家用手机投警长票。':'现在没有人上警：结束报名时警徽直接流失。');}
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）'+(roomDealt()?'<br>（联机：警上玩家可在手机上退水；警下玩家现场投票，法官记票）':''))+row('上警',nums(S.police),'选择','pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
-  (tallyUI()?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
+ return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）')+row('上警',nums(S.police),'选择','pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
+  (tallyOn?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
 }
 const polRow=()=>{const t=S.talk&&S.talk.k==='police'&&S.talk.day===S.day?S.talk:null;return runners().length?row('首个发言',t?`${t.st}号起 · ${t.dir>0?'顺序 →':'← 逆序'}`:'<i>未抽</i>',t?'重抽':'随机','polRedraw()'):'';};
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
@@ -1395,7 +1387,7 @@ function drawVote(keep){
  // 号码固定在自己的位置：不能选的留灰色占位；PK 时候选人少，只列候选人
  const slot=(a,f)=>a.length<S.seats.length/2?a.map(f).join(''):S.seats.map(s=>a.includes(s.n)?f(s.n):`<i class="gp">${s.n}</i>`).join('');
  const mx=Math.max(1,...r.t.map(x=>x.k)),bars=r.t.length?`<div class="vbs">${[...r.t].sort((x,y)=>y.k-x.k).slice(0,3).map(x=>`<div class="vb ${x.k===mx?'top':''}"><span>${lab(x.n)}</span><i><i style="width:${x.k/mx*100}%"></i></i><em>${x.k} 票</em></div>`).join('')}</div>`:'';
- sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note((roomDealt()?'联机：真人玩家现场投票，由法官在下表记录（机器人会自动投）。':'')+'先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}${bars}
+ sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note('先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}${bars}
   <div class="lbl vl"><strong>谁被投？</strong>${window._vc?`正在记：投给 ${window._vc}号`:'先点一位'}</div><div class="pk vc">${slot(c,n=>`<button class="${n===window._vc?'cur':''} ${of(n)?'hv':''}" onclick="voteFor(${n})"><b>${n}</b><small>${S.names[n-1]||''}</small><small class="vk">${of(n)?of(n).k+' 票':'0'}</small></button>`)}</div>
   <div class="lbl vl"><strong>谁投他？</strong>已投 ${vs.filter(n=>c.includes(voteOf(n))).length} / ${vs.length}，其余算弃票</div><div class="pk vv">${slot(vs,n=>{const t=voteOf(n),o=c.includes(t);return `<button class="${o&&t===window._vc?'cur':''} ${o?'hv':''}" onclick="voteBy(${n})"><b>${n}${seat(n).badge?''+ic('badge')+'':''}</b><small>${S.names[n-1]||''}</small><small class="vk">${o?'→ '+t+'号':'弃票'}</small></button>`;})}</div>
   <div class="pkf vf"><button class="btn" onclick="voteClear()">清空</button><button class="btn pri" style="flex:2" onclick="adv(voteOk)">${res.t}${res.n&&of(res.n)?`（${of(res.n).k} 票）`:''}</button></div>`,keep);
@@ -1534,9 +1526,7 @@ function homeHTML(){
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nt||'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
-function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}
 function render(){
- if(PL)return plRender();
  let h=`<header class="${home?'':'g'}"><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板、9 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
   
   <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
@@ -1846,7 +1836,6 @@ try{
 
 /* ---------- 逐人记票（默认关：只点被放逐的人） ---------- */
 let tallyOn=true;try{tallyOn=localStorage.getItem('lrs-tally')!=='0';}catch(e){} // 默认开：记录谁投谁
-const tallyUI=()=>tallyOn||roomDealt();
 function togTally(){tallyOn=!tallyOn;try{localStorage.setItem('lrs-tally',tallyOn?'1':'0');}catch(e){}render();openSettings();}
 /* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
 // 遗言：首夜出局的玩家和被放逐的玩家有遗言
@@ -1978,7 +1967,7 @@ function togBig(){bigOn=!bigOn;try{localStorage.setItem('lrs-big',bigOn?'1':'0')
 // 新手引导：只在首夜和首个白天，各点 1 次。首夜圈首个发动技能的神职或狼人，首个白天圈第一个要录的（上警）；圈的是真按钮，亲手点 1 次就完成
 let guideDone=true,guideSeen='';try{const v=localStorage.getItem('lrs-guide');guideDone=v==='1';guideSeen=v==='n'||v==='d'?v:'';}catch(e){} // 存档：1 全部完成，n 只看过夜里的，d 只看过白天的
 const guidePh=()=>S.night?'n':'d';
-const guideAt=()=>{if(home||PL||S.day!==1||S.win)return null;const k=stepsOf()[S.n.step];if(S.night&&(!R[k]||R[k].c==='villager'))return null; // 只录身份的一步、混血儿和野孩子不算
+const guideAt=()=>{if(home||S.day!==1||S.win)return null;const k=stepsOf()[S.n.step];if(S.night&&(!R[k]||R[k].c==='villager'))return null; // 只录身份的一步、混血儿和野孩子不算
  return [...document.querySelectorAll(S.night?'.wiz .btn':'.dayw .sg.c .btn')].find(b=>!b.disabled&&!b.closest('.wf')&&/^pick/.test(b.getAttribute('onclick')||''))||null;};
 const guideDue=()=>!guideDone&&guideSeen!==guidePh()&&!document.getElementById('guide')&&!$('#bg').classList.contains('show')&&!!guideAt();
 function guideTry(){if(!guideDone&&guideDue())setTimeout(()=>{if(guideDue())guide();},400);}
@@ -2337,366 +2326,13 @@ async function exportGameXlsx(id){const g=id?hist(id):S;if(!g)return;if(!g.log.l
 async function exportXlsx(){const t=statsOf(rangeGames());if(!t.gs.length)return toast('还没有对局');
  await saveXlsx(xlsxName(),xlsxBlob(statSheets(t)));}
 
-/* ---------- 联机房间（Firebase 实时数据库） ---------- */
-// 法官建房；玩家用自己手机进房选座；坐满 12 人后法官随机发牌，身份自动录入法官记录。
-// 身份用玩家手机生成的公钥加密后才上传，别人读到数据也解不开；数据库只存房间，不存对局记录。
-var FB='https://lrs-f2f-default-rtdb.asia-southeast1.firebasedatabase.app';
-var RM=null,PL=null; // RM：本机是法官时的房间；PL：本机是玩家时的状态
-const RK='lrs-room',PK='lrs-player';
-const fbU=p=>`${FB}/rooms/${p}.json`;
-const fbDo=(p,m,v)=>fetch(fbU(p),{method:m,body:v===undefined?undefined:JSON.stringify(v)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();});
-const fbGet=p=>fbDo(p,'GET'),fbPut=(p,v)=>fbDo(p,'PUT',v),fbPatch=(p,v)=>fbDo(p,'PATCH',v),fbDel=p=>fbDo(p,'DELETE');
-// 订阅一个路径：服务器推来的 put / patch 合并进本地副本，cb(副本, 状态)
-function fbListen(p,cb){
- const es=new EventSource(fbU(p));let tree=null;
- const put=(path,data)=>{const ks=path.split('/').filter(Boolean);if(!ks.length){tree=data;return;}
-  if(!tree||typeof tree!=='object')tree={};let o=tree;ks.slice(0,-1).forEach(k=>{if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k];});
-  const l=ks[ks.length-1];if(data===null)delete o[l];else o[l]=data;};
- es.addEventListener('put',e=>{try{const d=JSON.parse(e.data);put(d.path,d.data);cb(tree,'ok');}catch(x){}});
- es.addEventListener('patch',e=>{try{const d=JSON.parse(e.data),b=d.path.replace(/\/$/,'');for(const k in d.data)put(b+'/'+k,d.data[k]);cb(tree,'ok');}catch(x){}});
- es.addEventListener('cancel',()=>cb(tree,'err'));
- es.onerror=()=>cb(tree,'err');
- return es;
-}
-const rid=()=>{const a=new Uint8Array(9);crypto.getRandomValues(a);return [...a].map(x=>x.toString(36).padStart(2,'0')).join('');};
-// 公钥加密：玩家手机生成密钥对，只上传公钥
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const OAEP={name:'RSA-OAEP',hash:'SHA-256'};
-async function plKeys(){const k=await crypto.subtle.generateKey({...OAEP,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
- const pub=await crypto.subtle.exportKey('jwk',k.publicKey);return {key:{kty:pub.kty,n:pub.n,e:pub.e,alg:pub.alg},priv:await crypto.subtle.exportKey('jwk',k.privateKey)};}
-const KC=new Map(),impK=(jwk,u)=>{const k=u+jwk.n;if(!KC.has(k))KC.set(k,crypto.subtle.importKey('jwk',jwk,OAEP,false,[u]));return KC.get(k);};
-const encFor=async(jwk,t)=>b64(await crypto.subtle.encrypt(OAEP,await impK(jwk,'encrypt'),typeof t==='string'?new TextEncoder().encode(t):t));
-const decWith=async(jwk,c)=>new TextDecoder().decode(await crypto.subtle.decrypt(OAEP,await impK(jwk,'decrypt'),unb64(c)));
-// 任务、提交内容较长：随机 AES 钥匙加密正文，再用对方公钥加密这把钥匙
-async function seal(jwk,t){const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
- const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(t));return (await encFor(jwk,new Uint8Array(await crypto.subtle.exportKey('raw',k))))+'.'+b64(iv)+'.'+b64(c);}
-async function unseal(priv,s){const [k,iv,c]=String(s).split('.'),raw=await crypto.subtle.decrypt(OAEP,await impK(priv,'decrypt'),unb64(k));
- const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},key,unb64(c)));}
-const canRoom=()=>false; // 联机房间已移除：不建房、不加入、不恢复旧房间
-const roomNo=()=>toast(!FB?'联机未配置':'此浏览器不支持联机（需要 https）');
-
-/* 法官 */
-const roomDealt=()=>!!RM&&!!RM.gid&&RM.gid===S.id&&!home;
-const seatOf=(s,pub)=>Object.keys(s).find(k=>s[k]&&s[k].pub===pub);
-async function openRoom(){if(!canRoom())return roomNo();if(RM)return roomSheet();
- sheet(`<h2>${ic('tv')} 联机房间</h2>${note('正在建房…')}`);
- let code=null;
- for(let i=0;i<8&&!code;i++){const c=String(1000+Math.floor(Math.random()*9000));let m;try{m=await fbGet(c+'/meta');}catch(e){close_();return toast('连不上联机服务器');}
-  if(!m||Date.now()-(+m.ts||0)>864e5)code=c;} // 一天没动的旧房间可以重用房号
- if(!code){close_();return toast('建房失败，请重试');}
- let jk;try{jk=await plKeys();await fbPut(code,{meta:{...roomMetaV(''),jk:jk.key},seats:null,req:null,roles:null});}catch(e){close_();return toast('建房失败：'+e.message);}
- roomUse(code,{},'',true,jk);}
-// jk：法官密钥对，玩家手机用公钥加密提交的操作和投票
-function roomUse(code,seats,gid,show,jk){
- if(RM){RM.es&&RM.es.close();RM.ea&&RM.ea.close();}
- RM={code,seats:seats||{},req:{},gid:gid||'',jk,st:'连接中',es:null,ea:null,last:'',_t:0,ak:'',rev:0,seen:null,wp:{},bd:{}};
- rkSave();
- RM.es=fbListen(code+'/req',(t,st)=>{if(!RM)return;RM.st=st;if(st==='ok'){RM.req=t&&typeof t==='object'?t:{};roomFix();roomAskSoon();}roomUpd();});
- // 连上时已有的提交是刷新前的旧数据，只记下不录入
- RM.ea=fbListen(code+'/ans',(t,st)=>{if(!RM||st!=='ok')return;t=t&&typeof t==='object'?t:{};if(!RM.seen){RM.seen={};for(const p in t)RM.seen[p]=t[p]&&t[p].c;return;}roomAns(t);});
- roomMeta();if(show)roomSheet();}
-const rkSave=()=>localStorage.setItem(RK,JSON.stringify({code:RM.code,gid:RM.gid,jk:RM.jk}));
-async function roomResume(){let r;try{r=JSON.parse(localStorage.getItem(RK));}catch(e){}if(!r||!/^\d{4}$/.test(r.code)||!canRoom())return;
- try{const t=await fbGet(r.code);if(!t||!t.meta)return localStorage.removeItem(RK);roomUse(r.code,t.seats||{},r.gid||'',false,r.jk&&r.jk.priv?r.jk:await plKeys());}catch(e){setTimeout(roomResume,5000);}}
-// 最近一次投票结果：法官确认结果后写进记录，所有手机都能看到
-function lastVote(){if(!roomDealt())return '';for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(/^(放逐投票|警长投票)/.test(l.x))return l.t+' '+l.x.replace(/\u{1F396}/gu,'(警长)');if(/^联机发牌/.test(l.x))break;}return '';}
-const roomMetaV=gid=>({board:S.board,name:BD().name,desc:BD().desc,gid,cur:home?'':S.id,phys:!!S.phys,jk:RM&&RM.jk?RM.jk.key:null,vr:RM?lastVote():''});
-// 板子、对局变化时同步给玩家（法官每次存档都会调用）
-function roomMeta(){if(!RM)return;clearTimeout(RM._t);RM._t=setTimeout(()=>{if(!RM)return;const v=roomMetaV(RM.gid),k=JSON.stringify(v);if(k===RM.last)return;RM.last=k;
- fbPut(RM.code+'/meta',{...v,ts:Date.now()}).catch(()=>{if(RM)RM.last='';});},200);}
-// 按玩家请求排座：先到先得，已坐的人不会被挤掉；发牌后座位锁定
-function roomFix(){const q=RM.req,s=RM.seats,dealt=roomDealt();let ch=false;
- for(const k of Object.keys(s)){const x=s[k],r=q[x.pub];
-  if(!r){if(!dealt){delete s[k];ch=true;}continue;}
-  const nm=cleanName(String(r.name||''));if(nm!==x.name){x.name=nm;ch=true;}}
- if(!dealt)Object.entries(q).filter(([p,r])=>r&&typeof r==='object').sort((a,b)=>(+a[1].ts||0)-(+b[1].ts||0)).forEach(([pub,r])=>{
-  const want=Math.floor(+r.seat||0),cur=seatOf(s,pub);
-  if(cur===('s'+want))return;
-  if(want&&(want<1||want>12||s['s'+want]))return;
-  if(cur){delete s[cur];ch=true;}
-  if(want){s['s'+want]={pub,name:cleanName(String(r.name||''))};ch=true;}});
- if(ch)fbPut(RM.code+'/seats',s).catch(()=>{});}
-function roomUpd(){if($('#bg').classList.contains('show')&&$('#sheet .room'))roomSheet();}
-const roomURL=()=>location.origin+location.pathname+'?room='+RM.code;
-function roomSheet(){if(!RM)return;const s=RM.seats,n=Object.keys(s).length,dl=roomDealt(),nb=Object.values(RM.req).filter(r=>r&&r.bot).length;
- sheet(`<div class="room"><h2>${ic('tv')} 联机房间 <b class="rc">${RM.code}</b></h2>
-  ${RM.st==='ok'?'':`<div class="res bad">${ic('warn')} ${RM.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`}
-  ${note(`玩家用手机打开 <b>${roomURL()}</b>，或点右上角菜单“联机房间 → 加入房间”，输入房间号 <b>${RM.code}</b>。`)}
-  <div class="opts" style="margin-top:10px"><button class="btn" onclick="roomCopy()">${ic('copy')} 复制邀请链接</button><button class="btn danger" onclick="roomAskClose()">关闭房间</button></div>
-  <div class="lbl" style="margin-top:14px"><strong>座位 ${n}/12</strong>${dl?'已发牌，座位已锁定':'点已坐的座位可请离'}</div>
-  <div class="pk">${Array.from({length:12},(_,i)=>{const x=s['s'+(i+1)];return `<button class="${x?'cur':''}" ${x&&!dl?'':'disabled'} onclick="roomAskKick(${i+1})"><b>${i+1}</b><small>${x?x.name||'已坐':'空'}</small></button>`;}).join('')}</div>
-  ${dl?'':`<div class="lbl" style="margin-top:14px"><strong>板子</strong>${home?'先选一个板子再发牌':BD().desc}</div>
-  <div class="pk bdp">${Object.entries(BOARDS).map(([k,b])=>`<button class="${!home&&S.board===k?'cur':''}" onclick="roomBoard('${k}')">${b.name}</button>`).join('')}</div>`}
-  ${dl||!TESTM?'':`<div class="opts" style="margin-top:8px"><button class="btn" ${n>=12?'disabled':''} onclick="roomBots()">${ic('tag')} 加机器人<small>测试用，补满到 12 人</small></button><button class="btn" ${nb?'':'disabled'} onclick="roomBotsOff()">移除机器人<small>${nb?nb+' 个':'没有机器人'}</small></button></div>`}
-  <button class="btn pri wd" style="width:100%;margin-top:12px" ${n<12||home?'disabled':''} onclick="roomPhys()">${ic('tag')} ${dl&&S.phys?'重新开局':'实体牌开局'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'玩家抽实体身份牌，法官夜里录入身份'}</small></button>
-  <button class="btn wd" style="width:100%;margin-top:8px" ${n<12||home?'disabled':''} onclick="roomDeal()">${ic('redo')} ${dl&&!S.phys?'重新随机发牌':'随机发牌'}<small>${home?'先选板子':n<12?`还差 ${12-n} 人坐下`:'系统分配身份，发到玩家手机'}</small></button>
-  ${!dl?note('坐满 12 人后开局：用实体牌时，玩家抽卡看身份，法官主持夜间流程时按睁眼的人手动录入身份；神狼夜间技能都由法官和玩家现场确认，手机只用于白天上警和投票。用随机发牌时，系统分配身份并发到各人手机。'):S.phys?note('已用实体牌开局，座位和名字已录入；身份在夜间流程中手动录入。'):note('已发牌，身份已录入本机；玩家在自己手机上点“查看身份”。')}</div>`,true);}
-function roomBoard(k){if(!RM||roomDealt())return;if(home||S.board!==k)startGame(k);roomSheet();}
-// 测试用机器人：按空位从小到大补满 12 人；机器人有自己的密钥，发牌流程和真人一样
-async function roomBots(){if(!RM||roomDealt())return;const s=RM.seats,need=12-Object.keys(s).length;if(need<=0)return toast('已坐满 12 人');
- const asked=new Set(Object.values(RM.req).map(r=>r&&Math.floor(+r.seat||0))),free=[];for(let i=1;i<=12&&free.length<need;i++)if(!s['s'+i]&&!asked.has(i))free.push(i);
- sheet(`<h2>${ic('tag')} 正在加机器人…</h2>`);
- try{const ps=await Promise.all(free.map(async n=>{const k=await plKeys();return [rid(),{name:'机器人'+n,key:k.key,seat:n,bot:1,ts:{'.sv':'timestamp'}}];}));
-  await fbPatch(RM.code+'/req',Object.fromEntries(ps));toast(`已加 ${ps.length} 个机器人`);}catch(e){toast('添加失败：'+e.message);}
- roomSheet();}
-function roomBotsOff(){if(!RM||roomDealt())return;const del={};for(const [p,r] of Object.entries(RM.req))if(r&&r.bot)del[p]=null;if(Object.keys(del).length)fbPatch(RM.code+'/req',del).then(()=>toast('机器人已移除')).catch(()=>toast('移除失败'));}
-function roomCopy(){const u=roomURL();if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:'狼人杀房间 '+RM.code,url:u}).catch(()=>{});
- if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(()=>toast('链接已复制'),()=>toast(copyFallback(u)?'链接已复制':'复制失败'));else toast(copyFallback(u)?'链接已复制':'复制失败');}
-function roomAskKick(n){const x=RM.seats['s'+n];if(!x)return;sheet(`<h2>请 ${n}号 ${x.name} 离座？</h2>${note('对方手机会回到选座状态，可以重新坐下。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomKick(${n})">请离</button></div>`);}
-function roomKick(n){const x=RM.seats['s'+n];if(x){delete RM.seats['s'+n];fbPatch(RM.code+'/req/'+x.pub,{seat:0}).catch(()=>{});fbPut(RM.code+'/seats',RM.seats).catch(()=>{});}roomSheet();}
-function roomAskClose(){sheet(`<h2>关闭房间 ${RM.code}？</h2>${note('玩家手机会显示房间已关闭。本机的对局记录不受影响。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomClose()">关闭房间</button></div>`);}
-function roomClose(){const c=RM.code;if(RM.es)RM.es.close();if(RM.ea)RM.ea.close();clearTimeout(RM._a);clearTimeout(RM._t);RM=null;localStorage.removeItem(RK);fbDel(c).catch(()=>{});close_();render();toast('房间已关闭');}
-async function roomDeal(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).length;
- if(home)return toast('先选板子');if(n<12)return toast(`还差 ${12-n} 人坐下`);
- if(!force&&(S.seats.some(x=>x.role)||S.log.length))return sheet(`<h2>${roomDealt()?'重新发牌':'发牌'}？</h2>${note('会覆盖本局已录入的身份，玩家手机上的身份也会更新。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomDeal(1)">确认发牌</button></div>`);
- const d=[];for(const [k,c] of Object.entries(BD().cnt))for(let i=0;i<c;i++)d.push(k);
- const rnd=new Uint32Array(12);crypto.getRandomValues(rnd);for(let i=d.length-1;i>0;i--){const j=rnd[i]%(i+1);[d[i],d[j]]=[d[j],d[i]];}
- const gid=S.id,roles={};
- sheet(`<h2>${ic('redo')} 发牌中…</h2>`);
- try{for(let i=1;i<=12;i++){const x=s['s'+i],r=x&&RM.req[x.pub];if(!r||!r.key)throw Error(i+'号已离线，请让他重新进房');
-   roles[x.pub]={gid,c:await encFor(r.key,JSON.stringify({gid,n:i,role:d[i-1]}))};}
-  await fbPut(RM.code+'/roles',roles);
- }catch(e){roomSheet();return toast('发牌失败：'+e.message);}
- commit('联机发牌：系统随机分配身份',()=>{S.phys=false;S.seats.forEach((x,i)=>{x.role=d[i];});S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
- RM.gid=gid;RM.ak='';rkSave();roomMeta();roomAskSoon();roomSheet();toast('已发牌');}
-
-// 实体牌开局：只锁定座位和名字，不分配身份；法官在夜间流程里手动录入
-async function roomPhys(force){if(!RM)return;const s=RM.seats,n=Object.keys(s).length;
- if(home)return toast('先选板子');if(n<12)return toast(`还差 ${12-n} 人坐下`);
- if(!force&&(S.seats.some(x=>x.role)||S.log.length))return sheet(`<h2>${roomDealt()?'重新开局':'开局'}？</h2>${note('会清空本局已录入的身份，玩家手机上的身份也会收回。')}<div class="pkf"><button class="btn" onclick="roomSheet()">取消</button><button class="btn danger" onclick="roomPhys(1)">确认开局</button></div>`);
- try{await fbDel(RM.code+'/roles');}catch(e){return toast('开局失败：'+e.message);}
- commit('联机开局：玩家抽实体身份牌，法官夜里录入身份',()=>{S.phys=true;S.seats.forEach(x=>x.role=null);S.names=Array.from({length:12},(_,i)=>s['s'+(i+1)].name||'');});
- RM.gid=S.id;RM.ak='';rkSave();roomMeta();roomAskSoon();roomSheet();toast('已开局，请玩家抽身份牌');}
-
-/* 联机行动：每位玩家在自己手机上用身份夜间操作、白天投票 */
-// 本环节由谁操作（含已出局的，手机上显示已出局）
-const ACTR={adreamEnd:['adreamer'],civ:['villager'],wkX:['wukong'],elX:['erlang'],bros:['elder','younger'],mediumId:['medium'],gargoyleId:['gargoyle'],mech:['mechwolf'],mechgun:['mechwolf'],dancerId:['dancer'],maskId:['mask']};
-function actorsOf(key){
- if(!S.night||!key)return [];
- if(key==='wolf'){const a=S.seats.filter(s=>inPack(s)&&!s.dead);return a.length?a:S.seats.filter(s=>isWolf(s)&&!inPack(s)&&!s.dead&&s.role!=='younger'&&s.role!=='erlang');}
- if(key==='lucky')return S.lucky&&S.day>1?[seat(S.lucky.n)]:[];
- if(key==='convKnife')return S.conv?[seat(S.conv)]:[];
- if(key==='convNote')return [];
- if(key==='ids'){const b=BD(),pk=b.ids.some(k=>b.pack.includes(k));return S.seats.filter(s=>s.role&&(b.ids.includes(s.role)||(pk&&b.pack.includes(s.role))));}
- const ks=ACTR[key]||(R[key]?[key]:[]);return S.seats.filter(s=>ks.includes(s.role));}
-// 一起睁眼的队友：狼队、狼兄狼弟
-function teamOf(key,s){
- if(key==='wolf')return actorsOf('wolf');
- if(key==='bros')return actorsOf('bros');
- if(key==='ids'&&BD().pack.includes(s.role))return S.seats.filter(x=>BD().pack.includes(x.role));
- return [];}
-const curKey=()=>S.night?(stepsOf()[Math.min(S.n.step,stepsOf().length-1)]||''):'';
-const taskKey=()=>S.night?`${S.id}|${S.day}n|${curKey()}|${S.n.step}`:S.v?`${S.id}|${S.day}d|v${S.v.kind}${S.v.round}`:`${S.id}|${S.day}d|e${suSt()}`;
-// 从环节面板里读出可操作的选择（和法官看到的按钮一致，含禁用状态）
-function actOf(on){let m;
- if(m=on.match(/^pickT\('(\w+)'\)$/)){const f=m[1];return {ty:'seat',o:()=>PO.T(f),cur:()=>S.n[f]};}
- if(m=on.match(/^pickHunt\('(\w+)',(\d+)\)$/)){const k=m[1],i=+m[2];return {ty:'seat',o:()=>PO.hunt(k,i),cur:()=>(S.n[k==='wukong'?'wkT':'elT']||[])[i]||null};}
- if(on==='pickModel()')return {ty:'seat',o:PO.model,cur:()=>S.model};
- if(on==='pickSwap()')return {ty:'multi',o:PO.swap,cur:()=>S.n.swap};
- if(on==='pickVar()')return {ty:'multi',o:PO.var,cur:()=>S.n.vc};
- if(on==='pickSac()')return {ty:'multi',o:PO.sac,cur:()=>S.n.sac};
- if(on==='pickOdin()')return {ty:'multi',o:PO.odin,cur:()=>S.n.odin};
- if(on==='pickStar()')return {ty:'multi',o:PO.star,cur:()=>S.n.stS};
- if(m=on.match(/^pickCiv\((\d+)\)$/)){const c=+m[1];return {ty:'seat',civ:c,o:()=>PO.civ(c),cur:()=>(S.n.cv||{})[c]||null};}
- if(m=on.match(/^pickOpt\('(\w+)'\)$/)){const f=m[1];return {ty:'opt',f,cur:()=>S.n[f]};}
- if(on==='pickDance()')return {ty:'multi',o:PO.dance,cur:()=>S.n.dance&&S.n.dance.length?S.n.dance:null};
- if(on==='pickTrade()')return {ty:'trade',o:PO.trade,cur:()=>S.n.trade};
- if(m=on.match(/^upd\(\(\)=>S\.n\.(\w+)=!S\.n\.\1\)$/)){const f=m[1];return {ty:'tog',f,cur:()=>!!S.n[f]};}
- return null;}
-const tpl=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content;};
-function stepActs(x){const out=[];
- tpl(x.body).querySelectorAll('.row').forEach(r=>{const b=r.querySelector('button'),on=b&&b.getAttribute('onclick')||'',a=on&&actOf(on);if(!a)return;
-  out.push({...a,id:on,l:r.querySelector('span').textContent,v:r.querySelector('b').textContent,dis:b.disabled,bt:b.textContent.trim()});});
- return out;}
-// 法官口令里给该身份的信息（去掉手势提示和“请闭眼”）
-const noHint=t=>t.replace(/（[^）]*(拇指|摇手|手势|比划|号码|轻拍|记录)[^）]*）/g,'').replace(/\s*·\s*(大拇指|倒拇指|摇手)[^·]*$/,'').trim();
-function askSay(h){return tpl(h.replace(/<br\s*\/?>/g,'\n')).textContent.split('\n').map(x=>noHint(x.replace(/[“”]/g,'').replace(/【(\d+)】/g,'$1'))).filter(x=>x&&!/请闭眼/.test(x)).join(' ');}
-const NOTE_OK=/^(之前已有|已学习|学到|幸运儿 |毒药已用|守护已用|紫霞仙子加持|可进舞池的玩家不足|已在第|整局只能收服)/;
-// 给 n 号的任务（只含他自己该知道的内容）
-function taskFor(n,key,x){
- const s=seat(n),o={k:taskKey(),t:label()};if(s.dead&&!(electing()&&present(s)))o.dead=CAUSE[s.dead]||'已出局'; // 竞选时昨夜死讯还没公布
- if(!S.night){
-  if(electing()&&present(s)){const st=suSt();if(st===1)o.pol={on:S.police.includes(n),no:S.su.no.includes(n)};else if(st===2&&!S.v&&runners().includes(n))o.out=1;}
-  if(S.v&&voters().includes(n)){const t=VN[S.v.kind]+(S.v.round>1?' · PK':'');if(seatBot(n))o.vote={t,c:cands(),cur:S.v.m[n]||0,bound:!!boundTo(n)};else o.hand={t,c:cands(),bound:!!boundTo(n)};} // 真人现场投票，法官手动记票
-  return o;}
- o.t+=' · '+x.t;
- if(s.dead||!seatBot(n)||!actorsOf(key).some(a=>a.n===n)){o.w=1;return o;} // 真人夜里只闭眼，技能由法官现场确认
- const c=tpl(x.body);
- o.say=askSay(x.say);
- o.info=[...c.querySelectorAll('.res')].map(e=>noHint(e.textContent)).filter(t=>t&&!/^(共舞|今夜交易)/.test(t)).concat([...c.querySelectorAll('.note')].map(e=>e.textContent.trim()).filter(t=>NOTE_OK.test(t)));
- const tm=teamOf(key,s).filter(a=>a.n!==n);
- if(tm.length){const wp=RM.wp.k===o.k?RM.wp.m:{};o.team=tm.map(a=>({n:a.n,r:R[a.role].n,d:!!a.dead,p:wp[a.n]===undefined?null:wp[a.n]}));}
- o.acts=stepActs(x).filter(a=>!a.civ||a.civ===n).map(a=>{const e={id:a.id,ty:a.ty,l:a.l,v:a.v,dis:a.dis};
-  if(a.ty==='tog'){e.b=a.bt;e.cur=a.cur();}
-  else if(a.ty==='opt'){e.opts=optList(a.f);e.cur=a.cur();}
-  else{const p=a.o();e.opts=S.seats.filter(q=>!p.ok||p.ok(q)).map(q=>q.n);e.none=p.none?p.none.label:'';if(p.multi){e.min=p.min;e.max=p.max;}e.cur=a.cur();}
-  return e;});
- return o;}
-// 任务有变化就给所有人一起重写（内容加密，别人看不出谁有操作）
-function roomAskSoon(){if(!RM)return;clearTimeout(RM._a);RM._a=setTimeout(roomAsk,120);}
-async function roomAsk(){if(!RM)return;
- if(!roomDealt()){if(RM.ak!=='-'){RM.ak='-';fbDel(RM.code+'/ask').catch(()=>{});}return;}
- const key=curKey(),x=S.night?STEPS[key]():null,all={};
- for(let i=1;i<=12;i++){const st=RM.seats['s'+i];if(st)all[st.pub]=taskFor(i,key,x);}
- roomBotAct(all);
- const j=JSON.stringify(all);if(j===RM.ak)return;RM.ak=j;const rev=++RM.rev,gid=S.id,out={};
- try{for(const [p,v] of Object.entries(all)){const r=RM.req[p];if(r&&r.key)out[p]={gid,c:await seal(r.key,JSON.stringify({...v,r:rev,gid}))};}}catch(e){RM.ak='';return;}
- if(!RM||RM.ak!==j)return;
- fbPut(RM.code+'/ask',out).catch(()=>{if(RM)RM.ak='';});}
-// 玩家提交：解密后按当前环节校验，再用和手动录入相同的方式写进记录
-function roomAns(t){for(const [p,v] of Object.entries(t)){if(!v||!v.c||RM.seen[p]===v.c)continue;RM.seen[p]=v.c;
- unseal(RM.jk.priv,v.c).then(x=>{if(RM)applyAns(p,JSON.parse(x));}).catch(()=>{});}}
-function applyAns(pub,a){
- const k=seatOf(RM.seats,pub),n=k?+k.slice(1):0;if(!n||!roomDealt()||a.gid!==S.id||a.k!==taskKey())return;
- if(a.id==='pol'){if(S.night||!electing()||suSt()!==1||!present(seat(n)))return;const on=!!a.v;
-  upd(()=>{S.police=S.police.filter(x=>x!==n);S.su.no=S.su.no.filter(x=>x!==n);(on?S.police:S.su.no).push(n);S.police.sort((x,y)=>x-y);});toast(`${n}号 ${on?'上警':'不上警'}`);return;}
- if(a.id==='out'){if(S.night||!electing()||suSt()!==2||S.v||!runners().includes(n))return;upd(()=>{S.out.push(n);S.out.sort((x,y)=>x-y);});toast(`${n}号 退水`);return;}
- if(a.id==='vote'){if(S.night||!S.v||!voters().includes(n)||boundTo(n)||!isBot(pub))return; // 只收机器人的票，真人由法官记录
- const v=+a.v;
-  if(cands().includes(v))S.v.m[n]=v;else delete S.v.m[n];save();render();if($('#bg').classList.contains('show')&&$('#sheet .pk.vv'))drawVote(true);toast(`${n}号 已投票`);return;}
- if(seat(n).dead||!isBot(pub))return; // 夜间技能只收机器人的
- const key=curKey();if(!actorsOf(key).some(x=>x.n===n))return;
- const e=stepActs(STEPS[key]()).find(x=>x.id===a.id);if(!e||(e.civ&&e.civ!==n))return;
- if(e.ty==='opt'){if(typeof a.v==='string')setOpt(e.f,a.v);toast(`${n}号 机器人：${e.l}`);return;}
- const v=a.v,p=e.ty==='tog'?null:e.o(),okN=q=>Number.isInteger(q)&&q>=1&&q<=12&&(!p.ok||p.ok(seat(q)));
- if(e.ty==='tog'){if(e.dis&&!e.cur())return;if(!!v!==e.cur())upd(()=>S.n[e.f]=!!v);}
- else{if(e.dis)return;
-  if(e.ty==='seat'){if(!v){if(!p.none)return;p.done(p.none.value);}else{if(!okN(v))return;p.done(v);}}
-  else if(e.ty==='multi'){const l=Array.isArray(v)?[...new Set(v)].sort((x,y)=>x-y):[];if(!l.length){if(!p.none)return;p.done(p.none.value);}else{if(l.length<p.min||l.length>p.max||!l.every(okN))return;p.done(l);}}
-  else if(e.ty==='trade'){if(!v)upd(()=>S.n.trade=null);else{if(!okN(v.n)||!SKILL[v.skill])return;upd(()=>S.n.trade={n:v.n,skill:v.skill});}}}
- if(key==='wolf'){if(RM.wp.k!==a.k)RM.wp={k:a.k,m:{}};RM.wp.m[n]=v||0;roomAskSoon();}
- toast(`${n}号 ${RM.req[pub]&&RM.req[pub].bot?'机器人':'手机'}：${e.l}`);}
-// 测试用机器人：在法官这台机器上替机器人随机操作和投票（每个环节每项只做一次，稍等一会儿再提交，像真人一样）
-let TESTM=/[?&]test=1/.test(location.search); // 网址加 ?test=1 才显示“加机器人”
-const isBot=pub=>!!(RM&&RM.req[pub]&&RM.req[pub].bot),seatBot=n=>{const x=RM&&RM.seats['s'+n];return !!(x&&isBot(x.pub));},rnd=a=>a[Math.floor(Math.random()*a.length)];
-function roomBotAct(all){
- for(const [pub,t] of Object.entries(all)){if(!isBot(pub)||t.dead&&!t.vote)continue;
-  const n=+seatOf(RM.seats,pub).slice(1);
-  const todo=t.vote?[{id:'vote'}]:t.pol?[{id:'pol'}]:t.out?[{id:'out'}]:(t.acts||[]).filter(e=>!e.dis);
-  for(const e of todo){const dk=pub+'|'+t.k+'|'+e.id;if(RM.bd[dk])continue;RM.bd[dk]=1;
-   setTimeout(()=>{if(!RM||taskKey()!==t.k)return;const v=botPick(n,e.id);if(v!==undefined)applyAns(pub,{gid:S.id,k:t.k,id:e.id,v});},600+Math.random()*1400);}}}
-// 按当前局面重新算一次再选：狼人跟队友刀口、尽量不刀狼；投票随机投别人
-function botPick(n,id){
- if(id==='pol')return Math.random()<.35?1:0;
- if(id==='out')return Math.random()<.2?1:undefined;
- if(id==='vote'){if(S.night||!S.v)return;const c=cands().filter(q=>q!==n);return c.length&&Math.random()<.9?rnd(c):0;}
- const key=curKey(),t=taskFor(n,key,STEPS[key]()),e=(t.acts||[]).find(a=>a.id===id);if(!e||e.dis)return;
- if(e.ty==='tog')return Math.random()<.5?!e.cur:undefined;
- if(e.ty==='opt')return rnd(e.opts.map(m=>m[0]));
- const mates=new Set((t.team||[]).map(a=>a.n)),o=e.opts.filter(q=>q!==n),good=o.filter(q=>!mates.has(q)),pool=good.length?good:o;
- if(key==='wolf'&&id==="pickT('knife')"&&S.n.knife)return S.n.knife;
- const opt=!!e.none&&!(key==='wolf');
- if(e.ty==='seat'){if(!pool.length||opt&&Math.random()<.5)return opt||!pool.length?0:undefined;return rnd(pool);}
- if(e.ty==='multi'){const k=Math.max(e.min||1,1);if(o.length<k||opt&&Math.random()<.5)return e.none?0:undefined;return [...o].sort(()=>Math.random()-.5).slice(0,k);}
- if(e.ty==='trade'){if(!pool.length||Math.random()<.5)return 0;return {n:rnd(pool),skill:rnd(Object.keys(SKILL))};}}
-
-/* 玩家 */
-function plLoad(){try{const p=JSON.parse(localStorage.getItem(PK));return p&&p.pub&&p.priv&&p.key?p:null;}catch(e){return null;}}
-function openJoin(code){if(!canRoom())return roomNo();const p=plLoad()||{};
- sheet(`<h2>${ic('tag')} 加入房间</h2>${note('玩家用：进房后选座位，法官发牌后在本机查看自己的身份。')}
-  <div class="nms jn"><label><b>房号</b><input id="jc" inputmode="numeric" maxlength="4" placeholder="4 位数字" value="${/^\d{4}$/.test(code||'')?code:p.code||''}"></label><label><b>名字</b><input id="jn" maxlength="8" placeholder="你的名字" value="${p.name||''}"></label></div>
-  <button class="btn pri" style="width:100%;margin-top:12px" onclick="plJoin()">进入房间</button>`);}
-async function plJoin(){const code=$('#jc').value.trim(),name=cleanName($('#jn').value);
- if(!/^\d{4}$/.test(code))return toast('房间号是 4 位数字');if(!name)return toast('请填写名字');
- let m;try{m=await fbGet(code+'/meta');}catch(e){return toast('连不上联机服务器');}if(!m)return toast('没有这个房间');
- let p=plLoad();if(!p||p.code!==code){try{p={code,pub:rid(),...await plKeys()};}catch(e){return toast('此浏览器不支持联机');}}
- p.name=name;p.on=1;localStorage.setItem(PK,JSON.stringify(p));
- try{await fbPatch(code+'/req/'+p.pub,{name,key:p.key,ts:{'.sv':'timestamp'}});}catch(e){return toast('进房失败：'+e.message);}
- close_();plStart(p);}
-function plStart(p){if(PL&&PL.es)PL.es.close();
- PL={...p,tree:undefined,st:'连接中',my:null,rk:'',show:false,es:null,task:null,tk:'',sel:{}};
- try{if(location.search)history.replaceState(null,'',location.pathname+'?v='+VER.slice(1)+location.hash);}catch(e){}
- PL.es=fbListen(p.code,(t,st)=>{if(!PL)return;PL.st=st;if(st==='ok'){PL.tree=t;plRole();plTask();}render();});
- render();}
-// 自己的身份：本局已发牌且密文属于本局才解密
-function plRole(){const t=PL.tree,m=t&&t.meta,r=t&&t.roles&&t.roles[PL.pub];
- if(!(m&&r&&m.gid&&r.gid===m.gid&&m.gid===m.cur)){PL.my=null;PL.rk='';return;}
- if(PL.rk===r.c)return;PL.rk=r.c;const me=PL;
- decWith(PL.priv,r.c).then(x=>{if(PL!==me||PL.rk!==r.c)return;const v=JSON.parse(x);if(R[v.role]&&v.gid===m.gid){PL.my=v;PL.show=false;render();}}).catch(()=>{});}
-// 自己的任务：法官加密发给本机，本机私钥解开
-function plTask(){const t=PL.tree,m=t&&t.meta,a=t&&t.ask&&t.ask[PL.pub];
- if(!(m&&a&&m.gid&&m.gid===m.cur&&a.gid===m.cur)){PL.task=null;PL.tk='';return;}
- if(PL.tk===a.c)return;PL.tk=a.c;const me=PL;
- unseal(PL.priv,a.c).then(x=>{if(PL!==me||PL.tk!==a.c)return;const v=JSON.parse(x);if(v.gid!==m.gid)return;if(!PL.task||PL.task.k!==v.k)PL.sel={};PL.task=v;render();}).catch(()=>{});}
-function plSend(id,v){const me=PL,m=me&&me.tree&&me.tree.meta,k=me&&me.task;if(!m||!k)return;if(!m.jk)return toast('法官的 App 需要更新到新版');
- seal(m.jk,JSON.stringify({gid:m.gid,k:k.k,id,v,z:rid()})).then(c=>fbPut(me.code+'/ans/'+me.pub,{c,ts:{'.sv':'timestamp'}})).then(()=>toast('已提交')).catch(()=>toast('提交失败，请重试'));}
-function plAct(j,v){const e=PL&&PL.task&&PL.task.acts&&PL.task.acts[j];if(!e||(e.dis&&!(e.ty==='tog'&&e.cur)))return;
- if(e.ty==='multi'&&v>0){const l=PL.sel[j]||(e.cur||[]).slice(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else{if(l.length>=e.max)return toast(`最多 ${e.max} 个`);l.push(v);}PL.sel[j]=l;return render();}
- if(e.ty==='trade'&&v>0){PL.sel[j]=v;return render();}
- plSend(e.id,v);}
-function plMulti(j){const e=PL.task.acts[j],l=PL.sel[j]||[];if(l.length<e.min)return toast(`请选 ${e.min} 个`);plSend(e.id,l);}
-function plTrade(j,skill){const e=PL.task.acts[j],n=PL.sel[j];if(!n)return;plSend(e.id,{n,skill});PL.sel[j]=0;}
-function plVote(v){plSend('vote',v);}
-// 行动卡片：夜里轮到自己时显示操作，白天显示投票
-function plTaskHTML(m,s){const k=PL.task,nm=i=>s['s'+i]?s['s'+i].name:'',E=xesc;if(!k)return '';
- const grid=(sel,on,cls)=>`<div class="pk pkm">${Array.from({length:12},(_,i)=>{const n=i+1,o=on(n);return `<button class="${sel(n)?'cur':''}" ${o?`onclick="${o}"`:'disabled'}><b>${n}</b><small>${E(nm(n))}</small></button>`;}).join('')}</div>`;
- let h='';
- if(k.dead)h+=`<div class="res bad">你已出局（${E(k.dead)}）</div>`;
- if(k.w)h+=`<div class="pla"><h3>${ic('moon')} ${E(k.t)}</h3><p>${k.dead?'出局后不再行动。':'天黑请闭眼。夜里的技能请听法官口令，用手势现场确认，不在手机上操作。'}</p></div>`;
- else if(k.acts||k.say){
-  h+=`<div class="pla on"><h3>${ic('moon')} ${E(k.t)}</h3>${k.say?`<p>${E(k.say)}</p>`:''}`;
-  if(k.team)h+=`<div class="lbl"><strong>队友</strong></div>`+k.team.map(x=>`<div class="row"><span>${x.n}号 ${E(nm(x.n))}</span><b>${E(x.r)}${x.d?' · 已出局':''}</b>${x.p===null?'':`<small class="tp">选 ${x.p?x.p+'号':'不选'}</small>`}</div>`).join('');
-  (k.info||[]).forEach(t=>h+=`<div class="res">${E(t)}</div>`);
-  (k.acts||[]).forEach((e,j)=>{
-   h+=`<div class="lbl" style="margin-top:12px"><strong>${E(e.l)}</strong>${E(e.v)}</div>`;
-   if(e.ty==='tog'){h+=`<button class="btn wide ${e.cur?'act':''}" ${e.dis&&!e.cur?'disabled':''} onclick="plAct(${j},${e.cur?0:1})">${E(e.b)}</button>`;return;}
-   if(e.dis){h+=note('现在不能使用。');return;}
-   if(e.ty==='seat')h+=grid(n=>e.cur===n,n=>e.opts.includes(n)?`plAct(${j},${n})`:'');
-   if(e.ty==='multi'){const l=PL.sel[j]||(e.cur||[]);h+=grid(n=>l.includes(n),n=>e.opts.includes(n)?`plAct(${j},${n})`:'')+`<button class="btn pri wide" onclick="plMulti(${j})">确定（${l.length}/${e.max}）</button>`;}
-   if(e.ty==='trade'){const t=PL.sel[j]||0;h+=grid(n=>t===n||(!t&&e.cur&&e.cur.n===n),n=>e.opts.includes(n)?`plAct(${j},${n})`:'');
-    if(t)h+=`<div class="opts" style="margin-top:8px">${Object.entries(SKILL).map(([sk,nmS])=>`<button class="btn" onclick="plTrade(${j},'${sk}')">给 ${t}号：${nmS}</button>`).join('')}</div>`;}
-   if(e.none)h+=`<button class="btn wide" onclick="plAct(${j},0)">${E(e.none)}</button>`;
-  });
-  h+=note('点选即提交给法官，法官进入下一步前可以改。')+'</div>';}
- else if(k.pol){const p=k.pol;
-  h+=`<div class="pla on"><h3>${ic('badge')} 警长竞选</h3><p>你要上警竞选警长吗？</p><div class="opts"><button class="btn ${p.on?'act':''}" onclick="plSend('pol',1)">上警</button><button class="btn ${p.no?'act':''}" onclick="plSend('pol',0)">不上警</button></div>${note(p.on?'你已上警，法官结束报名前可以改。':p.no?'你选择不上警，可以投警长票；法官结束报名前可以改。':'还没选（不选算不上警）。')}</div>`;}
- else if(k.out)h+=`<div class="pla on"><h3>${ic('badge')} 警上发言</h3><p>你在警上。想放弃竞选可以退水，退水后不能再当选，也不能投警长票。</p><button class="btn wide" onclick="if(confirm('确定退水？'))plSend('out',1)">退水</button></div>`;
- else if(k.vote){const v=k.vote;
-  h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3>`+(v.bound?note('你被关阴嬷收服，投票自动跟关阴嬷。'):
-   grid(n=>v.cur===n,n=>v.c.includes(n)?`plVote(${n})`:'')+`<button class="btn wide ${v.cur?'':'act'}" onclick="plVote(0)">弃票</button>`+note(v.cur?`你投给了 ${v.cur}号，可以改。`:'还没投（不投算弃票）。'))+'</div>';}
- else if(k.hand){const v=k.hand;
-  h+=`<div class="pla on"><h3>${ic('vote')} ${E(v.t)}</h3><p>${v.bound?'你被关阴嬷收服，投票自动跟关阴嬷。':'请按法官口令现场投票（举手或指向你要投的人），由法官记录。'}</p>${v.bound?'':note('可投：'+v.c.map(n=>n+'号').join('、'))}</div>`;}
- else h+=`<div class="pla"><h3>${ic('sun')} ${E(k.t)}</h3><p>白天发言讨论。法官开始投票时，这里会提示。</p></div>`;
- if(m.vr&&!k.w&&!k.acts)h+=`<div class="lbl" style="margin-top:12px"><strong>最近投票结果</strong></div><div class="note">${E(m.vr)}</div>`;
- return h;}
-function plSit(n){if(!PL)return;fbPatch(PL.code+'/req/'+PL.pub,{seat:n,name:PL.name,key:PL.key,ts:{'.sv':'timestamp'}}).catch(()=>toast('网络不稳，请重试'));}
-let plT=0;
-function plFlip(){if(!PL)return;PL.show=!PL.show;clearTimeout(plT);if(PL.show)plT=setTimeout(()=>{if(PL){PL.show=false;render();}},8000);render();}
-function plRename(){sheet(`<h2>${ic('tag')} 改名字</h2><div class="nms jn"><label><b>名字</b><input id="jn" maxlength="8" value="${PL.name}"></label></div><button class="btn pri" style="width:100%;margin-top:12px" onclick="plSaveName()">保存</button>`);}
-function plSaveName(){const n=cleanName($('#jn').value);if(!n)return toast('请填写名字');PL.name=n;const p=plLoad();if(p){p.name=n;localStorage.setItem(PK,JSON.stringify(p));}
- fbPatch(PL.code+'/req/'+PL.pub,{name:n,key:PL.key}).catch(()=>{});close_();render();}
-function plAskLeave(){sheet(`<h2>离开房间？</h2>${note('座位会空出来。发牌后离开，法官那边的身份记录不受影响。')}<div class="pkf"><button class="btn" onclick="close_()">取消</button><button class="btn danger" onclick="plLeave()">离开</button></div>`);}
-function plLeave(){const c=PL.code,pub=PL.pub;if(PL.es)PL.es.close();PL=null;const p=plLoad();if(p){p.on=0;localStorage.setItem(PK,JSON.stringify(p));}
- fbDel(c+'/req/'+pub).catch(()=>{});close_();render();}
-function plRender(){
- const t=PL.tree,m=t&&t.meta,s=(t&&t.seats)||{},me=seatOf(s,PL.pub),rq=t&&t.req&&t.req[PL.pub],want=rq?Math.floor(+rq.seat||0):0,dealt=!!(m&&m.gid&&m.gid===m.cur);
- const d=document.documentElement;d.classList.remove('dim');d.classList.add('day');
- let h=`<header><h1>狼人杀 · 玩家<small>房间 ${PL.code}${m?' · '+m.name:''}</small></h1><button class="ib" onclick="plAskLeave()" title="离开房间" aria-label="离开房间">${ic('no')}</button></header><main class="plm" id="top" tabindex="-1">`;
- if(PL.st!=='ok')h+=`<div class="res bad">${ic('warn')} ${PL.st==='err'?'联机中断，正在重连…':'正在连接…'}</div>`;
- if(t===null||(t&&!m)){h+=`<div class="res bad">${ic('warn')} 房间已关闭</div><button class="btn pri" style="width:100%;margin-top:16px" onclick="plLeave()">返回首页</button></main>`;$('#app').innerHTML=h;return;}
- h+=row('名字',PL.name,'改名','plRename()');
- const phys=!!(dealt&&m.phys),th=dealt&&me&&(PL.my||phys)?plTaskHTML(m,s):'',top=!!(PL.task&&(PL.task.acts||PL.task.vote||PL.task.hand||PL.task.pol||PL.task.out));if(top)h+=th;
- if(PL.my){const r=R[PL.my.role],b=m.board;
-  h+=`<button class="plc ${PL.show?'on':''}" onclick="plFlip()">${PL.show?`<small>${PL.my.n}号 · 你的身份</small><img src="${ip(pic(r.k,b))}" alt=""><b>${r.n}</b><span class="cp ${r.c}">${CAMPN[r.c]}阵营</span><p>${roleInfo(r.k,b)}</p><small>点一下盖住（8 秒后自动盖住）</small>`:`<span class="cb">${ic('eye')}</span><b>点击查看身份</b><small>看的时候别让别人看到屏幕</small>`}</button>`;}
- else if(dealt&&me)h+=phys?`<div class="pla"><h3>${ic('eye')} 实体身份牌</h3><p>本局用实体卡牌：请看你抽到的身份牌，别让别人看到。夜里的技能听法官口令现场确认，白天可在手机上上警和投票。</p></div>`:`<div class="res">正在解开你的身份…</div>`;
- if(!top)h+=th;
- else if(dealt)h+=`<div class="res bad">${ic('warn')} 已发牌，你还没有座位</div>`;
- h+=`<div class="lbl" style="margin-top:16px"><strong>${me?'你坐在 '+me.slice(1)+' 号':'选座位'}</strong>${dealt?'已发牌，座位已锁定':me?'点空位可换座':'点空位坐下'}</div>
-  ${dealt?'':`<div class="pk">${Array.from({length:12},(_,i)=>{const k='s'+(i+1),x=s[k],mine=k===me,wait=!mine&&want===i+1;return `<button class="${mine?'cur':''}" ${dealt||(x&&!mine)?'disabled':''} onclick="plSit(${mine?0:i+1})"><b>${i+1}</b><small>${mine?'我':x?x.name||'已坐':wait?'确认中…':'空'}</small></button>`;}).join('')}</div>`}
-  ${me&&!dealt?note('再点自己的座位可以起身。'):''}
-  ${m?note(`板子：${m.name}（${m.desc}）。${dealt?'':'坐满 12 人后由法官开局。'}`):''}</main>`;
- $('#app').innerHTML=h;}
-
 loadPrefs();ltAdd(loadHist()); // 升级后把已有的历史对局并入长期成绩
 home=pristine()&&!S.n.step; // 走过一步就算已开局，刷新后留在对局
 settle(); // 打开旧存档时也整理一次并补判胜负
 booted=true;
-// 联机：链接带房号时进房；本机之前是玩家就回到房间；之前是法官就恢复房间
-if(canRoom()){const q=new URLSearchParams(location.search).get('room'),pp=plLoad();
- if(pp&&pp.on&&(!q||q===pp.code))plStart(pp);else if(q)openJoin(q);else roomResume();}
 /* ---------- 新版提示 ---------- */
 // 网址带版本号（?v=96）：分享出去的链接每版不同，浏览器、微信不会拿旧页面
-function stampURL(){try{const q=new URLSearchParams(location.search);if(q.get('room'))return;q.set('v',verNo);history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}}
+function stampURL(){try{const q=new URLSearchParams(location.search);q.set('v',verNo);history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}}
 stampURL();
 // 每次进首页都向服务器问一次最新版本号（带时间参数，绕过各级缓存）；不是最新就提示，用户点了才换。对局已存盘，刷新后接着录
 async function checkNew(){if(Date.now()-ckAt<5e3)return;ckAt=Date.now();

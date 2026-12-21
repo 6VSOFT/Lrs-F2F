@@ -19,6 +19,7 @@ await part('静态检查', async () => {
   ok('文件指纹是最新的（改了 app/ 要运行 node tests/stamp.mjs）', current() === block()); ok('index.html 里 app.js 的指纹是最新的', scriptOk());
   ok('角色图总量不超过 5MB', imgs.reduce((a, k) => a + fs.statSync(path.join(APP, 'img', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'summer', k + '.png')).size, 0) < 5e6);
   ok('离线清单包含全部角色图', imgs.length >= 31 && imgs.every(k => list.includes(k)) && list.length === imgs.length, imgs.filter(k => !list.includes(k)));
+  ok('应用不含联机房间代码', !/firebase|EventSource|联机|roomDealt|lrs-room|lrs-player/i.test(app + fs.readFileSync(path.join(APP, 'index.html'), 'utf8')));
   JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8')); ok('manifest 可解析', true);
 });
 
