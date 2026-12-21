@@ -106,7 +106,7 @@ async function game(bd){
    const tops=shuf(cs).slice(0,Math.min(cs.length,rnd()<.4?2:3)),m={};
    if(rnd()<.93)for(const c of tops){const l=vs.filter(v=>!m[v]&&rnd()<.5&&!(bindOn()&&v===XM.bound));if(!l.length)continue;await tap(`[...document.querySelectorAll('.vc button')].find(b=>parseInt(b.querySelector('b').textContent)===${c})`);for(const v of l){m[v]=c;await tap(`[...document.querySelectorAll('.vv button')].find(b=>parseInt(b.querySelector('b').textContent)===${v})`);}}
    if(bindOn()&&vs.includes(XM.bound)){if(m[at('guanyin')])m[XM.bound]=m[at('guanyin')];else delete m[XM.bound];}
-   const k={};for(const v in m)k[m[v]]=(k[m[v]]||0)+(kind==='exile'&&+v===badge?1.5:1)+(XY&&+v===tang?.5:0);
+   const k={};for(const v in m)k[m[v]]=(k[m[v]]||0)+(kind==='exile'&&+v===badge?1.5:1)+(XY&&kind==='exile'&&+v===tang?.5:0); // 唐僧多 0.5 票只在放逐投票
    const mx=Math.max(0,...Object.values(k)),top=Object.keys(k).filter(c=>k[c]===mx).map(Number).sort((a,b)=>a-b);
    if(rnd()<.2){await reload();await rb(kind==='exile'?'投票明细':'警长投票');}
    const bt=await ev("document.querySelector('#sheet .pkf .pri').textContent");
