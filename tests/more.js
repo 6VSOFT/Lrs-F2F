@@ -56,6 +56,7 @@ try {
  home = true; render(); ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
  ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('t1234t977') && t0.includes('gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
  // ---------- 对局统计 ----------
+ localStorage.removeItem('lrs-stats'); stR = 'all';
  const sd = STD.map((k, i) => ({n: i + 1, role: k, dead: null, at: '', badge: false, flip: false}));
  const nm = ['小明', '阿强', '', '', '', '', '', '', '老王', '', '', '<b>x'];
  saveHist([['std', 'good', 3], ['std', 'wolf', 5], ['std', null, 2], ['xiyou', 'wolf', 4]].map(([b, w, d], i) => ({id: 's' + i, end: Date.now() - i * 1e6, board: b, day: d, win: w ? {side: w, why: 'x'} : null, names: nm, seats: sd, log: [{t: '第1夜', x: 'x'}]})));

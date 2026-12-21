@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {here, APP, serve, browser, sleep} from './lib.mjs';
+import {files, block, current} from './stamp.mjs';
 let pass = 0; const fails = [];
 const ok = (n, c, d) => { if (c) pass++; else { fails.push(n + (d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 400))); console.log('✗ ' + fails.at(-1)); } };
 const part = async (n, f) => { const t = Date.now(), p0 = pass; try { await f(); } catch (e) { ok(n + ' 异常', false, e.stack); } console.log(`· ${n}：${pass - p0} 项，${((Date.now() - t) / 1000).toFixed(1)}s`); };
@@ -14,7 +15,9 @@ await part('静态检查', async () => {
   const app = fs.readFileSync(path.join(APP, 'app.js'), 'utf8'), sw = fs.readFileSync(path.join(APP, 'sw.js'), 'utf8');
   const a = app.match(/const VER='(v\d+)'/)?.[1], b = sw.match(/werewolf-judge-(v\d+)/)?.[1];
   ok('app.js 与 sw.js 版本号一致', a && a === b, [a, b]);
-  const imgs = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).map(f => f.replace('.png', '')), list = sw.match(/\.\.\.'([^']+)'/)[1].split(' ');
+  const imgs = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).map(f => f.replace('.png', '')), list = Object.keys(files()).filter(f => /^\.\/img\/[^/]+\.png$/.test(f)).map(f => f.slice(6, -4));
+  ok('文件指纹是最新的（改了 app/ 要运行 node tests/stamp.mjs）', current() === block());
+  ok('角色图总量不超过 5MB', imgs.reduce((a, k) => a + fs.statSync(path.join(APP, 'img', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'summer', k + '.png')).size, 0) < 5e6);
   ok('离线清单包含全部角色图', imgs.length >= 31 && imgs.every(k => list.includes(k)) && list.length === imgs.length, imgs.filter(k => !list.includes(k)));
   JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8')); ok('manifest 可解析', true);
 });
@@ -34,7 +37,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === 6 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === 7 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -138,6 +141,8 @@ await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('a
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
 
 await part('新角色边角规则、名字模板', async () => { const r = JSON.parse(await ev(src('newroles.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新角色用例数', r.pass >= 22, r.pass); });
+await part('录入顺序穷举', async () => { const r = JSON.parse(await ev(src('entry.js'))); ok('先点目标后录身份：不留不合规则的目标', !Object.keys(r.bad).length, r.bad); ok('穷举组合数 ' + r.n, r.n >= 1400, r.n); });
+await part('长期成绩', async () => { const r = JSON.parse(await ev(src('longstats.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('长期成绩用例数', r.pass >= 18, r.pass); }); await reload();
 await part('发言顺序、速查、统计、长图', async () => { const r = JSON.parse(await ev(src('more.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新功能用例数', r.pass >= 45, r.pass); });
 await reload();
 await part('专项探测', async () => { const r = JSON.parse(await ev(src('probe.js'))); r.forEach(x => ok(x, x.startsWith('PASS'))); ok('探测数', r.length >= 16, r.length); });
@@ -237,12 +242,13 @@ await srv.stop().catch(() => {});
 ok('无脚本错误', !B.errs.length, B.errs); await B.close();
 
 await part('新版升级', async () => {
-  let bump = 0; const s = await serve((f, d) => bump && /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999')) : d), b = await browser();
+  // 新版：版本号、app.js 和一张角色图变了，其余不变
+  let bump = 0; const got = [], s = await serve((f, d) => { if (!bump) return d; got.push(path.basename(f)); return /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/(app\.js|img\/seer\.png)":")[0-9a-f]+/g, '$1ffffffff')) : d; }), b = await browser();
   await b.size(390, 844); await b.go(s.url, 3500); const bar = () => b.ev("!!document.querySelector('.upd')"), ver = await b.ev('VER');
   ok('首次无提示', !await bar()); await b.reload(); ok('刷新无提示', !await bar()); await b.ev("startGame('demon');setRole(0,'seer');void 0"); const before = await b.ev('JSON.stringify(S)');
   bump = 1; await b.ev('navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)'); ok('出现提示', await wait(bar)); ok('未点前不变', await b.ev('VER') === ver); await b.reload(); ok('刷新仍旧版并提示', await b.ev('VER') === ver && await wait(bar));
   const [x, y] = await b.ev(rect("document.querySelector('.upd')")); await b.mouse('mousePressed', x, y); await b.mouse('mouseReleased', x, y); ok('点击后更新', await wait(async () => (await b.ev('VER')) === 'v999')); await sleep(1200);
-  ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+  ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级只下载有变化的文件', [...new Set(got.filter(f => f !== 'sw.js'))].sort().join() === 'app.js,seer.png', got); ok('升级后缓存仍齐全', await b.ev('caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)') === Object.keys(files()).length + 1); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
 console.log(`\n${fails.length ? '失败' : '通过'}：${pass} 项通过，${fails.length} 项失败`); fails.forEach(f => console.log('  ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

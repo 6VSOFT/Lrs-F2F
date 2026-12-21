@@ -1,0 +1,24 @@
+# 中文字体：第一次用 apt 安装并存进缓存，之后直接取缓存（几秒）；取不到时照旧安装，限时 3 分钟、失败重试 3 次
+name: 中文字体
+description: 安装测试用的中文和表情字体，带缓存
+runs:
+  using: composite
+  steps:
+    - id: c
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/share/fonts/lrs
+        key: lrs-fonts-v1
+    - if: steps.c.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        for i in 1 2 3; do
+          timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq &&
+          timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji && ok=1 && break
+          echo "第 $i 次安装字体失败，重试"; sleep 10
+        done
+        [ "$ok" = 1 ]
+        mkdir -p ~/.local/share/fonts/lrs
+        cp /usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf ~/.local/share/fonts/lrs/
+    - shell: bash
+      run: fc-cache -f ~/.local/share/fonts && fc-list :lang=zh | grep -q . && fc-list | grep -q NotoColorEmoji

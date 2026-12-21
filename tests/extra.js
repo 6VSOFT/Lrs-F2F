@@ -6,7 +6,7 @@ const sh = () => document.querySelector('#sheet').textContent;
 const SB = t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes(t) && !b.disabled);
 try {
  // ---------- 备份 ----------
- localStorage.removeItem('lrs-backup-at'); localStorage.removeItem('lrs-history');
+ localStorage.removeItem('lrs-backup-at'); localStorage.removeItem('lrs-history'); localStorage.removeItem('lrs-stats');
  startGame('std'); 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ').forEach((k, i) => S.seats[i].role = k);
  S.names[0] = '小明'; S.n.knife = 5; S.n.step = stepsOf().length - 1; settle(); confirmDawn(); close_();
  const A = S.id, d = bkData();

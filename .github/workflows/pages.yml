@@ -3,7 +3,7 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'tests/**', '.github/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -14,7 +14,15 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # 先备好字体缓存，后面的任务直接取用
+  fonts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/fonts
   test:
+    needs: fonts
     runs-on: ubuntu-latest
     timeout-minutes: 35 # 板子多了，全量测试要更久
     steps:
@@ -22,18 +30,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # 装中文字体：偶尔卡住，限时 3 分钟、失败重试 3 次
-      - name: 安装字体
-        timeout-minutes: 8
-        run: |
-          for i in 1 2 3; do
-            timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq &&
-            timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji && exit 0
-            echo "第 $i 次安装字体失败，重试"; sleep 10
-          done
-          exit 1
+      - uses: ./.github/actions/fonts
+        timeout-minutes: 10
       - run: node tests/run.mjs
   play:
+    needs: fonts
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -46,16 +47,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # 装中文字体：偶尔卡住，限时 3 分钟、失败重试 3 次
-      - name: 安装字体
-        timeout-minutes: 8
-        run: |
-          for i in 1 2 3; do
-            timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq &&
-            timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji && exit 0
-            echo "第 $i 次安装字体失败，重试"; sleep 10
-          done
-          exit 1
+      - uses: ./.github/actions/fonts
+        timeout-minutes: 10
       - run: node tests/play.mjs --round ${{ matrix.round }} --boards ${{ matrix.boards }} --seed ${{ github.run_number }}${{ matrix.round }}
       - if: failure()
         uses: actions/upload-artifact@v7
@@ -63,6 +56,7 @@ jobs:
           name: play-${{ matrix.round }}-${{ strategy.job-index }}
           path: tests/out
   play-gen:
+    needs: fonts
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -75,7 +69,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+      - uses: ./.github/actions/fonts
+        timeout-minutes: 10
       - run: node tests/play-gen.mjs --round ${{ matrix.round }} --boards ${{ matrix.boards }} --games 2 --seed ${{ github.run_number }}${{ matrix.round }}
       - if: failure()
         uses: actions/upload-artifact@v7

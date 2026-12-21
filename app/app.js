@@ -1,4 +1,4 @@
-const VER='v89'; // 与 sw.js 的版本号一致
+const VER='v90'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -891,7 +891,7 @@ const STEPS={
   return {t:'天亮结算',say:S.day===1||S.elLater?'“所有人请睁眼，现在开始警长竞选。”<br>（先竞选警长，竞选结束后再宣布天亮、公布昨夜死讯）':'“天亮了，请睁眼。”<br>（天亮后公布昨夜死讯）',
    body:res(!nd.length,nd.length?'昨夜死亡：'+nd.map(snv).join('、'):'平安夜')+r.N.map(note).join('')+
     guns.map(d=>note(`${S.hide?lab(d):gunName(seat(d))}${noShoot(d)?noShoot(d)+'，不可开枪。':'夜间死亡，可以开枪。'}`)).join('')+
-    (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份（座位已标红框）。`):'')+(S.n.badK&&S.n.knife===null?note(`${ic('warn')} <b>狼刀需要重录</b>：原刀口 ${S.n.badK[0]}号是${S.hide?'不能被自刀的身份':S.n.badK[1]}，已作废。请点“上一步”回到狼人一步重选；不重录按空刀结算。`):'')+idCheck()+nightReview()};}
+    (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份（座位已标红框）。`):'')+voidNote()+idCheck()+nightReview()};}
 };
 // 天亮前核对：首夜逐个身份对人数；每晚列出今夜录入，确认无误再天亮
 function idCheck(){
@@ -1429,31 +1429,36 @@ function sync(){
 // 改选身份后，清掉因此变得不合规则的夜间录入
 const ACT={zixia:['zx'],guanyin:['gyS','gyB'],seer:['check'],medium:['check'],witch:['anti','poison'],guard:['guard'],dreamer:['dream'],magician:['swap'],merchant:['trade'],beauty:['charm'],demon:['dcheck'],gargoyle:['gcheck'],adreamer:['dream','dkill'],agargoyle:['conv'],
  witchhunter:['hunt'],diviner:['mark'],bigwolf:['bkill'],crow:['crowC'],silencer:['mute'],stalker:['stab'],butterfly:['hug'],younger:['bknife'],mechwolf:['learn','mcheck','mpoison','mguard','mknife'],nightmare:['fear'],dancer:['dance'],mask:['mkQ','mkM']};
+// 录入顺序：先点目标、后录或改身份，目标可能变得不合规则（点到自己、自刀狼美人等）。一律按 TG 的范围复查，作废并提醒重录
+const LIST_OWN=[['sac','thor'],['odin','thor'],['stS','strange'],['vc','var']];
+const voidName=f=>f==='sac'?'阿拉斯加献祭':f==='odin'?'奥丁神力':f==='stS'?'观星':f==='vc'?'VAR':(t=>(typeof t==='function'?t():t).replace(/？.*$/,''))(TG[f][0]);
+function recheck(n,F){
+ const v={...(n.voidT||{})},add=(f,x)=>{n[f]=f==='knife'?null:F[f];v[f]=x;fresh_.push(f);},fresh_=[];
+ for(const f in TG)if(n[f]>0&&!seat(n[f]).dead){let k=false;try{k=TG[f][1](seat(n[f]));}catch(e){}if(!k)add(f,n[f]);}
+ for(const [f,k] of LIST_OWN)if(Array.isArray(n[f])&&one(k)&&n[f].includes(one(k).n))add(f,one(k).n);
+ if(n.trade&&one('merchant')&&n.trade.n===one('merchant').n){n.trade=null;}
+ for(const f in v)if(!fresh_.includes(f)&&JSON.stringify(n[f]===undefined?null:n[f])!==JSON.stringify(f==='knife'||F[f]===undefined?null:F[f]))delete v[f]; // 已重录
+ if(Object.keys(v).length)n.voidT=v;else delete n.voidT;
+ if(fresh_.length)setTimeout(()=>toast(`${fresh_.map(f=>`“${voidName(f)}”`+(S.hide?'':` ${v[f]}号`)).join('、')} 不合规则，已作废，请重录`),0);}
+const voidNote=()=>{const v=S.n.voidT;return v?note(`${ic('warn')} <b>需要重录</b>：${Object.keys(v).map(f=>`${voidName(f)}${S.hide?'':`（原 ${v[f]}号）`}`).join('、')}。改了身份后，原来点的目标不合规则，已作废；请点“上一步”回去重选，不重录按没有使用（狼刀按空刀）结算。`):'';};
 function enforce(){
  if(!S.night)return;
  const n=S.n,w=one('witch'),F=freshNight();
- for(const k in ACT)if(cntOf(k)&&blocked(k))ACT[k].forEach(f=>{n[f]=F[f];});
+ for(const k in ACT)if(cntOf(k)&&blocked(k))ACT[k].forEach(f=>{n[f]=F[f];if(n.voidT)delete n.voidT[f];});
  // 目标已被标记出局的录入作废（刀口按空刀）
  for(const f of Object.keys(TG))if(f!=='wkC'&&n[f]>0&&seat(n[f]).dead)n[f]=f==='knife'?0:F[f]; // 镇魔圈中心可以是死者（占位）
  if(n.swap&&n.swap.some(x=>seat(x).dead))n.swap=F.swap;
  if((n.dance||[]).some(x=>seat(x).dead||S.danced.includes(x)))n.dance=[];
  if(n.mkQ&&one('mask')&&n.mkQ===one('mask').n)n.mkQ=null;
  if(n.trade&&seat(n.trade.n).dead)n.trade=null;
+ recheck(n,F);
  if(packFeared())n.knife=0;
- if(n.knife>0&&['beauty','ghost'].includes(seat(n.knife).role)){const x=n.knife,r=R[seat(x).role].n;n.knife=null;n.badK=[x,r];setTimeout(()=>toast(`${x}号${S.hide?'':'是'+r+'，'}不能被自刀：刀口已作废，请回狼人一步重录`),0);} // 先点刀口、后录身份
- if(n.knife!==null)n.badK=null;
- if(n.mute>0&&n.mute===S.lastMute)n.mute=null;
- if(n.stab>0&&!stabOk(n.stab))n.stab=null;
  if(S.hugUsed)n.hug=null;
  if(S.markUsed)n.mark=null;if(S.bigUsed)n.bkill=null;
- if(n.knife>0&&!inMark(n.knife))n.knife=null;if(n.bkill>0&&!inMark(n.bkill))n.bkill=null;
- if(n.crowC>0&&n.crowC===S.lastCurse)n.crowC=null;
  if(n.anti&&n.yc>0&&cntOf('referee'))n.yc=0; // 裁判：哨子和黄牌每晚二选一
  if(n.conv&&(isWolf(seat(n.conv))||!adj(n.conv).some(x=>isWolf(seat(x)))))n.conv=null;
  if(n.dkill&&(!n.dream||S.day===1))n.dkill=false;
  if(n.anti&&(!(n.knife>0)||n.poison||(w&&w.n===n.knife)))n.anti=false;
- for(const [k,f] of [['dreamer','dream'],['demon','dcheck'],['gargoyle','gcheck'],['mechwolf','learn'],['beauty','charm'],['nightmare','fear'],['witchhunter','hunt']])if(n[f]&&one(k)&&n[f]===one(k).n)n[f]=null;
- if(n.trade&&one('merchant')&&n.trade.n===one('merchant').n)n.trade=null;
  if(S.board==='xiyou')xyEnforce();
  if(S.board==='worldcup')wcEnforce();
  if(S.board==='avengers')avEnforce();
@@ -1597,8 +1602,23 @@ const when=g=>{const d=new Date(g.end),p=x=>String(x).padStart(2,'0');return `${
 function archive(){
  if(!S.log.length)return;
  const {id,board,day,win,names,seats,log}=S,jk=S.jk||[];
- saveHist([{id,end:Date.now(),board,day,win,names,seats,log,jk},...loadHist().filter(g=>g.id!==id)]);
+ const g={id,end:Date.now(),board,day,win,names,seats,log,jk},a=[g,...loadHist().filter(x=>x.id!==id)];
+ ltAdd(a,[id]);saveHist(a);
 }
+/* 长期成绩：每局只留身份、结局和各玩家的统计数，历史对局超过 20 局被挤掉后，统计仍然算得到 */
+const LK='lrs-stats',LMAX=1500,CK=['n','w','wolf','ww','sv','sg','ev','ew','kn','kg','xn','xg','sr','sl','jn','jg'];
+function loadLt(){try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a.map(ltOk).filter(Boolean):[];}catch(e){return [];}}
+// 读入时逐项校验（备份文件可能来自别处）
+function ltOk(g){if(!g||typeof g.id!=='string'||!BOARDS[g.board]||!Array.isArray(g.s)||!g.p||typeof g.p!=='object')return null;const p={};
+ for(const k in g.p){const n=cleanName(k),v=g.p[k];if(n&&Array.isArray(v))p[n]=CK.map((_,i)=>Math.max(0,+v[i]||0));}
+ return {id:g.id,end:+g.end||0,board:g.board,day:+g.day||0,win:g.win==='good'||g.win==='wolf'?g.win:'',s:g.s.slice(0,12).map(x=>Array.isArray(x)?[cleanName(String(x[0]||'')),R[x[1]]?x[1]:'',CAUSE[x[2]]?x[2]:'',/^第\d+[夜天]$/.test(x[3])?x[3]:'']:['','','','']),p};}
+function ltPack(g){const P=statsOf([g]).P,p={};for(const n in P)p[n]=CK.map(k=>P[n][k]||0);
+ return {id:g.id,end:g.end,board:g.board,day:g.day,win:g.win&&g.win.side||'',s:g.seats.map(s=>[cleanName(String(g.names[s.n-1]||'')),s.role||'',s.dead||'',s.dead?s.at:'']),p};}
+const ltOpen=r=>({id:r.id,end:r.end,board:r.board,day:r.day,win:r.win?{side:r.win}:null,names:r.s.map(x=>x[0]),seats:r.s.map((x,i)=>({n:i+1,role:x[1]||null,dead:x[2]||null,at:x[3]})),p:r.p});
+function saveLt(a){try{localStorage.setItem(LK,JSON.stringify(a.sort((x,y)=>y.end-x.end).slice(0,LMAX)));return true;}catch(e){toast('空间不足：长期成绩没存上，请先导出备份');return false;}}
+// 把完整对局并入长期成绩；已有的不重算，redo 里的除外（同一局接着打完再存）
+function ltAdd(gs,redo=[]){const a=loadLt(),has=new Set(a.map(g=>g.id)),add=gs.filter(g=>BOARDS[g.board]&&(!has.has(g.id)||redo.includes(g.id))).map(ltPack);if(!add.length)return;const n=new Set(add.map(g=>g.id));saveLt([...add,...a.filter(g=>!n.has(g.id))]);}
+function ltMerge(l){const a=loadLt(),has=new Set(a.map(g=>g.id)),add=(Array.isArray(l)?l:[]).map(ltOk).filter(g=>g&&!has.has(g.id)&&has.add(g.id));if(add.length)saveLt([...a,...add]);}
 function openHistory(){
  const a=loadHist();
  sheet(`<h2>${ic('folder')} 历史对局</h2><button class="btn pk1" onclick="openStats()">${ic('chart')} 对局统计</button>${bkDue()?`<div class="res bad">${ic('warn')} 已存 ${a.length} 局，${bkAt()?'超过 7 天':'还从来'}没有导出备份。<button class="btn" onclick="openBackup()">去备份</button></div>`:''}${a.length?`<div class="hs">${a.map(g=>`<button class="btn" onclick="openHist('${g.id}')"><b>${bdName(g)}</b><small>${when(g)} · ${g.day} 天</small><small class="${g.win?g.win.side:''}">${g.win?winText(g.win):'未分胜负'}</small></button>`).join('')}</div>`:note('还没有历史对局。新开一局时，上一局会自动存到这里。')}${note(`最多保留最近 ${HMAX} 局，只存在本机。`)}`);
@@ -1609,7 +1629,7 @@ function openHist(id){
   <div class="pkf"><button class="btn" onclick="openHistory()">← 返回</button><button class="btn" onclick="makeImage('${id}')">${ic('pic')} 长图</button><button class="btn danger" onclick="askDelHist('${id}')">删除这一局</button></div>`);
 }
 function askDelHist(id){const g=hist(id);if(!g)return;sheet(`<h2>删除这一局？</h2>${note(`${bdName(g)} · ${when(g)}，删除后无法恢复。`)}<div class="pkf"><button class="btn" onclick="openHist('${id}')">取消</button><button class="btn danger" onclick="delHist('${id}')">确认删除</button></div>`);}
-function delHist(id){saveHist(loadHist().filter(g=>g.id!==id));openHistory();toast('已删除');}
+function delHist(id){saveLt(loadLt().filter(g=>g.id!==id));saveHist(loadHist().filter(g=>g.id!==id));openHistory();toast('已删除');}
 
 /* ---------- 菜单 ---------- */
 // 记录顶部：12 位玩家的身份与状态（隐藏模式下不显示身份）
@@ -1782,7 +1802,7 @@ const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate'
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
- return {app:'lrs-werewolf',v:1,ver:VER,at:Date.now(),game:S,history:loadHist(),names:nmOwn(),settings:set};}
+ return {app:'lrs-werewolf',v:1,ver:VER,at:Date.now(),game:S,history:loadHist(),stats:loadLt(),names:nmOwn(),settings:set};}
 function bkName(){const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀备份-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;}
 async function exportBackup(){
  const name=bkName(),text=JSON.stringify(bkData()),done=()=>{try{localStorage.setItem(BK,String(Date.now()));}catch(e){}openBackup();toast('已导出：'+name);};
@@ -1795,9 +1815,9 @@ async function exportBackup(){
 }
 function openBackup(){const t=bkAt();
  sheet(`<h2>${ic('save')} 备份与恢复</h2>${note('对局、历史对局、玩家名字和设置只存在这台设备的浏览器里，清除浏览器数据就没了。导出的备份文件也只存在本机，不会上传。')}
-  ${row('上次导出',t?when({end:t}):'<i>从未导出</i>')}${row('历史对局',loadHist().length+' 局')}
+  ${row('上次导出',t?when({end:t}):'<i>从未导出</i>')}${row('历史对局',loadHist().length+' 局')}${row('长期成绩',loadLt().length+' 局')}
   <div class="opts" style="margin-top:12px"><button class="btn pri" onclick="exportBackup()">${ic('save')} 导出备份文件</button><button class="btn" onclick="pickBackup()">${ic('folder')} 从文件导入</button></div>
-  ${note('导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 20 局。导入后可用“撤销上一步”回到导入前。')}`);}
+  ${note('导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 20 局；长期成绩也按局合并，全部保留。导入后可用“撤销上一步”回到导入前。')}`);}
 function pickBackup(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>askImport(String(r.result));r.onerror=()=>toast('读取失败');r.readAsText(f);};i.click();}
 function parseBackup(t){try{const d=JSON.parse(t),g=d&&d.game;
@@ -1806,12 +1826,12 @@ function parseBackup(t){try{const d=JSON.parse(t),g=d&&d.game;
 function askImport(t){const d=parseBackup(t);
  if(!d)return sheet(`<h2>无法导入</h2>${note('这不是本应用导出的备份文件，或者文件已损坏。')}<div class="pkf"><button class="btn" onclick="openBackup()">返回</button></div>`);
  window._bk=d;const g=d.game;
- sheet(`<h2>导入这份备份？</h2>${row('导出时间',when({end:d.at}))}${row('对局',`${bdName(g)} · 第${g.day}${g.night?'夜':'天'}`)}${row('历史对局',d.history.length+' 局')}
+ sheet(`<h2>导入这份备份？</h2>${row('导出时间',when({end:d.at}))}${row('对局',`${bdName(g)} · 第${g.day}${g.night?'夜':'天'}`)}${row('历史对局',d.history.length+' 局')}${Array.isArray(d.stats)?row('长期成绩',d.stats.length+' 局'):''}
   ${note('当前对局会先存入历史对局；导入后可用“撤销上一步”回到导入前。')}<div class="pkf"><button class="btn" onclick="openBackup()">取消</button><button class="btn pri" onclick="doImport()">确认导入</button></div>`);}
 function doImport(){const d=window._bk;if(!d)return;window._bk=null;
  const {hide}=S;archive();snap();
  const seen=new Set(),all=[...d.history,...loadHist()].filter(g=>!seen.has(g.id)&&seen.add(g.id)).sort((a,b)=>(b.end||0)-(a.end||0));
- S=norm(JSON.parse(JSON.stringify(d.game)));S.hide=hide;
+ S=norm(JSON.parse(JSON.stringify(d.game)));S.hide=hide;ltAdd(all.filter(g=>g.id!==S.id));ltMerge(d.stats);
  saveHist(all.filter(g=>g.id!==S.id));
  Object.entries(d.settings||{}).forEach(([k,v])=>{if(SETK.includes(k)&&typeof v==='string')try{localStorage.setItem(k,v);}catch(e){}});
  if(Array.isArray(d.names)){const own=nmOwn();nmKeep([...own,...d.names]);nmKeep(nmOwn());}nmLoad();
@@ -2026,8 +2046,16 @@ function zoomOff(){const e=$('#zoom');if(!e)return;e.remove();if(zmBack&&zmBack.
 document.addEventListener('keydown',e=>{if(!$('#zoom'))return;if(e.key==='Escape')zoomOff();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')document.querySelectorAll('#zoom .zf .btn')[e.key==='ArrowLeft'?0:2].click();});
 
 /* ---------- 对局统计 ---------- */
-// 只用本机的历史对局（和当前对局）计算
-function statGames(){const h=loadHist();return S.log.length&&!h.some(g=>g.id===S.id)?[{id:S.id,end:Date.now(),board:S.board,day:S.day,win:S.win,names:S.names,seats:S.seats,log:S.log,jk:S.jk||[]},...h]:h;}
+// 只用本机数据：当前对局、最近 20 局的完整记录，更早的用长期成绩
+function statGames(){const h=fullGames(),has=new Set(h.map(g=>g.id));return [...h,...loadLt().filter(g=>!has.has(g.id)).map(ltOpen)];}
+function fullGames(){const h=loadHist();return S.log.length&&!h.some(g=>g.id===S.id)?[{id:S.id,end:Date.now(),board:S.board,day:S.day,win:S.win,names:S.names,seats:S.seats,log:S.log,jk:S.jk||[]},...h]:h;}
+// 统计范围：按开局日期（对局编号里带开局时间）算
+let stR='all';const STR={month:'本月',last:'上月',quarter:'本季',all:'全部'};
+const startAt=g=>{const t=parseInt(String(g.id).slice(0,8),36);return t>16e11&&t<=(g.end||Date.now())+6e4?t:g.end||Date.now();};
+function inRange(g,r=stR,now=new Date()){if(r==='all')return true;const d=new Date(startAt(g)),m=(d.getFullYear()-now.getFullYear())*12+d.getMonth()-now.getMonth();
+ return r==='month'?m===0:r==='last'?m===-1:d.getFullYear()===now.getFullYear()&&Math.floor(d.getMonth()/3)===Math.floor(now.getMonth()/3);}
+const rangeGames=()=>statGames().filter(g=>inRange(g));
+function setRange(r){stR=STR[r]?r:'all';openStats();}
 const sideOf=s=>s.role&&R[s.role]&&R[s.role].c==='wolf'?'wolf':'good';
 const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
 const rounds=(ph,n)=>n?(ph/2/n).toFixed(1):'—'; // 阶段数折算成平均轮数
@@ -2035,8 +2063,11 @@ const avgDay=a=>a.length?(a.reduce((x,g)=>x+(+g.day||0),0)/a.length).toFixed(1):
 const bar2=(g,w)=>`<div class="sb2">${g+w?`<i class="g" style="flex:${g}"></i><i class="w" style="flex:${w}"></i>`:''}</div>`;
 function statsOf(gs){const fin=gs.filter(g=>g.win&&g.win.side),good=fin.filter(g=>g.win.side==='good').length,by={},P={};
  gs.forEach(g=>(by[g.board]=by[g.board]||[]).push(g));
- fin.forEach(g=>g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role)return;const p=P[n]=P[n]||{n:0,w:0,wolf:0,ww:0,sv:0,sg:0,ev:0,ew:0,kn:0,kg:0,xn:0,xg:0,sr:0,sl:0,jn:0,jg:0};const sd=sideOf(s),won=sd===g.win.side;p.n++;if(won)p.w++;if(sd==='wolf'){p.wolf++;if(won)p.ww++;}}));
- fin.forEach(g=>skillOf(g,P));
+ const P0=n=>P[n]=P[n]||{n:0,w:0,wolf:0,ww:0,sv:0,sg:0,ev:0,ew:0,kn:0,kg:0,xn:0,xg:0,sr:0,sl:0,jn:0,jg:0};
+ fin.filter(g=>g.p).forEach(g=>Object.entries(g.p).forEach(([n,v])=>{const p=P0(n);CK.forEach((k,i)=>p[k]+=v[i]);}));
+ const full=fin.filter(g=>!g.p);
+ full.forEach(g=>g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role)return;const p=P0(n),sd=sideOf(s),won=sd===g.win.side;p.n++;if(won)p.w++;if(sd==='wolf'){p.wolf++;if(won)p.ww++;}}));
+ full.forEach(g=>skillOf(g,P));
  return {gs,fin,good,wolf:fin.length-good,by,P};}
 // 从对局记录算玩家表现：神民的警长票、放逐票；狼人的夜刀、白天放逐
 // 站边率：神民首轮警长投票（不含 PK）里，投给好人阵营警上玩家的比例；投狼率：神民投的放逐票里，投给狼人的比例（不论是否放逐成功）
@@ -2071,15 +2102,15 @@ function skillOf(g,P){
  const L=Math.max(1,...g.log.map(l=>phaseKey(l.t)));
  g.seats.forEach(s=>{const q=s.role&&sideOf(s)==='wolf'&&who(s.n);if(!q)return;const d=s.dead&&phaseKey(s.at);q.sl=(q.sl||0)+L;q.sr=(q.sr||0)+(d?Math.min(L,d-1):L);});
  Object.entries(ex).forEach(([p,n])=>{const t=st(n);if(t&&t.role)wolvesAt(+p).filter(s=>s.n!==n).forEach(s=>{const q=who(s.n);if(q){q.xn++;if(sideOf(t)==='good')q.xg++;}});});}
-function openStats(){const t=statsOf(statGames());
- sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${t.gs.length?`
+function openStats(){const t=statsOf(rangeGames()),any=t.gs.length||statGames().length;
+ sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${any?`<div class="gb str">${Object.entries(STR).map(([k,n])=>`<button class="btn ${k===stR?'act':''}" aria-pressed="${k===stR}" onclick="setRange('${k}')">${n}</button>`).join('')}</div>`:''}${t.gs.length?`
   <div class="sx"><span><b>${t.gs.length}</b>局</span><span><b>${t.fin.length}</b>已分胜负</span><span class="g"><b>${pct(t.good,t.fin.length)}</b>好人胜</span><span class="w"><b>${pct(t.wolf,t.fin.length)}</b>狼人胜</span><span><b>${avgDay(t.fin)}</b>平均天数</span></div>${bar2(t.good,t.wolf)}
   <div class="lbl"><strong>各板子</strong>绿色好人胜，红色狼人胜</div>
   <div class="st2">${Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;
    return `<div><b>${bdName({board:k})}</b><small>${a.length} 局 · 好人 ${g} 胜 · 狼人 ${f.length-g} 胜 · 平均 ${avgDay(f)} 天</small>${bar2(g,f.length-g)}</div>`;}).join('')}</div>
   <div class="lbl"><strong>玩家</strong>按名字统计已分胜负的对局</div>
   ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl"><b>${n}<small>${p.n} 局</small></b><div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g x3"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>站边率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span><span><b>${pct(p.jg,p.jn)}</b>神技率<small>${p.jg}/${p.jn}</small></span></div>`:''}${p.wolf?`<div class="pr2 w x3"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span><span><b>${pct(p.sr,p.sl)}</b>存活率<small>平均 ${rounds(p.sr,p.wolf)} 轮</small></span></div>`:''}</div>`;}).join('')}</div>${note('站边率：当神民时，首轮警长投票（不含 PK）投给好人阵营警上玩家的比例。神技率：当神职时，用技能为好人追回轮次的比例。追回轮次指技能让狼人出局，或保下当夜被刀的好人：女巫毒狼、救人，猎人、幸运儿枪狼，骑士决斗狼，猎魔人狩猎狼，守卫、美队守中刀口，摄梦人、觉醒摄梦人梦亡狼或挡刀，魔术师换号让刀或毒落到狼，舞者舞池出局狼或免刀，孙悟空定海神针、镇魔圈挡刀，关阴嬷甘露水、收服狼，裁判吹哨、红黄牌罚下狼，雷神之锤击杀狼；每用一次技能算一次。预言家、通灵师等只拿信息的神职不计。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。存活率：当狼人时，存活的阶段占整局的比例（一夜一天为一轮），并显示平均存活轮数。')}`:note('录了玩家名字的对局才会统计到人。')}`
-  :note('还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的最近 ${HMAX} 局历史对局${S.log.length?'和当前对局':''}，不上传。`)}
+  :note(any?`${STR[stR]}还没有对局。`:'还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的全部对局${S.log.length?'（含当前对局）':''}，按开局日期归月；完整记录只留最近 ${HMAX} 局，更早的保留成绩。数据不上传，换手机前请导出备份。`)}
   <div class="pkf"><button class="btn" onclick="openHistory()">← 历史对局</button></div>`);}
 
 /* ---------- 复盘长图 ---------- */
@@ -2167,14 +2198,14 @@ const rate=(a,b)=>({p:b?Math.round(a*1000/b)/1000:null});
 function statSheets(t){
  const side=g=>g.win&&g.win.side?(g.win.side==='good'?'好人胜':'狼人胜'):'未分胜负';
  return [
-  {name:'总览',w:[16,12],rows:[['项目','数值'],['对局数',t.gs.length],['已分胜负',t.fin.length],['好人胜',t.good],['狼人胜',t.wolf],['好人胜率',rate(t.good,t.fin.length)],['狼人胜率',rate(t.wolf,t.fin.length)],['平均天数',t.fin.length?+avgDay(t.fin):''],['导出时间',when({end:Date.now()})]]},
+  {name:'总览',w:[16,12],rows:[['项目','数值'],['统计范围',STR[stR]],['对局数',t.gs.length],['已分胜负',t.fin.length],['好人胜',t.good],['狼人胜',t.wolf],['好人胜率',rate(t.good,t.fin.length)],['狼人胜率',rate(t.wolf,t.fin.length)],['平均天数',t.fin.length?+avgDay(t.fin):''],['导出时间',when({end:Date.now()})]]},
   {name:'各板子',w:[20,8,10,8,8,10,10],rows:[['板子','局数','已分胜负','好人胜','狼人胜','好人胜率','平均天数'],...Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;return [bdName({board:k}),a.length,f.length,g,f.length-g,rate(g,f.length),f.length?+avgDay(f):''];})]},
   {name:'玩家',w:[12,6,6,8,8,8,10,8,8,10,12,10,8,8,8,8,10,10,8,8,8,10,8,8,10,8,12,8],rows:[['玩家','局数','胜','总胜率','神民局','神民胜','神民胜率','狼人局','狼人胜','狼人胜率','首轮警长票','投给好人','站边率','放逐票','投给狼人','投狼率','神技次数','神技有效','神技率','狼刀','刀中神职','屠神率','放逐','放逐好人','抗推率','平均存活轮数','存活率'],
    ...Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return [n,p.n,p.w,rate(p.w,p.n),gn,gw,rate(gw,gn),p.wolf,p.ww,rate(p.ww,p.wolf),p.sv,p.sg,rate(p.sg,p.sv),p.ev,p.ew,rate(p.ew,p.ev),p.jn,p.jg,rate(p.jg,p.jn),p.kn,p.kg,rate(p.kg,p.kn),p.xn,p.xg,rate(p.xg,p.xn),p.wolf?+(p.sr/2/p.wolf).toFixed(1):'',rate(p.sr,p.sl)];})]},
   {name:'对局',w:[17,18,6,10,...Array(12).fill(18)],rows:[['结束时间','板子','天数','结果',...Array.from({length:12},(_,i)=>`${i+1}号`)],
    ...t.gs.map(g=>[when({end:g.end||Date.now()}),bdName(g),+g.day||'',side(g),...g.seats.map(s=>[cleanName(String(g.names[s.n-1]||'')),s.role&&R[s.role]?R[s.role].n:'未录入',s.dead?`${s.at}${CAUSE[s.dead]||''}`:'存活'].filter(Boolean).join(' '))])]},
  ];}
-const xlsxName=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀统计-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xlsx`;};
+const xlsxName=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀统计-${stR==='all'?'':STR[stR]+'-'}${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xlsx`;};
 // 单局导出：玩家、过程、投票三张表
 const CAMPN={god:'神职',villager:'平民',wolf:'狼人'};
 function gameSheets(g){
@@ -2195,7 +2226,7 @@ async function saveXlsx(name,blob){window._xlsx={name,blob};
 async function exportGameXlsx(id){const g=id?hist(id):S;if(!g)return;if(!g.log.length)return toast('还没有记录');
  const d=new Date(g.end||Date.now()),p=x=>String(x).padStart(2,'0');
  await saveXlsx(`狼人杀对局-${bdName(g)}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xlsx`,xlsxBlob(gameSheets(g)));}
-async function exportXlsx(){const t=statsOf(statGames());if(!t.gs.length)return toast('还没有对局');
+async function exportXlsx(){const t=statsOf(rangeGames());if(!t.gs.length)return toast('还没有对局');
  await saveXlsx(xlsxName(),xlsxBlob(statSheets(t)));}
 
 /* ---------- 联机房间（Firebase 实时数据库） ---------- */
@@ -2548,7 +2579,7 @@ function plRender(){
   ${m?note(`板子：${m.name}（${m.desc}）。${dealt?'':'坐满 12 人后由法官开局。'}`):''}</main>`;
  $('#app').innerHTML=h;}
 
-loadPrefs();
+loadPrefs();ltAdd(loadHist()); // 升级后把已有的历史对局并入长期成绩
 home=pristine()&&!S.n.step; // 走过一步就算已开局，刷新后留在对局
 settle(); // 打开旧存档时也整理一次并补判胜负
 booted=true;
