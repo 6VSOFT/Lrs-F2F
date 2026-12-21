@@ -1,5 +1,5 @@
-import fs from 'node:fs';import {serve,browser,sleep} from '../tests/lib.mjs';
-const OUTD='D:/LRS-Face2Face/marketing/public/shots';
+import fs from 'node:fs';import {fileURLToPath} from 'node:url';import {serve,browser,sleep} from '../tests/lib.mjs';
+const OUTD=fileURLToPath(new URL('./public/shots',import.meta.url)); // 存到本仓库的 marketing/public/shots
 const s=await serve(),B=await browser();
 await B.cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
 await B.go(s.url,3000);await B.ev("localStorage.setItem('lrs-tally','1');tallyOn=true;ADV=0");
@@ -15,4 +15,4 @@ for(let i=0;i<12;i++){const x=JSON.parse(await st());console.log(JSON.stringify(
  const r=await click('下一步');if(r!=='ok'){console.log(r,await click('跳过'));}
  await sleep(200);}
 console.log(await js("[...document.querySelectorAll('#app button')].filter(b=>!b.disabled).map(b=>b.textContent.trim()+'|'+(b.getAttribute('onclick')||'').slice(0,40)).join('\\n')"));await shot('04-day');
-process.exit(0);
+await B.close();process.exit(0);
