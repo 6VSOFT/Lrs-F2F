@@ -1,4 +1,4 @@
-const VER='v87'; // 与 sw.js 的版本号一致
+const VER='v88'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -205,12 +205,11 @@ const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s
 // 神职全部出局或平民（含混血儿）全部出局 → 狼人胜；狼人全部出局 → 好人胜。同时达成按狼刀在先
 // 所有狼人夜里见面的板子：存活狼人数 ≥ 神职+平民数 → 狼人达成屠城条件（转化者等没见面的狼人在场时不算）
 const allMeet=(b=BD())=>Object.keys(b.cnt).every(k=>R[k].c!=='wolf'||b.pack.includes(k));
-const loneWild=()=>{const s=one('wildchild');return s&&!s.dead&&campOf(s)!=='wolf'?1:0;}; // 没变狼的野孩子：不算神也不算民，屠边不看他，屠城算好人
 function judge(){
  if(S.seats.some(s=>!s.role))return null;
- const c=k=>S.seats.filter(s=>!s.dead&&campOf(s)===k).length,g=c('god'),lw=loneWild(),v=c('villager')-lw,w=c('wolf');
- const city=w&&w>=g+v+lw&&allMeet()&&S.seats.every(s=>s.dead||campOf(s)!=='wolf'||inPack(s));
- let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:city?{side:'wolf',why:`存活狼人 ${w} 人 ≥ 神职+平民${lw?'+野孩子':''} ${g+v+lw} 人，狼人达成屠城条件`}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
+ const c=k=>S.seats.filter(s=>!s.dead&&campOf(s)===k).length,g=c('god'),v=c('villager'),w=c('wolf');
+ const city=w&&w>=g+v&&allMeet()&&S.seats.every(s=>s.dead||campOf(s)!=='wolf'||inPack(s));
+ let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:city?{side:'wolf',why:`存活狼人 ${w} 人 ≥ 神职+平民 ${g+v} 人，狼人达成屠城条件`}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
  if(S.board==='avengers'&&S.av.odinWin)good={side:'good',why:'奥丁神力 4 人全中'};
  if(S.board==='worldcup'){const sc=wcScore();if(sc.g>=5)good={side:'good',why:`先得 5 分（${sc.g}:${sc.w}）`};if(sc.w>=5)wolf={side:'wolf',why:`先得 5 分（${sc.w}:${sc.g}）`};}
  if(S.win){const keep=S.win.side==='wolf'?wolf:good;if(keep)return S.win;} // 先达成的结果不变
@@ -871,7 +870,7 @@ const STEPS={
  crow:()=>{const b=blocked('crow');return {t:'乌鸦',say:eye('crow')+'今晚你要诅咒谁？”<br>（比划号码；不诅咒请摇手）'+shut('crow'),
   body:idRow('crow')+blkNote('crow')+tgt('诅咒','crowC',{none:'不诅咒',dis:b})+note(`被诅咒的玩家在明天的放逐投票中默认多 1 票，法官在放逐公投前公布。不能连续两晚诅咒同一人${S.lastCurse?`（昨晚诅咒 ${S.lastCurse}号）`:''}。`),ok:has('crow')&&(!!b||S.n.crowC!==null)};},
  wildchild:()=>({t:'野孩子',say:eye('wildchild')+'请选择你的榜样。”<br>（比划号码）'+shut('wildchild'),
-  body:idRow('wildchild')+tgt('榜样','wildM',{none:'不选'})+note('榜样出局时野孩子变成狼人，之后和狼队一起睁眼刀人；野孩子先于榜样出局则始终是好人。'),ok:!!one('wildchild')&&S.n.wildM!==null}),
+  body:idRow('wildchild')+tgt('榜样','wildM',{none:'不选'})+note('榜样出局时野孩子变成狼人，之后和狼队一起睁眼刀人；野孩子先于榜样出局则始终是平民。'),ok:!!one('wildchild')&&S.n.wildM!==null}),
  silencer:()=>{const b=blocked('silencer');return {t:'禁言长老',say:eye('silencer')+'今晚你要禁言谁？”<br>（比划号码；不禁言请摇手）'+shut('silencer'),
   body:idRow('silencer')+blkNote('silencer')+tgt('禁言','mute',{none:'不禁言',dis:b})+note(`被禁言的玩家明天发言阶段不能说话，只能用肢体动作表达；禁言情况与死讯同时公布。不能连续两晚禁言同一人${S.lastMute?`（昨晚禁言 ${S.lastMute}号）`:''}。`),ok:has('silencer')&&(!!b||S.n.mute!==null)};},
  stalker:()=>{const b=blocked('stalker'),I=stalkInfo();let x='';
@@ -1478,7 +1477,7 @@ function render(){
  if(home)h+=homeHTML();else{
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>S.hide?'?':al.filter(s=>s.role&&campOf(s)===k).length;
- h+=`<div class="stats"><div class="in"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')==='?'?'?':c('villager')-loneWild()}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div>`;
+ h+=`<div class="stats"><div class="in"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div>`;
  }
  $('#app').innerHTML=h;
  {const st=$('.wiz .spk .spt');if(st)st.textContent=sayText();} // 口令下方显示朗读的原文（不含号码），法官照着念或核对
@@ -1978,7 +1977,7 @@ const RI={strange:'第一晚预言家（验金水或查杀）；第二晚熊（�
  bigwolf:'离群的狼人，每晚在狼队之后睁眼，整局可以单独击杀一名玩家一次（发动就必须落刀，不能空刀；先决定发动才知道占卜师是否标记）。与狼队互相认识但夜里不能沟通、看不到对方刀法。不能自爆。',
  hidwolf:'离群的狼人，认识三个狼同伴，狼同伴不认识他；被预言家查验为好人。不能自爆。狼同伴全部出局后继承刀人权。驯熊师隐狼板：与狼队互不相认、不能刀人，也不会让熊咆哮，狼人全部出局时随之出局。',
  crow:'每晚可以诅咒一名玩家，该玩家在第二天放逐投票中默认多 1 票（法官在放逐公投前公布）。不能连续两晚诅咒同一人。',
- wildchild:'不算神也不算民。首夜选一名玩家做榜样，此时是好人；榜样出局时野孩子变成狼人，之后和狼队一起刀人。野孩子先于榜样出局则始终是好人。',
+ wildchild:'首夜选一名玩家做榜样。榜样没出局前算平民；榜样出局后算狼人，之后和狼队一起刀人。野孩子先于榜样出局则始终是平民。',
  rogue:'民牌，算平民阵营。不受狼美人魅惑影响。被女巫毒后进入中毒状态（法官不宣布），当天发言环节结束后死亡；被猎人枪击后进入负伤状态（法官宣布），第二天发言环节结束后死亡。',
  ghost:'狼人。每晚与狼人一起睁眼刀人，不能自爆，狼队不能刀他。夜里永远不会死：免疫女巫毒药和夜里死亡的猎人的枪。女巫毒他则女巫当夜死亡；预言家验他则预言家当夜死亡（同验同毒时只死女巫）。反伤整局只能发动一次。',
  silencer:'每晚可以禁言一名玩家，被禁言的玩家第二天发言阶段不能说话，只能用肢体动作表达。不能连续两晚禁言同一人。禁言情况与死讯同时公布。',

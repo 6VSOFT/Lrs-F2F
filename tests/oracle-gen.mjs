@@ -13,8 +13,8 @@ export function mkOracle(bd,deck,R){
   wc:{g:0,w:0,ma:{h:0,m:0},yc:{},red:0},
   av:{armor:0,cursed:[],enh:{},hammer:0,votes:0,sac:[],thorDie:0,odin:0,shield:0,lastGuard:0,charmed:0}};
  const base=x=>R[role[x]].c;
- // 野孩子不算神也不算民，变狼后算狼人
- const camp=x=>bd==='agarg'&&x===O.conv?'wolf':role[x]==='wildchild'?(O.x.turned?'wolf':'none'):base(x);
+ // 野孩子：榜样没出局前算平民，变狼后算狼人
+ const camp=x=>bd==='agarg'&&x===O.conv?'wolf':role[x]==='wildchild'?(O.x.turned?'wolf':'villager'):base(x);
  const wolf=x=>camp(x)==='wolf';
  const convLost=()=>!!O.conv&&!S12.some(x=>x!==O.conv&&alive(x)&&base(x)==='wolf');
  const kill=(x,c,day,night)=>{how[x]={c,day,night};};

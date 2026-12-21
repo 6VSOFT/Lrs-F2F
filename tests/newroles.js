@@ -6,10 +6,13 @@ const app = () => document.querySelector('#app').innerText;
 const go = (bd, l) => { close_(); startGame(bd); home = false; S.hide = false; l.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 0; settle(); };
 const dawn = () => { confirmDawn(); sheriff_(0); settle(); }, next = () => { if (!S.d) exile_(0); settle(); nextNight(); close_(); };
 try {
- // 野孩子不算神也不算民
+ // 野孩子：榜样没出局前算平民，榜样出局后算狼人
  go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
  S.n.wildM = 9; dawn(); [2, 3, 4].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); ok('还有一民，未分胜负', !S.win, S.win);
- seat(5).dead = 'exile'; seat(5).at = label(); settle(); ok('四民全出局即屠民，不看野孩子', S.win && S.win.side === 'wolf' && S.win.why.includes('平民全体'), S.win);
+ seat(5).dead = 'exile'; seat(5).at = label(); settle(); ok('四民出局、野孩子还在，未屠民', !S.win && app().includes('1\n平民'), S.win);
+ seat(1).dead = 'exile'; seat(1).at = label(); settle(); ok('野孩子也出局即屠民', S.win && S.win.side === 'wolf' && S.win.why.includes('平民全体'), S.win);
+ go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
+ S.n.wildM = 9; dawn(); [2, 3, 4, 5].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); ok('榜样在场，仍有一民', !S.win); seat(9).dead = 'exile'; seat(9).at = label(); settle(); ok('榜样出局，野孩子转狼，平民归零', isWolf(seat(1)) && S.win && S.win.side === 'wolf' && S.win.why.includes('平民全体'), S.win);
  // 更正榜样的放逐，野孩子变回好人
  go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
  S.n.wildM = 9; dawn(); doExile(9); ok('榜样出局，野孩子变狼', isWolf(seat(1))); revokeExile(); ok('更正后变回好人', !isWolf(seat(1)) && !S.wildT);
