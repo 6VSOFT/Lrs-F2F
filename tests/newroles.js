@@ -16,6 +16,12 @@ try {
  // 更正榜样的放逐，野孩子变回好人
  go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
  S.n.wildM = 9; dawn(); doExile(9); ok('榜样出局，野孩子变狼', isWolf(seat(1))); revokeExile(); ok('更正后变回好人', !isWolf(seat(1)) && !S.wildT);
+ // 先点刀口、后把这人录成狼美人 / 恶灵骑士：刀口作废并提醒重录
+ for (const [b, k] of [['rogue', 'beauty'], ['ghost', 'ghost'], ['beauty', 'beauty']]) {
+  close_(); startGame(b); home = false; S.hide = false; [0, 1, 2, 3].forEach(i => S.seats[i].role = 'wolf'); S.n.knife = 2; settle(); ok(b + ' 刀口有效', S.n.knife === 2);
+  pickOne(k); window._pk.o.done(2); ok(b + ' 刀口作废', S.n.knife === null && seat(2).role === k, S.n.knife);
+  S.n.step = stepsOf().indexOf('dawn'); render(); ok(b + ' 天亮前提醒重录', app().includes('狼刀需要重录') && !resolve().D.includes(2)); S.n.knife = 5; settle(); ok(b + ' 重录后提醒消失', !app().includes('狼刀需要重录'));
+ }
  // 驯熊师隐狼：最后一狼自爆，隐狼随之出局
  const TM = 'tamer witch hunter idiot villager villager villager villager wolf wolf wolf hidwolf';
  go('tamer', TM); dawn(); [9, 10].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); boom(11, '');

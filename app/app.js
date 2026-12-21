@@ -1,4 +1,4 @@
-const VER='v88'; // 与 sw.js 的版本号一致
+const VER='v89'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -891,7 +891,7 @@ const STEPS={
   return {t:'天亮结算',say:S.day===1||S.elLater?'“所有人请睁眼，现在开始警长竞选。”<br>（先竞选警长，竞选结束后再宣布天亮、公布昨夜死讯）':'“天亮了，请睁眼。”<br>（天亮后公布昨夜死讯）',
    body:res(!nd.length,nd.length?'昨夜死亡：'+nd.map(snv).join('、'):'平安夜')+r.N.map(note).join('')+
     guns.map(d=>note(`${S.hide?lab(d):gunName(seat(d))}${noShoot(d)?noShoot(d)+'，不可开枪。':'夜间死亡，可以开枪。'}`)).join('')+
-    (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份（座位已标红框）。`):'')+idCheck()+nightReview()};}
+    (r.D.some(d=>seat(d).role==='idiot')?note('白痴夜间死亡，直接出局，不能翻牌。'):'')+(unk?note(`${ic('warn')} 还有 ${unk} 个座位未录入身份（座位已标红框）。`):'')+(S.n.badK&&S.n.knife===null?note(`${ic('warn')} <b>狼刀需要重录</b>：原刀口 ${S.n.badK[0]}号是${S.hide?'不能被自刀的身份':S.n.badK[1]}，已作废。请点“上一步”回到狼人一步重选；不重录按空刀结算。`):'')+idCheck()+nightReview()};}
 };
 // 天亮前核对：首夜逐个身份对人数；每晚列出今夜录入，确认无误再天亮
 function idCheck(){
@@ -1440,6 +1440,8 @@ function enforce(){
  if(n.mkQ&&one('mask')&&n.mkQ===one('mask').n)n.mkQ=null;
  if(n.trade&&seat(n.trade.n).dead)n.trade=null;
  if(packFeared())n.knife=0;
+ if(n.knife>0&&['beauty','ghost'].includes(seat(n.knife).role)){const x=n.knife,r=R[seat(x).role].n;n.knife=null;n.badK=[x,r];setTimeout(()=>toast(`${x}号${S.hide?'':'是'+r+'，'}不能被自刀：刀口已作废，请回狼人一步重录`),0);} // 先点刀口、后录身份
+ if(n.knife!==null)n.badK=null;
  if(n.mute>0&&n.mute===S.lastMute)n.mute=null;
  if(n.stab>0&&!stabOk(n.stab))n.stab=null;
  if(S.hugUsed)n.hug=null;
