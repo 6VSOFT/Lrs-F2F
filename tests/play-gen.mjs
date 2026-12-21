@@ -1,4 +1,5 @@
-// 通用整局驱动：世界杯、觉醒石像鬼、复仇者联盟
+// 通用整局驱动：世界杯、觉醒石像鬼、复仇者联盟，以及 v85 新增的 10 个板子（含 9 人局）
+// 新板子另外真实点击：逐人记票放逐（含 PK、乌鸦诅咒加票）、狼人自爆、更正放逐、老流氓出局
 // 每一步都用真实点击完成；死亡、比分、查验、开枪资格、胜负都和 oracle-gen.mjs 的独立计算比对；另核对存盘、刷新、撤销、终局记录
 // node tests/play-gen.mjs [--url 网址] [--round 1手机触控|2桌面鼠标] [--boards a,b] [--games 1] [--seed 1]
 import fs from 'node:fs';import path from 'node:path';
@@ -88,13 +89,14 @@ async function game(bd){
  const B0=BOARDS[bd],base=[];for(const[k,c]of Object.entries(B0.cnt))for(let i=0;i<c;i++)base.push(k);
  const deck=shuf(base),at=k=>deck.indexOf(k)+1,byName=Object.fromEntries(Object.keys(B0.cnt).map(k=>[R[k].n,k])),packR=B0.pack,wn=B0.wn||'狼人';
  let nights=0,d=0;const OR=mkOracle(bd,deck,R);
- const winChk=async w=>{s=await st();const e=OR.judge();need((s.win?s.win.side:null)===e,`${w} win ${JSON.stringify(s.win)} 独立计算 ${e}`);if(e)G.wins=(G.wins||0)+1;};
+ const winChk=async w=>{s=await st();const e=OR.judge();need((s.win?s.win.side:null)===e,`${w} win ${JSON.stringify(s.win)} 独立计算 ${e}`);if(e)G.wins=(G.wins||0)+1;
+  if(OR.NB){const q=await ev('S.seats.filter(x=>!x.dead&&isWolf(x)).map(x=>x.n).join()'),x=OR.S.filter(y=>OR.alive(y)&&OR.wolf(y)).join();need(q===x,`${w} 狼人阵营 ${q} 独立计算 ${x}`);}};
  // 白天操作后：新出局的人必须和独立计算一致
  const dayChk=async(w,pre,kind,p)=>{s=await st();const nd=s.seats.filter(x=>x.dead&&OR.alive(x.n)).map(x=>x.n).sort((a,b)=>a-b);let exp=[];
-  if(kind==='exile'&&p)exp=OR.dayKill(p,'exile',d);
+  if(p)exp=OR.dayKill(p,kind,d);
   {const sh=s.seats.find(x=>x.shot&&JSON.stringify(x.shot)!==JSON.stringify(pre.seats[x.n-1].shot));if(sh&&pre.seats[sh.n-1].shot){need(!pre.seats[sh.n-1].shot.t,w+' 已开枪又改');OR.shot.delete(sh.n);G.reShot=(G.reShot||0)+1;}
    if(!sh){if(kind==='shot')G.sameShot=(G.sameShot||0)+1;}else{need(!!sh,w+' 没有记下开枪 '+(await ev("(document.querySelector(\"#bg.show #sheet\")||{innerText:\"\"}).innerText.slice(0,200)"))+' | '+s.log.slice(-4).map(l=>l.x).join("/"));need(OR.gunOK(sh.n,d),`${w} ${sh.n}号 按规则不能开枪`);OR.shot.add(sh.n);
-   if(sh.shot.t){need(sh.shot.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.dayKill(sh.shot.t,'shot',d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
+   if(sh.shot.t){need(sh.shot.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.shotAt(sh.n,sh.shot.t,d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
   need(nd.join()===exp.join(),`${w} 出局 ${nd} 独立计算 ${exp}`);await winChk(w);};
  const consistent=async w=>{
   s=await st();need(await ev('localStorage.getItem(KEY)===JSON.stringify(S)'),w+' persist');
@@ -103,11 +105,39 @@ async function game(bd){
   if(s.win){const h=await ev("document.querySelector('#bg').classList.contains('show')&&(document.querySelector('#sheet h3')||{}).textContent||document.querySelector('.winbar')&&'bar'");need(!!h,w+' no win display');}
   const t=await ev("document.body.innerText");need(!/undefined|NaN|null|\[object/.test(t),w+' bad text '+(t.match(/.{20}(undefined|NaN|null|\[object).{10}/)||[''])[0]);
  };
+ // 逐人记票：独立算票（警长 1.5 票、乌鸦诅咒多 1 票），平票进 PK；返回被放逐的号码或 0
+ const ballot=async()=>{
+  await rb('投票明细');const al=OR.S.filter(OR.alive),bg=((await st()).seats.find(x=>x.badge&&!x.dead)||{n:0}).n,cu=OR.cursed();let cs=al;
+  for(let rd=1;;rd++){
+   let vs=rd===1?al:al.filter(x=>!cs.includes(x));if(!vs.length)vs=al;const m={},k={};
+   const got=await ev("[...document.querySelectorAll('.vc b')].map(e=>e.textContent).join()+'|'+[...document.querySelectorAll('.vv b')].map(e=>parseInt(e.textContent)).join()");need(got===cs.join()+'|'+vs.join(),`记票名单 ${got} 应为 ${cs}|${vs}`);
+   if(rnd()<.95)for(const c of shuf(cs).slice(0,rnd()<.4?2:3)){const l=vs.filter(v=>!m[v]&&rnd()<.5);if(!l.length)continue;await tap(`[...document.querySelectorAll('.vc button')].find(b=>parseInt(b.querySelector('b').textContent)===${c})`);for(const v of l){m[v]=c;await tap(`[...document.querySelectorAll('.vv button')].find(b=>parseInt(b.querySelector('b').textContent)===${v})`);}}
+   for(const v in m)k[m[v]]=(k[m[v]]||0)+(+v===bg?1.5:1);if(cu&&cs.includes(cu)){k[cu]=(k[cu]||0)+1;G.curse=(G.curse||0)+1;}
+   const mx=Math.max(0,...Object.values(k)),top=Object.keys(k).filter(c=>k[c]===mx).map(Number).sort((a,b)=>a-b);
+   if(rnd()<.15){await reload();await rb('投票明细');}
+   const bt=await ev("document.querySelector('#sheet .pkf .pri').textContent"),exp=!top.length?'无人投票：无人放逐':top.length===1?`放逐 ${top[0]}号 ${NAMES[top[0]-1]}`:rd===1?`平票 PK：${top.join('、')}号`:'再次平票：无人放逐';
+   need(bt===exp,`记票结果 ${bt} 独立计算 ${exp} ${JSON.stringify(m)} 诅咒${cu} 警长${bg}`);
+   const z=390-(Date.now()-last);if(z>0)await sleep(z);await tap("document.querySelector('#sheet .pkf .pri')");G.ballot=(G.ballot||0)+1;
+   OR.vote(m[at('stalker')]||0);
+   if(top.length>1&&rd===1){cs=top;G.pk=(G.pk||0)+1;continue;}
+   return top.length===1?top[0]:0;
+  }};
+ // 狼人自爆：可选名单、9 人局不能延期竞选；弱化版隐狼随最后一狼出局
+ const boom=async pre=>{
+  const can=OR.canBoom();if(!can.length)return;await rb('狼人自爆');
+  const l=await ev("[...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent).join()");need(l===can.join(),`可自爆 ${l} 独立计算 ${can}`);
+  const x=pick(can);await pk(x);
+  if(await ev("!!Q.btn('不是竞选阶段')")){const later=await ev("!!Q.btn('竞选延到明天')");need(later===(bd!=='std9'&&d===1),'竞选延到明天 '+later);await btn(pick(['不是竞选阶段','警徽流失',...later?['竞选延到明天']:[]]));}
+  G.boom++;await consistent('boom');await dayChk('boom',pre,'boom',x);};
+ // 更正放逐：连带出局、变狼都要还原，再重新放逐
+ const fix=async(pre,sv)=>{if((await st()).win||rnd()>.12)return;const v=OR.O.x.vote;await tap("[...document.querySelectorAll('.side .res button')].find(b=>b.textContent==='更正')");OR.load(sv);OR.O.x.vote=v;
+  s=await st();const f=z=>z.seats.map(x=>x.dead||'').join();need(f(s)===f(pre)&&s.d===null,'更正放逐 '+f(s)+' 应为 '+f(pre));await winChk('更正放逐');G.revoke++;};
  for(d=1;d<=10;d++){nights++;const list=steps(bd)(d);OR.nightStart(d);
   for(let i=0;i<list.length;i++){const key=list[i];
    const head=await ev("document.querySelector('.wh .lbl').textContent");need(head.includes(`${i+1}/${list.length}`),'step '+head+' exp '+key);
    if(key==='dawn')break;
    if(key==='grave'&&d>1&&OR.alive(at('grave'))&&!(at('grave')===OR.O.conv&&OR.convLost())){const t=await ev("document.querySelector('.wiz').innerText");need(t.includes(OR.graveSays()),'守墓人 '+t.slice(0,200).replace(/\n/g,'/')+' 独立计算 '+OR.graveSays());G.grave=(G.grave||0)+1;}
+   {const t=OR.NB&&d>1&&OR.says(key,d);if(t){const w=await ev("document.querySelector('.wiz').innerText");need(w.includes(t),`${key} 应显示「${t}」：`+w.slice(0,300).replace(/\n/g,'/'));G.says=(G.says||0)+1;}}
    const tried=new Set();
    for(let it=0;it<40;it++){
     if(await sheetOpen()){await handleSheet();continue;}
@@ -138,13 +168,15 @@ async function game(bd){
   const exp=r.D,dt=await side();
   need(exp.length?dt.includes('昨夜死亡：'):dt.includes('平安夜'),'dawn text '+dt.slice(0,80)+' 独立计算 '+exp);
   for(const x of exp)need(dt.includes(`${x}号 ${NAMES[x-1]}`),'dawn lists '+x);
-  const before=s0.seats.filter(x=>!x.dead).map(x=>x.n),L0=s0.log.length;
+  const before=s0.seats.filter(x=>!x.dead).map(x=>x.n),L0=s0.log.length;const pv=OR.NB?await ev('(nightWin()||{side:null}).side'):null;const exA=[...exp,...r.Z||[]].sort((a,b)=>a-b);
   await adv('确认');s=await st();
-  const nowDead=before.filter(x=>s.seats[x-1].dead);need(nowDead.join()===exp.join(),'dawn deaths '+nowDead+' 独立计算 '+exp+' '+JSON.stringify(r.C));G.deaths=(G.deaths||0)+exp.length;
+  const nowDead=before.filter(x=>s.seats[x-1].dead);need(nowDead.join()===exA.join(),'dawn deaths '+nowDead+' 独立计算 '+exA+' '+JSON.stringify(r.C));G.deaths=(G.deaths||0)+exp.length;
   const lg=s.log.slice(L0).map(l=>l.x).join('\n');
   for(const e of r.E){if(typeof e==='string')need(lg.includes(e),'记录缺少「'+e+'」：'+lg.replace(/\n/g,'/').slice(0,600));else need(e.f(lg),e.m+'：'+lg.replace(/\n/g,'/').slice(0,400));G.info=(G.info||0)+1;}
   for(const x of exp)if(['hunter','wolfking'].includes(OR.role[x]))need(!!s.seats[x-1].ng===!!OR.ng[x],`${x}号 开枪资格 ${s.seats[x-1].ng||'可开枪'} 独立计算 ${OR.ng[x]?'不能':'能'}`);
   await winChk('dawn');
+  if(OR.NB){need(pv===(s.win?s.win.side:null),`夜里预判 ${pv} 天亮 ${JSON.stringify(s.win)}`);
+   const g=JSON.parse(await ev('JSON.stringify([cursedToday(),mutedToday()])'));need(g.join()===[OR.cursed(),OR.muted()].join(),`诅咒、禁言 ${g} 独立计算 ${[OR.cursed(),OR.muted()]}`);}
   await consistent('dawn');if(rnd()<.2)await reload();
   if(s.win)break;
   // 白天
@@ -152,13 +184,17 @@ async function game(bd){
    if(await sheetOpen()){if(await ev("!!Q.btn('继续对局')"))await btn('继续对局');else await handleSheet();continue;}
    const side_=await side();
    const pre=await st();
+   if(OR.NB&&pre.d===null&&rnd()<.05){await boom(pre);continue;}
    if(/警长竞选/.test(side_)&&await en('警长')){if(rnd()<.2){await rb('警长');await none();}else{await rb('警长');const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));await pk(pick(l));}G.sheriff=(G.sheriff||0)+1;await consistent('sheriff');await dayChk('sheriff',pre);continue;}
    const gun=await ev("(()=>{const r=[...document.querySelectorAll('.side .row')].find(r=>r.querySelector('span').textContent==='开枪'&&r.querySelector('button')&&!r.querySelector('button').disabled&&r.querySelector('button').textContent==='开枪');return r?[...document.querySelectorAll('.side .row')].indexOf(r):-1})()");
    if(gun>=0){await tap(`[...document.querySelectorAll('.side .row')][${gun}].querySelector('button')`);await handleSheet();G.shot=(G.shot||0)+1;await consistent('shot');await dayChk('shot',pre,'shot');continue;}
    if(await en('警徽')){await rb('警徽');await handleSheet();G.badge++;await consistent('badge');await dayChk('badge',pre);continue;}
    if(await ev("!!Q.btn('遗言说完')")){await btn('遗言说完');continue;}
+   if(OR.NB){const u=OR.rogueDue(d);need(await en('老流氓')===!!u,`老流氓 出局按钮 独立计算 ${u}`);
+    if(u){await rb('老流氓');G.rogue=(G.rogue||0)+1;await consistent('rogue');await dayChk('rogue',pre,'rogue',u);continue;}}
+   if(OR.NB&&await en('放逐')&&rnd()<.75){const x=await ballot();await consistent('ballot');const sv=OR.save();await dayChk('ballot',pre,'exile',x);await fix(pre,sv);continue;}
    if(await en('放逐')){const al=(await st()).seats.filter(x=>!x.dead).map(x=>x.n);let ex=0;await rb('放逐');if(rnd()<.1)await none();else{const l=JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent))"));ex=pick(l);await pk(ex);}
-    if(await sheetOpen())await handleSheet();G.exile=(G.exile||0)+1;await consistent('exile');await dayChk('exile',pre,'exile',ex);continue;}
+    if(await sheetOpen())await handleSheet();G.exile=(G.exile||0)+1;await consistent('exile');const sv=OR.save();await dayChk('exile',pre,'exile',ex);if(OR.NB)await fix(pre,sv);continue;}
    break;
   }
   s=await st();if(s.win)break;
@@ -167,7 +203,7 @@ async function game(bd){
  }
  s=await st();
  await ev('close_()');await btn('记录');
- const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent).join('|')");need(deck.every((k,i)=>ros.includes(`${i+1}`))&&ros.split('|').length===12,'roster');
+ const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent).join('|')");need(deck.every((k,i)=>ros.includes(`${i+1}`))&&ros.split('|').length===OR.N,'roster');
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
  need(s.seats.every((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`))&&clip.includes(B0.name)&&clip.includes('过程：')&&(!s.win||clip.includes('结果：')),'clipboard '+s.seats.map((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`)?'':i+1+R[x.role].n).join('')+' '+clip.slice(0,300).replace(/\n/g,'/'));
  await ev('close_()');await sleep(1500);

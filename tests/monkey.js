@@ -6,8 +6,8 @@ const onerr=e=>note('exception',e.message+' '+(e.filename||'')+':'+(e.lineno||''
 const roleNames=ROLES.map(r=>r.n).filter(n=>n!=='平民'||true);
 const vis=e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed';
 const oc=navigator.clipboard&&navigator.clipboard.writeText;if(navigator.clipboard)navigator.clipboard.writeText=()=>Promise.resolve();
-let clicks=0,wins=0,days=0;const stuck={};
-for(const bd of Object.keys(BOARDS)){for(let run=0;run<6;run++){
+const BS=window.__boards||Object.keys(BOARDS);let clicks=0,wins=0,days=0;const stuck={};
+for(const bd of BS){for(let run=0;run<6;run++){
  startGame(bd);S.hide=run%2===1;S.names=run%3?Array(12).fill(''):['小明','阿强','J$&','美玲','老王','小李','Amy','大飞','阿珍','Ken','小白','Leo'];save();render();
  let lastLog=0,same=0,lastSig='';
  for(let i=0;i<450;i++){

@@ -49,7 +49,17 @@ await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcu
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
 await reload();
-await part('朗读不泄露信息', async () => { const r = JSON.parse(await ev(src('tts.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('朗读检查步骤数 ' + r.out.ids, r.out.ids >= 300, r.out); });
+// 耗时的随机测试：板子分成几份，各开一个独立浏览器同时跑，再合并结果；每个板子的局数和检查项不变
+const split = async (file, n = 4) => {
+  const all = JSON.parse(await ev('JSON.stringify(Object.keys(BOARDS))'));
+  const rs = await Promise.all(Array.from({length: n}, async (_, i) => {
+    const boards = all.filter((_, j) => j % n === i), b = await browser();
+    try { await b.size(375, 812); await b.go(srv.url, 3500); await b.ev("localStorage.setItem('lrs-tally','1');tallyOn=true;window.__boards=" + JSON.stringify(boards)); const r = JSON.parse(await b.ev(src(file))); return {r, boards, errs: b.errs}; } finally { await b.close(); }
+  }));
+  ok(file + ' 每个板子都跑到', rs.flatMap(x => x.boards).length === all.length); ok(file + ' 无脚本错误', !rs.some(x => x.errs.length), rs.flatMap(x => x.errs));
+  return rs.map(x => x.r);
+};
+await part('朗读不泄露信息', async () => { const rs = await split('tts.js'), ids = rs.reduce((a, r) => a + r.out.ids, 0); rs.forEach(r => { pass += r.pass; r.fails.forEach(f => ok(f, false)); }); ok('朗读检查步骤数 ' + ids, ids >= 300, ids); });
 await reload(); await part('录入顺序专项（先点目标后录身份）', async () => { const r = JSON.parse(await ev(src('order.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('检查步骤数 ' + r.out.steps, r.out.steps >= 300 && r.out.locked >= 100 && r.out.refused >= 20, r.out); });
 await reload(); await part('大字模式、语音帮助、新手引导', async () => {
   const r = JSON.parse(await ev(`(()=>{const o={};startGame('std');openSettings();const t=document.querySelector('#sheet').textContent;o.rate=/播报语速(慢|正常|较快|快)/.test(t);o.stat=/试听语音(中文语音：|未找到中文语音|语音还在加载|此浏览器不支持)/.test(t);
@@ -127,11 +137,12 @@ await reload();
 await part('觉醒石像鬼', async () => { const r = JSON.parse(await ev(src('agarg.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('觉醒石像鬼用例数', r.pass >= 41, r.pass); });
 await part('假面舞会', async () => { const r = JSON.parse(await ev(src('masq.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('假面舞会用例数', r.pass >= 40, r.pass); });
 
+await part('新角色边角规则、名字模板', async () => { const r = JSON.parse(await ev(src('newroles.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新角色用例数', r.pass >= 22, r.pass); });
 await part('发言顺序、速查、统计、长图', async () => { const r = JSON.parse(await ev(src('more.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新功能用例数', r.pass >= 45, r.pass); });
 await reload();
 await part('专项探测', async () => { const r = JSON.parse(await ev(src('probe.js'))); r.forEach(x => ok(x, x.startsWith('PASS'))); ok('探测数', r.length >= 16, r.length); });
 await reload();
-await part('随机乱点', async () => { const r = JSON.parse(await ev(src('monkey.js'))); ok('乱点不变量', !Object.keys(r.bad).length, r.bad); ok('乱点次数 ' + r.clicks, r.clicks > 20000, r.clicks); });
+await part('随机乱点', async () => { const rs = await split('monkey.js'), n = rs.reduce((a, r) => a + r.clicks, 0); rs.forEach(r => ok('乱点不变量', !Object.keys(r.bad).length, r.bad)); ok('乱点次数 ' + n, n > 20000, n); });
 await ev("['lrs-timer','lrs-dim','lrs-wake'].forEach(k=>localStorage.removeItem(k))"); await reload(); // 乱点会改设置
 
 await part('隐藏模式', async () => {

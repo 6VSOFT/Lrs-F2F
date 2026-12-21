@@ -1,4 +1,4 @@
-const VER='v86'; // 与 sw.js 的版本号一致
+const VER='v87'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -182,7 +182,7 @@ const used=k=>seatsOf(k).length+(k==='wolf'&&S.board==='avengers'?['gargoyle','w
 const left=k=>cntOf(k)-used(k);
 const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>200)undo.shift();undoDirty='push';};
 // 每次改动后：补平民、清掉失效录入、判胜负，再存盘和刷新界面
-function settle(){autoVillagers();sync();enforce();if(!S.wildT&&wildTurned())S.wildT=label(); // 野孩子变狼：记下时间，之后一直是狼
+function settle(){autoVillagers();sync();autoOut();enforce();if(S.wildT&&!(S.wild&&seat(S.wild)&&seat(S.wild).dead))S.wildT='';if(!S.wildT&&wildTurned())S.wildT=label(); // 野孩子变狼：记下时间，之后一直是狼；榜样的出局被更正则变回来
  const w=checkWin();save();render();if(w)showWin();else{const k=nwKey(nightWin());if(k&&k!==nwShown){nwShown=k;if(stepsOf()[S.n.step]!=='dawn')showNightWin();}else if(!k)nwShown='';}}
 // 操作中途出错就整步还原，避免留下改了一半的状态
 function commit(text,fn){
@@ -205,11 +205,12 @@ const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s
 // 神职全部出局或平民（含混血儿）全部出局 → 狼人胜；狼人全部出局 → 好人胜。同时达成按狼刀在先
 // 所有狼人夜里见面的板子：存活狼人数 ≥ 神职+平民数 → 狼人达成屠城条件（转化者等没见面的狼人在场时不算）
 const allMeet=(b=BD())=>Object.keys(b.cnt).every(k=>R[k].c!=='wolf'||b.pack.includes(k));
+const loneWild=()=>{const s=one('wildchild');return s&&!s.dead&&campOf(s)!=='wolf'?1:0;}; // 没变狼的野孩子：不算神也不算民，屠边不看他，屠城算好人
 function judge(){
  if(S.seats.some(s=>!s.role))return null;
- const c=k=>S.seats.filter(s=>!s.dead&&campOf(s)===k).length,g=c('god'),v=c('villager'),w=c('wolf');
- const city=w&&w>=g+v&&allMeet()&&S.seats.every(s=>s.dead||campOf(s)!=='wolf'||inPack(s));
- let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:city?{side:'wolf',why:`存活狼人 ${w} 人 ≥ 神职+平民 ${g+v} 人，狼人达成屠城条件`}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
+ const c=k=>S.seats.filter(s=>!s.dead&&campOf(s)===k).length,g=c('god'),lw=loneWild(),v=c('villager')-lw,w=c('wolf');
+ const city=w&&w>=g+v+lw&&allMeet()&&S.seats.every(s=>s.dead||campOf(s)!=='wolf'||inPack(s));
+ let wolf=!g||!v?{side:'wolf',why:!g&&!v?'神职、平民全体出局':!g?'神职全体出局':'平民全体出局'}:city?{side:'wolf',why:`存活狼人 ${w} 人 ≥ 神职+平民${lw?'+野孩子':''} ${g+v+lw} 人，狼人达成屠城条件`}:null,good=!w?{side:'good',why:'狼人全体出局'}:null;
  if(S.board==='avengers'&&S.av.odinWin)good={side:'good',why:'奥丁神力 4 人全中'};
  if(S.board==='worldcup'){const sc=wcScore();if(sc.g>=5)good={side:'good',why:`先得 5 分（${sc.g}:${sc.w}）`};if(sc.w>=5)wolf={side:'wolf',why:`先得 5 分（${sc.w}:${sc.g}）`};}
  if(S.win){const keep=S.win.side==='wolf'?wolf:good;if(keep)return S.win;} // 先达成的结果不变
@@ -235,7 +236,7 @@ function nightWin(){
  if(!S.night||S.win||S.seats.some(s=>!s.role))return null;
  const D=resolve().D;if(!D.length)return null;
  const bak=D.map(x=>{const s=seat(x);return [s,s.dead,s.at];});
- try{bak.forEach(([s])=>{s.dead='night';s.at=label();});return judge();}finally{bak.forEach(([s,d,a])=>{s.dead=d;s.at=a;});}
+ try{bak.forEach(([s])=>{s.dead='night';s.at=label();});[hidDue,foxDue].forEach(f=>{const s=f();if(s){bak.push([s,s.dead,s.at]);s.dead='night';}});return judge();}finally{bak.forEach(([s,d,a])=>{s.dead=d;s.at=a;});}
 }
 let nwShown='';
 const nwKey=w=>w?S.id+'|'+S.day+'|'+w.side+'|'+w.why:'';
@@ -1148,7 +1149,8 @@ function nextNight(){
 // S.d：今天的结果 {n:放逐座位(0=无人), flip:白痴翻牌, also:[连带殉情], skip:'duel'|'boom' 直接入夜, duel/boom:对应座位, lost:自爆吞掉警徽}；null=尚未投票
 // 昨夜死讯：有警长竞选时，选完警长再公布（所有板子）
 const lastNight=()=>S.seats.filter(s=>s.dead==='night'&&s.at===`第${S.day}夜`).map(s=>s.n);
-function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。${nightWords()?`请 ${nd.join('号、')}号 发表遗言。”`:'”<br>（只有首夜出局和被放逐的玩家有遗言，今晚出局没有遗言）'}`:`“${dn}昨晚是平安夜。”`)}${S.roar&&S.roar.day===S.day&&!S.night?say(S.roar.v?'“熊咆哮了。”':'“熊没有咆哮。”'):''}${mutedToday()?say(`“${mutedToday()}号玩家今天被禁言，发言阶段不能说话，只能用肢体动作表达。”`):''}</div>`;}
+const foxOut=()=>{const f=one('fox9');return f&&f.dead==='fox'&&f.at===`第${S.day}夜`?f.n:0;}; // 昨夜死讯让尾巴掉光
+function deathNews(){const nd=lastNight(),dn=S.day===1||S.elDay===S.day?'天亮了。':'';return `<div class="dn">${say(nd.length?`“${dn}昨晚，${nd.join('号、')}号玩家出局。${nightWords()?`请 ${nd.join('号、')}号 发表遗言。”`:'”<br>（只有首夜出局和被放逐的玩家有遗言，今晚出局没有遗言）'}`:`“${dn}昨晚是平安夜。”`)}${S.roar&&S.roar.day===S.day&&!S.night?say(S.roar.v?'“熊咆哮了。”':'“熊没有咆哮。”'):''}${foxOut()&&!S.night?say(`“${foxOut()}号玩家随之出局。”<br>（九尾狐九条尾巴掉光）`):''}${mutedToday()?say(`“${mutedToday()}号玩家今天被禁言，发言阶段不能说话，只能用肢体动作表达。”`):''}</div>`;}
 // 今天的流程：按顺序列出每一步，自动跳过用不到的；ack 记录法官点过“完成”的步骤
 const acked=k=>(S.ack||[]).includes(S.day+k);
 function ackStep(k){commit('',()=>{S.ack=[...(S.ack||[]),S.day+k];});}
@@ -1187,9 +1189,10 @@ function dayPanel(){
  let body='';
  if(!d&&electing())body+=electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`);
  else body+=deathNews();
+ const rg=rogueDue()?row('老流氓',`${rogueDue()}号 ${S.rogue.why}`,'老流氓出局','rogueDie()'):'';
  if(!d){
   if(cntOf('crow')&&S.cursed&&S.cursed.day===S.day)body+=say(cursedToday()?`“昨晚乌鸦诅咒了 ${cursedToday()}号，放逐投票时他默认多 1 票。”`:'“昨晚乌鸦没有诅咒。”');
-  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+(rogueDue()?row('老流氓',`${rogueDue()}号 ${S.rogue.why}`,'老流氓出局','rogueDie()'):'')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyUI()?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):'');
+  body+=say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+rg+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyUI()?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):'');
   if(kn&&!kn.dead&&!S.knightUsed)body+=row('骑士决斗','未使用','决斗','pickDuel()');
   if(bm&&!bm.dead)body+=row('血月使徒','存活','自爆',`askBoom(${bm.n})`);
   if(S.hide||S.seats.some(x=>!x.dead&&canBoom(x)))body+=row('狼人自爆','未发生','自爆','pickBoom()');
@@ -1199,7 +1202,7 @@ function dayPanel(){
   if(d.skip==='boom'&&S.sealed===S.day+1)body+=note('今夜所有神职技能被封印。');
   if(s&&d.flip)body+=note('白痴失去投票权，可继续发言；狼人无需追刀。');
   if(s&&s.role==='bloodmoon'&&!S.seats.some(x=>isWolf(x)&&!x.dead))body+=note('血月使徒作为最后一狼被放逐：可暂活入夜并多刀一人，按局规处理。');
-  (d.also||[]).forEach(x=>body+=note(`${lab(x)} 被魅惑，一同殉情，不能发动技能。`));
+  (d.also||[]).forEach(x=>body+=note(seat(x).dead==='fox'?`九尾狐 ${lab(x)} 九条尾巴掉光，随之出局。`:seat(x).dead==='hid'?`隐狼 ${lab(x)} 随狼队出局。`:`${lab(x)} 被魅惑，一同殉情，不能发动技能。`));body+=rg;
  }
  // 持枪玩家：能开枪的给按钮，不能开枪的说明原因
  gunners().forEach(x=>{
@@ -1224,11 +1227,20 @@ function follow(x){
  t.dead='love';t.at=label();L(`${sn(t.n)} 殉情出局`);return [t.n,...hidGone(),...foxGone()];
 }
 // 驯熊师隐狼板：狼人全部出局时隐狼随之出局
-function hidGone(){if(S.board!=='tamer')return [];const h=one('hidwolf');if(!h||h.dead||S.seats.some(x=>!x.dead&&isWolf(x)&&x.role!=='hidwolf'))return [];
+const packLeft=()=>S.seats.some(x=>!x.dead&&(!x.role||isWolf(x)&&x.role!=='hidwolf'));
+function hidDue(){const h=S.board==='tamer'&&one('hidwolf');return h&&!h.dead&&!packLeft()?h:null;}
+function hidGone(){const h=hidDue();if(!h)return [];
  h.dead='hid';h.at=label();L(`${sn(h.n)} 狼人已全部出局，隐狼随之出局`);return [h.n];}
 // 九尾狐：神（不含自己）出局掉两条尾巴，民出局掉一条
 const foxTails=()=>{const f=one('fox9');return 9-S.seats.reduce((a,x)=>a+(x.dead&&x!==f&&x.role&&!isWolf(x)?(R[x.role].c==='god'?2:1):0),0);};
-function foxGone(){const f=one('fox9');if(!f||f.dead||foxTails()>0)return [];f.dead='fox';f.at=label();L(`${sn(f.n)} 九条尾巴全部掉光，九尾狐出局`);return [f.n];}
+function foxDue(){const f=one('fox9');return f&&!f.dead&&foxTails()<=0?f:null;}
+function foxGone(){const f=foxDue();if(!f)return [];f.dead='fox';f.at=label();L(`${sn(f.n)} 九条尾巴全部掉光，九尾狐出局`);return [f.n];}
+// 每次操作后统一核对：自爆、老流氓出局等也会触发；更正后条件不成立了就恢复
+function autoOut(){
+ const h=one('hidwolf'),f=one('fox9');
+ if(h&&h.dead==='hid'&&packLeft())revive(h);
+ if(f&&f.dead==='fox'&&foxTails()>0)revive(f);
+ hidGone();foxGone();}
 // 驯熊师身边：左右各最近的一位存活玩家
 const nearBy=x=>{const o=[],N=NS();for(const d of [-1,1]){let y=x;for(let i=0;i<N-1;i++){y=(y-1+d+N)%N+1;if(y!==x&&!seat(y).dead){o.push(y);break;}}}return [...new Set(o)];};
 const roarNow=()=>{const t=one('tamer');return !!t&&!t.dead&&nearBy(t.n).some(x=>isWolf(seat(x))&&seat(x).role!=='hidwolf');};
@@ -1378,6 +1390,7 @@ function shoot(x,t){close_();const s=seat(x);commit('',()=>{
  unshoot(s);s.shot={t,d:!!s.dead,day:gunDay()};
  if(!t)return L(`${gunName(s)} ${lab(x)} 不开枪`);
  const v=seat(t);if(luckyGun(s))S.lucky.used=true;
+ if(v.role==='rogue'&&S.rogue&&S.rogue.why==='中毒'&&S.rogue.n===t&&S.rogue.day>=gunDay())return L(`${gunName(s)} ${lab(x)} 开枪击中老流氓 ${lab(t)}：法官宣布负伤（他已中毒，仍在今天发言环节结束后死亡）`);
  if(v.role==='rogue')return S.rogue={n:t,day:gunDay()+1,why:'负伤'},L(`${gunName(s)} ${lab(x)} 开枪击中老流氓 ${lab(t)}：进入负伤状态（法官宣布），第 ${gunDay()+1} 天发言环节结束后死亡`);
  if(v.role==='ghost'&&s.dead==='night')return L(`${gunName(s)} ${lab(x)} 开枪击中恶灵骑士 ${lab(t)}：夜里死亡的枪对恶灵骑士无效`);
  v.dead='shot';v.at=`第${gunDay()}天`;
@@ -1465,7 +1478,7 @@ function render(){
  if(home)h+=homeHTML();else{
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>S.hide?'?':al.filter(s=>s.role&&campOf(s)===k).length;
- h+=`<div class="stats"><div class="in"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div>`;
+ h+=`<div class="stats"><div class="in"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')==='?'?'?':c('villager')-loneWild()}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div>`;
  }
  $('#app').innerHTML=h;
  {const st=$('.wiz .spk .spt');if(st)st.textContent=sayText();} // 口令下方显示朗读的原文（不含号码），法官照着念或核对
@@ -1541,15 +1554,36 @@ document.addEventListener('visibilitychange',()=>peek(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-peek]'))e.preventDefault();});
 
 /* ---------- 玩家名字 ---------- */
+// 名字模板：选了模板后，每个号码除了手填，还能从下拉名单里选
+const NMT={nm:'南马群',other:'其他','':'不用模板'},NMG=['天天','WILLIS','Anqi','XX','HS','杰','Nugget','CherHui','YueYue','DS','Stanley','套','CJ','Lucas','Koyi','Jerry','Rulin'],NMO=['帅哥','美女'],NMK='lrs-names';
+let nmT='nm';const nmLoad=()=>{try{const t=localStorage.getItem('lrs-name-tpl');nmT=t!==null&&NMT[t]?t:'nm';}catch(e){}};nmLoad(); // 默认南马群
+const nmKnown=v=>[...NMG,...NMO].some(x=>x.toLowerCase()===v.toLowerCase());
+// 法官手填过的名字（不在模板里的）归到“其他”，只存本机；第一次用时把已有的名字带进来
+function nmOwn(){let a=null;try{a=JSON.parse(localStorage.getItem(NMK));}catch(e){}
+ if(!Array.isArray(a))a=[...S.names,...loadHist().flatMap(g=>g.names||[])];
+ return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);}
+const nmKeep=a=>{try{localStorage.setItem(NMK,JSON.stringify(a));}catch(e){}};
+const nmList=()=>nmT==='nm'?NMG:nmT==='other'?[...NMO,...nmOwn()]:[];
+// 打开下拉时才列名单：别的号码已用的名字不能重复选（帅哥、美女除外）
+function nmFill(e){const me=e.previousElementSibling.value,used=[...document.querySelectorAll('.nms input')].map(x=>x.value).filter(x=>x&&x!==me);
+ e.innerHTML='<option value="" selected disabled hidden></option>'+nmList().map(x=>{const u=used.includes(x)&&!NMO.includes(x);return `<option value="${x}" ${u?'disabled':''}>${x}${u?'（已选）':''}</option>`;}).join('');}
+function nmPick(e){e.previousElementSibling.value=e.value;nmFill(e);}
+function nmSet(v){nmT=NMT[v]?v:'nm';try{localStorage.setItem('lrs-name-tpl',nmT);}catch(e){}nmDraw();}
+function nmDraw(){const x=$('#nmx');if(!x)return;const own=nmT==='other'?nmOwn():[];
+ document.querySelector('.nms').classList.toggle('tpl',!!nmT);document.querySelectorAll('.nms select').forEach(nmFill);
+ x.innerHTML=nmT==='other'?note('手填的名字保存后会自动加到这里'+(own.length?'；点下面的名字可以从名单里删掉。':'。'))+(own.length?`<div class="nmo">${own.map(n=>`<button class="btn" onclick="nmDel('${n}')" aria-label="从名单删除 ${n}">${n} ×</button>`).join('')}</div>`:''):nmT?note('点号码右边的箭头选名字，也可以照常手填。'):'';}
+function nmDel(n){nmKeep(nmOwn().filter(x=>x!==n));nmDraw();}
 // 名字会直接拼进界面，只保留安全字符
 const cleanName=v=>[...v.replace(/[<>&"'`\\]/g,'').trim()].slice(0,8).join('');
 function openNames(i){
- sheet(`<h2 class="lh"><span>${ic('tag')} 玩家名字</span><button class="btn pri" onclick="saveNames()">保存</button></h2><div class="nms">${S.names.slice(0,NS()).map((v,k)=>`<label><b>${k+1}</b><input maxlength="8" value="${v}" placeholder="${k+1}号玩家" enterkeyhint="next" onkeydown="nameKey(event,${k})"></label>`).join('')}</div>
-  <button class="btn" style="width:100%;margin-top:10px" onclick="document.querySelectorAll('.nms input').forEach(x=>x.value='')">清空全部</button>`);
+ sheet(`<h2 class="lh"><span>${ic('tag')} 玩家名字</span><button class="btn pri" onclick="saveNames()">保存</button></h2><div class="nms${nmT?' tpl':''}">${S.names.slice(0,NS()).map((v,k)=>`<label><b>${k+1}</b><input maxlength="8" value="${v}" placeholder="${k+1}号玩家" enterkeyhint="next" onkeydown="nameKey(event,${k})"><select aria-label="${k+1}号从模板选名字" onmousedown="nmFill(this)" onfocus="nmFill(this)" onchange="nmPick(this)"></select></label>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="document.querySelectorAll('.nms input').forEach(x=>x.value='')">清空全部</button>
+  <label class="nmt"><span>名字模板</span><select onchange="nmSet(this.value)" aria-label="名字模板">${Object.entries(NMT).map(([k,t])=>`<option value="${k}" ${k===nmT?'selected':''}>${t}</option>`).join('')}</select></label><div id="nmx"></div>`);
+ nmDraw();
  if(i!==undefined){const e=document.querySelectorAll('.nms input')[i];e.focus();e.select();}
 }
 function nameKey(e,k){if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;const x=document.querySelectorAll('.nms input')[k+1];if(x)x.focus();else saveNames();}
-function saveNames(){const v=[...document.querySelectorAll('.nms input')].map(x=>cleanName(x.value));S.names=[...v,...S.names.slice(v.length)];save();close_();render();toast('名字已保存');}
+function saveNames(){const v=[...document.querySelectorAll('.nms input')].map(x=>{const n=cleanName(x.value);return NMG.find(y=>y.toLowerCase()===n.toLowerCase())||n;});const own=nmOwn();S.names=[...v,...S.names.slice(v.length)];nmKeep([...new Set([...own,...v.filter(x=>x&&!nmKnown(x))])].slice(-60));save();close_();render();toast('名字已保存');}
 
 /* ---------- 历史对局 ---------- */
 // 新开一局时自动存入，保留最近 20 局
@@ -1743,11 +1777,11 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-tally'];
+const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-tally','lrs-name-tpl'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
- return {app:'lrs-werewolf',v:1,ver:VER,at:Date.now(),game:S,history:loadHist(),settings:set};}
+ return {app:'lrs-werewolf',v:1,ver:VER,at:Date.now(),game:S,history:loadHist(),names:nmOwn(),settings:set};}
 function bkName(){const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀备份-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;}
 async function exportBackup(){
  const name=bkName(),text=JSON.stringify(bkData()),done=()=>{try{localStorage.setItem(BK,String(Date.now()));}catch(e){}openBackup();toast('已导出：'+name);};
@@ -1779,6 +1813,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
  S=norm(JSON.parse(JSON.stringify(d.game)));S.hide=hide;
  saveHist(all.filter(g=>g.id!==S.id));
  Object.entries(d.settings||{}).forEach(([k,v])=>{if(SETK.includes(k)&&typeof v==='string')try{localStorage.setItem(k,v);}catch(e){}});
+ if(Array.isArray(d.names)){const own=nmOwn();nmKeep([...own,...d.names]);nmKeep(nmOwn());}nmLoad();
  loadPrefs();home=false;close_();settle();toast('已导入备份');}
 
 /* ---------- 口令语音播报 ---------- */
@@ -1976,8 +2011,18 @@ const roleInfo=(k,b=S.board)=>b==='xiyou'&&k==='villager'?RI.villagerXY:b==='wor
 function openGuide(b=S.board){const bd=BOARDS[b]||BD();
  sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${x.name}</button>`).join('')}</div>
   <div class="lbl"><strong>${bd.name}</strong>${bd.desc}</div>
-  <div class="rg">${Object.keys(bd.cnt).map(k=>{const r=R[k];return `<div class="${r.c}"><img src="${ip(pic(k,b))}" alt=""><div><b>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></b><p>${roleInfo(k,b)}</p></div></div>`;}).join('')}</div>
+  <div class="rg">${Object.keys(bd.cnt).map(k=>{const r=R[k];return `<div class="${r.c}" role="button" tabindex="0" aria-label="放大 ${r.n}" onclick="zoomRole('${k}','${b}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();zoomRole('${k}','${b}');}"><img src="${ip(pic(k,b))}" alt=""><div><b>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></b><p>${roleInfo(k,b)}</p></div></div>`;}).join('')}</div>
   ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、关阴嬷、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天将全体出局，好人获胜。':'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。'+(allMeet(bd)?'所有狼人夜里见面：存活狼人数量大于或等于神职+平民数量时，狼人达成屠城条件获胜。':''))}`);}
+
+// 点角色放大：大图加大字技能说明，可左右翻看本板其他角色；点空白处、关闭或 Esc 返回速查
+let zmBack=null;
+function zoomRole(k,b){const bd=BOARDS[b],ks=Object.keys(bd.cnt),i=ks.indexOf(k),r=R[k],at=d=>ks[(i+d+ks.length)%ks.length];
+ let e=$('#zoom');if(!e){zmBack=document.activeElement;e=document.createElement('div');e.id='zoom';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.onclick=x=>{if(x.target===e)zoomOff();};document.body.appendChild(e);}
+ e.setAttribute('aria-label',r.n);
+ e.innerHTML=`<div class="zc ${r.c}"><img src="${ip(pic(k,b))}" alt="${r.n}"><h2>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></h2><p>${roleInfo(k,b)}</p><div class="zf"><button class="btn" onclick="zoomRole('${at(-1)}','${b}')" aria-label="上一个角色">←</button><button class="btn pri" onclick="zoomOff()">关闭</button><button class="btn" onclick="zoomRole('${at(1)}','${b}')" aria-label="下一个角色">→</button></div></div>`;
+ e.querySelector('.pri').focus({preventScroll:true});}
+function zoomOff(){const e=$('#zoom');if(!e)return;e.remove();if(zmBack&&zmBack.isConnected)zmBack.focus({preventScroll:true});zmBack=null;}
+document.addEventListener('keydown',e=>{if(!$('#zoom'))return;if(e.key==='Escape')zoomOff();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')document.querySelectorAll('#zoom .zf .btn')[e.key==='ArrowLeft'?0:2].click();});
 
 /* ---------- 对局统计 ---------- */
 // 只用本机的历史对局（和当前对局）计算

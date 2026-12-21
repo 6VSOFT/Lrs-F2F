@@ -1,0 +1,57 @@
+// 新角色规则的边角情形、玩家名字模板（在页面里执行，返回 JSON）
+(async () => {
+ADV = 0;
+const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d))); };
+const app = () => document.querySelector('#app').innerText;
+const go = (bd, l) => { close_(); startGame(bd); home = false; S.hide = false; l.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 0; settle(); };
+const dawn = () => { confirmDawn(); sheriff_(0); settle(); }, next = () => { if (!S.d) exile_(0); settle(); nextNight(); close_(); };
+try {
+ // 野孩子不算神也不算民
+ go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
+ S.n.wildM = 9; dawn(); [2, 3, 4].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); ok('还有一民，未分胜负', !S.win, S.win);
+ seat(5).dead = 'exile'; seat(5).at = label(); settle(); ok('四民全出局即屠民，不看野孩子', S.win && S.win.side === 'wolf' && S.win.why.includes('平民全体'), S.win);
+ // 更正榜样的放逐，野孩子变回好人
+ go('wildchild', 'wildchild villager villager villager villager wolf wolf wolf seer witch hunter idiot');
+ S.n.wildM = 9; dawn(); doExile(9); ok('榜样出局，野孩子变狼', isWolf(seat(1))); revokeExile(); ok('更正后变回好人', !isWolf(seat(1)) && !S.wildT);
+ // 驯熊师隐狼：最后一狼自爆，隐狼随之出局
+ const TM = 'tamer witch hunter idiot villager villager villager villager wolf wolf wolf hidwolf';
+ go('tamer', TM); dawn(); [9, 10].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); boom(11, '');
+ ok('最后一狼自爆，隐狼出局、好人胜', seat(12).dead === 'hid' && S.win && S.win.side === 'good', [seat(12).dead, S.win]);
+ // 夜里毒死最后一狼，也提前预判
+ go('tamer', TM); dawn(); [9, 10].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); next(); S.n.poison = 11; settle(); ok('夜里预判算上隐狼', nightWin() && nightWin().side === 'good', nightWin());
+ // 老流氓
+ const RG = 'rogue seer witch hunter idiot villager villager villager wolf wolf wolf beauty';
+ go('rogue', RG); S.n.knife = 4; S.n.poison = 1; settle(); dawn(); shoot(4, 1); ok('中毒又被枪击，仍当天死', rogueDue() === 1, S.rogue);
+ boom(9, ''); ok('自爆后仍可记录老流氓出局', app().includes('老流氓出局')); rogueDie(); ok('老流氓出局', seat(1).dead === 'rogue');
+ go('rogue', RG); S.n.knife = 4; settle(); dawn(); shoot(4, 1); ok('只被枪击，第二天死', !rogueDue() && S.rogue.day === 2); revokeShot(4); ok('更正开枪，负伤取消', !S.rogue);
+ // 九尾狐：夜里掉光尾巴，与死讯一起公布；更正后恢复
+ go('fox9', 'fox9 seer witch hunter villager villager villager villager wolf wolf wolf wolf');
+ dawn(); [5, 6, 7].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); [2, 3].forEach(x => { seat(x).dead = 'exile'; seat(x).at = label(); }); settle(); ok('剩 2 条尾巴', foxTails() === 2 && !seat(1).dead, foxTails());
+ S.badgeLost = true; next(); S.n.knife = 4; settle(); dawn(); ok('尾巴掉光随之出局', seat(1).dead === 'fox', foxTails()); ok('面板公布九尾狐出局', app().includes('1号玩家随之出局'));
+ // 名字模板
+ S.names = Array(12).fill(''); localStorage.setItem(NMK, '[]'); localStorage.removeItem('lrs-name-tpl'); nmLoad(); openNames(); const sel = () => [...document.querySelectorAll('.nms select')], list = i => [...sel()[i].options].slice(1);
+ ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 17); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); nmLoad(); ok('记住不用模板', nmT === '');
+ nmSet('nm'); ok('南马群 17 人', list(0).length === 17 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && getComputedStyle(sel()[0]).display !== 'none');
+ sel()[0].value = '杰'; nmPick(sel()[0]); nmFill(sel()[1]); const I = document.querySelectorAll('.nms input');
+ ok('下拉填入名字，不能重复选', I[0].value === '杰' && list(1).find(o => o.value === '杰').disabled);
+ I[1].value = '阿强'; I[2].value = 'willis'; I[3].value = '帅哥'; saveNames(); ok('保存；大小写按模板统一', S.names.slice(0, 4).join() === '杰,阿强,WILLIS,帅哥', S.names);
+ openNames(); nmSet('other'); ok('手填的归到其他', list(5).map(o => o.value).join() === '帅哥,美女,阿强'); ok('帅哥可以重复选', !list(5)[0].disabled);
+ ok('备份含名单', bkData().names.join() === '阿强'); nmDel('阿强'); ok('可从名单删除', nmOwn().length === 0 && S.names[1] === '阿强');
+ localStorage.setItem(NMK, '["<img src=x>","甲"]'); ok('名单只留安全字符', !/[<>]/.test(nmOwn().join()));
+ // 角色图：两套画风都要齐全、互不相同（防止拿错图），人物身高和脚底线一致
+ const KS = [...ROLES.map(r => r.k), 'villager-xy', 'villager-wc', 'wolf-wc', 'villager-av', 'wolf-av'], seen = {}, badA = [];
+ for (const dir of ['', 'summer/']) for (const k of KS) {
+  const im = new Image(); im.src = `img/${dir}${k}.png`; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let top = 1e9, bot = 0, h = 0; for (let i = 3; i < d.length; i += 4) { if (d[i] > 60) { const y = (i >> 2) / c.width | 0; top = Math.min(top, y); bot = y; } h = (h * 31 + d[i - 3] * 7 + d[i]) | 0; }
+  if (seen[h]) badA.push(`${dir}${k} 与 ${seen[h]} 相同`); seen[h] = dir + k; const H = bot - top + 1;
+  if (c.width !== 320 || c.height !== 320 || H < (k === 'wildchild' ? 258 : 280) || H > 312 || bot < 306 || bot > 313) badA.push(`${dir}${k} 高 ${H} 脚底 ${bot}`);
+ }
+ ok('角色图不重复、比例一致', KS.length === 62 && !badA.length, badA);
+ // 身份速查放大
+ openGuide('std'); const rows = [...document.querySelectorAll('.rg>div')]; rows[1].click(); const Z = () => document.querySelector('#zoom');
+ ok('放大女巫', Z() && Z().textContent.includes('女巫') && Z().textContent.includes(RI.witch) && Z().querySelector('img').offsetWidth >= 200, Z() && Z().querySelector('img').offsetWidth);
+ Z().querySelectorAll('.zf .btn')[2].click(); ok('下一个角色', Z().textContent.includes('猎人')); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); ok('Esc 关闭，速查还在', !Z() && document.querySelector('#bg').classList.contains('show'));
+} catch (e) { T.push('EXC ' + e.message + ' ' + e.stack); }
+localStorage.removeItem('lrs-name-tpl'); nmLoad(); localStorage.removeItem(NMK); S.names = Array(12).fill(''); close_(); startGame('std'); render(); ADV = 350;
+return JSON.stringify({pass, fails: T});
+})()
