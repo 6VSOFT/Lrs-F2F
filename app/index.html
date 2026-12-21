@@ -338,12 +338,18 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
  .stats .in{flex-wrap:nowrap;gap:20px;max-width:1432px}.stats .wf{width:auto;flex:5;order:0;min-width:340px}.cnt{flex:6;width:auto}.cnt .st b{font-size:24px}.cnt .btn{min-height:48px}
 }
 @media (min-width:980px){.seat img{width:min(86%,220px);max-height:220px}.lay{grid-template-columns:420px minmax(0,1fr);gap:24px}.stats .wf{flex:0 0 420px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.stamp{font-size:17px}.stamp small{font-size:13px}}
+/* 板子卡片：场景图铺底，左上压暗放板名，角色脚踩图里的地面 */
+.bds .bd,.home .bds .bd{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#070b1ecc 0,#070b1e66 42%,#070b1e00 70%),var(--bd) center/cover #17203a;border:0;box-shadow:0 1px 4px #0a10264d;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;min-height:148px;padding:12px 16px 8px;text-shadow:0 1px 2px #000c,0 0 10px #0009}
+.bds .bd small{color:#e8edfb}.bds .bd .bi{grid-column:1;grid-row:3;align-self:end;margin-top:6px;max-width:100%;overflow:hidden}.bds .bd .bi img,.home .bds .bd .bi img{width:76px;height:76px;margin:0 -6px 0 -8px;filter:drop-shadow(0 3px 2px #0008)}
+.bds .bd .bn{font-size:18px;font-weight:700}.bds .bd.act{outline:3px solid var(--accent);outline-offset:-3px}
+@media(hover:hover){.bds .bd:hover{filter:brightness(1.1)}}
+@media(min-width:1000px){.home .bds .bd{min-height:172px}.home .bds .bd .bi img{width:88px;height:88px}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js"></script>
+<script src="app.js?v=1ac0f545"></script>
 </body>
 </html>

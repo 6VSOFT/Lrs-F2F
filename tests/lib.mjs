@@ -10,7 +10,7 @@ fs.mkdirSync(OUT, {recursive: true});
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const BIN = [process.env.CHROME, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && fs.existsSync(p));
-const TYPE = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json'};
+const TYPE = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json'};
 // hook(file, buffer) 可在测试里替换文件内容
 export async function serve(hook) {
   const s = http.createServer((q, r) => {

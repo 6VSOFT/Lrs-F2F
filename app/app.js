@@ -1,5 +1,6 @@
-const VER='v95'; // 与 sw.js 的版本号一致
-let newSW=null,applying=false; // 已下载、等待启用的新版
+const VER='v96'; // 与 sw.js 的版本号一致
+const verNo=+VER.slice(1);
+let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
@@ -1488,8 +1489,9 @@ const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开�
 const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw"><small>微信联系 · 点一下复制</small>${CLUB.wx.map(([n,w])=>`<button class="btn" onclick="copyWx('${w}')"><span>${n}</span><b>${w}</b></button>`).join('')}</div></section>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
-let home=false;
+let home=false,wasHome=false; // wasHome：刚进首页时检查一次新版
 function homeHTML(){
+ if(!wasHome){wasHome=true;setTimeout(checkNew,0);}
  const nm=S.names.slice(0,NS()).filter(x=>x).length,nt=[nm?`已录 ${nm}/${NS()}`:'',S.host?'主持人 '+S.host:''].filter(Boolean).join(' · ');
  return `<main class="home" id="top" tabindex="-1">${updBar()}${clubHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nt||'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
@@ -1501,7 +1503,7 @@ function render(){
  let h=`<header class="${home?'':'g'}"><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板、9 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
   
   ${home?`<label class="ib thsel" title="角色画风">${ic('pic')}<select onchange="setArt(this.value)" aria-label="角色画风"><option value="classic" ${artSkin==='summer'?'':'selected'}>经典</option><option value="summer" ${artSkin==='summer'?'selected':''}>夏日派对</option></select></label><label class="ib thsel" title="主题">${ic('theme')}<select onchange="setTheme(this.value)" aria-label="主题">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}" ${k===theme?'selected':''}>${t[0]}</option>`).join('')}</select></label>`:''}<button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
- if(home)h+=homeHTML();else{
+ if(home)h+=homeHTML();else{wasHome=false;
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>al.filter(s=>s.role&&campOf(s)===k).length;
  h+=`<div class="stats"><div class="in">${wfHTML}<div class="cnt"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div></div>`;
@@ -1717,7 +1719,7 @@ function doUndo(){if(!undo.length)return;const {names,host,id}=S;S=norm(JSON.par
 function newGame(){sheet(`<h2>${ic('redo')} 选择板子</h2>${pristine()?'':note(S.log.length?'当前对局会存入历史对局。':'当前录入将清空。')}${boardsHTML()}`);}
 // 板子人数概要：4神 4民 4狼
 const bdSum=b=>{const c={};for(const[k,v]of Object.entries(b.cnt)){const x=(R[k]||{}).c||'o';c[x]=(c[x]||0)+v;}return [['god','神'],['villager','民'],['wolf','狼']].filter(([x])=>c[x]).map(([x,n])=>c[x]+n).concat(Object.keys(c).filter(x=>!['god','villager','wolf'].includes(x)).map(x=>c[x]+'其他')).join(' · ');};
-const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" onclick="startGame('${k}')">${b.name}<small>${bdSum(b)}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="${ip(x)}" alt="">`).join('')}</span></button>`;
+const bdBtn=([k,b])=>`<button class="btn bd ${S.board===k?'act':''}" style="--bd:url(img/bd/${k}.webp)" onclick="startGame('${k}')"><span class="bn">${b.name}</span><small>${bdSum(b)}</small><span class="bi">${Object.keys(b.cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(-4).map(x=>`<img src="${ip(x)}" alt="">`).join('')}</span></button>`;
 // 常用板子：固定这几个，其余收进“更多板子”；当前板子也算常用
 const TOPB=['hybrid','wkguard','mech','xiyou','worldcup','avengers'];
 function topBoards(){const a=[...TOPB];if(!home&&!a.includes(S.board))a.push(S.board);return a;}
@@ -2531,7 +2533,7 @@ async function plJoin(){const code=$('#jc').value.trim(),name=cleanName($('#jn')
  close_();plStart(p);}
 function plStart(p){if(PL&&PL.es)PL.es.close();
  PL={...p,tree:undefined,st:'连接中',my:null,rk:'',show:false,es:null,task:null,tk:'',sel:{}};
- try{if(location.search)history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+ try{if(location.search)history.replaceState(null,'',location.pathname+'?v='+VER.slice(1)+location.hash);}catch(e){}
  PL.es=fbListen(p.code,(t,st)=>{if(!PL)return;PL.st=st;if(st==='ok'){PL.tree=t;plRole();plTask();}render();});
  render();}
 // 自己的身份：本局已发牌且密文属于本局才解密
@@ -2621,16 +2623,27 @@ booted=true;
 if(canRoom()){const q=new URLSearchParams(location.search).get('room'),pp=plLoad();
  if(pp&&pp.on&&(!q||q===pp.code))plStart(pp);else if(q)openJoin(q);else roomResume();}
 /* ---------- 新版提示 ---------- */
-// 新版下载完先等待，用户点了才启用并刷新；对局已存盘，刷新后接着录
-function updBar(){return newSW?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} 有新版，点此更新（对局保留）</div>`:'';}
-function applyUpdate(){if(!newSW)return;applying=true;save();newSW.postMessage('skip');setTimeout(()=>location.reload(),3000);}
+// 网址带版本号（?v=96）：分享出去的链接每版不同，浏览器、微信不会拿旧页面
+function stampURL(){try{const q=new URLSearchParams(location.search);if(q.get('room'))return;q.set('v',verNo);history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}}
+stampURL();
+// 每次进首页都向服务器问一次最新版本号（带时间参数，绕过各级缓存）；不是最新就提示，用户点了才换。对局已存盘，刷新后接着录
+async function checkNew(){if(Date.now()-ckAt<5e3)return;ckAt=Date.now();
+ try{const t=await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/werewolf-judge-v(\d+)/);if(!m||+m[1]<=verNo)return;
+  const n=+m[1]!==latest;latest=+m[1];if(swReg)swReg.update().catch(()=>{});if(n&&!newSW)render();}catch(e){}}
+function updBar(){return newSW||latest>verNo?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} ${upWait?'正在下载新版，请稍候…':`有新版${latest>verNo?` v${latest}（现在是 ${VER}）`:''}，点此更新（对局保留）`}</div>`:'';}
+function applyUpdate(){save();
+ if(newSW){applying=true;newSW.postMessage('skip');setTimeout(()=>location.reload(),3000);return;}
+ if(!swReg){location.replace(location.pathname+'?v='+latest);return;} // 没有离线缓存的浏览器：换网址重新打开
+ if(upWait)return;upWait=setTimeout(()=>{upWait=0;render();toast('新版还在发布，请过几分钟再点');},2e4);render();swReg.update().catch(()=>{}); // 还没下载完：下载好就换
+}
 function watchSW(reg){
- const ready=w=>{if(w&&navigator.serviceWorker.controller){newSW=w;render();}};
+ swReg=reg;
+ const ready=w=>{if(w&&navigator.serviceWorker.controller){newSW=w;if(upWait){clearTimeout(upWait);upWait=0;applyUpdate();}else render();}};
  const follow_=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed')ready(w);});
  ready(reg.waiting);follow_(reg.installing);
  reg.addEventListener('updatefound',()=>follow_(reg.installing));
  let last=Date.now(); // 长时间开着时，回到前台顺便检查
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>6e5){last=Date.now();reg.update().catch(()=>{});}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(home)checkNew();if(Date.now()-last>6e5){last=Date.now();reg.update().catch(()=>{});}});
 }
 if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying){applying=false;location.reload();}});

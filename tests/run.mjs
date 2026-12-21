@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {here, APP, serve, browser, sleep} from './lib.mjs';
-import {files, block, current} from './stamp.mjs';
+import {files, block, current, scriptOk} from './stamp.mjs';
 let pass = 0; const fails = [];
 const ok = (n, c, d) => { if (c) pass++; else { fails.push(n + (d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 400))); console.log('✗ ' + fails.at(-1)); } };
 const part = async (n, f) => { const t = Date.now(), p0 = pass; try { await f(); } catch (e) { ok(n + ' 异常', false, e.stack); } console.log(`· ${n}：${pass - p0} 项，${((Date.now() - t) / 1000).toFixed(1)}s`); };
@@ -16,7 +16,7 @@ await part('静态检查', async () => {
   const a = app.match(/const VER='(v\d+)'/)?.[1], b = sw.match(/werewolf-judge-(v\d+)/)?.[1];
   ok('app.js 与 sw.js 版本号一致', a && a === b, [a, b]);
   const imgs = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).map(f => f.replace('.png', '')), list = Object.keys(files()).filter(f => /^\.\/img\/[^/]+\.png$/.test(f)).map(f => f.slice(6, -4));
-  ok('文件指纹是最新的（改了 app/ 要运行 node tests/stamp.mjs）', current() === block());
+  ok('文件指纹是最新的（改了 app/ 要运行 node tests/stamp.mjs）', current() === block()); ok('index.html 里 app.js 的指纹是最新的', scriptOk());
   ok('角色图总量不超过 5MB', imgs.reduce((a, k) => a + fs.statSync(path.join(APP, 'img', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'summer', k + '.png')).size, 0) < 5e6);
   ok('离线清单包含全部角色图', imgs.length >= 31 && imgs.every(k => list.includes(k)) && list.length === imgs.length, imgs.filter(k => !list.includes(k)));
   JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8')); ok('manifest 可解析', true);
@@ -37,7 +37,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === 7 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === Object.keys(files()).length + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 27 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 2 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -225,10 +225,18 @@ await part('新版升级', async () => {
   // 新版：版本号、app.js 和一张角色图变了，其余不变
   let bump = 0; const got = [], s = await serve((f, d) => { if (!bump) return d; got.push(path.basename(f)); return /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/(app\.js|img\/seer\.png)":")[0-9a-f]+/g, '$1ffffffff')) : d; }), b = await browser();
   await b.size(390, 844); await b.go(s.url, 3500); const bar = () => b.ev("!!document.querySelector('.upd')"), ver = await b.ev('VER');
-  ok('首次无提示', !await bar()); await b.reload(); ok('刷新无提示', !await bar()); await b.ev("startGame('demon');setRole(0,'seer');void 0"); const before = await b.ev('JSON.stringify(S)');
+  ok('首次无提示', !await bar()); ok('网址自动带版本号', await b.ev('location.search') === '?v=' + ver.slice(1)); await b.reload(); ok('刷新无提示', !await bar()); await b.ev("startGame('demon');setRole(0,'seer');void 0"); const before = await b.ev('JSON.stringify(S)');
   bump = 1; await b.ev('navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)'); ok('出现提示', await wait(bar)); ok('未点前不变', await b.ev('VER') === ver); await b.reload(); ok('刷新仍旧版并提示', await b.ev('VER') === ver && await wait(bar));
   const [x, y] = await b.ev(rect("document.querySelector('.upd')")); await b.mouse('mousePressed', x, y); await b.mouse('mouseReleased', x, y); ok('点击后更新', await wait(async () => (await b.ev('VER')) === 'v999')); await sleep(1200);
   ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级只下载有变化的文件', [...new Set(got.filter(f => f !== 'sw.js'))].sort().join() === 'app.js,seer.png', got); ok('升级后缓存仍齐全', await b.ev('caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)') === Object.keys(files()).length + 1); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+});
+await part('首页检查新版', async () => {
+  let bump = 0, hold = 0; const s = await serve((f, d) => bump && /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/app\.js":")[0-9a-f]+/g, '$1ffffffff')) : d), b = await browser(), t = () => b.ev("document.querySelector('.upd')?.textContent||''"), V = async () => { try { return await b.ev('VER'); } catch { return ''; } };
+  await b.size(390, 844); await b.go(s.url, 3000); const old = await V(); await b.ev("startGame('std');save();void 0"); const id = await b.ev('S.id');
+  await b.ev('home=true;render();ckAt=0;checkNew()'); await sleep(800); ok('已是最新时不提示', !await t());
+  await b.ev('home=false;render()'); bump = 1; await b.ev('ckAt=0;home=true;render()'); ok('进首页就侦测到新版并写明版本号', await wait(async () => (await t()).includes('有新版 v999（现在是 ' + old + '）')), await t());
+  await sleep(2500); ok('不会自动换', await V() === old); await b.ev("document.querySelector('.upd').click()"); ok('点了才更新', await wait(async () => await V() === 'v999')); await sleep(800);
+  ok('对局保留、网址是新版本号、提示消失', await b.ev('S.id') === id && await b.ev('location.search') === '?v=999' && !await t()); ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
 console.log(`\n${fails.length ? '失败' : '通过'}：${pass} 项通过，${fails.length} 项失败`); fails.forEach(f => console.log('  ✗ ' + f));
 process.exit(fails.length ? 1 : 0);
