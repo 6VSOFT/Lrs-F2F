@@ -1,13 +1,13 @@
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
-const C = {bg: '#1f1810', bg2: '#2b2216', card: '#3a2e20', ink: '#f3ece0', mute: '#b9a98f', gold: '#d9a75b', wolf: '#d26a5a', god: '#7fa6d6', vill: '#8fbf7a'};
-const FONT = '"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+const C = {bg: '#0b1730', bg2: '#13284d', glow: '#2456a6', ink: '#f2f6fd', mute: '#b3c4e0', gold: '#f0b95c', wolf: '#f08a76', god: '#8dbcf7', vill: '#9bd08c'};
+const FONT = '"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif';
 
 // 场景表：每段的帧数
 const S = [
   ['hook', 105], ['title', 105],
-  ['f1', 135], ['f2', 135], ['f3', 135], ['f4', 135], ['f5', 135], ['f6', 135], ['f7', 135],
-  ['news', 120], ['cta', 75],
+  ['f0', 120], ['f1', 120], ['f2', 120], ['f3', 120], ['f4', 120], ['f5', 120], ['f6', 120], ['f7', 120],
+  ['news', 105], ['cta', 75],
 ];
 export const TOTAL = S.reduce((a, [, d]) => a + d, 0);
 
@@ -23,28 +23,32 @@ const Fade = ({dur, children}) => {
 const Bg = () => {
   const f = useCurrentFrame();
   const x = 50 + Math.sin(f / 90) * 18, y = 30 + Math.cos(f / 110) * 10;
-  return <AbsoluteFill style={{background: `radial-gradient(1200px 900px at ${x}% ${y}%, #4a3824 0%, ${C.bg2} 45%, ${C.bg} 100%)`}} />;
+  return <AbsoluteFill style={{background: `radial-gradient(1200px 900px at ${x}% ${y}%, ${C.glow} 0%, ${C.bg2} 45%, ${C.bg} 100%)`}} />;
 };
 const Tag = ({children, color = C.gold}) => (
   <span style={{display: 'inline-block', padding: '10px 26px', borderRadius: 999, border: `3px solid ${color}`, color, fontSize: 34, fontWeight: 700, letterSpacing: 2}}>{children}</span>
 );
 
-// 手机外框 + 截图（可放大到某个区域）
-const Phone = ({src, zoom = 1, ox = 50, oy = 50, delay = 6, hl}) => {
-  const f = useCurrentFrame();
+// 手机外框 + 整屏截图；cut 是要看清的区域 [左, 上, 右, 下]（截图像素），稍后放大浮出在手机上
+const Phone = ({src, delay = 6, cut}) => {
+  const f = useCurrentFrame(), {fps} = useVideoConfig();
   const p = useIn(delay, 16);
-  const z = interpolate(f, [delay + 20, delay + 70], [1, zoom], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
-  const W = 640, H = Math.round(640 * 2532 / 1170);
+  const W = 520, H = Math.round(W * 2532 / 1170), top = 540; // 整屏都看得到（含底部主按钮），且不被字幕挡住
+  const q = cut ? spring({frame: f - delay - 26, fps, config: {damping: 18}}) : 0;
+  const z = cut && 940 / (cut[2] - cut[0]), k = W / 1170, ch = cut && (cut[3] - cut[1]) * z;
+  const cy = cut && Math.min(top + H - ch, Math.max(top + 60, top + 18 + (cut[1] + cut[3]) / 2 * k - ch / 2));
   return (
-    <div style={{position: 'absolute', left: (1080 - W - 36) / 2, top: 560 + (1 - p) * 220, opacity: p, width: W + 36, height: 1330, borderRadius: 70, background: '#0d0a07', padding: 18, boxShadow: '0 40px 120px rgba(0,0,0,.6), 0 0 0 3px #5a4630'}}>
-      <div style={{width: W, height: 1294, borderRadius: 54, overflow: 'hidden', position: 'relative', background: C.bg2}}>
-        <div style={{width: W, height: H, position: 'relative', transform: `scale(${z})`, transformOrigin: `${ox}% ${oy}%`}}>
+    <>
+      <div style={{position: 'absolute', left: (1080 - W - 36) / 2, top: top + (1 - p) * 220, opacity: p, width: W + 36, height: H + 36, borderRadius: 70, background: '#050b18', padding: 18, boxShadow: '0 40px 120px rgba(0,0,0,.6), 0 0 0 3px #3f5f96'}}>
+        <div style={{width: W, height: H, borderRadius: 54, overflow: 'hidden', position: 'relative', background: C.bg2}}>
           <Img src={staticFile(src)} style={{width: W, height: H}} />
-          {hl && (() => {const k = W / 1170, o = interpolate(f, [delay + 70, delay + 85], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-            return <div style={{position: 'absolute', left: hl[0] * k, top: hl[1] * k, width: (hl[2] - hl[0]) * k, height: (hl[3] - hl[1]) * k, border: `4px solid ${C.gold}`, borderRadius: 18, boxShadow: `0 0 40px ${C.gold}`, opacity: o}} />;})()}
+          <div style={{position: 'absolute', inset: 0, background: C.bg, opacity: q * 0.45}} />
         </div>
       </div>
-    </div>
+      {cut && <div style={{position: 'absolute', left: 70, top: cy, width: 940, height: ch, overflow: 'hidden', borderRadius: 28, opacity: q, transform: `scale(${0.6 + q * 0.4})`, boxShadow: `0 0 0 5px ${C.gold}, 0 30px 90px rgba(0,0,0,.65)`}}>
+        <Img src={staticFile(src)} style={{position: 'absolute', width: 1170 * z, maxWidth: 'none', left: -cut[0] * z, top: -cut[1] * z}} />
+      </div>}
+    </>
   );
 };
 const Head = ({kicker, title, sub}) => {
@@ -57,8 +61,8 @@ const Head = ({kicker, title, sub}) => {
     </div>
   );
 };
-const Feature = ({kicker, title, sub, shot, zoom, ox, oy, hl}) => (
-  <AbsoluteFill><Bg /><Head kicker={kicker} title={title} sub={sub} /><Phone src={shot} zoom={zoom} ox={ox} oy={oy} hl={hl} /></AbsoluteFill>
+const Feature = ({kicker, title, sub, shot, cut}) => (
+  <AbsoluteFill><Bg /><Head kicker={kicker} title={title} sub={sub} /><Phone src={shot} cut={cut} /></AbsoluteFill>
 );
 
 const Hook = () => {
@@ -80,7 +84,7 @@ const Hook = () => {
 };
 const Title = () => {
   const a = useIn(0, 12), b = useIn(10), c = useIn(20);
-  const chips = [['17 个板子', C.gold], ['免费', C.vill], ['离线可用', C.god], ['数据只存本机', C.wolf]];
+  const chips = [['27 个板子', C.gold], ['免费', C.vill], ['离线可用', C.god], ['数据只存本机', C.wolf]];
   return (
     <AbsoluteFill style={{fontFamily: FONT, alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
       <Bg />
@@ -96,22 +100,22 @@ const Title = () => {
 const News = () => {
   const f = useCurrentFrame();
   const items = [
-    ['朗读不泄露信息', '17 个板子逐步核对：不念号码，同一夜同一步念同一段'],
-    ['朗读原文显示在按钮旁', '每个身份每一步都能照着念、先核对'],
-    ['放逐自动开始遗言倒数', '1 分 30 秒，不用再手动点'],
-    ['静音震动提醒', '剩 30 秒震 2 下，到点再震 2 下'],
+    ['板子增加到 27 个', '新增 10 个板子、13 个角色，也有 9 人局'],
+    ['夜里直接点号码', '号码就排在口令下面，点一下就录好'],
+    ['白天流程收成一行', '走到哪一步一眼看到，发言大字倒数'],
+    ['自动判定胜负', '达成条件马上宣布，点错可按“上一步”返回'],
   ];
   const h = useIn(0);
   return (
     <AbsoluteFill style={{fontFamily: FONT, padding: '150px 70px'}}>
       <Bg />
       <div style={{position: 'relative'}}>
-        <div style={{opacity: h}}><Tag color={C.vill}>最新改动 v78 – v82</Tag></div>
-        <div style={{color: C.ink, fontSize: 80, fontWeight: 800, marginTop: 26, opacity: h}}>更安静，更不漏信息</div>
+        <div style={{opacity: h}}><Tag color={C.vill}>最新改动 v83 – v102</Tag></div>
+        <div style={{color: C.ink, fontSize: 80, fontWeight: 800, marginTop: 26, opacity: h}}>板子更多，录入更快</div>
         {items.map(([t, s], i) => {
           const p = spring({frame: f - 14 - i * 12, fps: 30, config: {damping: 16}});
           return (
-            <div key={t} style={{marginTop: i ? 30 : 60, padding: '34px 40px', borderRadius: 32, background: 'rgba(58,46,32,.85)', borderLeft: `10px solid ${[C.gold, C.god, C.vill, C.wolf][i]}`, opacity: p, transform: `translateX(${(1 - p) * 160}px)`}}>
+            <div key={t} style={{marginTop: i ? 30 : 60, padding: '34px 40px', borderRadius: 32, background: 'rgba(28,54,102,.85)', borderLeft: `10px solid ${[C.gold, C.god, C.vill, C.wolf][i]}`, opacity: p, transform: `translateX(${(1 - p) * 160}px)`}}>
               <div style={{color: C.ink, fontSize: 52, fontWeight: 800}}>{t}</div>
               <div style={{color: C.mute, fontSize: 36, marginTop: 10, lineHeight: 1.4}}>{s}</div>
             </div>
@@ -128,7 +132,7 @@ const Cta = () => {
       <Bg />
       <div style={{position: 'relative'}}>
         <div style={{color: C.ink, fontSize: 92, fontWeight: 900, opacity: a, transform: `scale(${0.85 + a * 0.15})`}}>今晚就用它主持</div>
-        <div style={{marginTop: 50, padding: '30px 40px', borderRadius: 28, background: C.gold, color: '#2b2216', fontSize: 46, fontWeight: 800, opacity: b}}>6vsoft.github.io/Lrs-F2F</div>
+        <div style={{marginTop: 50, padding: '30px 40px', borderRadius: 28, background: C.gold, color: '#13243d', fontSize: 46, fontWeight: 800, opacity: b}}>6vsoft.github.io/Lrs-F2F</div>
         <div style={{color: C.mute, fontSize: 40, marginTop: 34, opacity: b, lineHeight: 1.5}}>手机浏览器打开 → 添加到主屏幕<br />免费 · 无需注册 · 断网也能用</div>
       </div>
     </AbsoluteFill>
@@ -136,27 +140,29 @@ const Cta = () => {
 };
 
 const F = {
-  f1: {kicker: '夜间流程', title: '口令一步一步给你', sub: '按板子顺序显示口令，边走边录身份和目标', shot: 'shots/02-witch.png'},
-  f2: {kicker: '语音朗读', title: '朗读从不念号码', sub: '每晚同一段话，场上听不出刀口；要念的原文就显示在按钮旁', shot: 'shots/02-witch.png', zoom: 1.6, ox: 0, oy: 67, hl: [80, 1180, 720, 1440]},
-  f3: {kicker: '自动结算', title: '天亮直接给死讯', sub: '刀口、解药、毒药、守护、查验自动算，不怕算错', shot: 'shots/11-dawn.png', zoom: 1.15, ox: 50, oy: 40, hl: [100, 980, 1070, 1195]},
-  f4: {kicker: '白天流程', title: '现在该做什么，一行写清', sub: '竞选警长 → 死讯遗言 → 开枪 → 发言 → 放逐 → 天黑', shot: 'shots/06-flow.png'},
-  f5: {kicker: '记票', title: '谁投谁，一点就清楚', sub: '自动算票，警长 1.5 票，平票自动进 PK', shot: 'shots/05-police-vote.png', zoom: 1.3, ox: 50, oy: 75},
-  f6: {kicker: '发言与计时', title: '发言顺序自动排好', sub: '死左死右自动排序，下一位自动计时，静音震动提醒', shot: 'shots/10-exile-timer.png', zoom: 1.25, ox: 50, oy: 20},
-  f7: {kicker: '对局记录', title: '整局复盘一键导出', sub: '按夜按天记录，导出 Excel、生成复盘长图', shot: 'shots/12-log.png'},
+  f0: {kicker: '选板子', title: '27 个板子，点开就开局', sub: '常用 6 个一屏看完，还能按入门、进阶、特殊切换', shot: 'shots/13-boards.png'},
+  f1: {kicker: '夜间流程', title: '口令一步一步给你', sub: '号码就排在口令下面，点一下就录好', shot: 'shots/14-seer.png', cut: [75, 1390, 1095, 1970]},
+  f2: {kicker: '语音朗读', title: '朗读从不念号码', sub: '每晚同一段话，场上听不出刀口', shot: 'shots/02-witch.png', cut: [60, 1165, 1110, 1380]},
+  f3: {kicker: '自动结算', title: '天亮直接给死讯', sub: '刀口、解药、毒药、守护、查验自动算', shot: 'shots/11-dawn.png', cut: [90, 815, 1080, 1440]},
+  f4: {kicker: '白天流程', title: '现在到哪一步，一行看清', sub: '警长 → 死讯 → 开枪 → 发言 → 放逐 → 天黑', shot: 'shots/06-flow.png', cut: [60, 470, 1110, 890]},
+  f5: {kicker: '记票', title: '谁投谁，一点就清楚', sub: '自动算票，警长 1.5 票，平票自动进 PK', shot: 'shots/09-exile-vote.png', cut: [15, 1105, 1155, 1305]},
+  f6: {kicker: '发言与计时', title: '发言顺序自动排好', sub: '死左死右自动排序，大字倒数，一个按钮换下一位', shot: 'shots/07-talk.png', cut: [60, 1100, 1110, 1740]},
+  f7: {kicker: '对局记录', title: '整局复盘一键导出', sub: '按夜按天记录，导出 Excel、生成复盘长图', shot: 'shots/12-log.png', cut: [40, 340, 1135, 705]},
 };
 
 // 字幕：每段一句，放在画面下方
 const CAP = {
   hook: '面杀当法官，最怕记错、漏流程、说漏嘴',
   title: '狼人杀法官记录：线下面杀的真人法官助手',
+  f0: '选好板子，直接进入第 1 夜',
   f1: '夜里每一步该念什么、该录什么，都给你列好',
   f2: '语音帮你念口令，从不念号码，不会泄露信息',
   f3: '天亮自动算出死讯，解药毒药守护不用心算',
-  f4: '白天流程一行写清，跟着走就不会乱',
+  f4: '白天流程收成一行，跟着走就不会乱',
   f5: '投票逐人记，警长一票半，平票自动 PK',
-  f6: '发言顺序自动排，计时只震动不出声',
+  f6: '发言顺序自动排，计时全程静音',
   f7: '整局记录随时查，一键导出复盘',
-  news: '最新版本：口令原文直接显示，照着念更放心',
+  news: '最新版本：板子更多、录入更快、点错能返回',
   cta: '手机打开就能用：免费、离线、不用注册',
 };
 const Caption = ({text, dur}) => {
@@ -164,7 +170,7 @@ const Caption = ({text, dur}) => {
   const o = interpolate(f, [4, 12, dur - 10, dur - 3], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 96, fontFamily: FONT}}>
-      <div style={{opacity: o, transform: `translateY(${(1 - o) * 16}px)`, maxWidth: 960, padding: '18px 36px', borderRadius: 20, background: 'rgba(10,8,5,.78)', color: '#fff', fontSize: 42, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap', textAlign: 'center', textShadow: '0 2px 6px rgba(0,0,0,.8)'}}>{text}</div>
+      <div style={{opacity: o, transform: `translateY(${(1 - o) * 16}px)`, maxWidth: 960, padding: '18px 36px', borderRadius: 20, background: 'rgba(4,10,22,.78)', color: '#fff', fontSize: 42, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap', textAlign: 'center', textShadow: '0 2px 6px rgba(0,0,0,.8)'}}>{text}</div>
     </AbsoluteFill>
   );
 };
