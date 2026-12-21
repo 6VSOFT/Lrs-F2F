@@ -90,9 +90,11 @@ await reload(); await part('角色画风：经典 / 夏日派对', async () => {
   await ev("startGame('hybrid')");
 });
 await reload(); await part('蓝白主题（默认）与切换', async () => {
-  ok('默认蓝白主题', await ev("localStorage.removeItem('lrs-theme');blueOn=true;document.documentElement.classList.add('blue');render();document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(234, 241, 251)'"));
-  ok('顶栏有主题下拉', await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');return !!x&&x.options.length===2&&x.value==='blue';})()"));
+  ok('默认蓝白主题', await ev("localStorage.removeItem('lrs-theme');theme='blue';paintTheme();render();document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(234, 241, 251)'"));
+  ok('顶栏有主题下拉', await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');return !!x&&[...x.options].map(o=>o.text).join()==='蓝白,绿白,经典'&&x.value==='blue';})()"));
   await ev("(()=>{const x=document.querySelector('header .thsel select[aria-label=\"主题\"]');x.value='classic';x.dispatchEvent(new Event('change'));})()"); ok('切到经典并保存', await ev("!document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='classic'"));
+  await ev("setTheme('green')"); await reload(); ok('绿白主题刷新后保持', await ev("document.documentElement.classList.contains('green')&&!document.documentElement.classList.contains('blue')&&getComputedStyle(document.body).backgroundColor==='rgb(233, 245, 238)'&&document.querySelector('meta[name=theme-color]').content==='#e9f5ee'&&document.querySelector('header select[aria-label=\"主题\"]').value==='green'"));
+  ok('设置里轮换三个主题', await ev("(()=>{const a=[];for(let i=0;i<3;i++){togTheme();a.push(theme);}return a.join()==='classic,blue,green';})()")); await ev("setTheme('classic')");
   await reload(); ok('刷新后保持经典', await ev("!document.documentElement.classList.contains('blue')"));
   await ev("setTheme('blue')"); ok('切回蓝白', await ev("document.documentElement.classList.contains('blue')&&localStorage.getItem('lrs-theme')==='blue'"));
 });

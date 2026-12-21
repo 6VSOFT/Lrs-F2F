@@ -1,4 +1,4 @@
-const VER='v90'; // 与 sw.js 的版本号一致
+const VER='v91'; // 与 sw.js 的版本号一致
 let newSW=null,applying=false; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',tv:'M3 5h18v12H3zM8 21h8M12 17v4',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',eyeoff:'M3 3l18 18M10 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.7A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2',
@@ -1472,7 +1472,7 @@ let home=false;
 function homeHTML(){
  const nm=S.names.slice(0,NS()).filter(x=>x).length;
  return `<main class="home" id="top" tabindex="-1">${updBar()}${clubHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
-  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/${NS()}`:'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main>`;
+  <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nm?`已录 ${nm}/${NS()}`:'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function openOnline(){sheet(`<h2>${ic('tv')} 联机房间</h2>${note('可选功能：不用也能完整主持。玩家用手机选座、看自己的身份；需要联网。')}<div class="opts"><button class="btn" onclick="openRoom()">${ic('tv')} 联机建房<small>${RM?'房间 '+RM.code+' · '+Object.keys(RM.seats).length+'/12':'法官用，玩家手机选座'}</small></button><button class="btn" onclick="openJoin()">${ic('tag')} 加入房间<small>玩家用，看自己身份</small></button></div>`);}
@@ -1480,7 +1480,7 @@ function render(){
  if(PL)return plRender();
  let h=`<header><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板、9 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
   ${home?'':`${S.hide?`<button class="ib" data-peek title="按住查看">按住看</button>`:''}<button class="ib ${S.hide?'on':''}" onclick="togHide()" title="${S.hide?'显示身份':'隐藏身份'}" aria-label="${S.hide?'显示身份':'隐藏身份'}">${ic(S.hide?'eyeoff':'eye')}</button>`}
-  <label class="ib thsel" title="角色画风">${ic('pic')}<select onchange="setArt(this.value)" aria-label="角色画风"><option value="classic" ${artSkin==='summer'?'':'selected'}>经典</option><option value="summer" ${artSkin==='summer'?'selected':''}>夏日派对</option></select></label><label class="ib thsel" title="主题">${ic('theme')}<select onchange="setTheme(this.value)" aria-label="主题"><option value="blue" ${blueOn?'selected':''}>蓝白</option><option value="classic" ${blueOn?'':'selected'}>经典</option></select></label><button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
+  <label class="ib thsel" title="角色画风">${ic('pic')}<select onchange="setArt(this.value)" aria-label="角色画风"><option value="classic" ${artSkin==='summer'?'':'selected'}>经典</option><option value="summer" ${artSkin==='summer'?'selected':''}>夏日派对</option></select></label><label class="ib thsel" title="主题">${ic('theme')}<select onchange="setTheme(this.value)" aria-label="主题">${Object.entries(THEMES).map(([k,t])=>`<option value="${k}" ${k===theme?'selected':''}>${t[0]}</option>`).join('')}</select></label><button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${winBar()}${S.night?nightWinBar()+wizard():dayPanel()}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid ${S.hide?'hide':''}">${S.seats.map(seatHTML).join('')}</div></section></main>`;
  const al=S.seats.filter(s=>!s.dead),c=k=>S.hide?'?':al.filter(s=>s.role&&campOf(s)===k).length;
@@ -1489,7 +1489,7 @@ function render(){
  $('#app').innerHTML=h;
  {const st=$('.wiz .spk .spt');if(st)st.textContent=sayText();} // 口令下方显示朗读的原文（不含号码），法官照着念或核对
  document.documentElement.classList.toggle('dim',dimOn&&S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
- $('meta[name=theme-color]').content=blueOn?'#eaf1fb':S.night?'#2b2216':'#e9e1d2';
+ $('meta[name=theme-color]').content=THEMES[theme][1]||(S.night?'#2b2216':'#e9e1d2');
  autoSpeak();
  if(!guideDone&&S.night&&!home&&!document.getElementById('guide')&&$('.wiz .row button[onclick^="pickOne"]'))setTimeout(()=>{if(!guideDone&&!document.getElementById('guide'))guide(0);},400); // 第一次走到要录身份的一步时显示新手引导
 }
@@ -1677,7 +1677,7 @@ function openSettings(){
   <button class="btn" onclick="togTally()">${ic('vote')} 逐人记票<small>${tallyOn?'已开启：记录谁投谁，自动算票':'已关闭：只点被放逐的人'}</small></button>
   <button class="btn" ${navigator.wakeLock?'':'disabled'} onclick="togWake()">${ic('sun')} 屏幕常亮<small>${!navigator.wakeLock?'此浏览器不支持':!wakeOn?'已关闭':wake?'已开启':'未生效，请关省电模式'}</small></button>
   <button class="btn" onclick="togDim()">${ic('moon')} 夜间调暗、口令大字<small>${dimOn?'已开启':'已关闭'}</small></button>
-  <button class="btn" onclick="togTheme(1)">${ic('theme')} 主题<small>${blueOn?'蓝白（默认）':'经典'}</small></button><button class="btn" onclick="togBig()">${ic('eye')} 大字模式<small>${bigOn?'已开启：整个界面放大':'已关闭'}</small></button>
+  <button class="btn" onclick="togTheme(1)">${ic('theme')} 主题<small>${THEMES[theme][0]}${theme==='blue'?'（默认）':''}</small></button><button class="btn" onclick="togBig()">${ic('eye')} 大字模式<small>${bigOn?'已开启：整个界面放大':'已关闭'}</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="togVoice()">${ic('vol')} 口令语音播报<small>${!TTS?'此浏览器不支持':voiceOn?'已开启，换步自动朗读':'已关闭'}</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceRateNext()">${ic('vol')} 播报语速<small>${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）</small></button>
   <button class="btn" ${TTS?'':'disabled'} onclick="voiceTry()">${ic('vol')} 试听语音<small>${voiceStat()}</small></button>
@@ -1879,16 +1879,18 @@ function voiceHelp(){sheet(`<h2>${ic('vol')} 添加中文语音</h2>${note('朗�
 let voiceWarned=false; // 开着语音播报却没有中文语音：开局时提醒一次
 function voiceCheck(){if(voiceWarned||!voiceOn||!TTS)return;const vs=speechSynthesis.getVoices();if(vs.length&&!zhVoice()){voiceWarned=true;toast('本机没有中文语音，读不出口令：菜单 → 设置 → 没有声音怎么办');}}
 // 大字模式：整个界面放大，夜里光线暗也看得清
-// 主题：默认蓝白，可切回经典（棕色夜间 / 米色白天）
-let blueOn=true;try{blueOn=localStorage.getItem('lrs-theme')!=='classic';}catch(e){}
-document.documentElement.classList.toggle('blue',blueOn);
+// 主题：默认蓝白，可换绿白或经典（棕色夜间 / 米色白天）
+// 主题：名称、手机状态栏颜色（经典随昼夜变，留空）
+const THEMES={blue:['蓝白','#eaf1fb'],green:['绿白','#e9f5ee'],classic:['经典','']};
+let theme='blue';try{const t=localStorage.getItem('lrs-theme');if(Object.keys(THEMES).includes(t))theme=t;}catch(e){}
+const paintTheme=()=>['blue','green'].forEach(k=>document.documentElement.classList.toggle(k,k===theme));paintTheme();
 // 角色画风：经典 / 夏日派对（图在 img/summer/，文件名与经典相同）
 let artSkin='classic';try{artSkin=localStorage.getItem('lrs-art')==='summer'?'summer':'classic';}catch(e){}
 const ip=k=>`img/${artSkin==='summer'?'summer/':''}${k}.png`;
 function setArt(v){artSkin=v==='summer'?'summer':'classic';try{localStorage.setItem('lrs-art',artSkin);}catch(e){}render();toast(artSkin==='summer'?'已切换：夏日派对画风':'已切换：经典画风');}
-// 主题下拉：蓝白 / 经典
-function setTheme(v){if((v==='blue')!==blueOn)togTheme();}
-function togTheme(again){blueOn=!blueOn;try{localStorage.setItem('lrs-theme',blueOn?'blue':'classic');}catch(e){}document.documentElement.classList.toggle('blue',blueOn);render();toast(blueOn?'已切换：蓝白主题':'已切换：经典主题');if(again)openSettings();}
+// 主题下拉：蓝白 / 绿白 / 经典
+function setTheme(v){if(!Object.keys(THEMES).includes(v)||v===theme)return;theme=v;try{localStorage.setItem('lrs-theme',v);}catch(e){}paintTheme();render();toast('已切换：'+THEMES[v][0]+'主题');}
+function togTheme(again){const k=Object.keys(THEMES);setTheme(k[(k.indexOf(theme)+1)%k.length]);if(again)openSettings();}
 let bigOn=false;try{bigOn=localStorage.getItem('lrs-big')==='1';}catch(e){}
 document.documentElement.classList.toggle('big',bigOn);
 function togBig(){bigOn=!bigOn;try{localStorage.setItem('lrs-big',bigOn?'1':'0');}catch(e){}document.documentElement.classList.toggle('big',bigOn);render();openSettings();}

@@ -53,7 +53,8 @@ try {
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  S.hide = false; tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  S.hide = true; tapSeat(0); ok('隐藏模式座位弹层不说明', !sh().includes(RI.seer)); S.hide = false; close_();
- home = true; render(); ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
+ home = true; render(); ok('首页底部有版权说明', document.querySelector('footer.cr')?.textContent === '板子和人物版权归原作者拥有，本App仅为主持记录工具。');
+ ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));
  ok('首页显示南马狼人杀面杀、新山周六周日开局和微信', (t0 => t0.includes('南马狼人杀') && t0.includes('面杀') && t0.includes('新山 · 周六周日开局') && t0.includes('t1234t977') && t0.includes('gget93'))(document.querySelector('.home .club')?.textContent || '')); home = false; render();
  // ---------- 对局统计 ----------
  localStorage.removeItem('lrs-stats'); stR = 'all';
