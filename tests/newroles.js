@@ -47,6 +47,8 @@ try {
  openNames(); nmSet('other'); ok('手填的归到其他', list(5).map(o => o.value).join() === '帅哥,美女,阿强'); ok('帅哥可以重复选', !list(5)[0].disabled);
  ok('备份含名单', bkData().names.join() === '阿强'); nmDel('阿强'); ok('可从名单删除', nmOwn().length === 0 && S.names[1] === '阿强');
  localStorage.setItem(NMK, '["<img src=x>","甲"]'); ok('名单只留安全字符', !/[<>]/.test(nmOwn().join()));
+ // 打中恶灵骑士后又改他的身份：这一枪作废，不留悬空记录
+ go('ghost', 'ghost seer witch hunter guard villager villager villager villager wolf wolf wolf'); dawn(); seat(4).dead = 'night'; seat(4).at = '第1夜'; render(); shoot(4, 1); const hit = seat(4).shot && seat(4).shot.t === 1 && !seat(1).dead; setRole(0, null); ok('改身份后悬空的开枪作废', hit && !seat(4).shot && S.log.some(l => l.x.includes('开枪作废')), JSON.stringify([hit, seat(4).shot]));
  // 主持人：存得住，换局、撤销、历史、复制、导出都带着
 const sh = () => document.querySelector('#sheet').innerText; const H = () => document.querySelector('.hob input'); S.names = Array(12).fill(''); S.host = ''; close_(); startGame('std'); openNames();
  const hs = () => document.querySelector('.hob select'), ht = () => document.querySelector('[aria-label="主持人模板"]');
