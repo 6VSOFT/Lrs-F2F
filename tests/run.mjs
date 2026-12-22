@@ -262,6 +262,20 @@ await part('新版升级', async () => {
   const [x, y] = await b.ev(rect("document.querySelector('.upd')")); await b.mouse('mousePressed', x, y); await b.mouse('mouseReleased', x, y); ok('点击后更新', await wait(async () => (await b.ev('VER')) === 'v999')); await sleep(1200);
   ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级只下载有变化的文件', [...new Set(got.filter(f => f !== 'sw.js'))].sort().join() === 'app.js,seer.png', got); ok('升级后缓存仍齐全', await b.ev('caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)') === Object.keys(files()).filter(f => !f.startsWith('./img/summer/')).length + 1); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
+await part('平板横放、总结卡、自定义板子', async () => {
+  const s = await serve(), b = await browser(), D = "'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ').forEach((k,i)=>S.seats[i].role=k)";
+  await b.size(1024, 768); await b.go(s.url, 2500); await b.ev(`ADV=0;guideDone=true;dayAll=true;startGame('std');close_();${D};S.n.knife=8;S.n.step=stepsOf().length-1;settle();close_();confirmDawn();close_();render()`);
+  const L = await b.ev("(()=>{const q=[...document.querySelectorAll('.seat')],bar=document.querySelector('.stats').getBoundingClientRect().top,sd=document.querySelector('.lay>.side');return {page:document.documentElement.scrollHeight-innerHeight,last:q[11].getBoundingClientRect().bottom,bar,pos:getComputedStyle(sd).position,ov:getComputedStyle(sd).overflowY,w:sd.getBoundingClientRect().width}})()");
+  ok('平板横放：整页不滚，12 个座位都在底栏上方', L.page <= 8 && L.last <= L.bar, L); ok('平板横放：流程栏自己滚、变宽', L.pos === 'sticky' && L.ov === 'auto' && L.w >= 440, L);
+  await b.size(768, 1024); await b.ev('render()'); ok('平板竖放不受影响', await b.ev("getComputedStyle(document.querySelector('.lay>.side')).position") !== 'sticky');
+  await b.size(390, 844); await b.ev("S.names='天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' ');commit('',()=>sheriff_(5));ackStep('n');close_();[9,10,11].forEach(n=>seat(n).dead='exile');doExile(12);close_();render()");
+  ok('结束页有本局总结卡', await b.ev("!!document.querySelector('.side button.pri')&&document.querySelector('.side button.pri').textContent.includes('本局总结卡')"));
+  await b.ev("[...document.querySelectorAll('.side button')].find(x=>x.textContent.includes('本局总结卡')).click()");
+  ok('总结卡生成图片', await wait(() => b.ev("!!lastImg&&lastImg.name.startsWith('狼人杀总结-')&&!!document.querySelector('#sheet img.lp')&&document.querySelector('#sheet img.lp').naturalWidth===1080"), 8000), await b.ev('lastImg&&lastImg.name'));
+  await b.ev("close_();goHome();openCB();window._cb.name='刷新测试';cbSave()"); const k = await b.ev('S.board');
+  await b.ev('location.reload()'); await sleep(2500); ok('自定义板子刷新后还在、对局接着打', await b.ev(`S.board==='${k}'&&BD().name==='刷新测试'&&cbList().length===1`));
+  ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+});
 await part('夏日派对用户升级', async () => {
   let bump = 0; const s = await serve((f, d) => bump && /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/app\.js":")[0-9a-f]+/g, '$1ffffffff')) : d), b = await browser(), NS = Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length, cnt = () => b.ev("caches.keys().then(async k=>k.length===1?(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/summer/')).length:-1)");
   await b.size(390, 844); await b.go(s.url, 3000); ok('经典画风不下载夏日图', await cnt() === 0); await b.ev("setArt('summer')"); ok('选了夏日派对就下载', await wait(async () => await cnt() === NS, 15000));

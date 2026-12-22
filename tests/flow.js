@@ -94,6 +94,39 @@ try {
   render(); ok('警徽号码排', !!dp('警徽') && same('警徽', 'passBadge()')); db('警徽', 0).click(); ok('点撕毁警徽', S.badgeLost && !S.seats.some(x => x.badge));
   tallyOn = true; setup({knife: 3}); confirmDawn(); close_(); sheriff_(0); render(); B('遗言说完') && B('遗言说完').click(); dayOpen('vote'); render(); ok('记票开着时放逐用记票，不显示放逐号码排', !dp('今天放逐谁'));
   tallyOn = t0; }
+ // 自定义板子：编辑器、校验、叫醒顺序、存本机、分类、规则（屠城 / 无警长 / 女巫首夜自救）、删除
+ { const cb0 = localStorage.getItem('lrs-cb'), h0 = home; localStorage.removeItem('lrs-cb');
+  home = true; render(); ok('首页有自定义板子入口', !!B('自定义板子'));
+  openCB(); ok('编辑器：默认 12 人可开局', !cbWhy(window._cb) && document.querySelector('#cbf .ok') && !document.querySelector('#cbf .pri').disabled);
+  cbAdd('wolf', 3); ok('超过 12 人不能开局', /要 9–12 人/.test(cbWhy(window._cb)) && document.querySelector('#cbf .pri').disabled);
+  cbAdd('wolf', -3); ok('没有平民不能开局', cbWhy({name: 'x', cnt: {seer: 1, witch: 1, hunter: 1, guard: 1, idiot: 1, knight: 1, wolf: 3}}) === '至少要 1 个平民'); ok('神职每种最多 1 个', [...document.querySelectorAll('.cb')].find(c => c.textContent.includes('预言家')).querySelectorAll('.st .btn')[1].disabled);
+  ok('狼人要少于好人', cbWhy({name: 'x', cnt: {seer: 1, villager: 3, wolf: 5}}) === '狼人要少于好人');
+  window._cb.name = ' 周六局 '; cbSet('city', true); cbSet('noSh', true); cbSet('self1', true); cbAdd('demon', 1); cbAdd('villager', -1); cbAdd('idiot', 1); cbAdd('villager', -1);
+  const k = window._cb.k; cbSave(); const b = BOARDS[k];
+  ok('保存后直接开局', S.board === k && !home && S.seats.length === 12 && b.name === '周六局' && S.cbd && S.cbd.k === k);
+  ok('叫醒顺序自动排', b.n1.join(' ') === 'close guard wolf witch seer hunter wolfking idiot demon dawn' && b.n2.join(' ') === 'close guard wolf witch seer hunter wolfking demon dawn', b.n1);
+  ok('狼队见面、狼王标记', b.pack.join() === 'wolf,wolfking,demon' && b.mark === 'wolfking');
+  ok('存到本机', JSON.parse(localStorage.getItem('lrs-cb')).length === 1);
+  ok('只在“全部”分类', bdIn(k, 'all') && !bdIn(k, 'easy') && !bdIn(k, 'mid') && !bdIn(k, 'spec'));
+  ok('身份速查写明规则', (openGuide(k), /屠城/.test(document.querySelector('#sheet').textContent) && /没有警长/.test(document.querySelector('#sheet').textContent))); close_();
+  const D1 = 'seer witch hunter guard idiot villager villager wolf wolf wolf wolfking demon'.split(' '); D1.forEach((r, i) => S.seats[i].role = r);
+  S.n.knife = 2; S.n.step = stepsOf().indexOf('witch'); render(); ok('首夜女巫可自救', !!B('使用解药') && /首夜可以自救/.test(side())); B('使用解药').click(); ok('自救留住', S.n.anti === true);
+  S.n.step = stepsOf().length - 1; settle(); close_(); confirmDawn(); close_(); render();
+  ok('无警长：天亮直接公布、没有竞选', !electing() && !/警长竞选/.test(side()) && !seat(2).dead);
+  S.seats.forEach(x => { x.dead = [1, 6, 7, 8].includes(x.n) ? null : 'exile'; }); S.win = null; seat(1).dead = 'exile'; ok('屠城：神职全出局、还有平民，没分胜负', !judge(), judge());
+  seat(6).dead = seat(7).dead = 'exile'; ok('屠城：神民都出局才算狼胜', !!judge() && judge().side === 'wolf', judge());
+  startGame('std'); home = true; render(); ok('首页列出自定义板子', [...document.querySelectorAll('.bds .bd')].some(e => e.dataset.k === k));
+  openCB(k); ok('编辑已存板子', window._cb.k === k && !window._cb.isNew && !!B('删除')); cbDel(); cbDel2(); ok('删除', !BOARDS[k] && !cbList().length);
+  if (cb0) localStorage.setItem('lrs-cb', cb0); else localStorage.removeItem('lrs-cb'); home = h0; close_(); }
+ // 本局总结卡：每夜每天的关键事件、亮点
+ { setup({knife: 8, anti: true, check: 9}); S.names = '天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' ');
+  confirmDawn(); close_(); sheriff_(5); ackStep('n'); close_(); doExile(9); close_();
+  const r = sumRows(S); const tx = r.map(x => x.t + '：' + x.it.map(i => i.t).join('，')).join('｜');
+  ok('总结：每夜每天', r[0].t === '第1夜' && r[1].t === '第1天', tx);
+  ok('总结：刀、救、验、平安夜', /刀 8号 老王/.test(tx) && /女巫救 8号 老王/.test(tx) && /验 9号 小李 · 狼/.test(tx) && /平安夜/.test(tx), tx);
+  ok('总结：警长和放逐，名字不重复', /5号 小明 当选警长/.test(tx) && /放逐 9号 小李（狼人）/.test(tx) && !/小李 小李/.test(tx), tx);
+  ok('总结：不含身份核对', !/身份/.test(tx), tx);
+  const st = sumStars(S); ok('亮点：预言家验出狼、女巫救人', st.some(x => x.s.n === 1 && /验出 1 狼/.test(x.t)) && st.some(x => x.s.n === 2 && /救人/.test(x.t)), st.map(x => x.t)); }
  // 精简：常用板子在前，其余收进“更多板子”
  home = true; render(); const vis = () => [...document.querySelectorAll('.home > .bds .bd')].filter(b => !b.hidden), cnt = t => { setBd(t); return vis().length; }, hb = (setBd('top'), vis().length), all = cnt('all'), cats = ['easy', 'mid', 'spec'].map(cnt); setBd('top');
  ok('首页常用板子固定 6 个；全部、入门、进阶、特殊分类不漏不重', hb === 6 && all === Object.keys(BOARDS).length && cats[0] + cats[1] + cats[2] === all && Math.min(...cats) > 0 && vis().map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, all, cats]);
