@@ -40,7 +40,8 @@ button{cursor:pointer}
 
 /* 顶栏 */
 header{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line);clip-path:inset(0 -100vmax -1px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px;min-height:var(--head);display:flex;align-items:center;gap:8px;margin-bottom:16px}
-header h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;flex:1;min-width:0}
+header h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;min-width:0}
+header .logo{width:44px;height:44px;flex:none;margin:0 auto 0 4px}
 /* 窄屏：标题和菜单同一行 */
 @media (max-width:560px){header{column-gap:6px}}
 header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -370,6 +371,6 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=8e6813bb"></script>
+<script src="app.js?v=07f0203d"></script>
 </body>
 </html>
