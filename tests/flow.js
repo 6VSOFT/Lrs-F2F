@@ -33,14 +33,14 @@ try {
   for (let i = 0; i < 40; i++) { setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); seen.add(lwOrder(lastNight()).join()); } ok('双死遗言顺序会随机', seen.size === 2 && seen.has('5,6') && seen.has('6,5'), [...seen]);
   render(); const o = [...lwOrder(lastNight())]; ok('显示顺序且还没计时', now().includes(`请 ${o.join('、')}号 依次发表遗言`) && side().includes(`请 ${o.join('号、')}号 依次发表遗言`) && !cu() && !tms[1].end && !!K('重抽'), now());
   const id = S.id; S = norm(JSON.parse(JSON.stringify(S))); render(); ok('刷新后顺序不变', S.id === id && lwOrder(lastNight()).join() === o.join());
-  K('开始并计时').click(); ok('第一位开始倒数 90 秒', cu() === String(o[0]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end && !tms[0].end && document.querySelectorAll('.spk2').length === 1 && document.querySelector('.spk2').textContent === '遗言', cu());
+  K('开始 ').click(); ok('第一位开始倒数 90 秒', cu() === String(o[0]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end && !tms[0].end && document.querySelectorAll('.spk2').length === 1 && document.querySelector('.spk2').textContent === '遗言', cu());
   tms[1].end = Date.now() - 1; tmTick(); const nb = [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '下一位'); ok('时间到可点下一位', !!nb); nb.click(); ok('换到第二位重新倒数', cu() === String(o[1]) && tmLeft(tms[1]) > 88e3 && !!tms[1].end, cu());
   tms[1].end = Date.now() - 1; tmTick(); ok('最后一位时间到不再有下一位', ![...document.querySelectorAll('#tm1 button')].some(b => b.textContent === '下一位'));
   K('上一位').click(); ok('可以回上一位', cu() === String(o[0])); K('说完，下一位').click(); K('结束遗言').click(); ok('说完停止计时', !cu() && !tms[1].end && side().includes('遗言结束'));
   const s2 = new Set(); for (let i = 0; i < 40; i++) { K('重抽').click(); s2.add(S.lw.o.join()); } ok('重抽会随机并从头开始', s2.size === 2 && S.lw.i === -1 && !tms[1].end, [...s2]);
-  K('开始并计时').click(); B('遗言说完').click(); ok('遗言说完停表并进入发言', cur().includes('发言') && !tms[1].end && !document.querySelector('.spk2'), cur());
+  K('开始 ').click(); B('遗言说完').click(); ok('遗言说完停表并进入发言', cur().includes('发言') && !tms[1].end && !document.querySelector('.spk2'), cur());
   setup({knife: 5, poison: 6}); confirmDawn(); close_(); sheriff_(9); render(); [...document.querySelectorAll('#tm1 button')].find(b => b.textContent === '开始').click(); ok('直接点计时器的开始也从第一位说起', cu() === String(lwOrder([5, 6])[0]) && !!tms[1].end); tmGo(1); ok('计时器仍可暂停', !tms[1].end && !!cu());
-  setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); ok('单死不用抽顺序', !K('重抽') && !!K('开始并计时')); K('开始并计时').click(); ok('单死也能倒数', cu() === '5' && !!tms[1].end && !!K('结束遗言')); tmReset(); tmDraw();
+  setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); render(); ok('单死不用抽顺序', !K('重抽') && !!K('开始 ')); K('开始 ').click(); ok('单死也能倒数', cu() === '5' && !!tms[1].end && !!K('结束遗言')); tmReset(); tmDraw();
  }
  // 白天底部“上一步”
  { const w = i => [...document.querySelectorAll('.wf .btn')].at(i), at = () => S.night ? '夜' + S.day + S.n.step : dayFlow().find(x => !x.done).k + (document.querySelector('.sg.o .sgh b') || {}).textContent, V = dayAll; dayAll = false;
@@ -181,6 +181,39 @@ try {
  openLog(); ok('对局记录里有复盘讲解', !!B('复盘讲解')); close_();
  S.win = {side: 'good', why: '测试'}; showWin(); ok('胜负弹窗主按钮是总结卡', document.querySelector('#sheet .opts .pri').textContent.includes('本局总结卡') && !!B('同板再来一局') && !!B('查看本局记录') && !!B('换板子开新局'));
  S.win = null; close_(); render();
+ // v112：解药两个大按钮
+ { const DA = dayAll; setup({knife: 6}); S.n.step = stepsOf().indexOf('witch'); render(); const an = () => [...document.querySelectorAll('.an2 .btn')];
+ ok('解药两个按钮写明刀口', an().length === 2 && an()[0].textContent.includes('救 6号') && an()[1].classList.contains('act'));
+ an()[0].click(); ok('点救就用解药', S.n.anti === true && an()[0].classList.contains('act')); an()[0].click(); ok('再点救不会取消', S.n.anti === true);
+ an()[1].click(); ok('点不救收回解药', !S.n.anti && an()[1].classList.contains('act'));
+ S.n.knife = 0; render(); ok('空刀时没有救的按钮', !an().length && rowOf('解药').querySelector('button').disabled);
+ // 警长竞选分步
+ setup({knife: 6}); confirmDawn(); close_(); dayAll = false; const pri = () => document.querySelector('.wf .btn.pri'), els = () => document.querySelector('.els .on').textContent;
+ render(); ok('竞选先只显示上警', els().includes('上警') && !!rowOf('上警') && !rowOf('退水') && !rowOf('警长') && pri().textContent.includes('没人上警'));
+ dpT('pickPolice()', 1); dpT('pickPolice()', 9); dpT('pickPolice()', 3); ok('录了上警，主按钮变下一项', pri().textContent.includes('退水') && els().includes('上警'));
+ elGo('out'); ok('第二步只显示退水', !!rowOf('退水') && !rowOf('上警') && pri().textContent.includes('投票')); dpT('pickOut()', 3);
+ elGo('vote'); ok('第三步记警长投票', !!rowOf('警长投票') && pri().textContent.includes('记警长投票'));
+ elGo('win'); ok('第四步选警长', !!rowOf('警长') && pri().textContent.includes('选出警长')); elGo('pol'); ok('可以点回前面一步', S.police.join() === '1,3,9' && !!rowOf('上警'));
+ S.out = [3, 9]; elGo('out'); ok('只剩一人时跳过投票', pri().textContent.includes('下一项：警长')); S.out = []; dayAll = DA;
+ // 当天已有结果时不能再记警长票
+ setup({knife: 6}); confirmDawn(); close_(); dayAll = false; S.police = [1, 9]; elGo('vote'); S.d = {n: 0, skip: 'boom', boom: 9}; openVote('sheriff'); ok('当天有结果后不再记警长票', !S.v && elMain()[1] === 'pickSheriff()'); S.d = null; S.police = []; S.elS = null; dayAll = DA; render();
+ // 遗言还没开始：只看得到一个开始按钮
+ setup({knife: 6}); confirmDawn(); close_(); sheriff_(9); render(); { const vis = () => [...document.querySelectorAll('.stage .tb .btn, .stage .tkb .btn')].filter(b => b.getClientRects().length).map(b => b.textContent);
+ ok('遗言开始前只有一个按钮', vis().join() === '开始 6号 的遗言', vis()); lwStep(1); ok('开始后有暂停和下一步', vis().length === 4 && vis().includes('暂停'), vis()); tmReset(); }
+ // 投票颜色、放逐选人标票数
+ sheriff_(1); S.v = {kind: 'exile', round: 1, c: null, m: {1: 9, 2: 9, 4: 10}}; render(); drawVote(); const V = (c, n) => [...document.querySelectorAll('.' + c + ' button')].find(b => b.querySelector('b').textContent === String(n));
+ const qc = b => (b.className.match(/ q\d/) || [''])[0]; ok('投票的人和被投的人同色', qc(V('vc', 9)) && qc(V('vv', 2)) === qc(V('vc', 9)) && qc(V('vv', 4)) === qc(V('vc', 10)) && qc(V('vc', 9)) !== qc(V('vc', 10)) && !qc(V('vv', 5)));
+ { const q0 = qc(V('vc', 9)); voteFor(10); voteBy(5); voteBy(7); voteBy(2); ok('票数变了颜色不变', qc(V('vc', 9)) === q0); }
+ S.v.m = {1: 9, 2: 9, 4: 10}; close_(); pickExile(); ok('选放逐时标出票数', document.querySelector('#sheet .mk.tp b').textContent === '9' && document.querySelector('#sheet .mk.tp').textContent.includes('最多 2.5 票') && document.querySelectorAll('#sheet .mk').length === 2 && /刚才记的票/.test(document.querySelector('#sheet').textContent)); close_();
+ S.v = null; pickExile(); ok('没记票就不标', !document.querySelector('#sheet .mk')); close_();
+ // 发言座位图
+ openTalk(); talkSet('k', 'day'); const rg = document.querySelector('#sheet .tkr'), kk = [...rg.querySelectorAll('text.k')].length; ok('发言座位图人数和顺序一致', rg.querySelectorAll('circle').length === 12 && kk === talkOrder(window._tk).length && rg.querySelector('.f text').textContent === String(talkOrder(window._tk)[0])); close_();
+ // 错误记录
+ localStorage.removeItem('lrs-err'); S.names[0] = '天天测试'; errAdd('坏了 天天测试', 'Error at https://x.y/app.js:1:2'); errAdd('坏了 天天测试', 'x');
+ ok('错误记录合并重复、不含名字', errs().length === 1 && errs()[0].n === 2 && !errText().includes('天天测试') && errText().includes(VER) && errs()[0].at.includes('第1天'));
+ for (let i = 0; i < 25; i++) errAdd('e' + i, ''); ok('最多留 20 条', errs().length === 20 && errs()[19].m === 'e24');
+ dispatchEvent(new ErrorEvent('error', {message: '按钮出错'})); ok('页面报错会自动记下', errs()[19].m === '按钮出错');
+ openSettings(); ok('设置里有错误记录', !![...document.querySelectorAll('#sheet .sl button')].find(b => b.textContent.includes('错误记录') && b.textContent.includes('20 条'))); openErrs(); ok('错误记录可复制可清空', document.querySelectorAll('.erl li').length === 20 && !!B('复制全部')); B('清空').click(); ok('清空后写没有错误', !errs().length && document.querySelector('#sheet').textContent.includes('一切正常')); close_(); S.names[0] = ''; render(); }
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
 return JSON.stringify({pass, fails: T});

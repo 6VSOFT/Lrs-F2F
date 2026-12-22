@@ -1,5 +1,27 @@
-const VER='v111'; // 与 sw.js 的版本号一致
+const VER='v112'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
+// 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
+const ERK='lrs-err';
+const errs=()=>{try{const a=JSON.parse(localStorage.getItem(ERK)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+function errAdd(m,stk){try{
+ let at='首页';try{if(!home)at=BD().name+' · '+label()+nowStep()+' · 存活 '+S.seats.filter(x=>!x.dead).length;}catch(e){at='启动时';}
+ let sh='';try{if(document.querySelector('#bg').classList.contains('show'))sh=(document.querySelector('#sheet h2')||{}).textContent||'';}catch(e){}
+ let nm=[];try{nm=S.names.map(x=>String(x||'').trim()).filter(x=>x.length>1);}catch(e){}
+ const cl=x=>nm.reduce((a,n)=>a.split(n).join('*'),String(x||'')).replace(/https?:\/\/[^\s)]*\//g,'').slice(0,600);
+ const a=errs(),x={t:new Date().toLocaleString('zh-CN',{hour12:false}),v:VER,at,sh:cl(sh).trim().slice(0,30),m:cl(m).slice(0,200),s:cl(stk),n:1},l=a[a.length-1];
+ if(l&&l.m===x.m&&l.at===x.at&&l.v===x.v){l.n=(l.n||1)+1;l.t=x.t;}else a.push(x);
+ localStorage.setItem(ERK,JSON.stringify(a.slice(-20)));
+ if(!errAdd.told){errAdd.told=true;toast('刚才出了点问题，已记在“设置 → 错误记录”');}
+}catch(e){}}
+addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))errAdd(e.message,e.error&&e.error.stack||`${e.filename}:${e.lineno}:${e.colno}`);});
+addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/AbortError|NotAllowedError/.test(r.name))return;errAdd(r&&r.message||r||'未知错误',r&&r.stack);});
+const errText=()=>`狼人杀法官记录 错误记录（${VER}）\n${navigator.userAgent}\n`+errs().slice().reverse().map(x=>`\n[${x.t}] ${x.v}${x.n>1?` ×${x.n}`:''}\n位置：${x.at}${x.sh?`（窗口：${x.sh}）`:''}\n错误：${x.m}\n${x.s}`).join('\n');
+function openErrs(){const a=errs().slice().reverse();
+ sheet(`<h2 class="lh"><span>${ic('warn')} 错误记录</span><span class="hb"><button class="btn" onclick="openSettings()">← 返回设置</button></span></h2>${note('只存在这台手机，不会上传，也不含玩家名字。复制后发给做 App 的人，就能知道卡在哪一步。')}
+ ${a.length?`<ul class="erl">${a.map(x=>`<li><b>${xesc(x.at)}</b><span>${xesc(x.m)}</span><small>${xesc(x.t)} · ${xesc(x.v)}${x.n>1?` · 连续 ${x.n} 次`:''}</small></li>`).join('')}</ul>`:'<p class="erz">还没有错误记录，一切正常。</p>'}
+ <div class="pkf"><button class="btn" ${a.length?'':'disabled'} onclick="localStorage.removeItem(ERK);openErrs();toast('已清空错误记录')">清空</button><button class="btn pri" style="flex:2" ${a.length?'':'disabled'} onclick="errCopy()">${ic('copy')} 复制全部</button></div>`);}
+function errCopy(){const t=errText(),done=ok=>toast(ok?'已复制，可以粘贴发出去':'复制失败，请截图这一页');
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(copyFallback(t)));else done(copyFallback(t));}
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
 // 面板标题旁的白天、黑夜示意：太阳 / 月亮加星星
@@ -219,6 +241,7 @@ function commit(text,fn){
  settle();
 }
 function upd(fn){commit('',fn);}
+function antiSet(v){if(!!S.n.anti!==v)upd(()=>S.n.anti=v);}
 function toast(m){if(PKC)return; // 只是读选人规则时不弹提示
 const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',Math.max(1400,m.length*110));}
 // 弹层新打开时回到顶部；已打开时（如多选重绘）保持位置
@@ -843,7 +866,8 @@ const STEPS={
   const hide=BD().antiHide&&S.used.anti;
   return {t:'女巫',tts:WITCH_TTS,say:(hide?'“女巫请睁眼。”<br>（解药已用，不告知刀口）':n.knife>0?`“女巫请睁眼。昨晚<em class="k">【${n.knife}】号</em>玩家被袭击，你有一瓶解药，是否使用？（使用请比大拇指，不使用请摇手）”`:'“女巫请睁眼。昨晚无人被袭击。”')+'<br>“你有一瓶毒药，是否使用？（使用请比毒杀号码，不使用请摇手）”<br>“女巫请闭眼。”',
    body:idRow('witch')+blkNote('witch')+
-    `<div class="row"><span>解药</span><b>${S.used.anti?'已用':n.anti?'救 '+n.knife+'号':'可用'}</b><button class="btn ${n.anti?'act':''}" ${antiOk||n.anti?'':'disabled'} onclick="upd(()=>S.n.anti=!S.n.anti)">${n.anti?'取消使用':'使用解药'}</button></div>`+
+    (antiOk||n.anti?`<div class="lbl an2l"><strong>解药</strong>今晚被刀：${n.knife}号</div><div class="an2"><button class="btn ${n.anti?'act':''}" aria-pressed="${!!n.anti}" onclick="antiSet(true)"><b>救 ${n.knife}号</b><small>使用解药</small></button><button class="btn ${n.anti?'':'act'}" aria-pressed="${!n.anti}" onclick="antiSet(false)"><b>不救</b><small>解药留着</small></button></div>`
+     :row('解药',S.used.anti?'已用':'可用','使用解药','',true))+
     (self?note(selfOk?'本板女巫首夜可以自救。':BD().self1?'本板女巫只有首夜可以自救。':'女巫全程不可自救。'):'')+row('毒药',S.used.poison?'已用':n.poison?'毒 '+lab(n.poison):'不使用','看头像',"pickT('poison')",!poiOk)+(poiOk?pad('tgp',n.poison,TG.poison[1],"padT('poison'",{t:TG.poison[2],on:!n.poison}):'')+note('同一夜女巫不能同时使用解药和毒药。')+note(ic('vol')+' 语音播报每晚固定念同一段，不念号码、不分空刀或解药已用；刀口请用手势示意女巫。'),ok:has('witch')};},
  seer:()=>{const b=blocked('seer'),c=S.n.check,t=c&&seat(mg(c));return {t:'预言家',say:eye('seer')+'今晚你要查验谁的身份？”<br>（大拇指=好人；摇手/倒拇指=狼人）'+shut('seer'),
   body:idRow('seer')+blkNote('seer')+tgt('查验','check',{dis:b})+(t?(mg(c)!==c?note(`魔术师交换：实际查验 ${mg(c)}号。`):'')+(seerWolf(t)?res(0,ic('wolf')+` ${lab(c)}：狼人 · 倒拇指/摇手`):res(1,ic('ok')+` ${lab(c)}：好人 · 大拇指`+(t.role==='hybrid'?'（混血儿永远是好人）':''))):''),ok:has('seer')&&(!!b||!!t)};},
@@ -1007,8 +1031,8 @@ function dpT(call,n){const c=capPk(call);if(!c)return;const o=c.o;advAt=performa
 function seatPicker(title,o){if(PKC){PKC.o=o;PKC.t=title;return;}window._pk={cur:new Set(o.sel||[]),o};drawPk(title);}
 function drawPk(title){
  const {cur,o}=window._pk;window._pkTitle=title||window._pkTitle;
- sheet(`<h2>${window._pkTitle}</h2><div class="pk">${S.seats.map(s=>{const r=s.role&&R[s.role];
-  return `<button class="${cur.has(s.n)?'cur':''} ${s.dead?'dd':''}" ${!o.ok||o.ok(s)?'':'disabled'} onclick="pkTap(${s.n})">${r?`<img src="${ip(pic(r.k))}" alt="">`:''}<b>${s.n}</b><small>${S.names[s.n-1]||(r?r.n:'')}</small></button>`;}).join('')}</div>
+ sheet(`<h2>${window._pkTitle}</h2>${o.hd?note(o.hd):''}<div class="pk${o.hd?' mkd':''}">${S.seats.map(s=>{const r=s.role&&R[s.role],mk=o.mk&&o.mk(s.n);
+  return `<button class="${cur.has(s.n)?'cur':''} ${s.dead?'dd':''}${mk?mk.top?' mk tp':' mk':''}" ${!o.ok||o.ok(s)?'':'disabled'} onclick="pkTap(${s.n})">${mk?`<i class="mkb">${mk.top?'最多 ':''}${mk.k} 票</i>`:''}${r?`<img src="${ip(pic(r.k))}" alt="">`:''}<b>${s.n}</b><small>${S.names[s.n-1]||(r?r.n:'')}</small></button>`;}).join('')}</div>
   <div class="pkf">${o.none?`<button class="btn" onclick="pkNone()">${o.none.label}</button>`:''}${o.multi?`<button class="btn pri" ${o.min&&cur.size<o.min?'disabled':''} onclick="pkOk()">确定（${cur.size}${o.max?'/'+o.max:''}）</button>`:''}</div>`,!title);
 }
 function pkTap(n){const {cur,o}=window._pk;
@@ -1321,7 +1345,7 @@ function dayPanel(){
  if(S.badgeLost)tips+=note(ic('badge')+' 警徽已流失，本局没有警长。');
  // 底部主按钮：跟着当前阶段走
  const g1=gunners().find(x=>x.dead&&!noGun(x)&&!x.shot),vt=open==='vote';
- const main={el:['选出警长 →','pickSheriff()'],news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:['遗言说完 →',"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
+ const main={el:dayAll?['选出警长 →','pickSheriff()']:elMain(),news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:['遗言说完 →',"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
   bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyOn?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
  const sec=cur.k==='night'?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
  const back=cur.k==='talk'&&vt?"dayOpen('talk')":sameUndo()?'goBack()':'';
@@ -1353,7 +1377,10 @@ function autoOut(){
 // 驯熊师身边：左右各最近的一位存活玩家
 const nearBy=x=>{const o=[],N=NS();for(const d of [-1,1]){let y=x;for(let i=0;i<N-1;i++){y=(y-1+d+N)%N+1;if(y!==x&&!seat(y).dead){o.push(y);break;}}}return [...new Set(o)];};
 const roarNow=()=>{const t=one('tamer');return !!t&&!t.dead&&nearBy(t.n).some(x=>isWolf(seat(x))&&seat(x).role!=='hidwolf');};
-function pickExile(){seatPicker('今天放逐谁？',{ok:s=>!s.dead&&!s.flip,none:{label:'无人放逐',value:0},done:n=>doExile(n)});}
+function pickExile(){
+ // 记过票（还没按记票结果确认）时，在选人窗口标出票数
+ const t=S.v&&S.v.kind==='exile'?tally():null,by={};if(t)t.t.forEach(x=>by[x.n]={k:x.k,top:t.top.includes(x.n)});
+ seatPicker('今天放逐谁？',{mk:n=>by[n],hd:t&&t.t.length?`刚才记的票：${t.t.slice(0,3).map(x=>`<b>${x.n}号 ${x.k}票</b>（${x.who.join('、')}）`).join('，')}${t.t.length>3?' 等':''}${t.top.length>1?'。票数相同，按规则应 PK':''}`:'',ok:s=>!s.dead&&!s.flip,none:{label:'无人放逐',value:0},done:n=>doExile(n)});}
 function doExile(n){
  close_();
  if(S.night)return toast('夜间不能放逐');
@@ -1387,9 +1414,23 @@ const electing=()=>!BD().noSh&&!S.night&&!S.badgeDone&&!S.badgeLost&&(S.day===1|
 const present=s=>!s.dead||(s.dead==='night'&&s.at===`第${S.day}夜`);
 const runners=()=>S.seats.filter(s=>present(s)&&S.police.includes(s.n)&&!S.out.includes(s.n)).map(s=>s.n);
 const nums=a=>a.length?a.join('、')+'号':'<i>未录入</i>';
+// 警长竞选分步：上警 → 退水 → 投票 → 警长，一次只显示一项（自动测试全部展开时照旧全列）
+const elKeys=()=>['pol','out',...(tallyOn?['vote']:[]),'win'],EL_T={pol:'上警',out:'退水',vote:'投票',win:'警长'};
+const elCur=()=>{const k=S.elS&&S.elS.d===S.day?S.elS.k:'pol';return elKeys().includes(k)?k:'win';};
+function elGo(k){S.elS={d:S.day,k};save();render();}
+function elMain(){const k=elCur();if(S.d)return ['选出警长 →','pickSheriff()']; // 当天已有结果（如自爆）：不能再记票
+ if(k==='pol')return S.police.length?['下一项：退水 →',"elGo('out')"]:['没人上警，选警长 →',"elGo('win')"];
+ if(k==='out')return tallyOn&&runners().length>1?['下一项：投票 →',"elGo('vote')"]:['下一项：警长 →',"elGo('win')"];
+ return k==='vote'&&runners().length?['记警长投票 →',"openVote('sheriff')"]:['选出警长 →','pickSheriff()'];}
 function electPanel(){
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）')+row('上警',nums(S.police),'看头像','pickPolice()')+dpad('pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','看头像','pickOut()',!S.police.length)+(S.police.length&&!S.d?dpad('pickOut()'):'')+
-  (tallyOn?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()')+(S.police.length&&!S.d?dpad('pickSheriff()'):'');
+ const B={pol:()=>row('上警',nums(S.police),'看头像','pickPolice()')+dpad('pickPolice()')+polRow(),
+  out:()=>row('退水',S.out.length?nums(S.out):'无','看头像','pickOut()',!S.police.length)+(S.police.length&&!S.d?dpad('pickOut()'):''),
+  vote:()=>row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d),
+  win:()=>row('警长','<i>未选</i>','选择','pickSheriff()')+(S.police.length&&!S.d?dpad('pickSheriff()'):'')},ks=elKeys(),c=elCur(),ci=ks.indexOf(c);
+ const head=say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）');
+ if(dayAll)return head+ks.map(k=>B[k]()).join('');
+ const v={pol:S.police.length?S.police.length+' 人':'',out:S.out.length?S.out.length+' 人':'',vote:'',win:''};
+ return (c==='pol'?head:'')+`<div class="els" role="group" aria-label="警长竞选进度">${ks.map((k,i)=>`<button class="btn ${i===ci?'on':i<ci?'dn':''}" ${i===ci?'aria-current="step"':''} onclick="elGo('${k}')"><b>${i<ci?'✓ ':i+1+' '}${EL_T[k]}</b><small>${v[k]}</small></button>`).join('')}</div>`+B[c]();
 }
 const polRow=()=>{const t=S.talk&&S.talk.k==='police'&&S.talk.day===S.day?S.talk:null;return runners().length?row('首个发言',t?`${t.st}号起 · ${t.dir>0?'顺序 →':'← 逆序'}`:'<i>未抽</i>',t?'重抽':'随机','polRedraw()'):'';};
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
@@ -1427,7 +1468,7 @@ function tally(){
  return {t,cast,top:t.filter(x=>x.k===t[0].k).map(x=>x.n),none:vs.filter(n=>!c.includes(voteOf(n)))};
 }
 function openVote(kind){
- if(kind==='exile'?S.d:!electing())return;
+ if(S.d||kind!=='exile'&&!electing())return;
  if(!S.v||S.v.kind!==kind)S.v={kind,round:1,c:null,m:{}};
  window._vc=0;save();drawVote();
 }
@@ -1442,20 +1483,23 @@ function drawVote(keep){
  if(!c.includes(window._vc))window._vc=0;
  // 号码固定在自己的位置：不能选的留灰色占位；PK 时候选人少，只列候选人
  const slot=(a,f)=>a.length<S.seats.length/2?a.map(f).join(''):S.seats.map(s=>a.includes(s.n)?f(s.n):`<i class="gp">${s.n}</i>`).join('');
- const mx=Math.max(1,...r.t.map(x=>x.k)),bars=r.t.length?`<div class="vbs">${[...r.t].sort((x,y)=>y.k-x.k).slice(0,3).map(x=>`<div class="vb ${x.k===mx?'top':''}"><span>${lab(x.n)}</span><i><i style="width:${x.k/mx*100}%"></i></i><em>${x.k} 票</em></div>`).join('')}</div>`:'';
+ // 每个被投的人一种颜色，按第一次得票的先后定下来，票数变了颜色也不变
+ const cl=voteCl();const q=n=>of(n)?' q'+cl[n]:'';
+ const mx=Math.max(1,...r.t.map(x=>x.k)),bars=r.t.length?`<div class="vbs">${[...r.t].sort((x,y)=>y.k-x.k).slice(0,3).map(x=>`<div class="vb ${x.k===mx?'top':''} q${cl[x.n]||0}"><span>${lab(x.n)}</span><i><i style="width:${x.k/mx*100}%"></i></i><em>${x.k} 票</em></div>`).join('')}</div>`:'';
  sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note('先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}${bars}
-  <div class="lbl vl"><strong>谁被投？</strong>${window._vc?`正在记：投给 ${window._vc}号`:'先点一位'}</div><div class="pk vc">${slot(c,n=>`<button class="${n===window._vc?'cur':''} ${of(n)?'hv':''}" onclick="voteFor(${n})"><b>${n}</b><small>${S.names[n-1]||''}</small><small class="vk">${of(n)?of(n).k+' 票':'0'}</small></button>`)}</div>
-  <div class="lbl vl"><strong>谁投他？</strong>已投 ${vs.filter(n=>c.includes(voteOf(n))).length} / ${vs.length}，其余算弃票</div><div class="pk vv">${slot(vs,n=>{const t=voteOf(n),o=c.includes(t);return `<button class="${o&&t===window._vc?'cur':''} ${o?'hv':''}" onclick="voteBy(${n})"><b>${n}${seat(n).badge?''+ic('badge')+'':''}</b><small>${S.names[n-1]||''}</small><small class="vk">${o?'→ '+t+'号':'弃票'}</small></button>`;})}</div>
+  <div class="lbl vl"><strong>谁被投？</strong>${window._vc?`正在记：投给 ${window._vc}号`:'先点一位'}</div><div class="pk vc">${slot(c,n=>`<button class="${n===window._vc?'cur':''} ${of(n)?'hv':''}${q(n)}" onclick="voteFor(${n})"><b>${n}</b><small>${S.names[n-1]||''}</small><small class="vk">${of(n)?of(n).k+' 票':'0'}</small></button>`)}</div>
+  <div class="lbl vl"><strong>谁投他？</strong>已投 ${vs.filter(n=>c.includes(voteOf(n))).length} / ${vs.length}，其余算弃票</div><div class="pk vv">${slot(vs,n=>{const t=voteOf(n),o=c.includes(t);return `<button class="${o&&t===window._vc?'cur':''} ${o?'hv'+q(t):''}" onclick="voteBy(${n})"><b>${n}${seat(n).badge?''+ic('badge')+'':''}</b><small>${S.names[n-1]||''}</small><small class="vk">${o?'→ '+t+'号':'弃票'}</small></button>`;})}</div>
   <div class="pkf vf"><button class="btn" onclick="voteClear()">清空</button><button class="btn pri" style="flex:2" onclick="adv(voteOk)">${res.t}${res.n&&of(res.n)?`（${of(res.n).k} 票）`:''}</button></div>`,keep);
 }
+function voteCl(){const cl={...S.v.cl};tally().t.forEach(x=>{if(!cl[x.n])cl[x.n]=Object.keys(cl).length%6+1;});return cl;}
 function voteFor(n){window._vc=n;drawVote(true);}
 function voteBy(n){
  if(boundTo(n))return toast('被关阴嬷收服：自动跟关阴嬷投票');
  if(!window._vc)return toast('先点被投的玩家');
  if(S.v.m[n]===window._vc)delete S.v.m[n];else S.v.m[n]=window._vc;
- save();render();drawVote(true);
+ S.v.cl=voteCl();save();render();drawVote(true);
 }
-function voteClear(){S.v.m={};save();render();drawVote(true);}
+function voteClear(){S.v.m={};S.v.cl={};save();render();drawVote(true);}
 function voteOk(){
  const v=S.v,r=tally(),res=voteResult(),
   line=`${VN[v.kind]}${v.round>1?'（PK）':''}：${r.t.map(x=>`${x.n}号 ${x.k}票（${x.who.map(n=>n+(v.kind==='exile'&&seat(n)&&seat(n).badge?'🎖':'')).join('、')}）`).join('｜')||'无人投票'}${r.none.length&&r.t.length?`｜弃票 ${r.none.join('、')}号`:''}`;
@@ -1472,9 +1516,10 @@ function askBoom(n){
  if(S.d)return toast('今天已有结果，需先更正');
  if(seat(n).shot&&seat(n).shot.t)return toast('该玩家已开枪，需先更正开枪'); // 开过枪的玩家不能再自爆
  if(!electing())return boom(n,'');
- sheet(`<h2>${ic('star')} ${lab(n)} 自爆</h2>${note('自爆后直接入夜。是否发生在警长竞选阶段？')}<div class="opts" style="margin-top:12px">
-  <button class="btn pri" style="grid-column:span 2" onclick="boom(${n},'')">不是竞选阶段</button>
-  <button class="btn" onclick="boom(${n},'lost')">竞选中自爆<small>警徽流失</small></button><button class="btn" ${S.day>1||BD().boomLost?'disabled':''} onclick="boom(${n},'later')">竞选中自爆<small>${BD().boomLost?'本板单狼自爆警徽流失':S.day>1?'已延过一次':'竞选延到明天'}</small></button></div>`);
+ const no=BD().boomLost?'本板单狼自爆警徽流失':S.day>1?'已延过一次':'';
+ sheet(`<h2>${ic('star')} ${lab(n)} 自爆</h2>${note('现在是警长竞选阶段，自爆后直接入夜。警徽怎么处理？')}<div class="opts bmo">
+  <button class="btn pri" onclick="boom(${n},'lost')">警徽流失<small>本局没有警长</small></button><button class="btn ${no?'':'pri'}" ${no?'disabled':''} onclick="boom(${n},'later')">竞选延到明天<small>${no||'明天再选警长'}</small></button></div>
+  <p class="note wnl"><button class="lnk" onclick="boom(${n},'')">不是竞选阶段，按普通自爆处理</button></p>`);
 }
 function boom(n,badge){close_();const s=seat(n);commit('',()=>{
  s.dead='boom';s.at=label();S.d={n:0,skip:'boom',boom:n,lost:badge==='lost',later:badge==='later'};S.v=null;
@@ -1588,7 +1633,7 @@ addEventListener('appinstalled',()=>{bip=null;localStorage.setItem('lrs-inst','x
 function instHTML(){if(isApp()||localStorage.getItem('lrs-inst'))return '';
  return `<div class="inst"><div><b>${ic('save')} 添加到主屏幕</b><small>像 App 一样全屏打开，没网也能用</small></div><button class="btn pri" onclick="instGo()">${bip?'安装':'怎么装'}</button><button class="ib" aria-label="不再提示" title="不再提示" onclick="instNo()">×</button></div>`;}
 function instNo(){localStorage.setItem('lrs-inst','x');close_();render();}
-function instGo(){if(bip){const e=bip;bip=null;e.prompt();e.userChoice.then(c=>{if(c&&c.outcome==='accepted')localStorage.setItem('lrs-inst','x');render();},()=>render());return;}
+function instGo(){if(bip){const e=bip;bip=null;Promise.resolve(e.prompt()).catch(()=>{});e.userChoice.then(c=>{if(c&&c.outcome==='accepted')localStorage.setItem('lrs-inst','x');render();},()=>render());return;}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),I=`<div class="lbl"><strong>iPhone、iPad（用 Safari 打开）</strong></div><ol class="ins"><li>点底部的“分享”按钮（方框加向上箭头）</li><li>往下找“添加到主屏幕”</li><li>点右上角“添加”</li></ol>`,A=`<div class="lbl"><strong>安卓（Chrome 等浏览器）</strong></div><ol class="ins"><li>点右上角 ⋮ 菜单</li><li>选“安装应用”或“添加到主屏幕”</li><li>点“安装”</li></ol>`;
  sheet(`<h2>${ic('save')} 添加到主屏幕</h2>${ios?I+A:A+I}${note('装好后从主屏幕的图标打开，全屏显示，没网也能用；对局记录仍只存在本机。')}<div class="pkf"><button class="btn" onclick="close_()">知道了</button><button class="btn" onclick="instNo()">已装好，不再提示</button></div>`);}
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
@@ -1800,7 +1845,7 @@ function openSettings(){
  ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn))}
  ${g('外观',li('theme','主题','togTheme(1)',THEMES[theme][0]),li('pic','角色画风',"setArt(artSkin==='summer'?'classic':'summer');openSettings()",artSkin==='summer'?'夏日派对':'经典'),sw('eye','大字模式','togBig()',bigOn))}
  ${g('语音',li('vol','语音播报','openVoice()',TTS?voiceOn?'已开启':'已关闭':'此浏览器不支持'))}
- ${g('帮助',li('redo','重看新手引导<small>首夜、首个白天各点 1 次</small>','guideAgain()'))}`);
+ ${g('帮助',li('redo','重看新手引导<small>首夜、首个白天各点 1 次</small>','guideAgain()'),li('warn','错误记录<small>出错时自动记下，可复制发出去</small>','openErrs()',errs().length?errs().length+' 条':'无'))}`);
 }
 // 关着自动朗读时也能调语速：每一步的“朗读口令”按钮同样用它
 function openVoice(){sheet(`<h2 class="lh"><span>${ic('vol')} 语音播报</span><span class="hb"><button class="btn" onclick="openSettings()">← 返回设置</button></span></h2><div class="sl">${[sw('vol','口令语音播报<small>每到新的一步自动朗读</small>','togVoice()',voiceOn,TTS?'':'此浏览器不支持'),li('vol','播报语速','voiceRateNext()',`${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）`,!TTS),li('vol','试听语音','voiceTry()',voiceStat(),!TTS),li('book','没有声音怎么办','voiceHelp()')].join('')}</div>`);}
@@ -2100,10 +2145,10 @@ function lwShuffle(){const a=lwDead();if(!a)return;const o=[...a];for(let i=o.le
 function lwStep(dl){const a=lwDead();if(!a)return;const t=lwOk(a)||{day:S.day,o:lwOrder(a),i:-1};t.i=Math.max(0,Math.min(t.i+dl,t.o.length));S.lw=t;
  if(t.i<t.o.length)lwGo();else tmReset();save();render();}
 function lwBox(a){const o=lwOrder(a),i=lwOk(a)?S.lw.i:-1,cur=o[i],nx=o[i+1],n=o.length;
- return `<div class="tk"><div class="tkh"><span>遗言顺序${n>1?'（随机）':''}</span>${n>1?'<button class="btn" onclick="lwShuffle()">重抽</button>':''}</div>
+ return `<div class="tk${i<0?' lw0':''}">${n>1?`<div class="tkh"><span>遗言顺序（随机）</span><button class="btn" onclick="lwShuffle()">重抽</button></div>`:''}
   <div class="tko">${o.map((x,j)=>`<span class="${j<i?'done':j===i?'cur':''}">${x}</span>`).join('')}</div>
   <div class="tkn">${cur?`<b>${lab(cur)} 遗言</b><small>90 秒 · 第 ${i+1}/${n} 位${nx?`，下一位 ${nx}号`:'，最后一位'}</small>`:i<0?`<b>${lab(o[0])} ${n>1?'先说遗言':'遗言'}</b><small>每人 90 秒，还没开始</small>`:'<b>遗言结束</b>'}</div>
-  <div class="tkb"><button class="btn" ${i>0?'':'disabled'} onclick="lwStep(-1)">上一位</button><button class="btn pri" ${i<n?'':'disabled'} onclick="lwStep(1)">${i<0?'开始并计时':nx?`说完，下一位 ${nx}号`:'结束遗言'}</button></div></div>`;}
+  <div class="tkb"><button class="btn" ${i>0?'':'disabled'} onclick="lwStep(-1)">上一位</button><button class="btn pri" ${i<n?'':'disabled'} onclick="lwStep(1)">${i<0?`开始 ${o[0]}号 的遗言`:nx?`说完，下一位 ${nx}号`:'结束遗言'}</button></div></div>`;}
 // 有人被放逐：自动开始 1 分 30 秒遗言倒数（决斗、自爆直接入夜的不算；已分胜负不计时）
 function lwAuto(){const d=S.d;if(d&&d.n&&!d.skip&&!S.win&&seat(d.n).dead)lwGo(d.n);}
 const lwTime=a=>'（每人 1 分 30 秒）';
@@ -2137,8 +2182,16 @@ function drawTalk(keep){const d=window._tk,c=talkChief(d),o=talkOrder(d),pol=ele
   ${c?note(dd?`昨夜单死（${dd}号），请警长 ${c}号 选死左或死右：从 ${dd}号 旁边开始，依次发言，轮到警长 ${c}号 时计时 2 分钟。`:`${lastNight().length>1?'昨夜双死及以上，':''}请警长 ${c}号 选警左或警右：从 ${c}号 旁边开始发言，警长最后发言（归票）。`):`<div class="lbl"><strong>起点</strong>点号码选第一个发言的人</div>
   <div class="pk">${talkPool(d.k).map(n=>`<button class="${n===d.st?'cur':''}" onclick="talkSet('st',${n})"><b>${n}</b><small>${S.names[n-1]||'&nbsp;'}</small></button>`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="talkRand()">随机起点和方向</button>`}
-  <div class="lbl"><strong>顺序</strong>${o.length} 人</div><div class="tko">${o.map(n=>`<span>${n}</span>`).join('')||'<i>没有可发言的玩家</i>'}</div>
+  <div class="lbl"><strong>座位图</strong>${o.length?'蓝色先发言，小数字是第几个':'没有可发言的玩家'}</div>${talkRing(o,d)}<div class="tko sr">${o.map(n=>`<span>${n}</span>`).join('')||'<i>没有可发言的玩家</i>'}</div>
   <div class="pkf"><button class="btn" onclick="close_()">取消</button><button class="btn pri" ${o.length?'':'disabled'} onclick="talkGo()">开始发言</button></div>`,keep);}
+// 发言座位图：按桌上座位围一圈，箭头是方向
+function talkRing(o,d){if(!o.length)return '';
+ const N=S.seats.length,P=(n,r)=>{const a=-Math.PI/2+(n-1)*2*Math.PI/N;return [(150+r*Math.cos(a)).toFixed(1),(146+r*Math.sin(a)).toFixed(1)];},w=d.dir>0?1:-1,
+  A=x=>{const a=-Math.PI/2+(o[0]-1+x*w)*2*Math.PI/N;return [(150+62*Math.cos(a)).toFixed(1),(146+62*Math.sin(a)).toFixed(1)];},p=A(0),e=A(N/4);
+ return `<svg class="tkr" viewBox="0 0 300 292" role="img" aria-label="从 ${o[0]}号 开始，号码${w>0?'递增':'递减'}，共 ${o.length} 人"><defs><marker id="tkm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker></defs>
+  ${o.length>1?`<path class="ar" d="M${p}A62 62 0 0 ${w>0?1:0} ${e}" marker-end="url(#tkm)"/>`:''}
+  ${S.seats.map(s=>{const i=o.indexOf(s.n),[x,y]=P(s.n,116),[u,v]=P(s.n,84);return `<g class="${i===0?'f':i>0?'y':'n'}"><circle cx="${x}" cy="${y}" r="23"/><text x="${x}" y="${+y+6}">${s.n}</text>${i>=0?`<text class="k" x="${u}" y="${+v+4}">${i+1}</text>`:''}</g>`;}).join('')}
+  <text class="c" x="150" y="143">${o[0]}号 先发言</text><text class="c2" x="150" y="163">${w>0?'号码递增':'号码递减'} · ${o.length} 人</text></svg>`;}
 function talkSet(f,v){const d=window._tk;d[f]=v;if(f==='k'||(f==='dir'&&talkChief(d)))talkDefault();drawTalk(true);}
 function talkRand(){const d=window._tk,c=talkChief(d),a=talkPool(d.k).filter(x=>x!==c);if(a.length)d.st=a[Math.floor(Math.random()*a.length)];if(!c)d.dir=Math.random()<.5?1:-1;drawTalk(true);} // 没有警长时连方向一起随机
 function talkGo(){const d=window._tk,o=talkOrder(d);if(!o.length)return;S.talk={...d,o,i:0,day:S.day};close_();save();talkTime();render();toast(`${o[0]}号 先发言`);}

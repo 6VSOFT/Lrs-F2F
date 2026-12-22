@@ -173,7 +173,7 @@ setup('mech',['medium','witch','hunter','guard','mechwolf','wolf','wolf','wolf',
 // ---- v22 自爆 / 开枪 / 常亮
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent;
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,dream:9,...o});confirmDawn();close_();};
-day('wkguard',WK);pickBoom();ok('自爆只能选狼',[...document.querySelectorAll('.pk button')].filter(b=>!b.disabled).length===4);tap(6);ok('首日问竞选',SH().includes('竞选阶段'));B('警徽流失').click();ok('自爆直接入夜',S.seats[5].dead==='boom'&&S.d.skip==='boom'&&S.badgeLost&&SD().includes('6号·狼人 自爆，直接入夜')&&SD().includes('警徽已流失')&&!!B('天黑了')&&!rb('放逐')&&!S.sealed);ok('自爆日志',S.log.some(l=>l.x==='狼人自爆：6号·狼人，直接入夜')&&S.log.some(l=>l.x==='警长竞选中自爆：警徽流失'));
+day('wkguard',WK);pickBoom();ok('自爆只能选狼',[...document.querySelectorAll('.pk button')].filter(b=>!b.disabled).length===4);tap(6);ok('首日问竞选',SH().includes('竞选阶段'));ok('自爆先问警徽怎么处理',[...document.querySelectorAll('#sheet .opts .pri')].map(b=>b.firstChild.textContent).join()==='警徽流失,竞选延到明天'&&!!B('不是竞选阶段'));B('警徽流失').click();ok('自爆直接入夜',S.seats[5].dead==='boom'&&S.d.skip==='boom'&&S.badgeLost&&SD().includes('6号·狼人 自爆，直接入夜')&&SD().includes('警徽已流失')&&!!B('天黑了')&&!rb('放逐')&&!S.sealed);ok('自爆日志',S.log.some(l=>l.x==='狼人自爆：6号·狼人，直接入夜')&&S.log.some(l=>l.x==='警长竞选中自爆：警徽流失'));
 doRevive(5);ok('自爆更正',!S.d&&!S.badgeLost&&!S.seats[5].dead&&!!rb('狼人自爆'));
 askBoom(6);B('竞选延到明天').click();ok('竞选延后',!S.badgeLost&&S.log.at(-1).x==='警长竞选中自爆：竞选延到明天');nextNight();end({knife:0,guard:0});confirmDawn();askBoom(7);ok('延后第2天仍问',SH().includes('竞选阶段')&&!B('竞选延到明天',document.querySelector('#sheet'))&&SH().includes('已延过一次'));B('不是竞选').click();ok('非竞选不流失',!S.badgeLost);
 day('wkguard',WK);doBadge(0);askBoom(6);ok('有警长不问',S.d&&S.d.boom===6);
@@ -203,7 +203,7 @@ day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,gu
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:9,guard:0});ok('用过枪夜死不提示',!SD().includes('开枪'));confirmDawn();ok('用过枪夜死白天无枪',!SD().includes('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'check'}});ok('查验幸运儿无枪',!rb('开枪'));
 
-openSettings();ok('设置只有 6 项',document.querySelectorAll('#sheet .sl button').length===6&&!/屏幕常亮|口令大字/.test(SH()));close_();}
+openSettings();ok('设置只有 7 项（含错误记录）',document.querySelectorAll('#sheet .sl button').length===7&&!/屏幕常亮|口令大字/.test(SH()));close_();}
 // ---- v23
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent,sh=()=>document.querySelector('#sheet');
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,...o});confirmDawn();close_();};

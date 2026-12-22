@@ -415,12 +415,26 @@ header.g h1{flex:1}@media (max-width:560px){header.g .logo{display:none}}
 .nrv{list-style:none;padding:0!important;margin:6px 0 0;display:grid;gap:4px}.nrv li{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 8px;border-radius:var(--r-sm);background:var(--card)}.nrv li::before{display:none!important;content:none!important}
 .nrv .nt{font-style:normal;flex:none;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:2px 7px;background:#64748b}.nrv .nt.k{background:#c0392b}.nrv .nt.w{background:#7b4bb7}.nrv .nt.s{background:#2563eb}.nrv .nt.g{background:#2f855a}.nrv .nt.o{background:#3b6fd4}
 .wnb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wnb .btn{min-height:48px}.wnl{text-align:center;margin-top:10px}.lnk{background:none;border:0;padding:6px 2px;min-height:32px;color:var(--accent);text-decoration:underline;font-size:inherit;cursor:pointer}
+/* v112：投票颜色、放逐标票数、发言座位图、解药两个大按钮、竞选分步、错误记录 */
+.q1{--q:#b93a2c}.q2{--q:#2257c9}.q3{--q:#26744a}.q4{--q:#7443b0}.q5{--q:#a85a08}.q6{--q:#0b6f7d}
+.pk.vc button[class*=" q"],.pk.vv button[class*=" q"]{background:var(--q);border-color:var(--q);color:#fff}.pk.vc button[class*=" q"] small,.pk.vv button[class*=" q"] small,.pk.vc button[class*=" q"] .vk,.pk.vv button[class*=" q"] .vk{color:#fff!important}
+.pk.vc button.cur[class*=" q"]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--q)}.pk.vv button.cur[class*=" q"]{box-shadow:none}
+.vb[class*=" q"]>i>i{background:var(--q,var(--muted))!important}
+.pk.mkd{margin-top:14px;row-gap:14px}.pk .mk{position:relative;overflow:visible}.pk .mkb{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;line-height:18px;padding:0 7px;border-radius:9px;background:#5b6577;color:#fff;white-space:nowrap}.pk .mk.tp{border-color:#b93a2c;box-shadow:0 0 0 2px #b93a2c}.pk .tp .mkb{background:#b93a2c}
+.tkr{display:block;width:100%;max-width:300px;margin:2px auto 6px}.tkr text{text-anchor:middle;font-size:17px;font-weight:700;fill:var(--ink)}.tkr circle{fill:var(--card);stroke:var(--line);stroke-width:1.5}.tkr .n{opacity:.4}.tkr .y circle{stroke:var(--accent);stroke-width:2}.tkr .f circle{fill:var(--accent);stroke:var(--accent)}.tkr .f text:not(.k){fill:var(--accent-ink,#fff)}.tkr text.k{font-size:12px;fill:var(--accent)}.tkr .ar{fill:none;stroke:var(--accent);stroke-width:3}.tkr marker path{fill:var(--accent)}.tkr text.c{font-size:15px}.tkr text.c2{font-size:12px;font-weight:400;fill:var(--muted)}
+.an2l{margin-top:4px}.an2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.an2 .btn{min-height:58px;flex-direction:column;gap:0}.an2 b{font-size:17px}.an2 small{font-size:13px;opacity:.85}
+.els{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.els .btn{flex-direction:column;gap:0;min-height:48px;padding:4px 2px}.els b{font-size:15px;white-space:nowrap}.els small{font-size:12px;min-height:0}.els small:empty{display:none}.els .btn.on small{color:inherit}.els .on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}.els .dn{color:var(--muted)}
+.erl{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.erl li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}.erl span{font-size:14px;overflow-wrap:anywhere}.erl small{color:var(--muted);font-size:13px}.erz{text-align:center;color:var(--muted);padding:24px 0}
+/* 遗言还没开始：只留一个大按钮；窄屏和大字模式下底部按钮放不下就换行，不被“记录”盖住 */
+.stage:has(.lw0) .tb,.lw0 .tkb .btn:nth-child(1){display:none!important}.stage .lw0 .tkb .pri{grid-column:1/-1;min-height:58px;font-size:19px}
+@media (max-width:560px){.stats .wf .btn{min-width:0;padding-left:8px;padding-right:8px;white-space:normal;line-height:1.2}.stats .wf .bk{flex:0 0 auto;white-space:nowrap}html.big .stats .in{gap:6px!important}html.big .stats .wf{gap:6px}html.big .stats .cnt .btn{padding:0 10px}}
+.bmo{margin-top:12px}.bmo .btn{min-height:72px;font-size:17px}.bmo .btn.pri small{color:inherit;opacity:.9}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=237ede4f"></script>
+<script src="app.js?v=cbb0a8f8"></script>
 </body>
 </html>
