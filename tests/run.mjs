@@ -221,6 +221,9 @@ await part('屏幕常亮', async () => {
     ok('打开即常亮', await wait(held, 3000));
   } else { console.log('  （本环境不允许常亮，跳过）'); }
 });
+await part('提示条不挡按钮', async () => {
+  ok('提示条显示时点得到下面的按钮', await ev("(()=>{toast('测试提示条');const t=document.querySelector('#toast').getBoundingClientRect(),h=document.elementFromPoint(t.left+t.width/2,t.top+t.height/2);return getComputedStyle(document.querySelector('#toast')).pointerEvents==='none'&&!!h&&h.id!=='toast';})()"));
+});
 await part('复制', async () => {
   await ev("L('身份：甲1号｜乙2号｜丙3号')"); await ev('openLog()'); ok('记录遇｜换行', await ev("(()=>{const e=[...document.querySelectorAll('#sheet .log span')].at(-1);return e.querySelectorAll('br').length===2&&!e.textContent.includes('｜')})()")); const [x, y] = await ev(rect("[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('复制'))")); await B.mouse('mousePressed', x, y); await B.mouse('mouseReleased', x, y); await sleep(400);
   ok('剪贴板', (await ev("navigator.clipboard.readText().catch(e=>'ERR')")).startsWith('【狼人杀法官记录】')); const ct = (await ev('navigator.clipboard.readText()')).replace(/\r/g, ''); ok('复制遇｜换行', ct.includes('身份：甲1号\n　　　　乙2号\n　　　　丙3号') && !ct.includes('｜'), ct.slice(-80)); await ev('close_()');

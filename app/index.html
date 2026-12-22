@@ -251,7 +251,7 @@ html.green .home .bd{box-shadow:0 1px 3px #1d5b3b14}
 .wn h3{margin:12px 0 4px;font-size:26px;line-height:1.25;font-weight:600}.wn p{margin:0;color:var(--muted)}
 .wn.wolf h3{color:var(--wolf)}.wn.good h3{color:var(--vill)}.endw .winbar{margin:4px 0 12px;padding:16px;font-size:17px;line-height:1.5}.endw .opts{margin-top:12px}.endw .wh .lbl b{font-size:30px}
 .wn+.note{margin:0 0 12px;text-align:center}
-.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-sm);font-size:15px;white-space:nowrap;z-index:30;display:none}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-sm);font-size:15px;white-space:nowrap;z-index:30;display:none;pointer-events:none}/* 提示条只看不点，不挡下面的按钮 */
 
 /* 悬停与按压 */
 .btn,.ib,.seat,.pk button,.rp button{transition:background-color .12s var(--ease),border-color .12s var(--ease),transform 90ms var(--ease)}
@@ -372,6 +372,6 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=8c64f3d7"></script>
+<script src="app.js?v=c4026c61"></script>
 </body>
 </html>

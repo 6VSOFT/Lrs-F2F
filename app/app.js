@@ -1,4 +1,4 @@
-const VER='v106'; // 与 sw.js 的版本号一致
+const VER='v107'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
