@@ -131,7 +131,7 @@ await reload(); await part('首夜先录身份、天亮前核对', async () => {
    set('witch',6);S.n.step=st.indexOf('witch');render();o.unlocked=!document.querySelector('.wiz .idfirst')&&[...document.querySelectorAll('.wiz .row button')].some(b=>/pickT/.test(b.getAttribute('onclick'))&&!b.disabled);
    [1,2,3].forEach(n=>seat(n).role='wolf');save();S.n.knife=5;set('seer',4);S.n.check=1;S.n.step=st.indexOf('dawn');render();
    const before=JSON.stringify(S);render();o.pure=JSON.stringify(S)===before;
-   const t=[...document.querySelectorAll('.wiz .chk')].map(e=>e.textContent).join('|');o.review=t.includes('狼刀：5号')&&t.includes('预言家查验：1号');
+   const t=[...document.querySelectorAll('.wiz .chk')].map(e=>e.textContent).join('|');o.review=/狼刀：?5号/.test(t)&&/预言家查验：?1号/.test(t);
    o.idBad=[...document.querySelectorAll('.wiz .chk li.bad')].map(e=>e.textContent);o.miss=document.querySelectorAll('.seat.miss').length;
    S.n.step=st.indexOf('wolf');render();o.wolfNoLock=!document.querySelector('.wiz .idfirst');
    startGame('std');return JSON.stringify(o)})()`));

@@ -166,6 +166,21 @@ try {
  S.n.step = 1; localStorage.removeItem('lrs-inst'); home = true; render(); ok('继续本局写明这一步和存活', /第1夜 · .+ 2\/\d+ · 存活 12 人/.test(document.querySelector('.resume').textContent), document.querySelector('.resume').textContent); ok('首页有添加到主屏幕', !!document.querySelector('.home .inst'));
  bip = null; instGo(); ok('安装步骤分 iPhone 和安卓', /iPhone/.test(document.querySelector('#sheet').textContent) && /安卓/.test(document.querySelector('#sheet').textContent));
  instNo(); ok('不再提示就不显示', !document.querySelector('.inst') && localStorage.getItem('lrs-inst') === 'x'); localStorage.removeItem('lrs-inst'); home = false; render();
+ // v111：复盘讲解、天亮核对小格、胜负弹窗按钮
+ setup({knife: 5}); S.n.step = stepsOf().length - 1; render();
+ ok('天亮核对是小格', document.querySelectorAll('.wiz .chk .idg li').length > 0 && !!document.querySelector('.wiz .chk .idg li b'));
+ ok('今夜录入有彩色标签', !!document.querySelector('.wiz .nrv .nt.k') && document.querySelector('.wiz .nrv .nt.k').textContent.includes('狼刀'));
+ confirmDawn(); close_(); sheriff_(9); render();
+ openReplay(); const rv = window._rv;
+ ok('讲解第一段是开局身份', rv.st[0].t === '开局' && document.querySelector('#sheet .rvh').textContent.includes('本局身份') && document.querySelectorAll('#sheet .rvs').length === 12);
+ rvGo(1); ok('第1夜标出刀口', rv.st[1].t === '第1夜' && !!document.querySelectorAll('#sheet .rvs')[4].querySelector('.rvt u.k') && document.querySelectorAll('#sheet .rvs')[4].textContent.includes('刀'));
+ ok('第1夜出局的人这一段标红', document.querySelectorAll('#sheet .rvs')[4].classList.contains('now'));
+ rvGo(2); ok('第1天显示警长、前一夜出局变灰', rv.st[2].t === '第1天' && !!document.querySelectorAll('#sheet .rvs')[8].querySelector('b svg') && document.querySelectorAll('#sheet .rvs')[4].classList.contains('out'));
+ ok('最后一段不能再往后', [...document.querySelectorAll('#sheet .pkf button')].pop().disabled);
+ rvGo(0); ok('第一段不能往前', document.querySelector('#sheet .pkf button').disabled);
+ openLog(); ok('对局记录里有复盘讲解', !!B('复盘讲解')); close_();
+ S.win = {side: 'good', why: '测试'}; showWin(); ok('胜负弹窗主按钮是总结卡', document.querySelector('#sheet .opts .pri').textContent.includes('本局总结卡') && !!B('同板再来一局') && !!B('查看本局记录') && !!B('换板子开新局'));
+ S.win = null; close_(); render();
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
 return JSON.stringify({pass, fails: T});

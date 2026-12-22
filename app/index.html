@@ -398,12 +398,29 @@ ol.ins{margin:4px 0 14px;padding-left:22px;line-height:1.8}
 header.g h1{flex:1}@media (max-width:560px){header.g .logo{display:none}}
 .resume{min-height:72px;font-size:18px}.resume small{width:100%;font-size:14px}
 @media (max-width:560px){.chips{flex-wrap:wrap;overflow:visible}}
+/* v111：复盘讲解、天亮核对小格、胜负弹窗 */
+.lgb{display:flex;gap:8px}.lgb .pk1{flex:1}
+.rvh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 8px}.rvh b{font-size:22px}.rvh small{color:var(--muted);font-size:13px}
+.rvp{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}.rvp button{flex:none;min-width:40px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink);padding:0 8px}.rvp button.d{color:var(--muted)}.rvp button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+.rvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}@media (min-width:700px){.rvg{grid-template-columns:repeat(6,1fr)}}
+.rvs{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 2px 6px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);text-align:center;min-width:0}
+.rvs>b{align-self:flex-start;font-size:15px;padding-left:4px;display:flex;align-items:center;gap:2px}.rvs>b svg{width:14px;height:14px}.rvs img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated}
+.rvs span{font-size:13px;font-weight:600}.rvs em{font-style:normal;font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvs small{font-size:11px;color:var(--muted)}.rvs small.ot{color:#fff;background:#b3261e;border-radius:6px;padding:1px 6px;margin-top:2px;font-weight:600}
+.rvs.out{opacity:.45;border-style:dashed}.rvs.out img{filter:grayscale(1)}.rvs.now{border-color:#b3261e;box-shadow:0 0 0 2px color-mix(in srgb,#b3261e 25%,transparent)}
+.rvt{position:absolute;right:3px;top:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-end;font-style:normal}.rvt u{text-decoration:none;font-size:11px;font-weight:700;color:#fff;border-radius:5px;padding:1px 5px;background:var(--ink)}
+.rvt u.k{background:#c0392b}.rvt u.g{background:#2f855a}.rvt u.p{background:#7b4bb7}.rvt u.c{background:#2563eb}
+.rvl{margin-top:12px}#sheet.rvw{max-width:900px}
+.idg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;padding:0!important;margin:6px 0 2px}.idg li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--muted)}.idg li::before{display:none!important;content:none!important}.idg li b{font-size:15px;color:var(--ink)}.idg li.wd{grid-column:1/-1}.idg li.ok b::after{content:' ✓';color:#2f855a}.idg li.bad{border-color:#d33;background:color-mix(in srgb,#d33 9%,var(--card))}.idg li.bad b{color:#b3261e}
+.nrv{list-style:none;padding:0!important;margin:6px 0 0;display:grid;gap:4px}.nrv li{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 8px;border-radius:var(--r-sm);background:var(--card)}.nrv li::before{display:none!important;content:none!important}
+.nrv .nt{font-style:normal;flex:none;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:2px 7px;background:#64748b}.nrv .nt.k{background:#c0392b}.nrv .nt.w{background:#7b4bb7}.nrv .nt.s{background:#2563eb}.nrv .nt.g{background:#2f855a}.nrv .nt.o{background:#3b6fd4}
+.wnb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wnb .btn{min-height:48px}.wnl{text-align:center;margin-top:10px}.lnk{background:none;border:0;padding:6px 2px;min-height:32px;color:var(--accent);text-decoration:underline;font-size:inherit;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=6f0c6165"></script>
+<script src="app.js?v=237ede4f"></script>
 </body>
 </html>

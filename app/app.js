@@ -1,4 +1,4 @@
-const VER='v110'; // 与 sw.js 的版本号一致
+const VER='v111'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -222,7 +222,7 @@ function upd(fn){commit('',fn);}
 function toast(m){if(PKC)return; // 只是读选人规则时不弹提示
 const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',Math.max(1400,m.length*110));}
 // 弹层新打开时回到顶部；已打开时（如多选重绘）保持位置
-function sheet(h,keep){const e=$('#sheet');e.innerHTML=h;$('#bg').classList.add('show');if(!keep)e.scrollTop=0;}
+function sheet(h,keep){const e=$('#sheet');e.classList.remove('rvw');e.innerHTML=h;$('#bg').classList.add('show');if(!keep)e.scrollTop=0;}
 // 防连点：避免双击“下一步”时把下一个环节也跳过
 let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住按钮
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
@@ -258,7 +258,9 @@ function showWin(){
  const w=S.win.side==='wolf';
  const gun=gunners().filter(s=>s.dead&&!s.shot&&!noGun(s)); // 刚出局、还没决定是否开枪的玩家
  sheet(`<div class="wn ${S.win.side}"><div class="wi">${(S.board==='xiyou'?(w?['tianbing','erlang','tianbing']:['zixia','wukong','guanyin']):w?['wolf','wolfking','nightmare']:['seer','witch','hunter']).map(k=>`<img src="${ip(k)}" alt="">`).join('')}</div><h3>${sideWin(S.win)}</h3><p>${S.win.why}</p></div>${gun.length?note('刚有可开枪的玩家出局，请先处理开枪再宣布结果。'):''}
-  <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="openLog()">${ic('log')} 查看记录</button><button class="btn" ${sameUndo()?'':'disabled'} onclick="goBack()">← 点错了，返回</button><button class="btn" onclick="newGame()">${ic('redo')} 新开一局</button></div>`);
+  <div class="opts">${gun.map(s=>`<button class="btn danger" style="grid-column:span 2" onclick="pickShot(${s.n})">${ic('gun')} ${lab(s.n)} 开枪</button>`).join('')}<button class="btn pri" style="grid-column:span 2" onclick="makeImage('','sum')">${ic('pic')} 本局总结卡（发群里）</button></div>
+  <div class="wnb"><button class="btn" onclick="startGame(S.board)">${ic('redo')} 同板再来一局</button><button class="btn" ${sameUndo()?'':'disabled'} onclick="goBack()">← 点错了，返回</button></div>
+  <p class="note wnl">也可以 <button class="lnk" onclick="openLog()">查看本局记录</button> · <button class="lnk" onclick="openReplay()">复盘讲解</button> · <button class="lnk" onclick="newGame()">换板子开新局</button></p>`);
 }
 // 已分胜负：流程停在这里，不再提示放逐、天黑；误操作用“上一步”退回
 const ended=()=>!!S.win&&!S.night&&!playOn;let playOn=false; // playOn：自动测试用，分出胜负后仍显示白天流程
@@ -267,7 +269,7 @@ function endPanel(){
  wfHTML=`<div class="wf"><button class="btn bk" ${sameUndo()?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(goBack)">← 上一步</button><button class="btn pri" style="flex:2" onclick="openLog()">查看本局记录 →</button></div>`;
  return `<div class="wiz endw"><div class="wh"><span class="lbl"><small>对局结束 · ${label()}</small><b>${sideWin(S.win)}</b></span></div><div class="winbar ${S.win.side}" onclick="showWin()">${ic('cup')} ${S.win.why}</div>${say(`“${S.d?'':nd.length?`天亮了。昨晚，${nd.join('号、')}号玩家出局。`:'天亮了。昨晚是平安夜。'}${!S.d&&foxOut()?foxOut()+'号玩家随之出局。':''}${over}”`)}${dayTop()}
   ${gun.map(s=>{const t=s.shot&&s.shot.t;return row('开枪',lab(s.n)+'：'+(!s.shot?'<i>未选</i>':t?'带走 '+lab(t):'不开枪'),t?'更正':'开枪',t?`revokeShot(${s.n})`:`pickShot(${s.n})`);}).join('')}
-  <div class="opts"><button class="btn pri" onclick="makeImage('','sum')">${ic('pic')} 本局总结卡</button><button class="btn" onclick="askImage()">${ic('pic')} 复盘长图</button><button class="btn" onclick="startGame(S.board)">${ic('redo')} 同板再来一局</button><button class="btn" onclick="newGame()">${ic('redo')} 换板子开新局</button></div>${note('结果已判定，流程到此结束。点错了就按“上一步”返回。')}</div>`;
+  <div class="opts"><button class="btn pri" onclick="makeImage('','sum')">${ic('pic')} 本局总结卡</button><button class="btn" onclick="openReplay()">${ic('talk')} 复盘讲解</button><button class="btn" onclick="askImage()">${ic('pic')} 复盘长图</button><button class="btn" onclick="startGame(S.board)">${ic('redo')} 同板再来一局</button><button class="btn" onclick="newGame()">${ic('redo')} 换板子开新局</button></div>${note('结果已判定，流程到此结束。点错了就按“上一步”返回。')}</div>`;
 }
 // 夜里按已录入的技能预先结算：今晚的出局名单若已达成胜负条件，立即提示法官
 function nightWin(){
@@ -940,11 +942,15 @@ const STEPS={
 function idCheck(){
  if(S.day!==1)return '';
  const it=Object.keys(BD().cnt).filter(k=>k!=='villager'&&cntOf(k)).map(k=>{const l=seatsOf(k).map(s=>s.n),c=cntOf(k),u=used(k);
-  return `<li class="${u===c?'ok':'bad'}">${R[k].n}：${l.length?l.join('、')+'号':'未录入'}${c>1||u!==c?`（${u}/${c}）`:''}</li>`;});
- return `<div class="chk"><b>${ic('eye')} 身份核对</b><ul>${it.join('')}</ul></div>`;}
+  return `<li class="${u===c?'ok':'bad'}${l.length>1?' wd':''}"><span>${R[k].n}${c>1||u!==c?` ${u}/${c}`:''}</span><b>${l.length?l.join('、')+'号':'未录入'}</b></li>`;});
+ return `<div class="chk"><b>${ic('eye')} 身份核对</b><ul class="idg">${it.join('')}</ul></div>`;}
 function nightReview(){
  const l=nightPreview();if(!l.length)return '';
- return `<div class="chk"><b>${ic('book')} 今夜录入（核对无误再天亮）</b><ul>${l.map(x=>`<li>${xesc(x)}</li>`).join('')}</ul></div>`;}
+ return `<div class="chk"><b>${ic('book')} 今夜录入（核对无误再天亮）</b><ul class="nrv">${l.map(nrvLi).join('')}</ul></div>`;}
+// 今夜录入：每行前面一个彩色标签（狼刀红、女巫紫、预言家蓝、守卫绿，其他按阵营）
+function nrvLi(x){const m=String(x).match(/^([^：]{1,10})：([\s\S]*)$/);if(!m)return `<li>${xesc(x)}</li>`;
+ const t=m[1],k=Object.keys(R).find(k=>t.startsWith(R[k].n)),c=/^狼刀|刀/.test(t)?'k':k==='witch'?'w':k==='seer'||k==='medium'?'s':k==='guard'?'g':k&&R[k].c==='wolf'?'k':k?'o':'n';
+ return `<li><i class="nt ${c}">${xesc(t)}</i><span>${xesc(m[2])}</span></li>`;}
 const AV_TTS={gargoyle:'石像鬼请睁眼。今晚你要查验谁的具体身份？石像鬼请闭眼。',beauty:'狼美人请睁眼。今晚你要魅惑谁？狼美人请闭眼。',wolfking:'狼王请睁眼，请确认你的开枪状态。狼王请闭眼。'}; // 朗读不能听出这项能力有没有人拿到
 for(const k of ['gargoyle','beauty','wolfking']){const f=STEPS[k];STEPS[k]=()=>S.board==='avengers'&&!one(k)?{t:R[k].n,tts:AV_TTS[k],say:eye(k)+'”<br>（还没有黑法师得到这项能力，照常念口令）'+shut(k),body:note(`还没有黑法师得到${R[k].n}的能力：照常念口令，空喊流程。`),ok:true}:f();}
 // 每一步的停顿计时：身份出局或被封也要照常停顿，节奏一致才不泄露信息
@@ -1746,7 +1752,7 @@ function openHistory(){
 function openHist(id){
  const g=hist(id);if(!g)return openHistory();
  sheet(`<h2 class="lh"><span>${ic('folder')} ${bdName(g)}</span><span class="hb"><button class="btn" onclick="exportGameXlsx('${id}')">${ic('save')} 导出 Excel</button><button class="btn pri" onclick="copyLog('${id}')">${ic('copy')} 复制</button></span></h2>${note(when(g)+(hostOf(g)?` · 主持人：${hostOf(g)}`:''))}${g.win?`<div class="winbar ${g.win.side}" style="margin-top:8px;cursor:default">${ic('cup')} ${winText(g.win)}</div>`:''}${rosterHTML(g)}${logHTML(g)}
-  <div class="pkf"><button class="btn" onclick="openHistory()">← 返回</button><button class="btn" onclick="makeImage('${id}','sum')">${ic('pic')} 总结卡</button><button class="btn" onclick="makeImage('${id}')">${ic('pic')} 长图</button><button class="btn danger" onclick="askDelHist('${id}')">删除这一局</button></div>`);
+  <div class="pkf"><button class="btn" onclick="openHistory()">← 返回</button><button class="btn" onclick="openReplay('${id}')">${ic('talk')} 讲解</button><button class="btn" onclick="makeImage('${id}','sum')">${ic('pic')} 总结卡</button><button class="btn" onclick="makeImage('${id}')">${ic('pic')} 长图</button><button class="btn danger" onclick="askDelHist('${id}')">删除这一局</button></div>`);
 }
 function askDelHist(id){const g=hist(id);if(!g)return;sheet(`<h2>删除这一局？</h2>${note(`${bdName(g)} · ${when(g)}，删除后无法恢复。`)}<div class="pkf"><button class="btn" onclick="openHist('${id}')">取消</button><button class="btn danger" onclick="delHist('${id}')">确认删除</button></div>`);}
 function delHist(id){saveLt(loadLt().filter(g=>g.id!==id));saveHist(loadHist().filter(g=>g.id!==id));openHistory();toast('已删除');}
@@ -1755,7 +1761,7 @@ function delHist(id){saveLt(loadLt().filter(g=>g.id!==id));saveHist(loadHist().f
 // 记录顶部：12 位玩家的身份与状态
 function rosterHTML(g=S){return `<div class="ros">${g.seats.map(s=>{const r=s.role&&R[s.role];
  return `<div class="${s.dead?'out ':''}${r?r.c:''}"><b>${s.n}</b>${r?`<img src="${ip(pic(r.k,g.board))}" alt="">`:''}<span>${r?r.n:'未录入'}${s.badge?' '+ic('badge')+'':''}${g.names[s.n-1]?`<em>${g.names[s.n-1]}</em>`:''}${s.dead?`<small class="${s.dead}">${s.at}${CAUSE[s.dead]}</small>`:''}</span></div>`;}).join('')}</div>`;}
-function openLog(){sheet(`<h2 class="lh"><span>${ic('log')} 对局记录</span><span class="hb"><button class="btn" onclick="exportGameXlsx()">${ic('save')} 导出 Excel</button><button class="btn pri" onclick="copyLog()">${ic('copy')} 复制</button></span></h2>${winBar()}<button class="btn pk1" onclick="askImage()">${ic('pic')} 生成复盘长图</button>${hostNote(S)}${rosterHTML()}${logHTML()}`);}
+function openLog(){sheet(`<h2 class="lh"><span>${ic('log')} 对局记录</span><span class="hb"><button class="btn" onclick="exportGameXlsx()">${ic('save')} 导出 Excel</button><button class="btn pri" onclick="copyLog()">${ic('copy')} 复制</button></span></h2>${winBar()}<div class="lgb"><button class="btn pk1" onclick="askImage()">${ic('pic')} 生成复盘长图</button><button class="btn pk1" onclick="openReplay()">${ic('talk')} 复盘讲解</button></div>${hostNote(S)}${rosterHTML()}${logHTML()}`);}
 // 记录里的“｜”换行显示
 const logLine=x=>x.split('｜').join('<br>').replace(/🎖/g,ic('badge')).replace(/🏆/g,ic('cup'));
 // 记录按“第N夜 / 第N天”分段；号码加粗，身份按阵营上色，死亡、查验、警徽等按类别标色
@@ -2401,6 +2407,35 @@ async function makeRoster(b){const bd=BOARDS[b];if(!bd)return;sheet(`<h2>${ic('p
   sheet(`<h2>${ic('pic')} 身份一览图</h2><img class="lp" src="${lastImg.url}" alt="${xesc(bd.name)}身份一览图">${note('开局前给玩家看本局有哪些角色，也可以发群里预告。')}
    <div class="pkf"><button class="btn" onclick="openGuide('${b}')">← 返回</button><button class="btn pri" onclick="saveImage()">${ic('save')} 保存 / 分享</button></div>`);
  }catch(e){sheet(`<h2>${ic('pic')} 身份一览图</h2>${note('生成失败。')}<div class="pkf"><button class="btn" onclick="openGuide('${b}')">← 返回</button></div>`);}}
+// 复盘讲解：按 第1夜 → 第1天 → … 一段一段翻，用记录还原每一段时的座位（谁已出局、这一段刀/守/救/毒/验/放逐、谁拿警徽）
+function rvSteps(g){const ps=[];let cur=null;
+ g.log.forEach(l=>{if(/^—— 天[亮黑] ——$/.test(l.x)||/^身份：/.test(l.x))return;if(!cur||cur.t!==l.t){cur={t:l.t,a:[]};ps.push(cur);}cur.a.push(l.x);});
+ let bd=0;return [{t:'开局',a:[],k:0,bd:0},...ps.map(p=>{const k=phaseKey(p.t),tg={},add=(n,c,t)=>{n=+n;if(n>0&&n<=g.seats.length)(tg[n]=tg[n]||[]).push({c,t});};
+  p.a.forEach(x=>{let m;
+   if(m=x.match(/^守卫：守 (\d+)号/))add(m[1],'g','守');
+   if(m=x.match(/^狼刀：(\d+)号/))add(m[1],'k','刀');
+   if(/^女巫：/.test(x)){if(m=x.match(/解药救 (\d+)号/))add(m[1],'g','救');if(m=x.match(/毒 ?(\d+)号/))add(m[1],'p','毒');}
+   if(m=x.match(/查验：(\d+)号[^→]*→ ?(\S+)/))add(m[1],'c','验'+(/狼/.test(m[2])?'·狼':/好/.test(m[2])?'·好':''));
+   if(m=x.match(/^投票放逐：(\d+)号/))add(m[1],'k','放逐');
+   if(m=x.match(/开枪带走 ?(\d+)号/))add(m[1],'k','枪');
+   if(m=x.match(/(\d+)号[^，。｜]*当选警长/))bd=+m[1];else if(/警徽流失|撕毁警徽/.test(x))bd=0;else if(m=x.match(/警徽(?:移交|交)给? ?(\d+)号/))bd=+m[1];});
+  return {t:p.t,a:p.a,k,tg,bd};})];}
+function openReplay(id){const g=id?hist(id):S;if(!g||!g.log.length)return toast('还没有可以讲解的记录');window._rv={id:id||'',i:0,st:rvSteps(g)};rvDraw();}
+function rvDraw(){const v=window._rv,g=v.id?hist(v.id):S;if(!g)return close_();const st=v.st,i=Math.max(0,Math.min(v.i,st.length-1)),p=st[i];v.i=i;
+ const nm=n=>cleanName(String(g.names[n-1]||'')),last=i===st.length-1;
+ const seats=g.seats.map(s=>{const r=s.role&&R[s.role],dk=s.dead&&s.at?phaseKey(s.at):0,out=dk&&p.k&&dk<p.k,now=dk&&p.k&&dk===p.k;
+  return `<div class="rvs ${r?r.c:''} ${out?'out':''} ${now?'now':''}"><b>${s.n}${p.bd===s.n?' '+ic('badge'):''}</b>${r?`<img src="${ip(pic(r.k,g.board))}" alt="">`:''}<span>${r?r.n:'未录入'}</span>${nm(s.n)?`<em>${xesc(nm(s.n))}</em>`:''}${now?`<small class="ot">${CAUSE[s.dead]||'出局'}</small>`:out?'<small>已出局</small>':''}<i class="rvt">${((p.tg||{})[s.n]||[]).map(t=>`<u class="${t.c}">${t.t}</u>`).join('')}</i></div>`;}).join('');
+ sheet(`<h2 class="lh"><span>${ic('talk')} 复盘讲解</span><span class="hb"><button class="btn" onclick="${v.id?`openHist('${v.id}')`:'close_()'}">结束讲解</button></span></h2>
+  ${!v.id&&!g.win?note('本局还没结束：讲解会显示全部身份，别给场上玩家看。'):''}
+  <div class="rvh"><b>${p.t==='开局'?'开局 · 本局身份':p.t}</b><small>第 ${i+1} / ${st.length} 段 · ${bdName(g)}</small></div>
+  <div class="rvp">${st.map((x,j)=>`<button class="${j===i?'on':j<i?'d':''}" aria-label="${x.t}" onclick="rvGo(${j})">${x.t==='开局'?'始':x.t.replace(/^第(\d+)(.)$/,'$1$2')}</button>`).join('')}</div>
+  <div class="rvg">${seats}</div>
+  ${p.a.length?`<ul class="log rvl">${p.a.map(logItem).join('')}</ul>`:note('先给大家看本局的全部身份，再从第 1 夜开始一段一段讲。')}
+  ${last&&g.win?`<div class="winbar ${g.win.side}" style="cursor:default">${ic('cup')} ${winText(g.win)}</div>`:''}
+  <div class="pkf"><button class="btn" ${i?'':'disabled'} onclick="rvGo(${i-1})">← 上一段</button><button class="btn pri" ${last?'disabled':''} onclick="rvGo(${i+1})">${last?'讲完了':'下一段 '+st[i+1].t+' →'}</button></div>`);
+ const sh=$('#sheet');if(sh){sh.classList.add('rvw');sh.scrollTop=0;}}
+function rvGo(j){if(!window._rv)return;window._rv.i=j;rvDraw();}
+document.addEventListener('keydown',e=>{if(!window._rv||!$('#sheet .rvg')||!$('#bg.show'))return;if(e.key==='ArrowRight'){e.preventDefault();rvGo(window._rv.i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();rvGo(window._rv.i-1);}});
 function askImage(){makeImage();}
 async function makeImage(id,kind){const g=id?hist(id):S;if(!g)return;const sum=kind==='sum',T=sum?'本局总结卡':'复盘长图';
  sheet(`<h2>${ic('pic')} ${T}</h2>${note('正在生成…')}`);
