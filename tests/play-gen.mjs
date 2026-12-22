@@ -205,7 +205,7 @@ async function game(bd){
   await adv('天黑了');if(await ev("!!Q.btn('仍然天黑')")){G.todo=(G.todo||0)+1;await btn('仍然天黑');}s=await st();need(s.night&&s.day===d+1&&s.n.step===0,'next night '+JSON.stringify([s.night,s.day,s.n.step]));
  }
  s=await st();
- await ev('close_()');await btn('记录');
+ await ev('close_()');await tap("document.querySelector('.stats .cnt .btn')");
  const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent).join('|')");need(deck.every((k,i)=>ros.includes(`${i+1}`))&&ros.split('|').length===OR.N,'roster');
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
  need(s.seats.every((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`))&&clip.includes(B0.name)&&clip.includes('过程：')&&(!s.win||clip.includes('结果：')),'clipboard '+s.seats.map((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`)?'':i+1+R[x.role].n).join('')+' '+clip.slice(0,300).replace(/\n/g,'/'));

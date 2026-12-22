@@ -300,13 +300,13 @@ async function game(bd){
   await adv('天黑了');if(await ev("!!Q.btn('仍然天黑')")){G.todo=(G.todo||0)+1;await btn('仍然天黑');}s=await st();need(s.night&&s.day===d+1&&s.n.step===0,'next night');
  }
  // 终局记录
- await ev('close_()');await btn('记录');
+ await ev('close_()');await tap("document.querySelector('.stats .cnt .btn')");
  const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent.replace(/ 🎖/,'')).join('|')");
  const exp=deck.map((k,i)=>`${i+1}${R[k].n}${NAMES[i]}${how[i+1]?how[i+1][1]+CA[how[i+1][0]]:''}`).join('|');need(ros.replace(/ /g,'')===exp.replace(/ /g,''),'roster '+ros+' exp '+exp);
  const logOk=await ev("(()=>{const o=S.log.map(l=>{const m=l.t.match(/第(\\d+)(夜|天)/);return m[1]*2+(m[2]==='天'?1:0)});return o.every((x,i)=>!i||o[i-1]<=x)&&S.log[0].t==='第1夜'})()");need(logOk,'log order');
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
  need(deck.every((k,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[k].n}`))&&clip.includes(BOARDS[bd].name)&&(!win||clip.includes('结果：'+(win==='wolf'?'本局狼人胜利':'本局好人胜利')))&&clip.includes('过程：'),'clipboard');
- await btn('记录').catch(()=>{});await ev('close_()');await sleep(1500);
+ await tap("document.querySelector('.stats .cnt .btn')").catch(()=>{});await ev('close_()');await sleep(1500);
  return {nights,win:win||'未分胜负'};
 }
 let failed=0;
