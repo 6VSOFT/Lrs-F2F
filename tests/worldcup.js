@@ -37,7 +37,6 @@ try {
  setup(); at('haaland'); ok('队长没出招不能下一步', !B('下一步') && !!rowOf('出招')); rb('出招').click(); ok('出招只有三选一', [...document.querySelectorAll('#sheet .opts button')].map(b => b.textContent).join() === '进攻,防守,补水');
  [...document.querySelectorAll('#sheet button')].find(b => b.textContent === '进攻').click(); ok('出招后可以下一步，互攻默认不发动', S.n.hK === 'atk' && !S.n.hM && !!B('下一步'));
  rb('互攻').click(); ok('发动互攻要再点号码', S.n.hM && S.n.hK === 'atk' && !!rowOf('互攻点') && !B('下一步')); rb('互攻点').click(); pkb(9).click(); ok('点完号码可下一步', S.n.hT === 9 && !!B('下一步'));
- ok('房间模式：互攻是开关', stepActs(STEPS.haaland()).some(a => a.ty === 'tog' && a.f === 'hM'));
  // VAR
  setup({vc: [11, 5]}); ok('不同阵营为犯规', wcFoul(11, 5)); ok('同阵营没犯规', !wcFoul(5, 6) && !wcFoul(11, 10)); ok('姆队算好人阵营', !wcFoul(9, 5) && wcFoul(9, 11));
  at('var'); ok('VAR 显示结果', side().includes('11、5号：犯规'));

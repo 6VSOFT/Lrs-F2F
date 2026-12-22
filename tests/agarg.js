@@ -70,6 +70,10 @@ try {
  ok('转化者不在狼窝：不屠城', !S.win && !convLost());
  // 速查
  ok('速查有两个新身份说明', roleInfo('agargoyle').includes('转化') && roleInfo('adreamer').includes('梦语'));
+ // 转化者是猎人：他开枪带走最后一名狼人后，这一枪仍有效，仍可更正
+ setup({conv: 3}); confirmDawn(); close_(); S.conv = 3; [10, 11].forEach(n => { seat(n).dead = 'night'; seat(n).at = '第1夜'; }); seat(3).dead = 'exile'; seat(3).at = '第1天'; shoot(3, 12);
+ ok('转化者开枪带走最后一狼后仍可更正', convLost() && seat(12).dead === 'shot' && !noGun(seat(3)) && document.querySelector('#app').innerHTML.includes('revokeShot(3)'), noGun(seat(3)));
+ revokeShot(3); ok('更正后目标恢复、可重新开枪', !seat(12).dead && !seat(3).shot && !noGun(seat(3)));
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
 return JSON.stringify({pass, fails: T});
