@@ -11,7 +11,9 @@ try {
  S.names[0] = '小明'; S.n.knife = 5; S.n.step = stepsOf().length - 1; settle(); confirmDawn(); close_();
  const A = S.id, d = bkData();
  ok('备份内容', d.app === 'lrs-werewolf' && d.game.id === A && Array.isArray(d.history) && d.ver === VER && typeof d.settings === 'object');
- openMenu(); ok('菜单有备份入口', sh().includes('备份与恢复') && sh().includes('从未导出'));
+ openMenu(); ok('菜单不放记录与数据，留回首页', !/备份与恢复|历史对局|对局统计|复盘/.test(sh()) && !!SB('回首页'));
+ goHome(); ok('开局后能回首页', home && document.querySelector('.home').textContent.includes('继续本局') && S.id === A); openRecords(); ok('首页有备份入口', sh().includes('备份与恢复') && sh().includes('从未导出')); close_();
+ document.querySelector('.resume').click(); ok('继续本局', !home && S.id === A && document.querySelectorAll('.seat').length === 12);
  openBackup(); ok('备份页说明只存本机', sh().includes('不会上传') && sh().includes('从未导出'));
  let dl = null; const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { dl = this.download; };
  exportBackup(); HTMLAnchorElement.prototype.click = oc;
@@ -21,16 +23,16 @@ try {
  startGame('mech'); const B = S.id; S.log.push({t: '第1夜', x: '测试'}); save();
  askImport('{"x":1}'); ok('不是备份文件不能导入', sh().includes('无法导入'));
  askImport('不是 JSON'); ok('坏文件不能导入', sh().includes('无法导入'));
- localStorage.setItem('lrs-dim', '1'); dimOn = true;
- const d2 = JSON.parse(text); d2.settings['lrs-dim'] = '0';
+ localStorage.setItem('lrs-tally', '1'); tallyOn = true;
+ const d2 = JSON.parse(text); d2.settings['lrs-tally'] = '0'; d2.settings['lrs-dim'] = '0';
  askImport(JSON.stringify(d2)); ok('导入前确认', sh().includes('导入这份备份') && sh().includes('预女猎白'));
  SB('确认导入').click();
  ok('导入后换成备份里的对局', S.id === A && S.board === 'std' && S.names[0] === '小明' && S.day === 1 && !S.night);
  ok('原对局存入历史', loadHist().some(g => g.id === B));
- ok('设置一起导入', localStorage.getItem('lrs-dim') === '0' && dimOn === false);
+ ok('设置一起导入', localStorage.getItem('lrs-tally') === '0' && tallyOn === false);
  ok('已存盘', JSON.parse(localStorage.getItem(KEY)).id === A);
  doUndo(); ok('撤销回到导入前', S.id === B && !loadHist().some(g => g.id === B));
- localStorage.setItem('lrs-dim', '1'); dimOn = true;
+ localStorage.setItem('lrs-tally', '1'); tallyOn = true;
  // 历史合并：去重、按时间、最多 20 局
  const H = Array.from({length: 18}, (_, i) => ({id: 'h' + i, end: 1e12 + i, board: 'std', day: 2, win: null, names: Array(12).fill(''), seats: d.game.seats, log: [{t: '第1夜', x: 'x'}]}));
  saveHist(H.slice(0, 10)); const d3 = JSON.parse(text); d3.history = H.slice(5);
@@ -56,11 +58,11 @@ try {
   ok('刀口号码不念', !/5|【|】/.test(t) && t.includes('这名玩家'), t);
   ok('括号里的法官提示不念', !t.includes('（') && !t.includes('使用请比'), t);
   voiceOn = false; said.length = 0; S.n.step = stepsOf().indexOf('hunter'); render(); ok('关闭时换步不自动念', said.length === 0);
-  openSettings(); SB('口令语音播报').click(); ok('菜单开启播报', voiceOn && localStorage.getItem('lrs-voice') === '1' && sh().includes('已开启'));
+  openSettings(); SB('语音播报').click(); SB('口令语音播报').click(); ok('菜单开启播报', voiceOn && localStorage.getItem('lrs-voice') === '1' && sh().includes('已开启'));
   close_(); said.length = 0; document.querySelector('.wf .pri').click(); ok('开启后换步自动念', said.length === 1 && said[0].includes('白痴'), said);
   render(); render(); ok('同一步不重复念', said.length === 1);
   document.querySelector('.wf .btn').click(); ok('上一步也念', said.length === 2 && said[1].includes('猎人'), said);
-  openSettings(); SB('播报语速').click(); ok('语速可调', voiceRate === 1.2 && localStorage.getItem('lrs-voice-rate') === '1.2'); SB('播报语速').click(); SB('播报语速').click(); ok('语速循环', voiceRate === .8); SB('播报语速').click();
+  openVoice(); SB('播报语速').click(); ok('语速可调', voiceRate === 1.2 && localStorage.getItem('lrs-voice-rate') === '1.2'); SB('播报语速').click(); SB('播报语速').click(); ok('语速循环', voiceRate === .8); SB('播报语速').click();
   SB('口令语音播报').click(); ok('菜单关闭播报', !voiceOn && localStorage.getItem('lrs-voice') === '0'); close_();
   // 按一次播放、再按暂停、再按继续
   const sb = () => document.querySelector('.spk button');

@@ -48,7 +48,7 @@ try {
  const miss = []; for (const [b, x] of Object.entries(BOARDS)) for (const k of Object.keys(x.cnt)) if (!roleInfo(k, b) || roleInfo(k, b).length < 10) miss.push(b + ':' + k);
  ok('每个板子每个身份都有说明', !miss.length, miss);
  ok('西游平民说明唐僧', roleInfo('villager', 'xiyou').includes('唐僧') && !roleInfo('villager', 'std').includes('唐僧'));
- openMenu(); ok('菜单有四个新入口', ['身份速查', '对局统计', '复盘长图'].every(t => sh().includes(t)) && !sh().includes('大屏'));
+ openMenu(); ok('菜单有身份速查', sh().includes('身份速查') && !sh().includes('大屏'));
  SB('身份速查').click(); ok('速查打开当前板子', sh().includes('预女猎白预女猎白 + 4民') && document.querySelectorAll('#sheet .rg>div').length === 6);
  SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));

@@ -38,7 +38,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === Object.keys(files()).length + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 27 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 2 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  ok('缓存全部文件', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === Object.keys(files()).length + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 27 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 3 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -67,7 +67,7 @@ const split = async (file, n = 4) => {
 await part('朗读不泄露信息', async () => { const rs = await split('tts.js'), ids = rs.reduce((a, r) => a + r.out.ids, 0); rs.forEach(r => { pass += r.pass; r.fails.forEach(f => ok(f, false)); }); ok('朗读检查步骤数 ' + ids, ids >= 300, ids); });
 await reload(); await part('录入顺序专项（先点目标后录身份）', async () => { const r = JSON.parse(await ev(src('order.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('检查步骤数 ' + r.out.steps, r.out.steps >= 300 && r.out.locked >= 100 && r.out.refused >= 20, r.out); });
 await reload(); await part('大字模式、语音帮助、新手引导', async () => {
-  const r = JSON.parse(await ev(`(()=>{const o={};startGame('std');openSettings();const t=document.querySelector('#sheet').textContent;o.rate=/播报语速(慢|正常|较快|快)/.test(t);o.stat=/试听语音(中文语音：|未找到中文语音|语音还在加载|此浏览器不支持)/.test(t);
+  const r = JSON.parse(await ev(`(()=>{const o={};startGame('std');openVoice();const t=document.querySelector('#sheet').textContent;o.rate=/播报语速(慢|正常|较快|快)/.test(t);o.stat=/试听语音(中文语音：|未找到中文语音|语音还在加载|此浏览器不支持)/.test(t);
    voiceHelp();o.help=document.querySelector('#sheet').textContent.includes('Windows');close_();
    bigOn=false;localStorage.setItem('lrs-big','0');document.documentElement.classList.remove('big');togBig();close_();o.big=document.documentElement.classList.contains('big');o.saved=localStorage.getItem('lrs-big')==='1';return JSON.stringify(o)})()`));
   ok('语速显示名称', r.rate, r); ok('设置里显示中文语音状态', r.stat, r); ok('没有声音怎么办：列出添加方法', r.help, r); ok('大字模式开启并保存', r.big && r.saved, r);
@@ -213,12 +213,12 @@ await part('夜间口令大字', async () => {
   await ev("startGame('std')"); const dim = () => ev("document.documentElement.classList.contains('dim')");
   ok('夜里口令大字、画面不变暗', await dim() && await ev("getComputedStyle(document.querySelector('.say')).fontSize") === '18px' && await ev("['::before','::after'].every(p=>[document.documentElement,document.body].every(e=>getComputedStyle(e,p).content==='none'))&&[document.documentElement,document.body].every(e=>getComputedStyle(e).filter==='none'&&getComputedStyle(e).opacity==='1')"));
   await ev(`'${ROLES[0]}'.split(',').forEach((k,i)=>S.seats[i].role=k);S.n.knife=0;settle();confirmDawn();close_()`); ok('白天恢复', !await dim()); await ev('doExile(0);nextNight()'); ok('天黑再放大', await dim());
-  await ev('togDim()'); ok('可关闭', !await dim() && await ev("document.querySelector('#sheet').textContent.includes('口令大字已关闭')")); await reload(); ok('设置记住', !await dim()); await ev('togDim();close_()'); ok('可重新打开', await dim());
+  await ev("startGame('std');localStorage.setItem('lrs-dim','0');localStorage.setItem('lrs-wake','0');setRole(0,'seer')"); await reload(); ok('以前关过的也固定开启', await dim());
 });
 await part('屏幕常亮', async () => {
   const held = () => ev('!!wake&&!wake.released'); await cdp('Browser.grantPermissions', {origin: srv.url.slice(0, -1), permissions: ['wakeLockScreen', 'clipboardReadWrite', 'clipboardSanitizedWrite']}); await reload(1500);
   if (await ev("navigator.wakeLock.request('screen').then(w=>{w.release();return true},()=>false)")) {
-    ok('打开即常亮', await wait(held, 3000)); await ev('togWake()'); await sleep(200); ok('关闭', !await held()); await reload(); ok('关闭被记住', !await held() && await ev('!wakeOn')); await ev('togWake()'); ok('重新打开', await wait(held, 2000)); await ev('close_()');
+    ok('打开即常亮', await wait(held, 3000));
   } else { console.log('  （本环境不允许常亮，跳过）'); }
 });
 await part('复制', async () => {
