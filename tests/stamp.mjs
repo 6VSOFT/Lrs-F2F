@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app'), SW = path.join(APP, 'sw.js');
 const hash = f => createHash('sha1').update(fs.readFileSync(path.join(APP, f))).digest('hex').slice(0, 8);
 export function files() {
-  const l = ['index.html', 'manifest.webmanifest', 'app.js', 'icon-192.png', 'icon-512.png', ...['img', 'img/summer'].flatMap(d => fs.readdirSync(path.join(APP, d)).filter(f => f.endsWith('.png')).sort().map(f => d + '/' + f)), ...fs.readdirSync(path.join(APP, 'img/bd')).sort().map(f => 'img/bd/' + f)];
+  const l = ['index.html', 'manifest.webmanifest', 'app.js', 'icon-192.png', 'icon-512.png', 'logo.png', ...['img', 'img/summer'].flatMap(d => fs.readdirSync(path.join(APP, d)).filter(f => f.endsWith('.png')).sort().map(f => d + '/' + f)), ...fs.readdirSync(path.join(APP, 'img/bd')).sort().map(f => 'img/bd/' + f)];
   return {'./': hash('index.html'), ...Object.fromEntries(l.map(f => ['./' + f, hash(f)]))};
 }
 export const block = () => `const FILES=${JSON.stringify(files())};`;
