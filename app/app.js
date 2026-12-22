@@ -1,4 +1,4 @@
-const VER='v104'; // 与 sw.js 的版本号一致
+const VER='v105'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -1519,7 +1519,7 @@ const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开�
 const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
-let home=false,wasHome=false; // wasHome：刚进首页时检查一次新版
+let home=false,wasHome=false; // wasHome：这次进首页已检查过新版
 function homeHTML(){
  if(!wasHome){wasHome=true;setTimeout(checkNew,0);}
  const nm=S.names.slice(0,NS()).filter(x=>x).length,nt=[nm?`已录 ${nm}/${NS()}`:'',S.host?'主持人 '+S.host:''].filter(Boolean).join(' · ');
@@ -1535,7 +1535,7 @@ function render(){
  const al=S.seats.filter(s=>!s.dead),c=k=>al.filter(s=>s.role&&campOf(s)===k).length;
  h+=`<div class="stats"><div class="in">${wfHTML}<div class="cnt"><div class="st w"><b>${c('wolf')}</b>狼人</div><div class="st g"><b>${c('god')}</b>神职</div><div class="st v"><b>${c('villager')}</b>平民</div><div class="st"><b>${al.length}</b>存活</div><button class="btn" onclick="openLog()">记录</button></div></div></div>`;
  }
- $('#app').innerHTML=h;
+ $('#app').innerHTML=h;if(!home)wasHome=false; // 下次进首页再检查一次新版
  {const st=$('.wiz .spt');if(st)st.textContent=sayText()===spText('step',1)?'':sayText();} // 朗读的内容和屏幕上的口令一样时只显示一遍（灰字不念）；有号码、朗读内容不同时才另外列出
  document.documentElement.classList.toggle('dim',S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
  $('meta[name=theme-color]').content=THEMES[theme][1]||(S.night?'#2b2216':'#e9e1d2');
@@ -2320,16 +2320,20 @@ settle(); // 打开旧存档时也整理一次并补判胜负
 booted=true;
 /* ---------- 新版提示 ---------- */
 // 网址带版本号（?v=96）：分享出去的链接每版不同，浏览器、微信不会拿旧页面
-function stampURL(){try{const q=new URLSearchParams(location.search);q.set('v',verNo);history.replaceState(null,'',location.pathname+'?'+q+location.hash);}catch(e){}}
-stampURL();
+function cleanURL(){try{const q=new URLSearchParams(location.search);if(!q.has('v'))return;q.delete('v');history.replaceState(null,'',location.pathname+(q+''?'?'+q:'')+location.hash);}catch(e){}}
+cleanURL(); // 网址不带版本号：旧链接里的 ?v= 也去掉
 // 每次进首页都向服务器问一次最新版本号（带时间参数，绕过各级缓存）；不是最新就提示，用户点了才换。对局已存盘，刷新后接着录
+// 何时检查：打开网页、回到这个页面（切回浏览器、亮屏、从后台回来）、进首页，以及开着时每 5 分钟；5 秒内只问一次
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkNew();});
+addEventListener('focus',()=>checkNew());addEventListener('pageshow',e=>{if(e.persisted)checkNew();});
+addEventListener('load',()=>setTimeout(checkNew,1500));setInterval(()=>{if(document.visibilityState==='visible')checkNew();},3e5);
 async function checkNew(){if(Date.now()-ckAt<5e3)return;ckAt=Date.now();
  try{const t=await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/werewolf-judge-v(\d+)/);if(!m||+m[1]<=verNo)return;
   const n=+m[1]!==latest;latest=+m[1];if(swReg)swReg.update().catch(()=>{});if(n&&!newSW)render();}catch(e){}}
 function updBar(){return newSW||latest>verNo?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} ${upWait?'正在下载新版，请稍候…':`有新版${latest>verNo?` v${latest}（现在是 ${VER}）`:''}，点此更新（对局保留）`}</div>`:'';}
 function applyUpdate(){save();
  if(newSW){applying=true;newSW.postMessage('skip');setTimeout(()=>location.reload(),3000);return;}
- if(!swReg){location.replace(location.pathname+'?v='+latest);return;} // 没有离线缓存的浏览器：换网址重新打开
+ if(!swReg){upWait=1;render();Promise.all(['','app.js','sw.js'].map(f=>fetch(f||location.pathname,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload());return;} // 没有离线缓存的浏览器：重新下载网页再刷新
  if(upWait)return;upWait=setTimeout(()=>{upWait=0;render();toast('新版还在发布，请过几分钟再点');},2e4);render();swReg.update().catch(()=>{}); // 还没下载完：下载好就换
 }
 function watchSW(reg){
@@ -2339,7 +2343,7 @@ function watchSW(reg){
  ready(reg.waiting);follow_(reg.installing);
  reg.addEventListener('updatefound',()=>follow_(reg.installing));
  let last=Date.now(); // 长时间开着时，回到前台顺便检查
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(home)checkNew();if(Date.now()-last>6e5){last=Date.now();reg.update().catch(()=>{});}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(Date.now()-last>6e5){last=Date.now();reg.update().catch(()=>{});}});
 }
 if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying){applying=false;location.reload();}});
