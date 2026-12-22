@@ -272,6 +272,7 @@ await part('平板横放、总结卡、自定义板子', async () => {
   ok('结束页有本局总结卡', await b.ev("!!document.querySelector('.side button.pri')&&document.querySelector('.side button.pri').textContent.includes('本局总结卡')"));
   await b.ev("[...document.querySelectorAll('.side button')].find(x=>x.textContent.includes('本局总结卡')).click()");
   ok('总结卡生成图片', await wait(() => b.ev("!!lastImg&&lastImg.name.startsWith('狼人杀总结-')&&!!document.querySelector('#sheet img.lp')&&document.querySelector('#sheet img.lp').naturalWidth===1080"), 8000), await b.ev('lastImg&&lastImg.name'));
+  await b.ev("close_();makeRoster('wkguard')"); ok('身份一览图生成图片', await wait(() => b.ev("!!lastImg&&lastImg.name==='狼人杀身份-狼王守卫.png'&&!!document.querySelector('#sheet img.lp')&&document.querySelector('#sheet img.lp').naturalWidth===1080"), 8000), await b.ev('lastImg&&lastImg.name'));
   await b.ev("close_();goHome();openCB();window._cb.name='刷新测试';cbSave()"); const k = await b.ev('S.board');
   await b.ev('location.reload()'); await sleep(2500); ok('自定义板子刷新后还在、对局接着打', await b.ev(`S.board==='${k}'&&BD().name==='刷新测试'&&cbList().length===1`));
   ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();

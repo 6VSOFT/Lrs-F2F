@@ -375,12 +375,35 @@ header.g{min-height:56px;flex-wrap:nowrap}header.g h1{flex:1 1 auto;min-width:0}
 .fld{display:flex;gap:8px;align-items:center;margin:8px 0}.fld span{width:5em;font-size:14px}.fld input{flex:1;min-width:0;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .seg{display:flex;gap:6px}.seg .btn{flex:1;min-height:44px}.seg .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.rl{display:grid;grid-template-columns:5em 1fr;gap:6px 8px;align-items:center;margin:6px 0 4px;font-size:14px}
 .cbm{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.cbm .btn{min-height:40px;padding:0 12px}.cbm .btn.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* v110：标题栏人数、小座位、常亮横条、首夜两步、下一步写原因、口误提醒、同板再来、身份一览图、安装引导 */
+header.g h1 .hn{font-style:normal;font-weight:500;font-size:13px;color:var(--muted);margin-left:6px}
+header h1 small.hc{display:flex;gap:8px;align-items:baseline}header h1 small.hc .hb{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.hc .st{flex:none;display:inline-flex;gap:1px;align-items:baseline;font-size:12px}.hc .st b{font-weight:700;font-size:13px}.hc .st.w b{color:var(--wolf)}.hc .st.g b{color:var(--god)}.hc .st.v b{color:var(--vill)}
+.stats .in{flex-wrap:nowrap!important;gap:8px!important}.stats .wf{flex:1 1 auto!important;width:auto!important;order:0!important;min-width:0!important}.stats .cnt{flex:0 0 auto!important;width:auto!important}.stats .cnt .btn{min-height:50px;padding:0 16px}
+@media (min-width:900px){.stats .cnt .btn{min-height:48px}}
+.seat.cmp{min-height:58px;padding-top:22px}.seat.cmp .empty{display:none}
+.wh{display:flex;align-items:center;gap:10px}.wh .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wh .dots{flex:1;order:-1;margin:0}.wh .spk{position:static!important;margin:0}
+.endw .wh .lbl{position:static;width:auto;height:auto;clip-path:none}
+.wkb{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 4px 4px 12px;border-radius:var(--r-sm);background:#fff4d6;color:#6e4a00;font-size:13px;border:1px solid #f0d58a}.wkb span{flex:1}.wkb .ib{border:0;height:36px;min-width:36px;font-size:18px;color:inherit}
+.stp{border:1.5px solid var(--line);border-radius:var(--r-md);padding:8px 10px 10px;margin:10px 0;background:var(--card)}
+.stp h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}.stp h4 i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font-size:13px}
+.stp.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.stp.lock{background:transparent}.stp.lock>*:not(h4):not(.lk){opacity:.45}.stp.lock h4{color:var(--muted)}.stp.lock h4 i{background:var(--line2,#bbb)}.stp .lk{font-size:13px;color:var(--muted);margin:0 0 6px}
+.stp.done{display:flex;align-items:center;gap:8px;padding:4px 10px}.stp.done h4{margin:0}.stp.done h4 i{background:#2f855a;color:#fff}.stp.done .row{flex:1;margin:0;border:0;padding:4px 0}
+.wf .btn.pri.why:disabled{background:transparent!important;color:var(--muted)!important;border:1.5px dashed var(--line2,#c9cfd8)!important;opacity:1;font-weight:600;box-shadow:none}
+.note.tip{color:#8a5a00;background:color-mix(in srgb,#f0b429 12%,transparent);border-radius:var(--r-sm);padding:6px 10px}
+.btn.again{width:100%;margin:4px 0 12px;display:block}.btn.again small,.btn.rst small{display:block;font-weight:400}.btn.rst{width:100%;margin:4px 0 12px}
+.inst{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 6px 10px 14px;border:1px dashed var(--line2,#c9cfd8);border-radius:var(--r-md);background:var(--card)}.inst>div{flex:1;min-width:0}.inst b{display:flex;align-items:center;gap:6px;font-size:15px}.inst small{display:block;color:var(--muted);font-size:13px}.inst .ib{border:0}
+ol.ins{margin:4px 0 14px;padding-left:22px;line-height:1.8}
+header.g h1{flex:1}@media (max-width:560px){header.g .logo{display:none}}
+.resume{min-height:72px;font-size:18px}.resume small{width:100%;font-size:14px}
+@media (max-width:560px){.chips{flex-wrap:wrap;overflow:visible}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=c9d4cdc2"></script>
+<script src="app.js?v=6f0c6165"></script>
 </body>
 </html>

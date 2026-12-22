@@ -140,6 +140,32 @@ try {
  ok('双死从警长旁边开始', dn === 2 && (window._tk.st === 10 && document.querySelector('#sheet').textContent.includes('警左：号码递增') && document.querySelector('#sheet').textContent.includes('警右：号码递减')), [dn, window._tk.st]); close_();
  // 平安夜
  setup({knife: 0}); confirmDawn(); close_(); sheriff_(0); render(); ok('平安夜提示宣布平安夜', now().includes('平安夜') && !!B('已公布'));
+ // v110：标题栏人数、小座位、首夜两步、下一步写原因、别念错提醒、退水号码、同板再来、身份一览图、安装引导、常亮横条
+ close_(); startGame('wkguard'); close_(); S.n.step = stepsOf().indexOf('guard'); render();
+ const hd = () => document.querySelector('header h1').textContent, nx = () => document.querySelector('.stats .wf .pri');
+ ok('标题栏写第几夜和步骤', hd().startsWith('第1夜 · 守卫') && hd().includes('2/') && [...document.querySelectorAll('header .st b')].map(x => x.textContent).join() === '0,0,0,12', hd());
+ ok('底栏只剩按钮和记录', !document.querySelector('.stats .st') && !!document.querySelector('.stats .cnt .btn'));
+ ok('没录身份的座位是小格', document.querySelectorAll('.seat.cmp').length === 12);
+ ok('首夜分两步：第二步锁住', !!document.querySelector('.stp.on .pad.idp') && !!document.querySelector('.stp.lock.idfirst') && document.querySelector('.stp.lock').textContent.includes('录好守卫是几号'));
+ ok('下一步写明还差什么', nx().disabled && nx().textContent.includes('先点守卫是几号'), nx().textContent);
+ padOne('guard', 4); render();
+ ok('录好身份第一步收起、第二步亮起', !!document.querySelector('.stp.done') && document.querySelector('.stp.done').textContent.includes('4号') && !!document.querySelector('.stp.on .pad') && !document.querySelector('.idfirst') && document.querySelectorAll('.seat.cmp').length === 11);
+ ok('还没点目标时写明', nx().disabled && nx().textContent.includes('先录：守护'), nx().textContent);
+ ok('夜里有别念错提醒', (document.querySelector('.wiz .note.tip') || {}).textContent.includes('别念错'));
+ S.n.step = stepsOf().indexOf('witch'); render(); ok('女巫提醒用手势', document.querySelector('.wiz .note.tip').textContent.includes('手势'));
+ S.n.step = stepsOf().indexOf('close'); render(); ok('能走的步骤照常写下一步', !nx().disabled && nx().textContent.includes('下一步'));
+ wakeMsg = true; render(); ok('常亮失败显示横条', !!document.querySelector('.side .wkb') && document.querySelector('.wkb').textContent.includes('省电模式')); wakeMsg = false; render();
+ S.names = '天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' ');
+ setup({knife: 8}); confirmDawn(); close_(); S.names = '天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' '); S.police = [1, 3, 5]; render();
+ ok('标题栏写白天这一步', hd().startsWith('第1天 · '), hd());
+ ok('竞选时有退水号码', !!document.querySelector('.pad.dp[aria-label="哪些玩家退水？"]')); dpT('pickOut()', 3); render(); ok('点号码就退水', S.out.join() === '3', S.out);
+ ok('白天有别念错提醒', !!document.querySelector('.sgb .note.tip') && document.querySelector('.sgb .note.tip').textContent.includes('上警'));
+ newGame(); ok('新开一局有同板再来', !!B('同一个板子再来一局')); B('同一个板子再来一局').click();
+ ok('同板再来：板子和名字不变、重新开始', S.board === 'std' && S.day === 1 && S.night && !S.seats.some(s => s.role) && S.names[3] === 'Nugget');
+ openGuide('wkguard'); ok('速查里有身份一览图', !!B('存成身份一览图')); close_();
+ S.n.step = 1; localStorage.removeItem('lrs-inst'); home = true; render(); ok('继续本局写明这一步和存活', /第1夜 · .+ 2\/\d+ · 存活 12 人/.test(document.querySelector('.resume').textContent), document.querySelector('.resume').textContent); ok('首页有添加到主屏幕', !!document.querySelector('.home .inst'));
+ bip = null; instGo(); ok('安装步骤分 iPhone 和安卓', /iPhone/.test(document.querySelector('#sheet').textContent) && /安卓/.test(document.querySelector('#sheet').textContent));
+ instNo(); ok('不再提示就不显示', !document.querySelector('.inst') && localStorage.getItem('lrs-inst') === 'x'); localStorage.removeItem('lrs-inst'); home = false; render();
 } catch (e) { T.push('ERROR ' + e.stack.slice(0, 600)); }
 close_();
 return JSON.stringify({pass, fails: T});
