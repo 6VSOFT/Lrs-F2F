@@ -1,4 +1,4 @@
-const VER='v103'; // 与 sw.js 的版本号一致
+const VER='v104'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -11,6 +11,8 @@ const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 
  undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
  wolf:'M12 13c-3 0-5 2.300-5 4.500S9 20 12 20s5-.3 5-2.500S15 13 12 13ZM6 10.500a1.800 1.800 0 1 0 0-.01M9.500 6.500a1.800 1.800 0 1 0 0-.01M14.500 6.500a1.800 1.800 0 1 0 0-.01M18 10.500a1.800 1.800 0 1 0 0-.01',ok:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.500l2.700 2.700L16 9.500',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12',
  cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4.500 3 5M17 6h3c0 3-1 4.500-3 5M12 15v5M8.500 20h7',star:'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',warn:'M12 4l9 16H3ZM12 10v4.500M12 17.500h.01'};
+// 标题旁的标志：像素狼头
+const LOGO='<img class="logo" src="logo.png" width="44" height="44" alt="">';
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 /* ---------- 身份与板子 ---------- */
 // c：阵营 god 神职 / villager 平民（含混血儿） / wolf 狼人
@@ -770,8 +772,7 @@ function padT(f,n){const o=PO.T(f);if(n?!o.ok(seat(n)):!o.none)return;o.done(n||
 const gun=(k,x)=>{const s=x||one(k);if(!s)return '';if(s.dead)return `<div class="res">${R[k].n}已出局 · 空喊约 5 秒</div>`;const w=noShoot(s.n);return w?res(0,`${ic('no')} 今晚${w} · 不可开枪（倒拇指/摇手）`):res(1,''+ic('ok')+' 可以开枪（大拇指）');};
 const STEPS={
  close:()=>({t:'天黑',say:'“天黑请闭眼。”',body:note('确认所有玩家已闭眼。'+(S.day>1?'即使神职已出局，后续每个环节也要照常念完口令（空喊），防止场外信息泄露。':''))+
-  (S.sealed===S.day?note(''+ic('moon')+' 血月之夜：所有神职技能今夜被封印。'):'')+
-  (pristine()?row('板子',BD().name,'换板子','newGame()')+row('玩家',S.names.slice(0,NS()).some(x=>x)?`已录 ${S.names.slice(0,NS()).filter(x=>x).length}/${NS()}`:'<i>未录名字</i>','录名字','openNames()'):'')}),
+  (S.sealed===S.day?note(''+ic('moon')+' 血月之夜：所有神职技能今夜被封印。'):'')}),
  hybrid:()=>({t:'混血儿',say:'“混血儿请睁眼。请指定你的榜样。”<br>（用手势确认榜样号码）<br>“混血儿请闭眼。”',
   body:idRow('hybrid')+row('榜样',val(S.model),'选择','pickModel()',!one('hybrid'))+note('混血儿属平民阵营，被预言家查验永远是好人。'),ok:!!(one('hybrid')&&S.model)}),
  guard:()=>{const b=blocked('guard');return {t:'守卫',say:eye('guard')+'今晚你要守护谁？”<br>（比划号码；空守请摇手）'+shut('guard'),
@@ -1522,13 +1523,12 @@ let home=false,wasHome=false; // wasHome：刚进首页时检查一次新版
 function homeHTML(){
  if(!wasHome){wasHome=true;setTimeout(checkNew,0);}
  const nm=S.names.slice(0,NS()).filter(x=>x).length,nt=[nm?`已录 ${nm}/${NS()}`:'',S.host?'主持人 '+S.host:''].filter(Boolean).join(' · ');
- return `<main class="home" id="top" tabindex="-1">${updBar()}${clubHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
+ return `<main class="home" id="top" tabindex="-1">${updBar()}${resumeBar()}${clubHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nt||'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
 }
 function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function render(){
- let h=`<header class="${home?'':'g'}"><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板、9 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>
-  
+ let h=`<header class="${home?'':'g'}"><a class="skip-link" href="#top">跳到内容</a><h1>狼人杀法官记录<small>${home?`12 人板、9 人板 · ${Object.keys(BOARDS).length} 个板子`:`${BD().name} · ${bdSum(BD())}`}</small></h1>${LOGO}
   <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`;
  if(home)h+=homeHTML();else{wasHome=false;
  h+=`<main class="lay" id="top" tabindex="-1"><section class="side">${updBar()}${ended()?endPanel():winBar()+(S.night?nightWinBar()+wizard():dayPanel())}${S.board==='xiyou'?xyPanel():''}</section><section class="seatsec"><div class="lbl"><strong>座位</strong>点座位标记状态</div><div class="grid">${S.seats.map(seatHTML).join('')}</div></section></main>`;
@@ -1537,7 +1537,7 @@ function render(){
  }
  $('#app').innerHTML=h;
  {const st=$('.wiz .spt');if(st)st.textContent=sayText()===spText('step',1)?'':sayText();} // 朗读的内容和屏幕上的口令一样时只显示一遍（灰字不念）；有号码、朗读内容不同时才另外列出
- document.documentElement.classList.toggle('dim',dimOn&&S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
+ document.documentElement.classList.toggle('dim',S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
  $('meta[name=theme-color]').content=THEMES[theme][1]||(S.night?'#2b2216':'#e9e1d2');
  autoSpeak();
  guideTry();
@@ -1710,34 +1710,33 @@ function logHTML(g=S){if(!g.log.length)return '<ul class="log"><li>暂无记录<
  const ps=[];let cur=null;
  g.log.forEach(l=>{if(/^—— 天[亮黑] ——$/.test(l.x))return;if(!cur||cur.t!==l.t){cur={t:l.t,a:[]};ps.push(cur);}cur.a.push(l.x);});
  return ps.map(p=>{const n=p.t.includes('夜');return `<div class="lgp ${n?'n':'d'}"><div class="lgh">${ic(n?'moon':'sun')} ${p.t}</div><ul class="log">${p.a.map(logItem).join('')}</ul></div>`;}).join('');}
-const grp=t=>`<div class="lbl" style="grid-column:1/-1;margin-top:6px"><strong>${t}</strong></div>`;
 function openMenu(){
  sheet(`<h2>菜单</h2><div class="opts">
-  ${grp('主持')}
   <button class="btn" ${undo.length?'':'disabled'} onclick="doUndo()">${ic('undo')} 撤销上一步<small>含夜间录入</small></button>
   <button class="btn" onclick="openLog()">${ic('log')} 对局记录</button>
   <button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>已录 ${S.names.slice(0,NS()).filter(x=>x).length}/${NS()}</small></button>
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
-  <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>画风、主题、记票、语音</small></button>
-  ${grp('记录与数据')}
-  <button class="btn" onclick="copyLog()">${ic('copy')} 复制复盘文本</button>
-  <button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button>
-  <button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button>
-  <button class="btn" onclick="askImage()">${ic('pic')} 复盘长图<small>生成图片分享</small></button>
-  <button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button>
+  <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、主题、画风、语音</small></button>
+  ${home?'':`<button class="btn" onclick="goHome()">${ic('undo')} 回首页<small>本局保留，可继续</small></button>`}
   <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
 }
+// sw：开关；li：显示目前的值，点一下换下一个或打开
+const sw=(i,t,fn,on,no)=>`<button role="switch" aria-checked="${!!on}" ${no?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span>${no?`<em>${no}</em>`:`<i class="sw ${on?'y':''}"><span class="sr">${on?'已开启':'已关闭'}</span></i>`}</button>`;
+const li=(i,t,fn,v,dis)=>`<button ${dis?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span><em>${v||''} ›</em></button>`;
 function openSettings(){
- // sw：开关；其余显示目前的值，点一下换下一个或打开
- const sw=(i,t,fn,on,no)=>`<button role="switch" aria-checked="${!!on}" ${no?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span>${no?`<em>${no}</em>`:`<i class="sw ${on?'y':''}"><span class="sr">${on?'已开启':'已关闭'}</span></i>`}</button>`;
- const li=(i,t,fn,v,dis)=>`<button ${dis?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span><em>${v||''} ›</em></button>`,nt=TTS?'':'此浏览器不支持';
  const g=(t,...a)=>`<div class="lbl">${t}</div><div class="sl">${a.join('')}</div>`;
  sheet(`<h2 class="lh"><span>设置</span><span class="hb"><button class="btn" onclick="openMenu()">← 返回菜单</button></span></h2>
- ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn),sw('sun','屏幕常亮'+(navigator.wakeLock&&wakeOn&&!wake?'<small>未生效，请关省电模式</small>':''),'togWake()',wakeOn,navigator.wakeLock?'':'此浏览器不支持'),sw('moon','夜间口令大字','togDim()',dimOn))}
+ ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn))}
  ${g('外观',li('theme','主题','togTheme(1)',THEMES[theme][0]),li('pic','角色画风',"setArt(artSkin==='summer'?'classic':'summer');openSettings()",artSkin==='summer'?'夏日派对':'经典'),sw('eye','大字模式','togBig()',bigOn))}
- ${g('语音',sw('vol','口令语音播报','togVoice()',voiceOn,nt),li('vol','播报语速','voiceRateNext()',`${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）`,!TTS),li('vol','试听语音','voiceTry()',voiceStat(),!TTS),li('book','没有声音怎么办','voiceHelp()'))}
+ ${g('语音',li('vol','语音播报','openVoice()',TTS?voiceOn?'已开启':'已关闭':'此浏览器不支持'))}
  ${g('帮助',li('redo','重看新手引导<small>首夜、首个白天各点 1 次</small>','guideAgain()'))}`);
 }
+// 关着自动朗读时也能调语速：每一步的“朗读口令”按钮同样用它
+function openVoice(){sheet(`<h2 class="lh"><span>${ic('vol')} 语音播报</span><span class="hb"><button class="btn" onclick="openSettings()">← 返回设置</button></span></h2><div class="sl">${[sw('vol','口令语音播报<small>每到新的一步自动朗读</small>','togVoice()',voiceOn,TTS?'':'此浏览器不支持'),li('vol','播报语速','voiceRateNext()',`${RATE_N[RATES.indexOf(voiceRate)]}（${voiceRate}×）`,!TTS),li('vol','试听语音','voiceTry()',voiceStat(),!TTS),li('book','没有声音怎么办','voiceHelp()')].join('')}</div>`);}
+// 回首页：对局照常保留，首页最上面可“继续本局”
+function goHome(){if(TTS)spStop();close_();home=true;render();scrollTo(0,0);}
+function goGame(){home=false;render();scrollTo(0,0);}
+const resumeBar=()=>pristine()&&!S.n.step?'':`<button class="btn pri resume" onclick="goGame()">继续本局<small>${BD().name} · ${S.win?'已结束':label()}</small></button>${note(S.log.length?'选新板子时，本局会存入历史对局。':'选新板子时，本局已录入的内容会清空。')}`;
 // 底部“上一步”：退回本局上一个操作（不会退到上一局）；夜里第一步只在刚从白天进来时可退
 const sameUndo=w=>{const u=undo[undo.length-1];return !!u&&u.includes(`"id":"${S.id}"`)&&(!w||S.day>1&&u.includes('"night":false'));};
 function goBack(){doUndo();toast('已返回上一步');}
@@ -1840,27 +1839,16 @@ function togTally(){tallyOn=!tallyOn;try{localStorage.setItem('lrs-tally',tallyO
 /* ---------- 遗言规则：夜里出局的玩家有没有遗言（放逐出局的都有） ---------- */
 // 遗言：首夜出局的玩家和被放逐的玩家有遗言
 const nightWords=()=>lastNight().length>0&&S.day===1;
-/* ---------- 夜间口令大字（画面不变暗；dim 是旧名，存档沿用） ---------- */
-let dimOn=true;
-try{dimOn=localStorage.getItem('lrs-dim')!=='0';}catch(e){}
-function togDim(){dimOn=!dimOn;try{localStorage.setItem('lrs-dim',dimOn?'1':'0');}catch(e){}render();openSettings();}
-
 /* ---------- 屏幕常亮 ---------- */
 // 需要 https 或 localhost；切到后台会被系统释放，回到前台或点屏幕时重新申请
-let wake=null,wakeOn=true;
-try{wakeOn=localStorage.getItem('lrs-wake')!=='0';}catch(e){}
+let wake=null,wakeWarned=false;
 async function holdWake(){
- if(!wakeOn||wake||!navigator.wakeLock||document.visibilityState!=='visible')return;
+ if(wake||!navigator.wakeLock||document.visibilityState!=='visible')return;
  try{
   const w=await navigator.wakeLock.request('screen');
-  if(!wakeOn||wake)return w.release();
+  if(wake)return w.release();
   wake=w;w.addEventListener('release',()=>{if(wake===w)wake=null;});
- }catch(e){}
-}
-async function togWake(){
- wakeOn=!wakeOn;try{localStorage.setItem('lrs-wake',wakeOn?'1':'0');}catch(e){}
- if(wakeOn)await holdWake();else if(wake){const w=wake;wake=null;w.release();}
- openSettings();
+ }catch(e){if(!wakeWarned&&!home&&navigator.userActivation&&navigator.userActivation.hasBeenActive){wakeWarned=true;toast('屏幕常亮未生效，请关闭省电模式');}}
 }
 document.addEventListener('visibilitychange',holdWake);
 document.addEventListener('pointerup',holdWake);
@@ -1868,7 +1856,7 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-dim','lrs-wake','lrs-voice','lrs-voice-rate','lrs-tally'];
+const BK='lrs-backup-at',SETK=['lrs-voice','lrs-voice-rate','lrs-tally'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
@@ -1911,7 +1899,7 @@ function doImport(){const d=window._bk;if(!d)return;window._bk=null;
 // 用设备自带的语音（断网可用）；刀口等号码不念，由法官比划
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),RATES=[.8,1,1.2,1.4];
 let voiceOn=false,voiceRate=1,spoke='',booted=false;
-function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')!=='0';dimOn=localStorage.getItem('lrs-dim')!=='0';wakeOn=localStorage.getItem('lrs-wake')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
+function loadPrefs(){try{tallyOn=localStorage.getItem('lrs-tally')!=='0';voiceOn=localStorage.getItem('lrs-voice')==='1';const r=+localStorage.getItem('lrs-voice-rate');voiceRate=RATES.includes(r)?r:1;}catch(e){}}
 // 朗读：按一次播放，再按一次暂停，再按继续。暂停用“记住念到哪、停掉、从那里接着念”，各家浏览器都可靠
 let sp={key:'',text:'',pos:0,state:'idle',u:null};
 function spText(key,raw){const e=key==='step'?$('.wiz .say'):$(`.wiz .say [data-sp="${key}"]`);if(!e)return '';if(!raw&&key==='step'&&e.dataset.tts)return e.dataset.tts;const c=e.cloneNode(true);
@@ -1937,7 +1925,7 @@ function spkTap(key){if(!TTS)return;
 function speak(){if(!TTS)return;sp.key='step';sp.text=sayText();sp.pos=0;spPlay(sp.text,0);}
 // 换到新的一步：先停掉上一步的朗读；开启自动播报时念新的一步（刚打开页面不自动念，浏览器也不允许）
 function autoSpeak(){if(home||!S.night){if(sp.state!=='idle'&&TTS)spStop();return;}const k=S.id+'|'+S.day+'|'+S.n.step;if(k===spoke)return;spoke=k;if(!TTS)return;if(booted&&voiceOn)speak();else if(sp.state!=='idle')spStop();}
-function togVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lrs-voice',voiceOn?'1':'0');}catch(e){}if(TTS&&!voiceOn)spStop();openSettings();if(voiceOn)toast('已开启：每到新的一步自动朗读');}
+function togVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lrs-voice',voiceOn?'1':'0');}catch(e){}if(TTS&&!voiceOn)spStop();openVoice();if(voiceOn)toast('已开启：每到新的一步自动朗读');}
 const RATE_N=['慢','正常','较快','快'];
 // 中文语音检测：有就报名字，没有就教怎么装
 const zhVoice=()=>{if(!TTS)return null;const vs=speechSynthesis.getVoices();return vs.find(x=>/^zh[-_](CN|Hans)/i.test(x.lang))||vs.find(x=>/^zh/i.test(x.lang))||null;};
@@ -1945,7 +1933,7 @@ const voiceStat=()=>{if(!TTS)return '此浏览器不支持';const v=zhVoice();re
 function voiceTry(){if(!zhVoice()&&speechSynthesis.getVoices().length)return voiceHelp();spStop();spPlay('女巫请睁眼。你有一瓶解药，是否使用？',0);}
 function voiceHelp(){sheet(`<h2>${ic('vol')} 添加中文语音</h2>${note('朗读用的是设备自带的语音，断网也能用。没有中文语音时读不出口令，按下面的方法添加后，重新打开本页：')}
  <div class="chk"><ul><li><b>Windows：</b>设置 → 时间和语言 → 语音 → 添加语音 → 中文（简体，中国）</li><li><b>安卓：</b>设置 → 系统 → 语言和输入法 → 文字转语音 → 选 Google，下载“中文（中国）”</li><li><b>iPhone / iPad：</b>设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载一个声音</li><li><b>Mac：</b>系统设置 → 辅助功能 → 朗读内容 → 系统声音 → 管理声音 → 中文</li></ul></div>
- ${note('当前：'+voiceStat())}<div class="opts" style="margin-top:12px"><button class="btn" onclick="openSettings()">← 返回设置</button></div>`);}
+ ${note('当前：'+voiceStat())}<div class="opts" style="margin-top:12px"><button class="btn" onclick="openVoice()">← 返回语音播报</button></div>`);}
 let voiceWarned=false; // 开着语音播报却没有中文语音：开局时提醒一次
 function voiceCheck(){if(voiceWarned||!voiceOn||!TTS)return;const vs=speechSynthesis.getVoices();if(vs.length&&!zhVoice()){voiceWarned=true;toast('本机没有中文语音，读不出口令：菜单 → 设置 → 没有声音怎么办');}}
 // 大字模式：整个界面放大，夜里光线暗也看得清
@@ -1981,7 +1969,7 @@ function guide(){const old=document.getElementById('guide');if(old)old.remove();
  document.documentElement.append(g);g.querySelector('.gt').focus({preventScroll:true});} // 挂在 html 上，不受大字模式缩放影响
 addEventListener('resize',()=>{if(document.getElementById('guide'))guide();});
 function guideAgain(){close_();guideSave('0');if(guideAt())guide();else toast(S.day===1&&!home&&!S.win?'走到下一个要录入的步骤时，会再引导一次':'下一局的首夜和首个白天，会再引导一次');}
-function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.length];try{localStorage.setItem('lrs-voice-rate',String(voiceRate));}catch(e){}openSettings();}
+function voiceRateNext(){voiceRate=RATES[(RATES.indexOf(voiceRate)+1)%RATES.length];try{localStorage.setItem('lrs-voice-rate',String(voiceRate));}catch(e){}openVoice();}
 
 /* ---------- 西游杀状态面板 ---------- */
 function xyPanel(){const x=XY(),now=k=>S.night?huntRes(k).filter(r=>r.got).map(r=>r.c):[];

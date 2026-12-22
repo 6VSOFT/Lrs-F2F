@@ -203,7 +203,7 @@ day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,gu
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:9,guard:0});ok('用过枪夜死不提示',!SD().includes('开枪'));confirmDawn();ok('用过枪夜死白天无枪',!SD().includes('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'check'}});ok('查验幸运儿无枪',!rb('开枪'));
 
-openSettings();ok('常亮菜单',SH().includes('屏幕常亮'));close_();}
+openSettings();ok('设置只有 6 项',document.querySelectorAll('#sheet .sl button').length===6&&!/屏幕常亮|口令大字/.test(SH()));close_();}
 // ---- v23
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent,sh=()=>document.querySelector('#sheet');
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,...o});confirmDawn();close_();};
@@ -244,7 +244,7 @@ setup('mech',MM);S.n.learn=3;S.n.knife=5;S.n.step=stepsOf().length-1;settle();se
 {startGame('std');setRole(0,'seer');const b=JSON.stringify(S),u=undo.length;let threw=0;try{commit('x',()=>{S.day=9;S.seats[0].role=null;throw Error('测试');});}catch(e){threw=1;}ok('出错整步还原',threw&&JSON.stringify(S)===b&&undo.length===u&&localStorage.getItem(KEY)===b&&lu().length===Math.min(50,u));doUndo();ok('还原后撤销正常',!S.seats[0].role);}
 // 历史
 close_();startGame('std');localStorage.removeItem(HK);startGame('std');ok('空局不入历史',loadHist().length===0);S.names[0]='小明';day('wkguard',WK);S.names[0]='小明';doExile(6);const gid=S.id,lg=S.log.length;startGame('demon');let h=loadHist();ok('入历史',h.length===1&&h[0].id===gid&&h[0].board==='wkguard'&&h[0].log.length===lg&&S.id!==gid);
-openMenu();ok('菜单历史 1 局',SH().includes('历史对局1 局')&&SH().includes('版本 '+VER));openHistory();ok('历史列表',SH().includes('狼王守卫')&&SH().includes('未分胜负'));sh().querySelector('.hs .btn').click();ok('历史详情',document.querySelectorAll('#sheet .ros>div').length===12&&SH().includes('投票放逐6号·狼人')&&SH().includes('小明'));
+openMenu();ok('菜单有版本号',SH().includes('版本 '+VER));openRecords();ok('记录与数据历史 1 局',SH().includes('历史对局1 局'));openHistory();ok('历史列表',SH().includes('狼王守卫')&&SH().includes('未分胜负'));sh().querySelector('.hs .btn').click();ok('历史详情',document.querySelectorAll('#sheet .ros>div').length===12&&SH().includes('投票放逐6号·狼人')&&SH().includes('小明'));
 let ct='';const oc=navigator.clipboard.writeText;navigator.clipboard.writeText=t=>{ct=t;return Promise.resolve();};copyLog(gid);navigator.clipboard.writeText=oc;ok('历史复制',ct.startsWith('【狼人杀法官记录】狼王守卫 20')&&ct.includes('1号 小明 预言家')&&ct.includes('过程：'));
 B('删除这一局').click();ok('删除要确认',loadHist().length===1&&SH().includes('无法恢复'));B('取消',sh()).click();ok('取消回详情',SH().includes('复制'));B('删除这一局').click();B('确认删除').click();ok('删除',loadHist().length===0&&SH().includes('还没有历史'));close_();
 day('wkguard',WK);const g2=S.id;startGame('std');ok('再入历史',loadHist().some(g=>g.id===g2));doUndo();ok('撤销新开局移出历史',S.id===g2&&!loadHist().some(g=>g.id===g2)&&S.board==='wkguard');
