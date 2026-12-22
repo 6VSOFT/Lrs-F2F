@@ -1707,8 +1707,8 @@ function pickRole(i){
  sheet(`<h2>${lab(s.n)} · 身份底牌</h2><div class="rp">${ROLES.filter(r=>cntOf(r.k)).map(r=>`<button class="${s.role===r.k?'cur':''}" ${left(r.k)<=0&&s.role!==r.k?'disabled':''} onclick="setRole(${i},'${r.k}')"><img src="${ip(pic(r.k))}" alt="">${r.n}<div class="c">剩 ${Math.max(0,left(r.k))}</div></button>`).join('')}</div>${s.role?`<button class="btn" style="width:100%;margin-top:10px" onclick="setRole(${i},null)">清除身份</button>`:''}`);
 }
 function setRole(i,k){close_();commit(`${i+1}号 身份记为 ${k?R[k].n:'空'}`,()=>{const s=S.seats[i],by=S.seats.find(x=>x.shot&&x.shot.t===s.n);
- // 中枪没死的人（恶灵骑士、老流氓）改了身份，这一枪的结果不再成立，作废重录
- if(by&&!s.dead&&s.role!==k){unshoot(by);L(`${lab(by.n)} 开枪作废：${lab(s.n)} 改了身份，请重新记录`);setTimeout(()=>toast(`${lab(by.n)} 的开枪已作废，请重录`),0);}
+ // 中枪没死的人（恶灵骑士、老流氓，之后可能因别的原因出局）改了身份，这一枪的结果不再成立，作废重录
+ if(by&&s.dead!=='shot'&&s.role!==k){unshoot(by);L(`${lab(by.n)} 开枪作废：${lab(s.n)} 改了身份，请重新记录`);setTimeout(()=>toast(`${lab(by.n)} 的开枪已作废，请重录`),0);}
  s.role=k;});}
 function doBadge(i){close_();const had=S.seats[i].badge;commit(had?`${lab(i+1)} 警徽撤销`:`警徽授予 ${lab(i+1)}`,()=>{S.seats.forEach(s=>s.badge=false);S.seats[i].badge=!had;if(!had){S.badgeDone=true;S.badgeLost=false;}});}
 function doDie(i,t){close_();commit('',()=>{const s=S.seats[i];s.dead=t;s.at=t==='night'?`第${S.day}夜`:label();L(`${sn(i+1)} ${CAUSE[t]}`);if(!S.night)follow(i+1);});}
