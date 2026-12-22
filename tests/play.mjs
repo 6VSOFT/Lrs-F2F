@@ -131,7 +131,7 @@ async function game(bd){
   let po=[...X.polled].sort((a,b)=>a-b);let outs=[];
   if(po.length>1&&rnd()<.4){outs=[pick(po)];await rb('退水');await pk(outs[0]);await btn('确定');G.out=(G.out||0)+1;}
   const run=po.filter(x=>pres.includes(x)&&!outs.includes(x));if(!run.length)return;
-  let w;if(rnd()<.6)w=await ballot('sheriff',run,()=>pres.filter(x=>!po.includes(x)));else{w=pick(run);await rb('警长');await pk(w);}
+  let w;if(rnd()<.6)w=await ballot('sheriff',run,()=>pres.filter(x=>!po.includes(x)));else{w=pick(run);await one1('警长',w);}
   s=await st();if(w){hadBadge=1;badge=w;need(s.seats.filter(x=>x.badge).map(x=>x.n).join()===''+w&&s.log.at(-1).x.endsWith('当选警长'),'sheriff');G.sheriff=(G.sheriff||0)+1;}else{lost=1;need(s.badgeLost,'lost2');}
   need(!(await side()).includes('警长竞选。'),'election stays');
  };
@@ -283,7 +283,7 @@ async function game(bd){
    if(!skip&&bw.length&&rnd()<.22){await rb('狼人自爆');const t=pick(bw);for(const z of ['beauty','gargoyle','mechwolf']){const bt=at(z);if(bt&&alive.has(bt))need(await ev(`Q.pk(${bt}).disabled`),z+' boom');}await pk(t);await ask();kill(t,'boom',`第${d}天`);if(deck[t-1]==='bloodmoon')X.sealed=d+1;skip=1;G.wboom=(G.wboom||0)+1;await chk('wboom');if(win)break;if(deck[t-1]==='wolfking')need((await side()).includes('自爆，不可开枪'),'wk boom gun');need((await side()).includes('自爆，直接入夜'),'boom text');await badgeCare();}}
   if(skip)X.lastEx=0;
   else{
-   const vote=async e=>{if(rnd()<.45){e=await ballot('exile',sortA(),c=>{const a=sortA();if(!c)return a;const b=a.filter(x=>!c.includes(x));return b.length?b:a;});cur=e;if(!e){X.lastEx=0;return 0;}}else{await rb('放逐');if(!e){await none();X.lastEx=0;return 0;}await pk(e);}kill(e,'exile',`第${d}天`);X.lastEx=e;return follow(e);};
+   const vote=async e=>{if(rnd()<.45){e=await ballot('exile',sortA(),c=>{const a=sortA();if(!c)return a;const b=a.filter(x=>!c.includes(x));return b.length?b:a;});cur=e;if(!e){X.lastEx=0;return 0;}}else{await one1('放逐',e);if(!e){X.lastEx=0;return 0;}}kill(e,'exile',`第${d}天`);X.lastEx=e;return follow(e);};
    let cur,e=rnd()<.08?0:pick(sortA());const prev=new Set(alive);cur=e;let al=await vote(e);e=cur;await chk('exile');
    if(!win&&e&&rnd()<.2){await btn('更正');for(const x of prev)if(!alive.has(x)){alive.add(x);delete how[x];}await chk('revoke');G.revoke++;e=pick(sortA());cur=e;al=await vote(e);e=cur;await chk('exile2');}
    if(win)break;

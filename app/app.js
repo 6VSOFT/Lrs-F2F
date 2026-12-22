@@ -1,4 +1,4 @@
-const VER='v107'; // 与 sw.js 的版本号一致
+const VER='v108'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -198,7 +198,8 @@ function commit(text,fn){
  settle();
 }
 function upd(fn){commit('',fn);}
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',Math.max(1400,m.length*110));}
+function toast(m){if(PKC)return; // 只是读选人规则时不弹提示
+const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',Math.max(1400,m.length*110));}
 // 弹层新打开时回到顶部；已打开时（如多选重绘）保持位置
 function sheet(h,keep){const e=$('#sheet');e.innerHTML=h;$('#bg').classList.add('show');if(!keep)e.scrollTop=0;}
 // 防连点：避免双击“下一步”时把下一个环节也跳过
@@ -949,7 +950,18 @@ function wizard(){
 }
 
 /* ---------- 选座 ---------- */
-function seatPicker(title,o){window._pk={cur:new Set(o.sel||[]),o};drawPk(title);}
+// 白天号码排：借用选人窗口的规则（谁能选、能不能不选、单选或多选），直接点号码就录好
+let PKC=null;
+const capPk=call=>{PKC={};try{Function(call)();}catch(e){}const r=PKC.o?PKC:null;PKC=null;return r;};
+const dpad=call=>{const c=capPk(call);if(!c)return '';const o=c.o,sel=new Set(o.sel||[]);
+ return `<div class="pad dp${o.multi?' mp':''}" role="group" aria-label="${c.t}">${S.seats.map(s=>{const on=sel.has(s.n);return `<button class="btn ${on?'on':''}" ${!o.ok||o.ok(s)||on?'':'disabled'} aria-pressed="${on}" onclick="dpT('${call}',${s.n})">${s.n}<small>${S.names[s.n-1]||''}</small></button>`;}).join('')}${o.none&&!o.multi?`<button class="btn pn" onclick="dpT('${call}',0)">${o.none.label}</button>`:''}</div>`;};
+function dpT(call,n){const c=capPk(call);if(!c)return;const o=c.o;advAt=performance.now();
+ if(!n){if(o.none)o.done(o.none.value);return;}
+ const s=new Set(o.sel||[]);if(o.ok&&!o.ok(seat(n))&&!s.has(n))return toast('该玩家不能选');
+ if(!o.multi)return o.done(n);
+ if(s.has(n))s.delete(n);else{if(o.max&&s.size>=o.max)return toast(`最多选 ${o.max} 人`);s.add(n);}
+ o.done([...s].sort((a,b)=>a-b));}
+function seatPicker(title,o){if(PKC){PKC.o=o;PKC.t=title;return;}window._pk={cur:new Set(o.sel||[]),o};drawPk(title);}
 function drawPk(title){
  const {cur,o}=window._pk;window._pkTitle=title||window._pkTitle;
  sheet(`<h2>${window._pkTitle}</h2><div class="pk">${S.seats.map(s=>{const r=s.role&&R[s.role];
@@ -1245,19 +1257,19 @@ function dayPanel(){
   if(no){tips+=note(`${ic('no')} ${w}${no}，不可开枪。`);return;}
   if(!x.dead)return any.push(h&&h.t?['gun',`${x.n}号 已带走 ${h.t}号 · 更正`,`revokeShot(${x.n})`]:['gun',`${x.n}号 开枪`,`pickShot(${x.n})`]);
   if(!h||!h.t)guns+=note(x.dead!=='night'?`${ic('gun')} ${w} ${x.dead==='exile'?'被放逐':'出局'}，可以开枪。`:x.ng===''?`${ic('gun')} ${w} 昨夜死亡，可以开枪。`:`${w} 昨夜死亡，可以开枪；被毒杀则不可开枪。`);
-  guns+=row('开枪',`${lab(x.n)}：${!h?'<i>未选</i>':h.t?'带走 '+lab(h.t):'不开枪'}`,h&&h.t?'更正':'开枪',h&&h.t?`revokeShot(${x.n})`:`pickShot(${x.n})`);
+  guns+=row('开枪',`${lab(x.n)}：${!h?'<i>未选</i>':h.t?'带走 '+lab(h.t):'不开枪'}`,h&&h.t?'更正':'开枪',h&&h.t?`revokeShot(${x.n})`:`pickShot(${x.n})`)+(h||noGun(x)?'':dpad(`pickShot(${x.n})`));
  });
  if(!d){
   if(S.seats.some(x=>!x.dead&&canBoom(x)))any.push(['star','狼人自爆','pickBoom()']);
   if(kn&&!kn.dead&&!S.knightUsed)any.push(['badge','骑士决斗','pickDuel()']);
   if(bm&&!bm.dead)any.push(['moon','血月使徒自爆',`askBoom(${bm.n})`]);
  }
- const ex=S.seats.find(x=>x.badge&&x.dead),bdg=ex?note(ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'处理','passBadge()'):'';
+ const ex=S.seats.find(x=>x.badge&&x.dead),bdg=ex?note(ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'看头像','passBadge()')+dpad('passBadge()'):'';
  const rg=rogueDue()?row('老流氓',`${rogueDue()}号 ${S.rogue.why}`,'老流氓出局','rogueDie()'):'';
  const curse=cntOf('crow')&&S.cursed&&S.cursed.day===S.day?say(cursedToday()?`“昨晚乌鸦诅咒了 ${cursedToday()}号，放逐投票时他默认多 1 票。”`:'“昨晚乌鸦没有诅咒。”'):'';
  const body={el:()=>electing()?electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`)+tk():note(daySum(st.find(x=>x.k==='el'))),
   news:()=>electing()?note('死讯在警长竞选结束后公布。'):deathNews()+(cur.k==='news'&&cur.lw?stage(lwCur()||(lwOk(cur.lw)&&S.lw.i>0?0:lwOrder(cur.lw)[0]),lwBox(cur.lw)):''),gunN:()=>guns,gunX:()=>guns,bdgN:()=>bdg,bdgX:()=>bdg,talk:tk,rogue:()=>rg,
-  vote:()=>d?note('今天的放逐已有结果。'):curse+say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyOn?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):''),
+  vote:()=>d?note('今天的放逐已有结果。'):curse+say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyOn?'':dpad('pickExile()'))+(tallyOn?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):''),
   words:()=>d&&d.n?stage(d.n,`<div class="tkn"><b>${lab(d.n)} 遗言</b><small>1 分 30 秒</small></div>`):timerHTML(),night:()=>note('今天的流程都完成了，可以天黑。')};
  const list=st.map(x=>{const o=dayAll||x.k===open,c=x===cur;
   return `<section class="sg ${x.done?'d':c?'c':''} ${o?'o':''}"><button class="sgh" aria-expanded="${o}" onclick="dayOpen('${x.k}')"><i>${x.done?'✓':st.indexOf(x)+1}</i><b data-s="${SGT[x.k]}">${x.t}</b><small>${c?'现在':daySum(x)}</small></button>${o?`<div class="sgb">${c&&x.k!=='night'&&!(x.k==='talk'&&talkCur())?`<div class="now"><span>${x.hint}</span></div>`:''}${body[x.k]()}</div>`:''}</section>`;}).join('');
@@ -1333,8 +1345,8 @@ const present=s=>!s.dead||(s.dead==='night'&&s.at===`第${S.day}夜`);
 const runners=()=>S.seats.filter(s=>present(s)&&S.police.includes(s.n)&&!S.out.includes(s.n)).map(s=>s.n);
 const nums=a=>a.length?a.join('、')+'号':'<i>未录入</i>';
 function electPanel(){
- return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）')+row('上警',nums(S.police),'选择','pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
-  (tallyOn?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()');
+ return say('“警长竞选，要竞选警长的玩家请举手。”<br>（先记录上警号码，再发言、退水、警下投票；选出警长后再公布死讯）')+row('上警',nums(S.police),'看头像','pickPolice()')+dpad('pickPolice()')+polRow()+row('退水',S.out.length?nums(S.out):'无','选择','pickOut()',!S.police.length)+
+  (tallyOn?row('警长投票',voteState('sheriff'),'记票',"openVote('sheriff')",!runners().length||!!S.d):'')+row('警长','<i>未选</i>','选择','pickSheriff()')+(S.police.length&&!S.d?dpad('pickSheriff()'):'');
 }
 const polRow=()=>{const t=S.talk&&S.talk.k==='police'&&S.talk.day===S.day?S.talk:null;return runners().length?row('首个发言',t?`${t.st}号起 · ${t.dir>0?'顺序 →':'← 逆序'}`:'<i>未抽</i>',t?'重抽':'随机','polRedraw()'):'';};
 function pickSheriff(){seatPicker('谁当选警长？',{ok:s=>S.police.length?runners().includes(s.n):present(s),none:{label:'警徽流失',value:0},done:n=>commit('',()=>sheriff_(n))});}
@@ -1945,7 +1957,9 @@ const paintTheme=()=>['blue','green'].forEach(k=>document.documentElement.classL
 // 角色画风：经典 / 夏日派对（图在 img/summer/，文件名与经典相同）
 let artSkin='classic';try{artSkin=localStorage.getItem('lrs-art')==='summer'?'summer':'classic';}catch(e){}
 const ip=k=>`img/${artSkin==='summer'?'summer/':''}${k}.png`;
-function setArt(v){artSkin=v==='summer'?'summer':'classic';try{localStorage.setItem('lrs-art',artSkin);}catch(e){}render();toast(artSkin==='summer'?'已切换：夏日派对画风':'已切换：经典画风');}
+const getSummer=()=>{try{if(artSkin==='summer')navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('summer'));}catch(e){}}; // 选了夏日派对：整套图存进离线缓存
+getSummer();
+function setArt(v){artSkin=v==='summer'?'summer':'classic';try{localStorage.setItem('lrs-art',artSkin);}catch(e){}getSummer();render();toast(artSkin==='summer'?'已切换：夏日派对画风':'已切换：经典画风');}
 // 主题下拉：蓝白 / 绿白 / 经典
 function setTheme(v){if(!Object.keys(THEMES).includes(v)||v===theme)return;theme=v;try{localStorage.setItem('lrs-theme',v);}catch(e){}paintTheme();render();toast('已切换：'+THEMES[v][0]+'主题');}
 function togTheme(again){const k=Object.keys(THEMES);setTheme(k[(k.indexOf(theme)+1)%k.length]);if(again)openSettings();}

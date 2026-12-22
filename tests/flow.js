@@ -83,6 +83,17 @@ try {
  go('seer'); ok('身份未录时不能点查验', !document.querySelector('.pad.tgp')); ok('已有身份的号码不能再点', pb('idp', 9).disabled); pb('idp', 1).click(); pb('tgp', 9).click(); ok('点号码录查验并显示结果', S.seats[0].role === 'seer' && S.n.check === 9 && noSheet() && document.querySelector('.wiz .res').textContent.includes('狼人 · 倒拇指'));
  const pd = [...document.querySelectorAll('.pad.tgp button')].map(b => b.disabled).join(); pickT('check'); ok('号码排和头像窗口可选的一致', pd === [...document.querySelectorAll('#sheet .pk button')].map(b => b.disabled).join()); close_();
  go('witch'); pb('idp', 2).click(); pb('tgp', 5).click(); ok('点号码录毒药', S.n.poison === 5); document.querySelector('.pad.tgp .pn').click(); ok('可改回不使用', !S.n.poison); }
+ // 白天直接点号码：上警多选、警长、放逐、警徽、开枪；能点的号码和带头像窗口一致
+ { const dp = l => [...document.querySelectorAll('.pad.dp')].find(p => p.getAttribute('aria-label').includes(l)), db = (l, n) => [...dp(l).querySelectorAll('button')].find(b => n ? parseInt(b.textContent) === n : b.classList.contains('pn')), t0 = tallyOn, same = (l, call) => { const a = [...dp(l).querySelectorAll('button:not(.pn)')].map(b => b.disabled).join(); Function(call)(); const b = [...document.querySelectorAll('#sheet .pk button')].map(b => b.disabled).join(); close_(); return a === b; };
+  tallyOn = false; setup({knife: 3}); confirmDawn(); close_(); render();
+  ok('上警号码排', !!dp('上警')); db('上警', 2).click(); db('上警', 9).click(); ok('点号码录上警、再点取消', S.police.join() === '2,9' && !document.querySelector('#bg.show')); db('上警', 9).click(); ok('上警可取消', S.police.join() === '2'); 
+  pickPolice(); pkTap(9); pkOk(); ok('窗口里改上警，号码排跟着变', S.police.join() === '2,9' && db('上警', 9).classList.contains('on') && db('上警', 2).classList.contains('on'));
+  ok('警长号码排只能点上警的人', same('警长', 'pickSheriff()') && db('警长', 5).disabled && !db('警长', 9).disabled); db('警长', 9).click(); ok('点号码选出警长', seat(9).badge && !document.querySelector('#bg.show'));
+  B('遗言说完') && B('遗言说完').click(); render(); const g = dp('开枪'); if (g) { ok('开枪号码排和窗口一致', same('开枪', 'pickShot(3)')); db('开枪', 10).click(); ok('点号码开枪', seat(3).shot && seat(3).shot.t === 10 && seat(10).dead); } else ok('猎人出局有开枪号码排', false, side().slice(0, 200));
+  render(); dayOpen('vote'); render(); ok('放逐号码排和窗口一致', same('今天放逐谁', 'pickExile()')); db('今天放逐谁', 9).click(); ok('点号码放逐，警长出局', seat(9).dead === 'exile');
+  render(); ok('警徽号码排', !!dp('警徽') && same('警徽', 'passBadge()')); db('警徽', 0).click(); ok('点撕毁警徽', S.badgeLost && !S.seats.some(x => x.badge));
+  tallyOn = true; setup({knife: 3}); confirmDawn(); close_(); sheriff_(0); render(); B('遗言说完') && B('遗言说完').click(); dayOpen('vote'); render(); ok('记票开着时放逐用记票，不显示放逐号码排', !dp('今天放逐谁'));
+  tallyOn = t0; }
  // 精简：常用板子在前，其余收进“更多板子”
  home = true; render(); const vis = () => [...document.querySelectorAll('.home > .bds .bd')].filter(b => !b.hidden), cnt = t => { setBd(t); return vis().length; }, hb = (setBd('top'), vis().length), all = cnt('all'), cats = ['easy', 'mid', 'spec'].map(cnt); setBd('top');
  ok('首页常用板子固定 6 个；全部、入门、进阶、特殊分类不漏不重', hb === 6 && all === Object.keys(BOARDS).length && cats[0] + cats[1] + cats[2] === all && Math.min(...cats) > 0 && vis().map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, all, cats]);
