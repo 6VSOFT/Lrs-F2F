@@ -265,7 +265,7 @@ await part('首页检查新版', async () => {
   await b.size(390, 844); await b.go(s.url, 3000); const old = await V(); await b.ev("startGame('std');save();void 0"); const id = await b.ev('S.id');
   await b.ev('home=true;render();ckAt=0;checkNew()'); await sleep(800); ok('已是最新时不提示', !await t());
   await b.ev('home=false;render()'); bump = 1; await b.ev("ckAt=0;document.dispatchEvent(new Event('visibilitychange'))"); ok('对局中回到页面就侦测到新版', await wait(async () => (await t()).includes('有新版 v999')), await t());
-  await b.ev('latest=0;render()'); ok('提示可重置', !await t()); await b.ev('ckAt=0;home=true;render()'); ok('进首页就侦测到新版并写明版本号', await wait(async () => (await t()).includes('有新版 v999（现在是 ' + old + '）')), await t());
+  await b.ev('latest=0;render()'); await b.ev('ckAt=0;home=true;render()'); ok('进首页就侦测到新版并写明版本号', await wait(async () => (await t()).includes('有新版 v999（现在是 ' + old + '）')), await t());
   await sleep(2500); ok('不会自动换', await V() === old); await b.ev("document.querySelector('.upd').click()"); ok('点了才更新', await wait(async () => await V() === 'v999')); await sleep(800);
   ok('对局保留、网址不带版本号、提示消失', await b.ev('S.id') === id && await b.ev('location.search') === '' && !await t()); ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });

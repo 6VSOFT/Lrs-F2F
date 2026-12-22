@@ -1,4 +1,4 @@
-const VER='v105'; // 与 sw.js 的版本号一致
+const VER='v106'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载、等待启用的新版
 /* ---------- 图标 ---------- */
@@ -2329,7 +2329,7 @@ addEventListener('focus',()=>checkNew());addEventListener('pageshow',e=>{if(e.pe
 addEventListener('load',()=>setTimeout(checkNew,1500));setInterval(()=>{if(document.visibilityState==='visible')checkNew();},3e5);
 async function checkNew(){if(Date.now()-ckAt<5e3)return;ckAt=Date.now();
  try{const t=await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/werewolf-judge-v(\d+)/);if(!m||+m[1]<=verNo)return;
-  const n=+m[1]!==latest;latest=+m[1];if(swReg)swReg.update().catch(()=>{});if(n&&!newSW)render();}catch(e){}}
+  const n=+m[1]!==latest;latest=+m[1];if(swReg)swReg.update().catch(()=>{});if(n)render();}catch(e){}} // 新版已在后台下载好也重画，提示里写明版本号
 function updBar(){return newSW||latest>verNo?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} ${upWait?'正在下载新版，请稍候…':`有新版${latest>verNo?` v${latest}（现在是 ${VER}）`:''}，点此更新（对局保留）`}</div>`:'';}
 function applyUpdate(){save();
  if(newSW){applying=true;newSW.postMessage('skip');setTimeout(()=>location.reload(),3000);return;}
