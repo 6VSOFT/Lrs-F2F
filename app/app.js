@@ -350,8 +350,8 @@ const gunDay=()=>S.night?S.day-1:S.day;
 const gunSpent=s=>luckyGun(s)&&S.lucky.used&&!(s.shot&&s.shot.day===gunDay()); // 幸运儿的枪在之前已用掉
 const gunners=()=>S.seats.filter(s=>isGun(s)&&!gunSpent(s)&&(s.dead?[`第${gunDay()}天`,`第${gunDay()}夜`].includes(s.at):!S.night&&luckyGun(s)));
 const gunTonight=s=>isGun(s)&&!(luckyGun(s)&&S.lucky.used);
-// 不能开枪的原因
-const noGun=s=>s.dead==='boom'?'自爆':s.dead==='love'?'殉情':s.ng||(s.n===S.conv&&convLost()?'转化者已失去技能':'');
+// 不能开枪的原因（转化者已经开出的枪不受之后失去技能影响，仍可更正）
+const noGun=s=>s.dead==='boom'?'自爆':s.dead==='love'?'殉情':s.ng||(s.n===S.conv&&!(s.shot&&s.shot.t)&&convLost()?'转化者已失去技能':'');
 // 今夜能否开枪（猎人 / 狼王 / 学到猎人的机械狼）
 function noShoot(x){
  const c=resolve().C[x];
