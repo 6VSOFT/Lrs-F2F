@@ -1,4 +1,4 @@
-const VER='v115'; // 与 sw.js 的版本号一致
+const VER='v116'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -982,7 +982,7 @@ for(const k of ['gargoyle','beauty','wolfking']){const f=STEPS[k];STEPS[k]=()=>S
 let stK='',stAt=0;
 function stepTimer(key){const k=S.id+'|'+S.day+'|'+S.n.step;if(k!==stK){stK=k;stAt=Date.now();}
  if(key==='close'||key==='dawn')return '';
- const b=R[key]&&blocked(key);
+ const b=key==='wolf'?S.day>1&&!S.seats.some(s=>!s.dead&&(inPack(s)||S.board!=='xiyou'&&isWolf(s)))||packFeared():R[key]&&blocked(key); // 狼队看全队：一只狼出局，其他狼照样行动
  return `<div class="note stt">${ic('clock')} 本步 <b id="stT">${Math.floor((Date.now()-stAt)/1000)}</b> 秒${b?'：身份不能行动，也要停顿 8～10 秒再闭眼':'　空喊也别念快'}</div>`;}
 setInterval(()=>{const e=document.getElementById('stT');if(e)e.textContent=Math.floor((Date.now()-stAt)/1000);},1000);
 // 首夜：①先录身份是几号 ②再录技能，分成两块；录好身份第二块自动亮起

@@ -14,6 +14,8 @@ try {
  setup(); S.n.step = stepsOf().indexOf('seer'); render(); ok('身份环节显示停顿计时', !!document.getElementById('stT') && side().includes('空喊也别念快'));
  S.seats[0].dead = 'night'; S.seats[0].at = '第0夜'; render(); ok('身份出局提示照样停顿', side().includes('也要停顿'));
  S.n.step = 0; render(); ok('天黑步骤不显示计时', !document.getElementById('stT'));
+ { const W = f => { setup(); S.day = 2; S.night = true; f(); S.n.step = stepsOf().indexOf('wolf'); render(); return document.querySelector('.stt').textContent.includes('身份不能行动'); };
+  ok('第一只狼出局，其他狼还能行动', !W(() => { S.seats[8].dead = 'exile'; })); ok('狼人全部出局才提示不能行动', W(() => S.seats.slice(8).forEach(s => s.dead = 'exile'))); }
  // 白天流程：第一天
  setup({knife: 5}); confirmDawn(); close_();
  ok('第一天先竞选警长', cur().includes('竞选警长') && now().includes('警长竞选'), cur());
