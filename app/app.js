@@ -1,4 +1,4 @@
-const VER='v117'; // 与 sw.js 的版本号一致
+const VER='v118'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1353,9 +1353,10 @@ function dayPanel(){
  const ask=dayAll||open!==cur.k?'':{gunN:'带走谁',gunX:'带走谁',bdgN:'警徽给谁',bdgX:'警徽给谁'}[cur.k]||'';
  const main={el:dayAll?['选出警长 →','pickSheriff()']:elMain(),news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:[`遗言说完${nx} →`,"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
   bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyOn?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
- const sec=cur.k==='night'||nx?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
+ const pend=!dayAll&&/^(gun|bdg)/.test(cur.k); // 开枪、警徽没处理完不放“天黑了”，主按钮也不会被挤成几行
+ const sec=cur.k==='night'||nx||pend?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
  const back=cur.k==='talk'&&vt?"dayOpen('talk')":sameUndo()?'goBack()':'';
- wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec||nx?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}${ask?`<button class="btn pri why" style="flex:2" disabled>先选：${ask}</button>`:`<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button>`}</div>`;
+ wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec||nx||pend?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}${ask?`<button class="btn pri why" style="flex:2" disabled>先选：${ask}</button>`:`<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button>`}</div>`;
  return `<div class="wiz dayw"><div class="wh"><span class="lbl"><small>白天${skyIc(0)}</small><b>${label()}</b></span></div>${top}
   <div class="sgs ${dayAll?'':'strip'} ${st.length>6?'many':''}" style="--n:${st.length}">${list}</div>${any.length?`<div class="any"><small>随时可做</small>${any.map(([i,t,f])=>`<button class="btn" onclick="${f}">${ic(i)} ${t}</button>`).join('')}</div>`:''}${tips}</div>`;
 }

@@ -207,17 +207,18 @@ try {
  ok('放逐遗言开始前只有一个按钮', vis().join() === '开始 3号 的遗言', vis()); tmGo(1); tmDraw(); ok('放逐遗言开始后有重置和暂停', vis().join() === '重置,暂停', vis()); tmReset(); } dayAll = DA; render();
  // 放逐遗言之后还有事：主按钮写明下一步，不放“天黑了”
  { const f = (n, bg) => { setup({knife: 6}); confirmDawn(); close_(); dayAll = false; sheriff_(bg); ackStep('n'); exile_(n); close_(); tmReset(); render(); return [...document.querySelectorAll('.wf .btn')].map(b => b.textContent).join('|'); };
-  let t = f(3, 9); ok('猎人遗言后去开枪', t === '←|遗言说完，去开枪 →', t); document.querySelector('.wf .pri').click(); ok('遗言说完就到开枪', cur().includes('开枪') && !!B('天黑了'), cur());
+  let t = f(3, 9); ok('猎人遗言后去开枪', t === '←|遗言说完，去开枪 →', t); document.querySelector('.wf .pri').click(); ok('遗言说完就到开枪', cur().includes('开枪') && !B('天黑了'), cur());
   t = f(8, 8); ok('警长遗言后处理警徽', t === '←|遗言说完，处理警徽 →', t); t = f(3, 3); ok('猎人兼警长先去开枪', t === '←|遗言说完，去开枪 →', t);
   t = f(8, 9); ok('没别的事照旧可以天黑', t === '←|天黑了 →|遗言说完 →', t); dayAll = DA; render(); }
  // 开枪、移交警徽页：人物加一句问话，直接点号码
- { const S0 = JSON.stringify(S), pg = () => document.querySelector('.sg.o'), bar = () => [...document.querySelectorAll('.wf .btn')].map(b => b.textContent).join('|'), q = () => [...pg().querySelectorAll('.ask b')].map(b => b.textContent).join('|'), tapN = n => [...pg().querySelectorAll('.pad.dp button')].find(b => n ? parseInt(b.textContent) === n : b.classList.contains('pn')).click();
+ { const barFit = () => { const h = document.documentElement, was = h.classList.contains('big'), one = b => { h.classList.toggle('big', b); const r = document.createRange(); r.selectNodeContents(document.querySelector('.wf .pri')); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size === 1; }, z = one(false) && one(true); h.classList.toggle('big', was); return z; }; // 普通和大字模式下主按钮都是一行字
+  const S0 = JSON.stringify(S), pg = () => document.querySelector('.sg.o'), bar = () => [...document.querySelectorAll('.wf .btn')].map(b => b.textContent).join('|'), q = () => [...pg().querySelectorAll('.ask b')].map(b => b.textContent).join('|'), tapN = n => [...pg().querySelectorAll('.pad.dp button')].find(b => n ? parseInt(b.textContent) === n : b.classList.contains('pn')).click();
   const go = (n, bg, k) => { setup(k || {knife: 6}); confirmDawn(); close_(); dayAll = false; sheriff_(bg); ackStep('n'); if (n) { exile_(n); close_(); ackStep('x'); } tmReset(); render(); };
-  go(3, 9); ok('开枪页只有一句问话', q() === lab(3) + ' 开枪带走谁？' && pg().querySelector('.ask small').textContent.startsWith('猎人被放逐，可以开枪') && !pg().querySelector('.now, .tip, .row') && bar() === '←|天黑了 →|先选：带走谁' && document.querySelector('.wf .pri').disabled, [q(), bar()]);
-  dayOpen('vote'); ok('翻看别的步骤时主按钮能点', bar() === '←|天黑了 →|记录开枪 →' && !document.querySelector('.wf .pri').disabled, bar()); dayOpen('gunX');
+  go(3, 9); ok('开枪页只有一句问话', q() === lab(3) + ' 开枪带走谁？' && pg().querySelector('.ask small').textContent.startsWith('猎人被放逐，可以开枪') && !pg().querySelector('.now, .tip, .row') && bar() === '←|先选：带走谁' && barFit() && document.querySelector('.wf .pri').disabled, [q(), bar()]);
+  dayOpen('vote'); ok('翻看别的步骤时主按钮能点', bar() === '←|记录开枪 →' && barFit() && !document.querySelector('.wf .pri').disabled, bar()); dayOpen('gunX');
   tapN(10); close_(); ok('点号码就开枪', seat(3).shot.t === 10 && seat(10).dead === 'shot' && cur().includes('天黑'), cur());
   go(3, 9); tapN(0); ok('点不开枪就到天黑', seat(3).shot.t === 0 && cur().includes('天黑'), cur());
-  go(8, 8); ok('警徽页只有一句问话', q() === lab(8) + ' 警徽给谁？' && !pg().querySelector('.now, .tip, .row, .note') && bar() === '←|天黑了 →|先选：警徽给谁', [q(), bar()]); tapN(2); ok('点号码就移交警徽', seat(2).badge && !seat(8).badge && cur().includes('天黑'), cur());
+  go(8, 8); ok('警徽页只有一句问话', q() === lab(8) + ' 警徽给谁？' && !pg().querySelector('.now, .tip, .row, .note') && bar() === '←|先选：警徽给谁' && barFit(), [q(), bar()]); tapN(2); ok('点号码就移交警徽', seat(2).badge && !seat(8).badge && cur().includes('天黑'), cur());
   go(8, 8); tapN(0); ok('点撕毁警徽', S.badgeLost && cur().includes('天黑'));
   go(0, 9, {knife: 3}); ok('夜里出局的猎人写昨夜死亡', pg().querySelector('.ask small').textContent.startsWith('猎人昨夜死亡，可以开枪'), pg().textContent);
   go(3, 3); tapN(10); close_(); ok('猎人兼警长开完枪再问警徽', q() === lab(3) + ' 警徽给谁？', q());
