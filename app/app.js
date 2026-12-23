@@ -1,4 +1,4 @@
-const VER='v116'; // 与 sw.js 的版本号一致
+const VER='v117'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1267,13 +1267,13 @@ function dayFlow(){
  if(!BD().noSh&&(S.day===1||el||S.elDay===S.day))add('el','竞选警长',!el,'警长竞选：上警、发言、退水、警下投票，选出警长或警徽流失');
  const nw=nightWords();
  add('news',nw?'死讯·遗言':'公布死讯',!el&&acked('n'),nd.length?`公布昨夜死讯（${nd.join('、')}号出局）`+(nw?`，请 ${lwOrder(nd).join('、')}号 ${nd.length>1?'依次':''}发表遗言${lwTime(nd)}`:'，夜间出局没有遗言'):'宣布“昨晚是平安夜”',nw?'遗言说完':'已公布');if(nw&&nd.length)st[st.length-1].lw=nd;
- const gn=pendGun('n');if(gn.length||gunners().some(x=>x.dead==='night'&&x.shot))add('gunN','开枪',!gn.length,`${gn.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
+ const gn=pendGun('n');if(gn.length||gunners().some(x=>x.dead==='night'&&x.shot))add('gunN','开枪',!gn.length,`${gn.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，再点号码记录`);
  if(hb('n')||acked('bn'))add('bdgN','警徽',!hb('n'),`警长 ${bx?bx.n:''}号 已出局：先移交或撕毁警徽`);
  add('talk','发言',!!d||!!S.v,'安排发言顺序，依次发言（可用下方发言顺序和计时）');
  const rg=rogueDue();if(rg||(S.rogue&&S.rogue.day===S.day))add('rogue','老流氓',!rg,rg?`发言环节结束：老流氓 ${rg}号 ${S.rogue.why==='中毒'?'毒发':'伤重'}死亡，点下方“老流氓出局”记录`:'老流氓已出局');
  add('vote','放逐',!!d,'请投票：点“放逐”选出今天被放逐的玩家（可先记票）');
  if(d&&d.n&&!d.skip)add('words','遗言',acked('x'),`请 ${d.n}号 发表遗言${lwTime([d.n])}`,'遗言说完');if(d&&d.n&&!d.skip)st[st.length-1].lw=[d.n];
- const gx=pendGun('x');if(gx.length||gunners().some(x=>x.dead&&x.dead!=='night'&&x.shot))add('gunX','开枪',!gx.length,`${gx.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，点下方“开枪”记录`);
+ const gx=pendGun('x');if(gx.length||gunners().some(x=>x.dead&&x.dead!=='night'&&x.shot))add('gunX','开枪',!gx.length,`${gx.map(x=>x.n+'号').join('、')} 可以开枪：问清开不开枪，再点号码记录`);
  if(hb('x'))add('bdgX','警徽',false,`警长 ${bx.n}号 已出局：移交或撕毁警徽`);
  add('night','天黑',false,'今天的流程都完成了，可以天黑');
  return st;}
@@ -1314,6 +1314,8 @@ function dayTop(){
 const SGT={el:'警长',news:'死讯',gunN:'开枪',bdgN:'警徽',talk:'发言',rogue:'流氓',vote:'放逐',words:'遗言',gunX:'开枪',bdgX:'警徽',night:'天黑'};
 // 发言台：正在说话的人、倒数、换下一位集中在一起；还没安排发言时只显示原来的一行和计时器
 const stage=(n,box)=>n?`<div class="stage">${seat(n).role?`<img class="fc" src="${ip(pic(seat(n).role))}" alt="">`:''}${box}${timerHTML()}</div>`:box+timerHTML();
+// 开枪、移交警徽：人物加一句问话，下面直接点号码
+const askBox=(n,q,why)=>`<div class="stage ask">${seat(n).role?`<img class="fc" src="${ip(pic(seat(n).role))}" alt="">`:''}<div class="tkn"><b>${lab(n)} ${q}</b><small>${why}</small></div></div>`;
 function dayPanel(){
  const d=S.d,s=d&&d.n?seat(d.n):null,kn=one('knight'),bm=one('bloodmoon'),st=dayFlow(),cur=st.find(x=>!x.done)||st[st.length-1];
  const open=dayView.at===dayAt()?dayView.k:cur.k,tk=()=>stage(talkCur(),talkBox());
@@ -1324,6 +1326,7 @@ function dayPanel(){
   const w=`${lab(x.n)} ${gunName(x)}`,no=noGun(x),h=x.shot;
   if(no){tips+=note(`${ic('no')} ${w}${no}，不可开枪。`);return;}
   if(!x.dead)return any.push(h&&h.t?['gun',`${x.n}号 已带走 ${h.t}号 · 更正`,`revokeShot(${x.n})`]:['gun',`${x.n}号 开枪`,`pickShot(${x.n})`]);
+  if(!h&&!dayAll){guns+=askBox(x.n,'开枪带走谁？',`${gunName(x)}${x.dead==='exile'?'被放逐':x.dead==='night'?'昨夜死亡':'出局'}，可以开枪${x.dead==='night'&&x.ng!==''?'；被毒杀则不可开枪':''} · 点号码就记录`)+dpad(`pickShot(${x.n})`);return;}
   if(!h||!h.t)guns+=note(x.dead!=='night'?`${ic('gun')} ${w} ${x.dead==='exile'?'被放逐':'出局'}，可以开枪。`:x.ng===''?`${ic('gun')} ${w} 昨夜死亡，可以开枪。`:`${w} 昨夜死亡，可以开枪；被毒杀则不可开枪。`);
   guns+=row('开枪',`${lab(x.n)}：${!h?'<i>未选</i>':h.t?'带走 '+lab(h.t):'不开枪'}`,h&&h.t?'更正':'开枪',h&&h.t?`revokeShot(${x.n})`:`pickShot(${x.n})`)+(h||noGun(x)?'':dpad(`pickShot(${x.n})`));
  });
@@ -1332,7 +1335,7 @@ function dayPanel(){
   if(kn&&!kn.dead&&!S.knightUsed)any.push(['badge','骑士决斗','pickDuel()']);
   if(bm&&!bm.dead)any.push(['moon','血月使徒自爆',`askBoom(${bm.n})`]);
  }
- const ex=S.seats.find(x=>x.badge&&x.dead),bdg=ex?note(ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'看头像','passBadge()')+dpad('passBadge()'):'';
+ const ex=S.seats.find(x=>x.badge&&x.dead),bdg=!ex?'':!dayAll?askBox(ex.n,'警徽给谁？','警长已出局 · 点号码就移交')+dpad('passBadge()'):note(ic('badge')+' 警长已出局，请移交或撕毁警徽。')+row('警徽',lab(ex.n),'看头像','passBadge()')+dpad('passBadge()');
  const rg=rogueDue()?row('老流氓',`${rogueDue()}号 ${S.rogue.why}`,'老流氓出局','rogueDie()'):'';
  const curse=cntOf('crow')&&S.cursed&&S.cursed.day===S.day?say(cursedToday()?`“昨晚乌鸦诅咒了 ${cursedToday()}号，放逐投票时他默认多 1 票。”`:'“昨晚乌鸦没有诅咒。”'):'';
  const body={el:()=>electing()?electPanel()+note(`${ic('moon')} 昨夜死讯在警长竞选结束后公布。`)+tk():note(daySum(st.find(x=>x.k==='el'))),
@@ -1340,18 +1343,19 @@ function dayPanel(){
   vote:()=>d?note('今天的放逐已有结果。'):curse+say('“请投票。”<br>（统计票数，选出今天被放逐的玩家）')+row('放逐','<i>未选</i>','选择','pickExile()')+(tallyOn?'':dpad('pickExile()'))+(tallyOn?row('投票明细',voteState('exile'),'记票',"openVote('exile')"):''),
   words:()=>d&&d.n?stage(d.n,`<div class="tkn"><b>${lab(d.n)} 遗言</b></div>`):timerHTML(),night:()=>note('今天的流程都完成了，可以天黑。')};
  const list=st.map(x=>{const o=dayAll||x.k===open,c=x===cur;
-  return `<section class="sg ${x.done?'d':c?'c':''} ${o?'o':''}"><button class="sgh" aria-expanded="${o}" onclick="dayOpen('${x.k}')"><i>${x.done?'✓':st.indexOf(x)+1}</i><b data-s="${SGT[x.k]}">${x.t}</b><small>${c?'现在':daySum(x)}</small></button>${o?`<div class="sgb">${c&&x.k!=='night'&&x.k!=='words'&&!(x.k==='talk'&&talkCur())?`<div class="now"><span>${x.hint}</span></div>${tipHTML(DTIP[x.k])}`:''}${body[x.k]()}</div>`:''}</section>`;}).join('');
+  return `<section class="sg ${x.done?'d':c?'c':''} ${o?'o':''}"><button class="sgh" aria-expanded="${o}" onclick="dayOpen('${x.k}')"><i>${x.done?'✓':st.indexOf(x)+1}</i><b data-s="${SGT[x.k]}">${x.t}</b><small>${c?'现在':daySum(x)}</small></button>${o?`<div class="sgb">${c&&x.k!=='night'&&x.k!=='words'&&(dayAll||!/^(gun|bdg)/.test(x.k))&&!(x.k==='talk'&&talkCur())?`<div class="now"><span>${x.hint}</span></div>${tipHTML(DTIP[x.k])}`:''}${body[x.k]()}</div>`:''}</section>`;}).join('');
  if(S.board==='xiyou'){const g=one('guanyin'),b=XY().bound;if(g&&!g.dead&&b&&!seat(b).dead)tips+=note(`法官宣布：关阴嬷收服了 ${lab(b)}，他的投票自动跟关阴嬷。`);}
  if(S.board==='worldcup'){const sc=wcScore();tips+=note(`${ic('cup')} 比分：好人 ${sc.g} : ${sc.w} 狼人（先得 5 分获胜）。白天放逐出局的是狼人，好人 +1；是好人，狼人 +1。`)+wcWhyHtml();}
  if(S.badgeLost)tips+=note(ic('badge')+' 警徽已流失，本局没有警长。');
  // 底部主按钮：跟着当前阶段走
  const g1=gunners().find(x=>x.dead&&!noGun(x)&&!x.shot),vt=open==='vote';
  const nx=cur.k==='words'?{gunX:'，去开枪',bdgX:'，处理警徽'}[(st.filter(x=>!x.done)[1]||{}).k]||'':''; // 遗言之后还有开枪、警徽要处理：按钮写明，不放“天黑了”
+ const ask=dayAll||open!==cur.k?'':{gunN:'带走谁',gunX:'带走谁',bdgN:'警徽给谁',bdgX:'警徽给谁'}[cur.k]||'';
  const main={el:dayAll?['选出警长 →','pickSheriff()']:elMain(),news:[(cur.btn||'已公布')+' →',"ackStep('n')"],words:[`遗言说完${nx} →`,"ackStep('x')"],gunN:['记录开枪 →',g1?`pickShot(${g1.n})`:''],gunX:['记录开枪 →',g1?`pickShot(${g1.n})`:''],
   bdgN:['处理警徽 →','passBadge()'],bdgX:['处理警徽 →','passBadge()'],rogue:['老流氓出局 →','rogueDie()'],talk:vt?null:['发言结束，去投票 →',"dayOpen('vote')"],night:['天黑了 →','askNight']}[cur.k]||(tallyOn?['记票 →',"openVote('exile')"]:['选放逐的玩家 →','pickExile()']);
  const sec=cur.k==='night'||nx?null:d?['天黑了 →','adv(askNight)']:cur.k==='vote'||vt?['直接选放逐','pickExile()']:null;
  const back=cur.k==='talk'&&vt?"dayOpen('talk')":sameUndo()?'goBack()':'';
- wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec||nx?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button></div>`;
+ wfHTML=`<div class="wf"><button class="btn bk" ${back?'':'disabled'} aria-label="上一步" title="点错了，返回上一步" onclick="adv(()=>{${back}})">←${sec||nx?'':' 上一步'}</button>${sec?`<button class="btn" onclick="${sec[1]}">${sec[0]}</button>`:''}${ask?`<button class="btn pri why" style="flex:2" disabled>先选：${ask}</button>`:`<button class="btn pri" style="flex:2" onclick="adv(${main[1]==='askNight'?'askNight':`()=>{${main[1].replace(/"/g,"'")}}`})">${main[0]}</button>`}</div>`;
  return `<div class="wiz dayw"><div class="wh"><span class="lbl"><small>白天${skyIc(0)}</small><b>${label()}</b></span></div>${top}
   <div class="sgs ${dayAll?'':'strip'} ${st.length>6?'many':''}" style="--n:${st.length}">${list}</div>${any.length?`<div class="any"><small>随时可做</small>${any.map(([i,t,f])=>`<button class="btn" onclick="${f}">${ic(i)} ${t}</button>`).join('')}</div>`:''}${tips}</div>`;
 }

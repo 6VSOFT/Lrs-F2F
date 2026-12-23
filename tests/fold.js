@@ -15,9 +15,9 @@ try {
     const bs = all('#sheet button').filter(x => !x.disabled), pk = bs.filter(x => x.closest('.pk,.vc,.vv')), pri = bs.filter(x => x.classList.contains('pri')), z = bs.find(x => /仍然天黑|警徽流失|撕毁|不是竞选/.test(x.textContent));
     (z && Math.random() < .5 ? z : pk.length && Math.random() < .7 ? pick(pk) : pri[0] || pk[0] || bs[0]).click(); if (S.win) break; continue; }
    const open = all('.sg.o'), main = all('.stats .wf .pri');
-   if (open.length !== 1 || main.length !== 1 || main[0].disabled || all('.tm').length > 1 || all('.sg.c').length !== 1 || /undefined|NaN|null/.test(document.querySelector('.side').textContent)) { ok('白天界面 ' + b, false, [path, open.length, main.length, all('.tm').length]); break; }
-   path.push(document.querySelector('.sg.c b').textContent + '>' + main[0].textContent); main[0].click(); }
-  ok('只按主按钮能走到天黑 ' + b, S.night || !!S.win, path); if (S.win) close_();
+   if (open.length !== 1 || main.length !== 1 || main[0].disabled && !(main[0].textContent.startsWith('先选：') && all('.sg.o .pad.dp button:not(:disabled)').length) || all('.tm').length > 1 || all('.sg.c').length !== 1 || /undefined|NaN|null/.test(document.querySelector('.side').textContent)) { ok('白天界面 ' + b, false, [path, open.length, main.length, all('.tm').length]); break; }
+   path.push(document.querySelector('.sg.c b').textContent + '>' + main[0].textContent); (main[0].disabled ? pick(all('.sg.o .pad.dp button:not(:disabled)')) : main[0]).click(); }
+  ok('按主按钮和号码能走到天黑 ' + b, S.night || !!S.win, path); if (S.win) close_();
  }
  // 点标题打开、收起；换阶段后自动回到当前阶段
  startGame('std'); 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 5; S.n.step = stepsOf().length - 1; settle(); close_(); confirmDawn(); close_();

@@ -210,6 +210,18 @@ try {
   let t = f(3, 9); ok('猎人遗言后去开枪', t === '←|遗言说完，去开枪 →', t); document.querySelector('.wf .pri').click(); ok('遗言说完就到开枪', cur().includes('开枪') && !!B('天黑了'), cur());
   t = f(8, 8); ok('警长遗言后处理警徽', t === '←|遗言说完，处理警徽 →', t); t = f(3, 3); ok('猎人兼警长先去开枪', t === '←|遗言说完，去开枪 →', t);
   t = f(8, 9); ok('没别的事照旧可以天黑', t === '←|天黑了 →|遗言说完 →', t); dayAll = DA; render(); }
+ // 开枪、移交警徽页：人物加一句问话，直接点号码
+ { const S0 = JSON.stringify(S), pg = () => document.querySelector('.sg.o'), bar = () => [...document.querySelectorAll('.wf .btn')].map(b => b.textContent).join('|'), q = () => [...pg().querySelectorAll('.ask b')].map(b => b.textContent).join('|'), tapN = n => [...pg().querySelectorAll('.pad.dp button')].find(b => n ? parseInt(b.textContent) === n : b.classList.contains('pn')).click();
+  const go = (n, bg, k) => { setup(k || {knife: 6}); confirmDawn(); close_(); dayAll = false; sheriff_(bg); ackStep('n'); if (n) { exile_(n); close_(); ackStep('x'); } tmReset(); render(); };
+  go(3, 9); ok('开枪页只有一句问话', q() === lab(3) + ' 开枪带走谁？' && pg().querySelector('.ask small').textContent.startsWith('猎人被放逐，可以开枪') && !pg().querySelector('.now, .tip, .row') && bar() === '←|天黑了 →|先选：带走谁' && document.querySelector('.wf .pri').disabled, [q(), bar()]);
+  dayOpen('vote'); ok('翻看别的步骤时主按钮能点', bar() === '←|天黑了 →|记录开枪 →' && !document.querySelector('.wf .pri').disabled, bar()); dayOpen('gunX');
+  tapN(10); close_(); ok('点号码就开枪', seat(3).shot.t === 10 && seat(10).dead === 'shot' && cur().includes('天黑'), cur());
+  go(3, 9); tapN(0); ok('点不开枪就到天黑', seat(3).shot.t === 0 && cur().includes('天黑'), cur());
+  go(8, 8); ok('警徽页只有一句问话', q() === lab(8) + ' 警徽给谁？' && !pg().querySelector('.now, .tip, .row, .note') && bar() === '←|天黑了 →|先选：警徽给谁', [q(), bar()]); tapN(2); ok('点号码就移交警徽', seat(2).badge && !seat(8).badge && cur().includes('天黑'), cur());
+  go(8, 8); tapN(0); ok('点撕毁警徽', S.badgeLost && cur().includes('天黑'));
+  go(0, 9, {knife: 3}); ok('夜里出局的猎人写昨夜死亡', pg().querySelector('.ask small').textContent.startsWith('猎人昨夜死亡，可以开枪'), pg().textContent);
+  go(3, 3); tapN(10); close_(); ok('猎人兼警长开完枪再问警徽', q() === lab(3) + ' 警徽给谁？', q());
+  close_(); S = norm(JSON.parse(S0)); dayAll = DA; render(); }
  S.names[0] = '强'; localStorage.removeItem('lrs-err'); sheet('<h2>' + lab(1) + ' 自爆</h2>'); errAdd('坏了 1号 强', ''); ok('错误记录去掉单字名字', !JSON.stringify(errs()).includes('强') && errs()[0].sh.includes('1号'), errs()); localStorage.removeItem('lrs-err'); S.names[0] = ''; close_();
  // 投票颜色、放逐选人标票数
  sheriff_(1); S.v = {kind: 'exile', round: 1, c: null, m: {1: 9, 2: 9, 4: 10}}; render(); drawVote(); const V = (c, n) => [...document.querySelectorAll('.' + c + ' button')].find(b => b.querySelector('b').textContent === String(n));
