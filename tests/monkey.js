@@ -26,7 +26,7 @@ for(const bd of BS){for(let run=0;run<6;run++){
   const n=S.n,w=one('witch');
   for(const r of ROLES){const u=used(r.k),enh=bd==='avengers'&&['gargoyle','wolfking','beauty'].includes(r.k)&&u<=1;if(u>cntOf(r.k)&&!enh&&!(r.k==='wolf'&&u<=packWant()))note('role over count '+bd,r.k+u);} // 复仇者联盟：被强化的黑法师各一人，计入黑法师名额
   if(S.seats.filter(s=>s.badge).length>1)note('two badges');
-  if(S.night&&n.anti&&w&&w.n===n.knife)note('self save');
+  if(S.night&&n.anti&&w&&w.n===n.knife&&!(BD().self1&&S.day===1))note('self save',S.board+' d'+S.day+' '+(e.textContent||'').trim().slice(0,20)); // 乱点会走到自定义板子：选了“女巫首夜可自救”时首夜合法
   if(S.night&&n.anti&&n.poison)note('both potions');
   if(S.night&&n.knife>0&&seat(n.knife).dead)note('knife dead seat '+bd,(e.textContent||'').trim().slice(0,30));
   if(S.night)for(const f of ['poison','check','guard','dream','charm','hunt','bknife','dcheck','gcheck','fear','learn','lpoison','lcheck','mpoison','mguard','mknife'])if(n[f]>0&&seat(n[f]).dead)note('target dead '+f,bd+' '+(e.textContent||'').trim().slice(0,20));

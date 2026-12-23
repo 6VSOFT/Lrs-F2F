@@ -200,6 +200,10 @@ try {
  // 遗言还没开始：只看得到一个开始按钮
  setup({knife: 6}); confirmDawn(); close_(); sheriff_(9); render(); { const vis = () => [...document.querySelectorAll('.stage .tb .btn, .stage .tkb .btn')].filter(b => b.getClientRects().length).map(b => b.textContent);
  ok('遗言开始前只有一个按钮', vis().join() === '开始 6号 的遗言', vis()); lwStep(1); ok('开始后有暂停和下一步', vis().length === 4 && vis().includes('暂停'), vis()); tmReset(); }
+ // 放逐遗言：开始前也只有一个大按钮
+ setup({knife: 6}); confirmDawn(); close_(); dayAll = false; sheriff_(9); ackStep('n'); exile_(3); close_(); tmReset(); render(); { const vis = () => [...document.querySelectorAll('.stage .tb .btn')].filter(b => b.getClientRects().length).map(b => b.textContent);
+ ok('放逐遗言开始前只有一个按钮', vis().join() === '开始 3号 的遗言', vis()); tmGo(1); tmDraw(); ok('放逐遗言开始后有重置和暂停', vis().join() === '重置,暂停', vis()); tmReset(); } dayAll = DA; render();
+ S.names[0] = '强'; localStorage.removeItem('lrs-err'); sheet('<h2>' + lab(1) + ' 自爆</h2>'); errAdd('坏了 1号 强', ''); ok('错误记录去掉单字名字', !JSON.stringify(errs()).includes('强') && errs()[0].sh.includes('1号'), errs()); localStorage.removeItem('lrs-err'); S.names[0] = ''; close_();
  // 投票颜色、放逐选人标票数
  sheriff_(1); S.v = {kind: 'exile', round: 1, c: null, m: {1: 9, 2: 9, 4: 10}}; render(); drawVote(); const V = (c, n) => [...document.querySelectorAll('.' + c + ' button')].find(b => b.querySelector('b').textContent === String(n));
  const qc = b => (b.className.match(/ q\d/) || [''])[0]; ok('投票的人和被投的人同色', qc(V('vc', 9)) && qc(V('vv', 2)) === qc(V('vc', 9)) && qc(V('vv', 4)) === qc(V('vc', 10)) && qc(V('vc', 9)) !== qc(V('vc', 10)) && !qc(V('vv', 5)));

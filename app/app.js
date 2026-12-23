@@ -1,4 +1,4 @@
-const VER='v112'; // 与 sw.js 的版本号一致
+const VER='v113'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -7,7 +7,8 @@ function errAdd(m,stk){try{
  let at='首页';try{if(!home)at=BD().name+' · '+label()+nowStep()+' · 存活 '+S.seats.filter(x=>!x.dead).length;}catch(e){at='启动时';}
  let sh='';try{if(document.querySelector('#bg').classList.contains('show'))sh=(document.querySelector('#sheet h2')||{}).textContent||'';}catch(e){}
  let nm=[];try{nm=S.names.map(x=>String(x||'').trim()).filter(x=>x.length>1);}catch(e){}
- const cl=x=>nm.reduce((a,n)=>a.split(n).join('*'),String(x||'')).replace(/https?:\/\/[^\s)]*\//g,'').slice(0,600);
+ const seatNm=x=>{try{S.names.forEach((n,i)=>{n=String(n||'').trim();if(n)x=x.split(`${i+1}号 ${n}`).join(`${i+1}号`);});}catch(e){}return x;}; // 单字名字也去掉
+ const cl=x=>nm.reduce((a,n)=>a.split(n).join('*'),seatNm(String(x||''))).replace(/https?:\/\/[^\s)]*\//g,'').slice(0,600);
  const a=errs(),x={t:new Date().toLocaleString('zh-CN',{hour12:false}),v:VER,at,sh:cl(sh).trim().slice(0,30),m:cl(m).slice(0,200),s:cl(stk),n:1},l=a[a.length-1];
  if(l&&l.m===x.m&&l.at===x.at&&l.v===x.v){l.n=(l.n||1)+1;l.t=x.t;}else a.push(x);
  localStorage.setItem(ERK,JSON.stringify(a.slice(-20)));
@@ -1935,8 +1936,9 @@ function tmSet(i){tms.forEach(x=>{if(x.end){x.left=tmLeft(x);x.end=0;}});tmPick=
 const timerHTML=()=>`<div id="tmx">${tmOne(tms[tmAuto()],tmAuto())}</div>`; // 只显示一个：轮到警长自动换成 2 分钟
 const tmPct=(t,l)=>Math.round(l/t.dur)/10;
 function tmOne(t,i){
- const l=tmLeft(t),run=!!t.end&&l>0;
- return `<div class="tm ${l<=0?'over':l<=3e4?'low':''}" id="tm${i}"><div class="tms">${[1,0].map(k=>`<button class="${k===i?'on':''}" aria-pressed="${k===i}" onclick="tmSet(${k})">${k?'玩家·遗言 1:30':'警长 2:00'}</button>`).join('')}</div><b>${l<=0?'时间到':tmText(l)}</b><i class="tmp" aria-hidden="true"><i style="width:${tmPct(t,l)}%"></i></i><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?(tmNext()?'下一位':'重新计时'):'开始'}</button></div></div>`;
+ const l=tmLeft(t),run=!!t.end&&l>0,fresh=!t.end&&t.left===t.dur*1e3,
+  wd=fresh&&i===1&&!S.night&&S.d&&S.d.n&&(dayFlow().find(x=>!x.done)||{}).k==='words'?S.d.n:0; // 放逐遗言还没开始：和死讯遗言一样只有一个大按钮
+ return `<div class="tm ${l<=0?'over':l<=3e4?'low':''}${wd?' tm0':''}" id="tm${i}"><div class="tms">${[1,0].map(k=>`<button class="${k===i?'on':''}" aria-pressed="${k===i}" onclick="tmSet(${k})">${k?'玩家·遗言 1:30':'警长 2:00'}</button>`).join('')}</div><b>${l<=0?'时间到':tmText(l)}</b><i class="tmp" aria-hidden="true"><i style="width:${tmPct(t,l)}%"></i></i><div class="tb"><button class="btn" onclick="tmReset(${i});tmDraw()">重置</button><button class="btn ${run?'':'act'}" onclick="tmGo(${i})">${run?'暂停':l<=0?(tmNext()?'下一位':'重新计时'):wd?`开始 ${wd}号 的遗言`:'开始'}</button></div></div>`;
 }
 function tmDraw(){const e=$('#tmx'),i=tmAuto();if(e)e.innerHTML=tmOne(tms[i],i);}
 const tmPrev=[0,0];
