@@ -67,6 +67,7 @@ const sheetOpen=()=>ev("document.querySelector('#bg').classList.contains('show')
 // 处理一个弹层：选座（单选 / 多选）或选项按钮
 async function handleSheet(){if(await ev("!!document.querySelector('#sheet .wn')&&(close_(),true)"))return;
  for(let k=0;k<6&&await sheetOpen();k++){
+  if(await ev("!!document.querySelector('#sheet .wn')&&(close_(),true)")){if(k)G.winMid=(G.winMid||0)+1;return;} // 中途（如开枪）分出胜负：胜负弹窗里的总结卡等按钮不能当普通选项点
   if(await ev("[...document.querySelectorAll('#sheet button')].some(b=>b.textContent.includes('继续夜晚流程'))")){await tap("[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('继续夜晚流程'))");G.preWin=(G.preWin||0)+1;continue;}
   const info=JSON.parse(await ev(`JSON.stringify((()=>{const sh=document.querySelector('#sheet');const pk=[...sh.querySelectorAll('.pk button')];const ok=[...sh.querySelectorAll('.pkf .pri')][0];const nn=[...sh.querySelectorAll('.pkf .btn:not(.pri)')][0];
    return {pk:pk.filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent),cur:pk.filter(b=>b.classList.contains('cur')).map(b=>+b.querySelector('b').textContent),multi:!!ok,okTxt:ok?ok.textContent:'',none:nn?nn.textContent:'',opts:[...sh.querySelectorAll('.opts button,.seg button')].filter(b=>!b.disabled).map(b=>b.textContent.trim())}})())`));
@@ -160,7 +161,7 @@ async function game(bd){
     if(!acts.length){if(it>30)throw Error('stuck '+key+' :: '+(await ev("document.querySelector('.wiz').innerText")).replace(/\n/g,'/').slice(0,500));tried.clear();continue;}
     const a=pick(acts),[j,nm]=[+a.split('|')[0],a.split('|')[1]];tried.add(nm);
     await tap(`${ACT}[${j}]`);G.act=(G.act||0)+1;await sleep(60);
-    if(process.env.DEBUG){const r=(await st()).seats.map(x=>x.role).join();console.log('  ',key,nm,'| sheet:',await ev("document.querySelector('#bg.show')?document.querySelector('#sheet h2').textContent:''"),'|',r);}
+    if(process.env.DEBUG){const r=(await st()).seats.map(x=>x.role).join();console.log('  ',key,nm,'| sheet:',await ev("document.querySelector('#bg.show')?(document.querySelector('#sheet h2')||{textContent:'胜负'}).textContent:''"),'|',r);}
    }
    need(await ev("!!Q.btn('下一步')||!!Q.btn('跳过 →')"),'next disabled at '+key);
    if(rnd()<.06)await reload();else if(rnd()<.05)await undoNext(await ev("!!Q.btn('跳过 →')")?'跳过 →':'下一步');
@@ -206,7 +207,7 @@ async function game(bd){
  }
  s=await st();
  await ev('close_()');await tap("document.querySelector('.stats .cnt .btn')");
- const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent).join('|')");need(deck.every((k,i)=>ros.includes(`${i+1}`))&&ros.split('|').length===OR.N,'roster');
+ const ros=await ev("[...document.querySelectorAll('.ros>div')].map(e=>e.textContent).join('|')");need(deck.every((k,i)=>ros.includes(`${i+1}`))&&ros.split('|').length===OR.N,'roster '+ros.slice(0,200)+' | '+await ev("JSON.stringify([document.querySelector('#bg').className,(document.querySelector('#sheet').textContent||'').slice(0,160),(document.querySelector('.stats')||{textContent:'无底栏'}).textContent,home,!!S.win])"));
  await btn('复制');await sleep(250);const clip=await ev('navigator.clipboard.readText()');
  need(s.seats.every((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`))&&clip.includes(B0.name)&&clip.includes('过程：')&&(!s.win||clip.includes('结果：')),'clipboard '+s.seats.map((x,i)=>clip.includes(`${i+1}号 ${NAMES[i]} ${R[x.role].n}`)?'':i+1+R[x.role].n).join('')+' '+clip.slice(0,300).replace(/\n/g,'/'));
  await ev('close_()');await sleep(1500);
