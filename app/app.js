@@ -1,4 +1,4 @@
-const VER='v113'; // 与 sw.js 的版本号一致
+const VER='v114'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';

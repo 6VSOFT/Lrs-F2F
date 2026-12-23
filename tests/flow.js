@@ -212,6 +212,11 @@ try {
  S.v = null; pickExile(); ok('没记票就不标', !document.querySelector('#sheet .mk')); close_();
  // 发言座位图
  openTalk(); talkSet('k', 'day'); const rg = document.querySelector('#sheet .tkr'), kk = [...rg.querySelectorAll('text.k')].length; ok('发言座位图人数和顺序一致', rg.querySelectorAll('circle').length === 12 && kk === talkOrder(window._tk).length && rg.querySelector('.f text').textContent === String(talkOrder(window._tk)[0])); close_();
+ // 看得清：蓝色按钮上的小字、经典主题夜里的提示；大字模式窗口不超出屏幕
+ { const css = (e, k) => getComputedStyle(e)[k], H = document.documentElement, old = H.className;
+ newGame(); const ab = document.querySelector('#sheet .btn.again'); ok('再来一局的小字和按钮文字同色', !!ab && css(ab.querySelector('small'), 'color') === css(ab, 'color'));
+ H.classList.add('big'); const rc = document.querySelector('#sheet').getBoundingClientRect(); ok('大字模式窗口顶部不出屏', rc.top >= 0 && rc.height <= innerHeight, [rc.top, rc.height]);
+ H.className = ''; sheet('<p class="note tip">x</p><i style="color:var(--warn)">y</i>'); ok('提示颜色随主题变', css(document.querySelector('#sheet .tip'), 'color') === css(document.querySelector('#sheet i'), 'color')); H.className = old; close_(); }
  // 错误记录
  localStorage.removeItem('lrs-err'); S.names[0] = '天天测试'; errAdd('坏了 天天测试', 'Error at https://x.y/app.js:1:2'); errAdd('坏了 天天测试', 'x');
  ok('错误记录合并重复、不含名字', errs().length === 1 && errs()[0].n === 2 && !errText().includes('天天测试') && errText().includes(VER) && errs()[0].at.includes('第1天'));
