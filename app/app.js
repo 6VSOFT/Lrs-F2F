@@ -1,4 +1,4 @@
-const VER='v124'; // 与 sw.js 的版本号一致
+const VER='v125'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -2807,6 +2807,9 @@ function xlsxBlob(sheets){
   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
   ...ws]);}
 const rate=(a,b)=>({p:b?Math.round(a*1000/b)/1000:null});
+// 积分榜一张表：总榜、好人榜、狼人榜接着排，“榜”一列可以筛选；名次规则和积分榜页面按积分排时相同
+function lgSheet(gs){return {name:'积分榜',w:[10,8,14,8,8,8,8,10,8,10,16],rows:[['榜','名次','玩家','局数','胜','负','净胜','胜率','积分','升降','近 5 局（旧到新）'],
+ ...Object.entries(LGS).flatMap(([sd,n])=>lgOf(gs,sd,'pt').main.map(p=>[n,p.r,p.n,p.m,p.w,p.l,p.w-p.l,rate(p.w,p.m),p.pt,p.d===null?'':p.d,p.s.slice(-5).map(x=>x.w?'胜':'负').join('')]))]};}
 function statSheets(t){
  const side=g=>g.win&&g.win.side?(g.win.side==='good'?'好人胜':'狼人胜'):'未分胜负';
  return [
@@ -2820,6 +2823,7 @@ function statSheets(t){
   {name:'搭档',w:[12,12,10,8,10,10,10],rows:[['玩家','搭档','同阵营局','一起赢','胜率','同是好人','同是狼人'],...pairsOf(t.gs).map(p=>[...p.ab,p.n,p.w,rate(p.w,p.n),p.n-p.wolf,p.wolf])]},
   {name:'克星',w:[12,12,10,8,10],rows:[['玩家','对手','对立局','赢','胜率'],...foePairs(profOf(t.gs)).map(p=>[p.a,p.b,p.n,p.w,rate(p.w,p.n)])]},
   {name:'座位',w:[8,8,8,8,10],rows:[['号码','局数','胜','胜率','当狼人'],...seatWin(t.gs).filter(x=>x.n).map(x=>[x.s,x.n,x.w,rate(x.w,x.n),x.wolf])]},
+  lgSheet(t.gs),
  ];}
 const xlsxName=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀统计-${stR==='all'?'':STR[stR]+'-'}${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.xlsx`;};
 // 单局导出：玩家、过程、投票三张表

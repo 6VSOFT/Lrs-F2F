@@ -17,6 +17,7 @@ export async function serve(hook) {
     const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(APP, u === '/' ? 'index.html' : u);
     if (!f.startsWith(APP) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     let d = fs.readFileSync(f); if (hook) d = hook(f, d) || d;
+    if (d === 503) { r.writeHead(503); return r.end(); } // hook 返回 503：模拟下载失败
     r.writeHead(200, {'content-type': TYPE[path.extname(f)] || 'application/octet-stream'}); r.end(d);
   });
   await new Promise(r => s.listen(0, '127.0.0.1', r));
@@ -51,7 +52,9 @@ export async function browser(args = []) {
   await cdp('Page.addScriptToEvaluateOnNewDocument', {source: "try{localStorage.getItem('lrs-guide')||localStorage.setItem('lrs-guide','1')}catch(e){}"}); // 测试默认跳过新手引导
   return {cdp, ev, errs,
     size: (w, h) => cdp('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}),
-    go: async (url, ms = 2500) => { await cdp('Page.navigate', {url}); await sleep(ms); },
+    // 打开网页：先等 ms，再等到页面真正就绪（电脑忙时固定秒数不够），最多再等 15 秒
+    go: async (url, ms = 2500) => { await ev('window.__old=1'); await cdp('Page.navigate', {url}); await sleep(ms);
+      for (let i = 0; i < 150; i++) { try { if (await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); } },
     // 打上记号再刷新，等到新页面就绪
     reload: async (ms = 600) => {
       await ev('window.__old=1'); await cdp('Page.reload');

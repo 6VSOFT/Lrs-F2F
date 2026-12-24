@@ -33,7 +33,7 @@ try {
  const so = seatWin(PG); ok('座位：各号码胜负', so[0].n === 3 && so[0].w === 2 && so[8].w === 1 && so[8].wolf === 3 && so.length === 12, so[8]);
  ok('座位、搭档：没分胜负的不算', !pairsOf([{...PG[0], win: null}]).length && !seatWin([{...PG[0], win: null}])[0].n);
  ok('长期成绩里的旧局也算得到', JSON.stringify(pairsOf(PG.map(g => ltOpen(ltPack(g))))) === JSON.stringify(pp));
- ok('统计页有座位和搭档', !!document.querySelector('#sheet .sg12 .top') && document.querySelectorAll('#sheet .pa li').length > 0 && sheets.map(x => x.name).join() === '总览,各板子,玩家,玩家走势,对局,搭档,克星,座位', sheets.map(x => x.name));
+ ok('统计页有座位和搭档', !!document.querySelector('#sheet .sg12 .top') && document.querySelectorAll('#sheet .pa li').length > 0 && sheets.map(x => x.name).join() === '总览,各板子,玩家,玩家走势,对局,搭档,克星,座位,积分榜', sheets.map(x => x.name));
  // 走势、克星、拿手板子（v121）
  {const gm = (i, side, board = 'std') => ({...pg(i, side), id: (Date.now() - (50 - i) * 36e5).toString(36).slice(0, 8) + 'q' + i, end: Date.now(), board}), Q = [gm(1, 'wolf'), gm(2, 'good'), gm(3, 'good'), gm(4, 'good', 'hybrid'), gm(5, 'good', 'hybrid')], F = profOf([...Q].reverse());
  ok('走势按开局先后', F['杰'].seq.map(x => +x.w).join('') === '01111' && streak(F['杰'].seq) === 4 && streak(F['CJ'].seq) === 0 && F['CJ'].seq[0].wolf, F['杰'].seq);
@@ -132,7 +132,11 @@ try {
  ok('默认按积分', B('积分').parentNode && [...document.querySelectorAll('#sheet .lsr .act')].map(b => b.textContent).join() === '积分'); B('狼人榜').click(); ok('切到狼人榜', tr().length === 4 && sh().includes('只算当狼人的局')); [...document.querySelectorAll('#sheet .lsr .btn')][1].click(); ok('切到胜率', tr()[0].cells[5].classList.contains('pt')); B('总榜').click(); [...document.querySelectorAll('#sheet .lsr .btn')][0].click();
  tr()[0].querySelector('button').click(); ok('点名字看个人页，返回积分榜', sh().includes('各板子')); B('← 积分榜').click(); ok('回到积分榜', tr().length === 8); B('对局统计').click(); [...document.querySelectorAll('#sheet .pnm')][0].click(); ok('从统计页进个人页仍回统计页', !!B('← 对局统计')); openStats(); B('积分榜').click();
  await makeLeague(); const im = document.querySelector('#sheet img.lp'); if (im) await im.decode(); ok('生成榜单图', !!im && im.naturalWidth === 1080 && im.naturalHeight > 900 && /^狼人杀总榜-\d{8}\.png$/.test(lastImg.name), im && [im.naturalWidth, im.naturalHeight]); B('返回').click(); lgSet('r', 'last'); lgSet('r', 'month'); ok('没有对局的月份有说明', tr().length > 0 || sh().includes('还没有可以排名'));
- stR = 'all'; close_();}
+ stR = 'all'; close_();
+ // Excel 里的积分榜（v125）
+ const xs = statSheets(statsOf(LG)).find(x => x.name === '积分榜'), hd = xs.rows[0], bd = xs.rows.slice(1), of = n => bd.filter(r => r[0] === n), same = (n, sd) => { const m = lgOf(LG, sd, 'pt').main; return of(n).length === m.length && m.every((p, i) => { const r = of(n)[i]; return r[1] === p.r && r[2] === p.n && r[3] === p.m && r[4] === p.w && r[5] === p.l && r[6] === p.w - p.l && r[8] === p.pt && r[9] === p.d; }); };
+ ok('Excel 有积分榜：三个榜都在，和页面一致', bd.length === 16 && same('总榜', '') && same('好人榜', 'good') && same('狼人榜', 'wolf') && bd.every(r => r.length === hd.length) && xs.w.length === hd.length, bd.slice(0, 2));
+ ok('Excel 能生成', (await xlsxBlob(statSheets(statsOf(LG)))).size > 5000); ok('没有对局时积分榜只有表头', lgSheet([]).rows.length === 1);}
 } catch (e) { T.push('FAIL 异常 ' + e.stack); }
 close_(); stR = 'all'; keep.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); undo.length = 0; startGame('hybrid');
 return JSON.stringify({pass, fails: T});

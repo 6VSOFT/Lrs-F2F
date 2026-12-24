@@ -20,7 +20,8 @@ gargoyle:['天黑 狼人 女巫 石像鬼 预言家 猎人 守墓人 石像鬼�
 nightmare:['天黑 噩梦之影 摄梦人 狼人 女巫 预言家 猎人 天亮结算','天黑 噩梦之影 摄梦人 狼人 女巫 预言家 猎人 天亮结算'],blood:['天黑 狼人 女巫 预言家 猎魔人 白痴 天亮结算','天黑 狼人 女巫 预言家 猎魔人 天亮结算']};
 const W=['wolf','wolfking','demon','beauty','elder','younger','gargoyle','mechwolf','nightmare','bloodmoon'];
 const out={};
-for(const bd of Object.keys(FLOW)){
+// run.mjs 分开跑：__sim 是板子名单时只模拟这些板子，是空名单时只跑场景；没写就全跑
+for(const bd of Object.keys(FLOW).filter(b=>!window.__sim||window.__sim.includes(b))){
  const bad=[];let nights=0;
  const base=[];for(const [k,c] of Object.entries(BOARDS[bd].cnt))for(let i=0;i<c;i++)base.push(k);
  if(base.length!==12){bad.push('count '+base.length);}
@@ -113,6 +114,7 @@ for(const bd of Object.keys(FLOW)){
  }
  out[bd]=nights+' nights'+(bad.length?' BAD '+bad.join(' | '):' ok');
 }
+if(window.__sim&&window.__sim.length)return JSON.stringify({pass:T.pass||0,fails:[...T],out});
 // scenarios
 playOn=false;
 const setup=(bd,deck)=>{startGame(bd);deck.forEach((k,i)=>S.seats[i].role=k);render();};

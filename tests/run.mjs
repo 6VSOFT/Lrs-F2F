@@ -44,7 +44,11 @@ await part('安装与缓存', async () => {
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
-  const r = JSON.parse(await ev(src('sim.js'))); pass += r.pass || 0; r.fails.forEach(f => ok(f, false));
+  // 12 个板子分三份，加上场景一份，各开一个浏览器同时跑；项数和整个跑一遍相同
+  const all = [...src('sim.js').match(/const FLOW=\{[\s\S]*?\n\s*const /)[0].matchAll(/(?:\{|\],\s*)(\w+):\[/g)].map(m => m[1]);
+  const rs = await Promise.all([0, 1, 2, 3].map(async i => { const b = await browser(); try { await b.size(375, 812); await b.go(srv.url, 1500); await b.ev('(async()=>{for(let i=0;i<100&&!(typeof booted!=="undefined"&&booted&&document.querySelector("#app header"));i++)await new Promise(r=>setTimeout(r,100))})()');
+    await b.ev('window.__sim=' + JSON.stringify(i < 3 ? all.filter((_, j) => j % 3 === i) : [])); const x = JSON.parse(await b.ev(src('sim.js'))); x.fails.push(...b.errs.map(e => '脚本错误 ' + e)); return x; } finally { await b.close(); } }));
+  const r = {pass: rs.reduce((a, x) => a + (x.pass || 0), 0), fails: rs.flatMap(x => x.fails), out: Object.assign({}, ...rs.map(x => x.out))}; pass += r.pass; r.fails.forEach(f => ok(f, false));
   for (const [k, v] of Object.entries(r.out)) if (k !== '_w') ok('模拟 ' + k + ' ' + v, / nights ok$/.test(v));
   ok('12 个板子都跑到', Object.keys(r.out).filter(k => k !== '_w').length === 12); ok('场景数不少于 200', r.pass >= 200, r.pass);
 });
@@ -92,12 +96,20 @@ await reload(); await part('大字模式、语音帮助、新手引导', async (
   await ev("S.n.step=0;render();guideAgain()"); await sleep(500); const w0 = await ev(G); await ev("S.n.step=1;render()"); await sleep(600); ok('重看：不在技能步骤时，走到再显示', !w0 && await ev(G)); await ev('guideEnd()');
   const miss = JSON.parse(await ev("(()=>{const o=[];for(const k in BOARDS){startGame(k);close_();if(!stepsOf().some((x,i)=>{S.n.step=i;render();return !!guideAt()}))o.push(k);S.night=false;S.seats.forEach(s=>s.role=s.role||'villager');render();if(!guideAt())o.push(k+' 白天')}startGame('std');close_();return JSON.stringify(o)})()")); ok('27 个板子首夜、首个白天都会引导到', !miss.length, miss);
 });
+await part('离线下载失败会重试', async () => {
+  const no = {}, bad = f => { const k = f.replace(/\\/g, '/').match(/(icon-512|summer\/butterfly)\.png$/)?.[1]; if (!k) return; no[k] = (no[k] || 0) + 1; return no[k] < 3 ? 503 : undefined; }; // 这两个文件头两次都失败
+  const s2 = await serve(bad), b = await browser(); try { await b.size(375, 812); await b.go(s2.url, 1500);
+    const st = async () => JSON.parse(await b.ev("(async()=>{const g=await navigator.serviceWorker.getRegistration();let n=0,m=false;for(const x of await caches.keys()){const c=await caches.open(x);n+=(await c.keys()).filter(r=>r.url.includes('/img/summer/')).length;m=m||!!await c.match('./__files')}return JSON.stringify({a:!!(g&&g.active),m,n})})()"));
+    ok('安装时有文件失败两次，离线缓存仍装好', await wait(async () => { const x = await st(); return x.a && x.m; }, 15000) && no['icon-512'] >= 3, [no, await st()]);
+    await b.ev("startGame('std');close_();setArt('summer')"); const need = Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length;
+    ok('夏日图有一张失败两次，整套仍存齐', await wait(async () => (await st()).n === need, 15000) && no['summer/butterfly'] >= 3, [no, await st()]);
+  } finally { await b.close(); await s2.stop(); } });
 await reload(); await part('角色画风：经典 / 夏日派对', async () => {
   const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
   ok('夏日派对图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(su), cl.filter(f => !su.includes(f)));
   ok('默认经典画风', await ev("(()=>{localStorage.removeItem('lrs-art');artSkin='classic';render();openSettings();const t=[...document.querySelectorAll('#sheet .sl button')].find(b=>b.textContent.startsWith('角色画风')).textContent;close_();return t.includes('经典')&&!document.querySelector('header select');})()"));
   await ev("(()=>{startGame('std');S.seats[0].role='seer';home=true;render();openSettings();[...document.querySelectorAll('#sheet .sl button')].find(b=>b.textContent.startsWith('角色画风')).click();close_();home=false;render();})()"); ok('对局中顶栏只有一行，画风主题在设置里', await ev("(()=>{const h=document.querySelector('header');const a=!h.querySelector('select')&&h.getBoundingClientRect().height<70;openSettings();const t=document.querySelector('#sheet').textContent;close_();return a&&t.includes('角色画风')&&t.includes('主题');})()"));
-  ok('选了夏日派对就整套存进离线缓存', await wait(async () => (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/summer/')).length)")) === Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length, 15000)); ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
+  ok('选了夏日派对就整套存进离线缓存', await wait(async () => (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/summer/')).length)")) === Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length, 15000), await ev("(async()=>{const g=await navigator.serviceWorker.getRegistration(),o={active:!!(g&&g.active)};for(const k of await caches.keys())o[k]=(await (await caches.open(k)).keys()).length;return JSON.stringify(o)})()")); ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
   await reload(); await ev('home=true;render()'); ok('刷新后保持夏日派对', await ev("artSkin==='summer'"));
   ok('夏日图能加载', await ev("new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===320);i.onerror=()=>r(false);i.src='img/summer/wolf.png';})"));
   await ev("home=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));

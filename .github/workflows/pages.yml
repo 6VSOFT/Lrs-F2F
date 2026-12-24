@@ -24,7 +24,11 @@ jobs:
   test:
     needs: fonts
     runs-on: ubuntu-latest
-    timeout-minutes: 35 # 板子多了，全量测试要更久
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4] # 四组同时跑，合起来就是全部
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,7 +36,7 @@ jobs:
           node-version: 24
       - uses: ./.github/actions/fonts
         timeout-minutes: 10
-      - run: node tests/run.mjs
+      - run: node tests/run.mjs --group ${{ matrix.group }}
   play:
     needs: fonts
     runs-on: ubuntu-latest

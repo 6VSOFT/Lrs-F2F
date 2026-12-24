@@ -46,9 +46,10 @@ const en=l=>ev(`(()=>{const b=Q.rb(${JSON.stringify(l)});return !!b&&!b.disabled
 const side=()=>ev("document.querySelector('.side').textContent");
 const res1=()=>ev("(document.querySelector('.side .res')||{textContent:''}).textContent");
 const need=(c,m)=>{if(!c)throw Error(m);};
-await cdp('Page.navigate',{url:URL_});await sleep(4000);await nav();await ev("localStorage.setItem('lrs-tally','1');tallyOn=true"); // 走逐人记票
+const ready=async()=>{for(let i=0;i<150;i++){try{if(await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&!!document.querySelector('#app header')"))return;}catch{}await sleep(100);}}; // 等页面真正就绪，电脑忙时固定秒数不够
+await cdp('Page.navigate',{url:URL_});await sleep(4000);await ready();await nav();await ev("localStorage.setItem('lrs-tally','1');tallyOn=true"); // 走逐人记票
 // --custom 1（或 --boards 里有 c_ 开头的）：先存 3 个自定义板子（屠城、无警长、女巫首夜自救、9/11/12 人），刷新后和内置板子一样整局测
-if(arg('custom')||only&&only.some(b=>/^c_/.test(b))){await ev(`localStorage.setItem('lrs-cb',JSON.stringify(${JSON.stringify(CUSTOM)}))`);await cdp('Page.reload');await sleep(900);await nav();}
+if(arg('custom')||only&&only.some(b=>/^c_/.test(b))){await ev(`localStorage.setItem('lrs-cb',JSON.stringify(${JSON.stringify(CUSTOM)}))`);await ev('window.__old=1');await cdp('Page.reload');await sleep(900);await ready();await nav();}
 const BOARDS=JSON.parse(await ev('JSON.stringify(BOARDS)')),R=JSON.parse(await ev('JSON.stringify(R)')),SK={check:'查验',poison:'毒药',gun:'猎枪'},CA=JSON.parse(await ev('JSON.stringify(CAUSE)'));
 const W=new Set(['mask','wolf','wolfking','demon','beauty','elder','younger','gargoyle','mechwolf','nightmare','bloodmoon','erlang','tianbing']);
 const NAMES=['小明','阿强','Amy李','美玲','老王老王老王老王','Ken','张三丰','大飞','阿珍','小白','Leo','陈大文'];
@@ -60,7 +61,7 @@ for(let i=0;i<12;i++){await cdp('Input.insertText',{text:NAMES[i]});if(i<11){awa
 await btn('保存');need((await st()).names.join()===NAMES.join(),'names '+(await st()).names.join());await sleep(1500);
 const G={reload:0,undo:0,hide:0,badge:0,shot:0,revoke:0,duel:0,boom:0};
 const steps=b=>d=>d===1?BOARDS[b].n1:BOARDS[b].n2;
-async function reload(){const a=await ev('JSON.stringify(S)');await cdp('Page.reload');await sleep(900);await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("setBd('all')");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
+async function reload(){const a=await ev('JSON.stringify(S)');await ev('window.__old=1');await cdp('Page.reload');await sleep(900);await ready();await nav();const b=await ev('JSON.stringify(S)');need(a===b,'reload changed state');G.reload++;if(await ev('home')){await ev("setBd('all')");await tap("[...document.querySelectorAll('.home .bd')].find(b=>b.firstChild.textContent===BD().name)");await sleep(1450);}}
 async function undoNext(label){ // 下一步 → 撤销 → 再下一步
  const a=await ev('JSON.stringify(S)');await adv(label);if(rnd()<.5){await reload();G.undoReload=(G.undoReload||0)+1;}await btn('⋯');await btn('撤销上一步');const b=await ev('JSON.stringify(S)');need(a===b,'undo mismatch');G.undo++;await sleep(1450);}
 async function shot(n){const r=await cdp('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,n),Buffer.from(r.result.data,'base64'));}
