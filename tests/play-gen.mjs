@@ -184,7 +184,7 @@ async function game(bd){
   await consistent('dawn');if(rnd()<.2)await reload();
   if(s.win)break;
   // 白天
-  for(let k=0;k<12&&!(await st()).win;k++){
+  for(let k=0;!(await st()).win;k++){need(k<40,'白天走了 40 步还没走完');G.dayMax=Math.max(G.dayMax||0,k+1);
    if(await sheetOpen()){await handleSheet();continue;}
    const side_=await side();
    const pre=await st();

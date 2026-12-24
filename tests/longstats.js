@@ -17,7 +17,7 @@ try {
  ok('同名两人合并后仍一致', t.P['帅哥'].n === 100); ok('各板子局数', t.by.std.length === full.by.std.length && t.by.beauty.length === full.by.beauty.length);
  ok('每局不超过 1.5KB', localStorage.getItem('lrs-stats').length / 50 < 1500, localStorage.getItem('lrs-stats').length / 50);
  // Excel 四张表照常
- const sheets = statSheets(t); ok('Excel 对局表含旧局的名字和身份', sheets[3].rows.length === 51 && sheets[3].rows[50][4].includes('天天') && sheets[3].rows[50][4].includes('预言家') && sheets[3].rows[50][12].includes('放逐出局'), sheets[3].rows[50]);
+ const sheets = statSheets(t); ok('Excel 对局表含旧局的名字和身份', sheets[4].rows.length === 51 && sheets[4].rows[50][4].includes('天天') && sheets[4].rows[50][4].includes('预言家') && sheets[4].rows[50][12].includes('放逐出局'), sheets[4].rows[50]);
  // 归月：按开局日期
  const at = (d, r, n) => inRange({id: id(d), end: d + 7 * 864e5}, r, new Date(n));
  ok('月底开的局，下月才存档，仍算当月', at(day(2026, 0, 31), 'month', day(2026, 0, 31)) && !at(day(2026, 0, 31), 'month', day(2026, 1, 7)) && at(day(2026, 0, 31), 'last', day(2026, 1, 7)));
@@ -33,7 +33,16 @@ try {
  const so = seatWin(PG); ok('座位：各号码胜负', so[0].n === 3 && so[0].w === 2 && so[8].w === 1 && so[8].wolf === 3 && so.length === 12, so[8]);
  ok('座位、搭档：没分胜负的不算', !pairsOf([{...PG[0], win: null}]).length && !seatWin([{...PG[0], win: null}])[0].n);
  ok('长期成绩里的旧局也算得到', JSON.stringify(pairsOf(PG.map(g => ltOpen(ltPack(g))))) === JSON.stringify(pp));
- ok('统计页有座位和搭档', !!document.querySelector('#sheet .sg12 .top') && document.querySelectorAll('#sheet .pa li').length > 0 && sheets.map(x => x.name).join() === '总览,各板子,玩家,对局,搭档,座位', sheets.map(x => x.name));
+ ok('统计页有座位和搭档', !!document.querySelector('#sheet .sg12 .top') && document.querySelectorAll('#sheet .pa li').length > 0 && sheets.map(x => x.name).join() === '总览,各板子,玩家,玩家走势,对局,搭档,克星,座位', sheets.map(x => x.name));
+ // 走势、克星、拿手板子（v121）
+ {const gm = (i, side, board = 'std') => ({...pg(i, side), id: (Date.now() - (50 - i) * 36e5).toString(36).slice(0, 8) + 'q' + i, end: Date.now(), board}), Q = [gm(1, 'wolf'), gm(2, 'good'), gm(3, 'good'), gm(4, 'good', 'hybrid'), gm(5, 'good', 'hybrid')], F = profOf([...Q].reverse());
+ ok('走势按开局先后', F['杰'].seq.map(x => +x.w).join('') === '01111' && streak(F['杰'].seq) === 4 && streak(F['CJ'].seq) === 0 && F['CJ'].seq[0].wolf, F['杰'].seq);
+ ok('对立阵营胜负', F['杰'].vs['CJ'].n === 5 && F['杰'].vs['CJ'].w === 4 && !F['杰'].vs['天天'] && nemOf(F['CJ'])[1].w === 4 && !nemOf(F['杰']) && !!beatOf(F['杰']) && !beatOf(F['CJ']));
+ ok('拿手板子满 3 局且过半', bestBd(F['杰'])[0] === 'std' && bestBd(F['杰'])[1].w === 2 && !bestBd(F['CJ']), F['杰'].bd); ok('帅哥和没名字的不算', !F['帅哥'] && !F['']);
+ ok('排名局数多的更可信', wsc({n: 10, w: 9}) > wsc({n: 3, w: 3})); const fp = foePairs(F); ok('克星榜只列赢过半的一方', fp.length > 0 && fp.every(p => p.w * 2 > p.n) && !fp.some(p => p.a === 'CJ'), fp[0]);
+ ok('长期成绩里的旧局结果相同', JSON.stringify(profOf(Q.map(g => ltOpen(ltPack(g))))) === JSON.stringify(profOf(Q)));
+ stR = 'all'; openStats(); const nb = [...document.querySelectorAll('#sheet .pnm')].find(b => b.textContent.includes('天天')); ok('玩家卡有走势', !!nb && nb.parentNode.querySelectorAll('.dts i').length === 10 && sh().includes('克星')); nb.click();
+ ok('点名字看个人页', document.querySelector('#sheet h2').textContent.includes('天天') && document.querySelectorAll('#sheet .prl li').length === 10 && !!document.querySelector('#sheet .pbr')); B('对局统计').click(); ok('能返回统计', !!document.querySelector('#sheet .sg12')); openPlayer('没有这个人'); ok('找不到的人回到统计', !!document.querySelector('#sheet .sg12'));}
  B('本月').click(); ok('切到本月', stR === 'month' && B('本月').classList.contains('act') && (Date.now() - 72e5 < new Date(Y, M, 1) || sh().includes('1局')), sh().slice(0, 60)); B('全部').click();
  // 删除、备份
  const d = bkData(); ok('备份含长期成绩', d.stats.length === 51); delHist(G[49].id); ok('删除一局，统计也去掉', loadLt().length === 50 && !statGames().some(g => g.id === G[49].id));
