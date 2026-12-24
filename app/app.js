@@ -1,4 +1,4 @@
-const VER='v123'; // 与 sw.js 的版本号一致
+const VER='v124'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1652,7 +1652,7 @@ function instNo(){localStorage.setItem('lrs-inst','x');close_();render();}
 function instGo(){if(bip){const e=bip;bip=null;Promise.resolve(e.prompt()).catch(()=>{});e.userChoice.then(c=>{if(c&&c.outcome==='accepted')localStorage.setItem('lrs-inst','x');render();},()=>render());return;}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),I=`<div class="lbl"><strong>iPhone、iPad（用 Safari 打开）</strong></div><ol class="ins"><li>点底部的“分享”按钮（方框加向上箭头）</li><li>往下找“添加到主屏幕”</li><li>点右上角“添加”</li></ol>`,A=`<div class="lbl"><strong>安卓（Chrome 等浏览器）</strong></div><ol class="ins"><li>点右上角 ⋮ 菜单</li><li>选“安装应用”或“添加到主屏幕”</li><li>点“安装”</li></ol>`;
  sheet(`<h2>${ic('save')} 添加到主屏幕</h2>${ios?I+A:A+I}${note('装好后从主屏幕的图标打开，全屏显示，没网也能用；对局记录仍只存在本机。')}<div class="pkf"><button class="btn" onclick="close_()">知道了</button><button class="btn" onclick="instNo()">已装好，不再提示</button></div>`);}
-function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="hqNew()">${ic('folder')} 历史对局<small>${loadHist().length} 局，可搜索</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
+function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="hqNew()">${ic('folder')} 历史对局<small>${loadHist().length} 局，可搜索</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openLeague()">${ic('cup')} 积分榜<small>玩家胜负排名</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function render(){
  let h='';wzT='';
  if(home)h+=homeHTML();else{wasHome=false;
@@ -2462,16 +2462,16 @@ function foePairs(P){const o=[];Object.entries(P).forEach(([a,p])=>Object.entrie
 function foeHTML(P){const a=foePairs(P),li=(p,i)=>`<li><i>${i+1}</i><span><b>${xesc(p.a)} 克 ${xesc(p.b)}</b><small>对立 ${p.n} 局，${xesc(p.a)} 赢 ${p.w} 局</small></span><em>${pct(p.w,p.n)}</em></li>`;
  return `<div class="lbl"><strong>克星</strong>不同阵营时赢对方六成以上</div>${a.length?`<ol class="pa">${a.slice(0,5).map(li).join('')}</ol>${a.length>5?`<details class="pam"><summary>再看 ${Math.min(a.length,30)-5} 对</summary><ol class="pa">${a.slice(5,30).map((p,i)=>li(p,i+5)).join('')}</ol></details>`:''}`:note(`还没有对立满 ${PMIN} 局、而且胜负分得出的两个人。`)}`;}
 // 个人页：走势、各板子、搭档、克星
-function openPlayer(n){const gs=rangeGames(),p=profOf(gs)[n];if(!p)return openStats();const w=p.seq.filter(x=>x.w).length,l=p.seq.slice(-10),k=streak(p.seq),nm=x=>`<b>${xesc(x)}</b>`;
+function openPlayer(n,from=''){plFrom=from;const gs=rangeGames(),p=profOf(gs)[n];if(!p)return from?openLeague():openStats();const w=p.seq.filter(x=>x.w).length,l=p.seq.slice(-10),k=streak(p.seq),nm=x=>`<b>${xesc(x)}</b>`;
  const bar=(t,q,s)=>`<div class="pbr"><span>${t}</span><i><i style="width:${Math.round(q.w*100/q.n)}%"></i></i><em>${pct(q.w,q.n)}<small>${s||''}${q.w}/${q.n}</small></em></div>`;
  const md=pairsOf(gs).filter(x=>x.ab.includes(n)&&x.n>=PMIN&&x.w*2>=x.n)[0],bt=beatOf(p),nx=nemOf(p),d=x=>{const t=new Date(x.at);return `${t.getMonth()+1}/${t.getDate()}`;};
  sheet(`<h2>${ic('chart')} ${xesc(n)}</h2><div class="sx x3"><span><b>${p.seq.length}</b>局</span><span><b>${pct(w,p.seq.length)}</b>总胜率</span><span><b>${k}</b>当前连胜</span></div>${note(`${STR[stR]}的成绩`)}
   <div class="lbl"><strong>最近 ${l.length} 局</strong>最新的在最上面</div><ul class="prl">${[...l].reverse().map(x=>`<li>${dots([x])}<span><b>${R[x.role].n}</b> ${x.no}号 · ${xesc(bdName(x))}</span><small>${d(x)}</small></li>`).join('')}</ul>
   <div class="lbl"><strong>各板子</strong>${bestBd(p)?`最拿手：${xesc(bdName({board:bestBd(p)[0]}))}`:`满 ${PMIN} 局才评最拿手`}</div>${Object.entries(p.bd).sort((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w).map(([b,q])=>bar(xesc(bdName({board:b})),q)).join('')}
   <div class="lbl"><strong>和别人</strong>一起或对立满 ${PMIN} 局才算</div>${md||bt||nx?`<ul class="prv">${md?`<li><i>搭档</i><span>和 ${nm(md.ab.find(x=>x!==n)||n)} 同阵营 ${md.n} 局，赢 ${md.w} 局</span></li>`:''}${bt?`<li><i>克制</i><span>对上 ${nm(bt[0])} ${bt[1].n} 局，赢 ${bt[1].w} 局</span></li>`:''}${nx?`<li><i class="w">克星</i><span>对上 ${nm(nx[0])} ${nx[1].n} 局，输 ${nx[1].w} 局</span></li>`:''}</ul>`:note('局数还不够。')}
-  <div class="pkf"><button class="btn" onclick="openStats()">← 对局统计</button><button class="btn" onclick="hqNew('${n}')">${ic('find')} 找出全部对局</button></div>`);}
+  <div class="pkf"><button class="btn" onclick="${plFrom?'openLeague()">← 积分榜':'openStats()">← 对局统计'}</button><button class="btn" onclick="hqNew('${n}')">${ic('find')} 找出全部对局</button></div>`);}
 function openStats(){const t=statsOf(rangeGames()),pf=profOf(t.gs),any=t.gs.length||statGames().length;
- sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${any?`<div class="gb str">${Object.entries(STR).map(([k,n])=>`<button class="btn ${k===stR?'act':''}" aria-pressed="${k===stR}" onclick="setRange('${k}')">${n}</button>`).join('')}</div>`:''}${t.gs.length?`
+ sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${any?`<div class="gb str">${Object.entries(STR).map(([k,n])=>`<button class="btn ${k===stR?'act':''}" aria-pressed="${k===stR}" onclick="setRange('${k}')">${n}</button>`).join('')}</div>`:''}${t.gs.length?`<button class="btn pk1" onclick="openLeague()">${ic('cup')} 积分榜：玩家胜负排名</button>
   <div class="sx"><span><b>${t.gs.length}</b>局</span><span><b>${t.fin.length}</b>已分胜负</span><span class="g"><b>${pct(t.good,t.fin.length)}</b>好人胜</span><span class="w"><b>${pct(t.wolf,t.fin.length)}</b>狼人胜</span><span><b>${avgDay(t.fin)}</b>平均天数</span></div>${bar2(t.good,t.wolf)}
   <div class="lbl"><strong>各板子</strong>绿色好人胜，红色狼人胜</div>
   <div class="st2">${Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;
@@ -2682,6 +2682,50 @@ async function saveImage(){const m=lastImg;if(!m)return;
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:m.name});return toast('已分享');}
  }catch(e){if(e&&e.name==='AbortError')return;}
  const a=document.createElement('a');a.href=m.url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();toast('已保存：'+m.name);}
+
+/* ---------- 积分榜 ---------- */
+// 像足球联赛的积分表：赢 3 分、输 0 分。按积分排时同分看胜率；按胜率排时不满 5 局的不排名。“帅哥”“美女”不是固定的人，不算
+const LGM=5,LGS={'':'总榜',good:'好人榜',wolf:'狼人榜'};let lg={sd:'',by:'pt'},plFrom='';
+function lgRank(gs,sd,by){const P=profOf(gs),all=Object.keys(P).map(n=>{const s=P[n].seq.filter(x=>!sd||x.wolf===(sd==='wolf')),w=s.filter(x=>x.w).length;return {n,s,m:s.length,w,l:s.length-w,pt:w*3};}).filter(p=>p.m);
+ const rt=(x,y)=>y.w*x.m-x.w*y.m,c=by==='rate'?(x,y)=>rt(x,y)||y.m-x.m:(x,y)=>y.pt-x.pt||rt(x,y),low=p=>by==='rate'&&p.m<LGM;
+ const main=all.filter(p=>!low(p)).sort((x,y)=>c(x,y)||x.n.localeCompare(y.n,'zh'));main.forEach((p,i)=>p.r=i&&!c(main[i-1],p)?main[i-1].r:i+1); // 完全打平的并列同一名次
+ return {main,few:all.filter(low).sort((x,y)=>y.m-x.m||x.n.localeCompare(y.n,'zh'))};}
+// 最近一次开局：两局开局相隔不到 8 小时算同一次。去掉这一次再排一遍，就知道升降
+function lgOf(gs,sd,by){const fin=gs.filter(g=>g.win&&g.win.side).sort((a,b)=>startAt(a)-startAt(b)),t=lgRank(fin,sd,by);let i=fin.length-1;while(i>0&&startAt(fin[i])-startAt(fin[i-1])<288e5)i--;
+ const old=Object.create(null);if(i>0)lgRank(fin.slice(0,i),sd,by).main.forEach(p=>old[p.n]=p.r);
+ const N=t.main.length;t.main.forEach((p,k)=>{p.d=old[p.n]?old[p.n]-p.r:null;p.z=N<8?'':k<4?'up':k>=N-3?'dn':'';});t.fin=fin;return t;}
+const lgMv=d=>d>0?`<i class="u" aria-label="上升 ${d} 名">▲${d}</i>`:d<0?`<i class="d" aria-label="下降 ${-d} 名">▼${-d}</i>`:'';
+function lgSet(k,v){if(k==='r')stR=STR[v]?v:'all';else lg[k]=v;openLeague();}
+function openLeague(){const t=lgOf(rangeGames(),lg.sd,lg.by),pt=lg.by!=='rate',b=(k,v,on,n)=>`<button class="btn ${on?'act':''}" aria-pressed="${on}" onclick="lgSet('${k}','${v}')">${n}</button>`;
+ const tr=(p,few)=>`<tr class="${few?'few':p.z}"><td class="rk">${few?'–':p.r}${few?'':lgMv(p.d)}</td><td class="ln"><button onclick="openPlayer('${p.n}','lg')">${xesc(p.n)}</button></td><td class="lm">${p.m}</td><td>${p.w}</td><td>${p.l}</td><td${pt?'':' class="pt"'}>${pct(p.w,p.m)}</td><td${pt?' class="pt"':''}>${p.pt}</td><td class="lf"><span role="img" aria-label="最近 ${Math.min(5,p.m)} 局，从旧到新：${p.s.slice(-5).map(x=>x.w?'赢':'输').join('、')}">${p.s.slice(-5).map(x=>`<i class="${x.w?'y':'n'}">${x.w?'胜':'负'}</i>`).join('')}</span></td></tr>`;
+ const has=t.main.length+t.few.length,z=t.main.some(p=>p.z);
+ sheet(`<h2 class="lh"><span>${ic('cup')} 积分榜</span>${t.main.length?`<button class="btn pri" onclick="makeLeague()">${ic('pic')} 生成榜单图</button>`:''}</h2>
+  <div class="gb str">${Object.entries(STR).map(([k,n])=>b('r',k,k===stR,n)).join('')}</div><div class="gb str t3">${Object.entries(LGS).map(([k,n])=>b('sd',k,k===lg.sd,n)).join('')}</div><div class="lsr"><span>排名按</span>${b('by','pt',pt,'积分')}${b('by','rate',!pt,'胜率')}</div>
+  ${has?`<div class="ltw"><table class="ltb"><thead><tr><th class="rk" aria-label="名次">#</th><th class="ln">玩家</th><th class="lm">局</th><th>胜</th><th>负</th><th>胜率</th><th>积分</th><th class="lf">近 5 局</th></tr></thead><tbody>${t.main.map(p=>tr(p)).join('')}${t.few.length?`<tr class="fh"><td colspan="8">不满 ${LGM} 局，不排名</td></tr>${t.few.map(p=>tr(p,1)).join('')}`:''}</tbody></table></div>
+  <div class="ltk">${z?'<span><i class="u"></i>前四名</span><span><i class="d"></i>最后三名</span>':''}<span>▲▼ 和最近一次开局前比</span><span>赢 3 分，输 0 分；${pt?'同分看胜率':'胜率相同看局数'}</span></div>${note(`只算已分胜负、录了名字的对局，共 ${t.fin.length} 局${lg.sd?`；这里只算当${lg.sd==='wolf'?'狼人':'好人'}的局`:''}。点名字看个人页。`)}`:note(`${stR==='all'?'':STR[stR]}还没有可以排名的对局。录了玩家名字、又分出胜负的对局才算。`)}
+  <div class="pkf"><button class="btn" onclick="openStats()">← 对局统计</button></div>`);}
+// 发群里的榜单图：固定浅色，和 App 当前的主题无关
+async function drawLeague(t){const W=1080,P=48,RH=80,HH=196,TH=70,F=getComputedStyle(document.body).fontFamily,f=(s,b)=>`${b?700:400} ${s}px ${F}`,cv=document.createElement('canvas'),c=cv.getContext('2d'),C={bg:'#eaf1fb',ink:'#13243d',mu:'#55677f',ln:'#cfdbec',up:'#1d5fc4',dn:'#c23a22',y:'#2f7d3b',n:'#b3261e'};
+ c.font=f(26);const fw=t.few.length?wrapText(c,`不满 ${LGM} 局，不排名：${t.few.map(p=>`${p.n}（${p.w}胜${p.l}负）`).join('、')}`,W-P*2):[],H=HH+TH+t.main.length*RH+fw.length*38+(fw.length?24:0)+130;cv.width=W;cv.height=H;
+ c.fillStyle=C.bg;c.fillRect(0,0,W,H);const gr=c.createLinearGradient(0,0,W,HH);gr.addColorStop(0,'#123a86');gr.addColorStop(1,'#1f5fcf');c.fillStyle=gr;c.fillRect(0,0,W,HH);
+ c.textBaseline='middle';c.fillStyle='#fff';c.font=f(60,1);c.fillText(`${CLUB.name} · 积分榜`,P,82);const dt=g=>{const d=new Date(startAt(g));return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;},a=dt(t.fin[0]),z=dt(t.fin[t.fin.length-1]);
+ c.font=f(30);c.fillStyle='#dbe7fb';c.fillText(`${LGS[lg.sd]} · ${a===z?a:a+' 至 '+z} · 共 ${t.fin.length} 局`,P,146);
+ const X={m:470,w:532,l:594,g:664,p:750,s:840},mid=(s,x,y)=>{c.textAlign='center';c.fillText(s,x,y);c.textAlign='left';},pt=lg.by!=='rate';let y=HH+TH/2;
+ c.fillStyle=C.mu;c.font=f(26);c.fillText('#',P+18,y);c.fillText('玩家',P+122,y);[['局','m'],['胜','w'],['负','l'],['净胜','g'],['胜率','p'],['积分','s']].forEach(([s,k])=>mid(s,X[k],y));mid('近 5 局',955,y);
+ y=HH+TH;const line=()=>{c.fillStyle=C.ln;c.fillRect(P,y-1,W-P*2,2);};line();
+ t.main.forEach(p=>{const m=y+RH/2;if(p.z){c.fillStyle=C[p.z];rrect(c,P,y+10,7,RH-20,3);c.fill();}
+  c.fillStyle=C.ink;c.font=f(32,1);c.fillText(String(p.r),P+18,m);if(p.d){c.fillStyle=p.d>0?C.y:C.dn;c.font=f(22);c.fillText((p.d>0?'▲':'▼')+Math.abs(p.d),P+66,m);}
+  c.fillStyle=C.ink;c.font=f(34,1);c.fillText(fitText(c,p.n,274),P+122,m);c.font=f(30);mid(p.m,X.m,m);mid(p.w,X.w,m);mid(p.l,X.l,m);const g=p.w-p.l;mid((g>0?'+':'')+g,X.g,m);
+  c.font=pt?f(30):f(36,1);mid(pct(p.w,p.m),X.p,m);c.font=pt?f(38,1):f(30);mid(p.pt,X.s,m);
+  p.s.slice(-5).forEach((x,i)=>{const cx=899+i*28;c.fillStyle=x.w?C.y:C.n;c.beginPath();c.arc(cx,m,13,0,7);c.fill();c.fillStyle='#fff';c.font=f(17,1);mid(x.w?'胜':'负',cx,m+1);});y+=RH;line();});
+ y+=24;c.fillStyle=C.mu;c.font=f(26);fw.forEach(s=>{c.fillText(s,P,y+16);y+=38;});if(fw.length)y+=24;
+ c.font=f(24);c.fillText(`${t.main.some(p=>p.z)?'蓝条：前四名　红条：最后三名　':''}▲▼ 和最近一次开局前比`,P,y+14);c.fillText(`赢 3 分，输 0 分；${pt?'同分看胜率':'按胜率排名'}　·　狼人杀法官记录`,P,y+52);return cv;}
+async function makeLeague(){const t=lgOf(rangeGames(),lg.sd,lg.by);if(!t.main.length)return;const back=`<button class="btn" onclick="openLeague()">← 返回</button>`,d=new Date(),p=x=>String(x).padStart(2,'0');
+ sheet(`<h2>${ic('pic')} 榜单图</h2>${note('正在生成…')}`);
+ try{const cv=await drawLeague(t),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw Error('toBlob');
+  if(lastImg)URL.revokeObjectURL(lastImg.url);lastImg={name:`狼人杀${LGS[lg.sd]}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.png`,blob,url:URL.createObjectURL(blob),id:''};
+  sheet(`<h2>${ic('pic')} 榜单图</h2><img class="lp" src="${lastImg.url}" alt="${LGS[lg.sd]}图片预览">${note('手机上也可以长按图片保存。图片只在本机生成。')}<div class="pkf">${back}<button class="btn pri" onclick="saveImage()">${ic('save')} 保存 / 分享</button></div>`);
+ }catch(e){sheet(`<h2>${ic('pic')} 榜单图</h2>${note('生成失败，请再试一次。')}<div class="pkf">${back}</div>`);}}
 
 /* ---------- 开局通告图 ---------- */
 // 填日期、时间、地点、板子，画成一张招人图；填过的内容记在本机，下次只要改日期

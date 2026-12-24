@@ -118,6 +118,21 @@ try {
  localStorage.removeItem('lrs-history'); big[125].star = 1; saveHist(big); histStar(big[125].id); ok('取消旧收藏不会马上丢', !!hist(big[125].id) && !hist(big[125].id).star); saveHist(loadHist()); ok('下次整理才清掉', !hist(big[125].id));
  setRange('all'); openPlayer('杰'); B('找出全部对局').click(); ok('个人页一键找出全部对局', document.querySelector('#hqi').value === '杰' && cnt() === 130); hqNew(); close_();
  if (keepB === null) localStorage.removeItem('lrs-backup-at'); else localStorage.setItem('lrs-backup-at', keepB);}
+ // 积分榜（v124）
+ {const H8 = 36e5, base = Date.now() - 60 * 864e5, gm = (i, side, t, nms = names) => ({...pg('lg' + i, side, nms), id: t.toString(36).slice(0, 8) + 'L' + i, end: t + 1}), A1 = [gm(1, 'good', base), gm(2, 'good', base + H8), gm(3, 'wolf', base + 2 * H8)], A2 = [gm(4, 'wolf', base + 7 * 864e5), gm(5, 'wolf', base + 7 * 864e5 + 7 * H8)], LG = [...A2, ...A1], t = lgOf(LG, '', 'pt'), who = (x, n) => x.main.find(p => p.n === n);
+ ok('积分：赢 3 分输 0 分', who(t, 'CJ').pt === 9 && who(t, 'CJ').w === 3 && who(t, 'CJ').l === 2 && who(t, '天天').pt === 6 && who(t, '天天').m === 5, t.main.map(p => [p.n, p.pt]));
+ ok('帅哥不上榜，完全打平并列', t.main.length === 8 && !who(t, '帅哥') && who(t, 'CJ').r === 1 && who(t, 'Koyi').r === 1 && who(t, '天天').r === 5 && who(t, 'XX').r === 5, t.main.map(p => [p.n, p.r]));
+ ok('升降：和最近一次开局前比，同一晚的局一起算', who(t, 'CJ').d === 4 && who(t, '天天').d === -4, t.main.map(p => [p.n, p.d])); ok('只有一次开局时没有升降', lgOf(A1, '', 'pt').main.every(p => p.d === null));
+ ok('前四名、最后三名；不到 8 人不标', t.main.map(p => p.z).join() === 'up,up,up,up,,dn,dn,dn' && lgOf(LG, 'wolf', 'pt').main.every(p => !p.z)); ok('狼人榜只算当狼的局', lgOf(LG, 'wolf', 'pt').main.length === 4 && lgOf(LG, 'good', 'pt').main.length === 4);
+ ok('没分胜负的不算', lgOf([{...A1[0], win: null}], '', 'pt').main.length === 0); const rr = lgOf([...LG, gm(6, 'good', base + 8 * 864e5, ['新人', ...Array(11).fill('')])], '', 'rate');
+ ok('按胜率：不满 5 局不排名', rr.main.length === 8 && rr.few.length === 1 && rr.few[0].n === '新人' && who(rr, 'CJ').r === 1); const s2 = lgOf([gm(7, 'good', base, ['甲', '乙', ...Array(6).fill(''), '丙', '', '', '']), gm(8, 'good', base + H8, ['甲', ...Array(7).fill(''), '乙', '', '', ''])], '', 'pt'); ok('同分看胜率', s2.main.map(p => p.n + p.r).join() === '甲1,乙2,丙3', s2.main.map(p => [p.n, p.pt, p.m, p.r]));
+ // 和统计页逐人核对
+ localStorage.removeItem('lrs-stats'); saveHist([]); S.log = []; ltAdd(LG); saveHist(LG); stR = 'all'; lg = {sd: '', by: 'pt'}; openRecords(); B('积分榜').click(); const st = statsOf(rangeGames()).P; ok('胜负和统计页一致', t.main.every(p => st[p.n].n === p.m && st[p.n].w === p.w));
+ const tr = () => [...document.querySelectorAll('#sheet .ltb tbody tr')]; ok('表格每人一行', tr().length === 8 && tr()[0].cells.length === 8 && tr()[0].cells[6].textContent === '9' && tr()[0].cells[7].textContent.length === 5 && tr()[0].textContent.includes('▲4'), tr()[0] && tr()[0].textContent);
+ ok('默认按积分', B('积分').parentNode && [...document.querySelectorAll('#sheet .lsr .act')].map(b => b.textContent).join() === '积分'); B('狼人榜').click(); ok('切到狼人榜', tr().length === 4 && sh().includes('只算当狼人的局')); [...document.querySelectorAll('#sheet .lsr .btn')][1].click(); ok('切到胜率', tr()[0].cells[5].classList.contains('pt')); B('总榜').click(); [...document.querySelectorAll('#sheet .lsr .btn')][0].click();
+ tr()[0].querySelector('button').click(); ok('点名字看个人页，返回积分榜', sh().includes('各板子')); B('← 积分榜').click(); ok('回到积分榜', tr().length === 8); B('对局统计').click(); [...document.querySelectorAll('#sheet .pnm')][0].click(); ok('从统计页进个人页仍回统计页', !!B('← 对局统计')); openStats(); B('积分榜').click();
+ await makeLeague(); const im = document.querySelector('#sheet img.lp'); if (im) await im.decode(); ok('生成榜单图', !!im && im.naturalWidth === 1080 && im.naturalHeight > 900 && /^狼人杀总榜-\d{8}\.png$/.test(lastImg.name), im && [im.naturalWidth, im.naturalHeight]); B('返回').click(); lgSet('r', 'last'); lgSet('r', 'month'); ok('没有对局的月份有说明', tr().length > 0 || sh().includes('还没有可以排名'));
+ stR = 'all'; close_();}
 } catch (e) { T.push('FAIL 异常 ' + e.stack); }
 close_(); stR = 'all'; keep.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); undo.length = 0; startGame('hybrid');
 return JSON.stringify({pass, fails: T});
