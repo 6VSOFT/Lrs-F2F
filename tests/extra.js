@@ -33,11 +33,11 @@ try {
  ok('已存盘', JSON.parse(localStorage.getItem(KEY)).id === A);
  doUndo(); ok('撤销回到导入前', S.id === B && !loadHist().some(g => g.id === B));
  localStorage.setItem('lrs-tally', '1'); tallyOn = true;
- // 历史合并：去重、按时间、最多 20 局
+ // 历史合并：去重、按时间
  const H = Array.from({length: 18}, (_, i) => ({id: 'h' + i, end: 1e12 + i, board: 'std', day: 2, win: null, names: Array(12).fill(''), seats: d.game.seats, log: [{t: '第1夜', x: 'x'}]}));
  saveHist(H.slice(0, 10)); const d3 = JSON.parse(text); d3.history = H.slice(5);
  askImport(JSON.stringify(d3)); SB('确认导入').click();
- const hs = loadHist(); ok('历史按局合并、最多 20 局', hs.length === 19 && new Set(hs.map(g => g.id)).size === 19 && hs[0].end >= hs[1].end, hs.length);
+ const hs = loadHist(); ok('历史按局合并', hs.length === 19 && new Set(hs.map(g => g.id)).size === 19 && hs[0].end >= hs[1].end, hs.length);
  // 提醒
  localStorage.removeItem('lrs-backup-at'); saveHist(H.slice(0, 16)); openHistory(); ok('15 局以上没备份时提醒', sh().includes('没有导出备份') && !!SB('去备份'));
  localStorage.setItem('lrs-backup-at', String(Date.now())); openHistory(); ok('刚备份过不提醒', !sh().includes('没有导出备份'));

@@ -1,4 +1,4 @@
-// 长期成绩：超过 20 局仍计入统计、按开局日期归月、备份合并、删除、撤销、坏数据
+// 长期成绩：被挤出历史的局仍计入统计、按开局日期归月、备份合并、删除、撤销、坏数据
 (async () => {
 const T = []; let pass = 0; const ok = (n, c, d) => { if (c) pass++; else T.push('FAIL ' + n + (d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 300))); };
 const sh = () => document.querySelector('#sheet').textContent, B = t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes(t));
@@ -10,7 +10,7 @@ try {
  const mk = (t, i, side) => ({id: id(t + i), end: t + i + 36e5, board: i % 3 ? 'std' : 'beauty', day: 3, win: {side, why: 'x'}, names, jk: [], seats: deck.map((k, j) => ({n: j + 1, role: k, dead: j === 8 ? 'exile' : null, at: j === 8 ? '第1天' : ''})),
   log: [{t: '第1夜', x: '狼刀：1号'}, {t: '第1夜', x: '女巫：未用解药｜毒 9号'}, {t: '第1天', x: '警长投票：3号 2票（1、2）｜9号 1票（4）'}, {t: '第1天', x: '放逐投票：9号 3票（1、2、5）｜5号 1票（3）'}, {t: '第1天', x: '投票放逐：9号·狼人'}, {t: '第2夜', x: '狼刀：6号'}]});
  const G = Array.from({length: 50}, (_, i) => mk(day(Y - 2, 0, 1) + i * 864e5, i, i % 5 < 3 ? 'good' : 'wolf')), full = statsOf(G);
- for (const g of G) { ltAdd([g]); saveHist([g, ...loadHist()]); }
+ for (const g of G) { ltAdd([g]); saveHist([g, ...loadHist()].slice(0, 20)); }
  ok('历史只留 20 局', loadHist().length === 20); const t = statsOf(statGames());
  ok('统计含全部 50 局', t.gs.length === 50 && t.fin.length === 50 && t.good === full.good, [t.gs.length, t.good]);
  ok('各玩家成绩与完整记录逐项相同', Object.keys(full.P).length === 9 && Object.keys(full.P).every(n => CK.every(k => (t.P[n][k] || 0) === (full.P[n][k] || 0))), [t.P['天天'], full.P['天天']]);
@@ -86,6 +86,38 @@ try {
  ok('没记票时有倒数按钮', !!document.querySelector('#sheet .cdb')); document.querySelector('#sheet .cdb').click(); ok('从 3 开始', big() === '3'); await w(1150); ok('再到 2', big() === '2'); await w(2100); ok('最后是出手', big() === '出手' && document.querySelector('#cd').textContent.includes('开始记票'));
  [...document.querySelectorAll('#cd button')].pop().click(); ok('点开始记票回到记票窗口', !document.querySelector('#cd') && !!document.querySelector('#sheet .vc')); voteFor(9); voteBy(1); ok('开始记票后收起倒数按钮', !document.querySelector('#sheet .cdb'));
  cdGo(); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); await w(1100); ok('Esc 取消后不再继续数', !document.querySelector('#cd')); S.v.c = [5, 7]; cdGo(); ok('PK 写明只能投几号', document.querySelector('#cd').textContent.includes('只能投 5、7号')); close_(); ok('关窗口时倒数一起关', !document.querySelector('#cd'));}
+ // 完整记录留 100 局、收藏、搜索（v123）
+ {const keepB = localStorage.getItem('lrs-backup-at'), N = 130, big = Array.from({length: N}, (_, i) => mk(day(Y - 1, 0, 1) + (N - i) * 864e5, i, i % 2 ? 'good' : 'wolf')), ids = a => a.map(g => g.id).join();
+ localStorage.removeItem('lrs-stats'); ltAdd(big); saveHist(big); ok('完整记录留最近 100 局', loadHist().length === 100 && ids(loadHist()) === ids(big.slice(0, 100)), loadHist().length);
+ big[110].star = 1; big[120].star = 1; saveHist(big); ok('收藏的旧局不会被挤掉，不占 100 局', loadHist().length === 102 && loadHist().filter(g => g.star).length === 2);
+ const fat = big.map(g => ({...g, log: [...g.log, {t: '第2天', x: '长'.repeat(20000)}]})); saveHist(fat); const fl = loadHist(); ok('总量有上限，收藏的仍在，最新的仍在', JSON.stringify(fl).length <= HBUD + 25000 && fl.filter(g => g.star).length === 2 && fl[0].id === big[0].id && fl.length < 70, [fl.length, JSON.stringify(fl).length]);
+ // 空间满了：让出最旧的没收藏的，当前对局照样存得上
+ localStorage.removeItem('lrs-history'); saveHist(big); const o0 = Storage.prototype.setItem; let lim = 0; const used = () => Object.keys(localStorage).reduce((n, k) => n + localStorage.getItem(k).length, 0);
+ clearUndo(); lim = used(); Storage.prototype.setItem = function (k, v) { const was = (localStorage.getItem(k) || '').length; if (used() - was + String(v).length > lim) throw Error('quota'); return o0.call(this, k, v); };
+ try { const hl = localStorage.getItem('lrs-history').length; S.log = Array.from({length: 300}, () => ({t: '第1天', x: '满'.repeat(100)})); save(); const h2 = loadHist(); ok('空间不足时当前对局仍存得上', saveOk && JSON.parse(localStorage.getItem(KEY)).log.length === 300 && h2.length < 102 && h2[0].id === big[0].id && h2.filter(g => g.star).length === 2, [saveOk, h2.length, hl]);
+  const all = Array.from({length: 40}, (_, i) => ({...big[i], star: 1})); saveHist(all, true); const before = localStorage.getItem('lrs-history'), r = saveHist([{...big[50], star: 1, log: [{t: '第1夜', x: '大'.repeat(3e5)}]}, ...all]); ok('全是收藏又放不下：旧的原样保留并提示', r === false && localStorage.getItem('lrs-history') === before); }
+ finally { Storage.prototype.setItem = o0; }
+ S.log = []; save(); big.forEach(g => delete g.star); saveHist(big); localStorage.setItem('lrs-backup-at', String(Date.now()));
+ // 页面
+ hqNew(); const box = () => document.querySelector('#hsl'), rows = () => box().querySelectorAll('.hr'), type = v => { const e = document.querySelector('#hqi'); e.value = v; e.oninput(); }, cb = t => [...box().querySelectorAll('.gb button')].find(b => b.textContent === t), cnt = () => +(box().querySelector('.hn b') || {textContent: -1}).textContent;
+ ok('平时只列完整记录，先列 60 局', rows().length === 60 && cnt() === -1 && sh().includes('另有 30 局只留成绩')); [...box().querySelectorAll('button')].find(b => b.textContent.includes('再显示')).click(); ok('再显示其余的', rows().length === 100);
+ const W2 = (n, sd, won) => big.filter(g => g.seats.some(s => g.names[s.n - 1] === n && (!sd || sideOf(s) === sd) && (won === undefined || (sideOf(s) === g.win.side) === won))).length;
+ type('天天'); ok('按名字搜，含只留成绩的旧局', cnt() === 130 && sh().includes(`赢 ${W2('天天', '', true)} 局、输 ${W2('天天', '', false)} 局`), cnt()); ok('列出他的号码和身份', rows()[0].textContent.includes('天天：1号 预言家'));
+ cb('赢').click(); ok('筛赢', cnt() === W2('天天', '', true) && cb('赢').getAttribute('aria-pressed') === 'true'); cb('当狼人').click(); ok('没当过狼人就是 0 局', cnt() === 0 && sh().includes('没有符合')); cb('当狼人').click(); cb('赢').click(); ok('再点取消', cnt() === 130);
+ type('套 狼 赢'); ok('直接写“狼 赢”', cnt() === W2('套', 'wolf', true) && cnt() === 65 && cb('当狼人').classList.contains('act'), cnt()); type('套 cj 输'); ok('两位玩家、不分大小写', cnt() === 65, cnt());
+ type('dS'); ok('完全相同的名字优先', cnt() === 130); type('天天 女巫'); ok('名字加身份要是同一人', cnt() === 0); type('杰 女巫'); ok('名字加身份', cnt() === 130);
+ type(bdName({board: 'beauty'})); ok('按板子搜', cnt() === big.filter(g => g.board === 'beauty').length, cnt()); type(String(Y - 1) + '-01'); ok('按月份搜', cnt() === big.filter(g => when(g).startsWith(Y - 1 + '-01')).length && cnt() > 0, cnt());
+ type('查无此人'); ok('搜不到有说明', cnt() === 0 && sh().includes('没有符合')); type('<img src=x onerror=window.__x=1>'); ok('搜索字当文字处理', !window.__x && !box().querySelector('img')); type(''); ok('清空后回到全部', cnt() === -1 && rows().length === 60);
+ cb('好人胜').click(); ok('只看好人胜', cnt() === 65); cb('收藏').click(); ok('没有收藏时有说明', cnt() === 0 && sh().includes('还没有收藏')); cb('收藏').click();
+ // 收藏：列表、详情、返回后保留筛选
+ rows()[2].querySelector('.fv').click(); const sid = big[2].id; ok('点星收藏', hist(sid).star === 1 && rows()[2].querySelector('.fv').getAttribute('aria-pressed') === 'true'); cb('收藏').click(); ok('只看收藏', cnt() === 1);
+ rows()[0].querySelector('.btn').click(); ok('详情显示已收藏', sh().includes('已收藏')); B('返回').click(); ok('返回后筛选还在', cnt() === 1); rows()[0].querySelector('.btn').click(); B('已收藏').click(); ok('详情里取消', !hist(sid).star && !!B('收藏')); B('删除这一局').click(); B('取消').click(); B('返回').click();
+ hqNew('天天'); [...box().querySelectorAll('button')].find(b => b.textContent.includes('再显示')).click(); [...box().querySelectorAll('button')].find(b => b.textContent.includes('再显示')).click(); const last = rows()[129]; ok('旧局标明只留成绩、没有星', last.textContent.includes('只留成绩') && !last.querySelector('.fv')); last.querySelector('.btn').click(); ok('旧局看得到身份', document.querySelectorAll('#sheet .ros>div').length === 12 && sh().includes('没有每夜每天的过程') && sh().includes('天天')); B('返回').click(); ok('返回后搜索字还在', document.querySelector('#hqi').value === '天天' && cnt() === 130);
+ const l50 = loadHist(); l50.slice(0, 50).forEach(g => g.star = 1); saveHist(l50, true); histStar(l50[60].id); ok('最多收藏 50 局', !hist(l50[60].id).star); 
+ // 取消很旧的收藏：先留着，下次存新局才清
+ localStorage.removeItem('lrs-history'); big[125].star = 1; saveHist(big); histStar(big[125].id); ok('取消旧收藏不会马上丢', !!hist(big[125].id) && !hist(big[125].id).star); saveHist(loadHist()); ok('下次整理才清掉', !hist(big[125].id));
+ setRange('all'); openPlayer('杰'); B('找出全部对局').click(); ok('个人页一键找出全部对局', document.querySelector('#hqi').value === '杰' && cnt() === 130); hqNew(); close_();
+ if (keepB === null) localStorage.removeItem('lrs-backup-at'); else localStorage.setItem('lrs-backup-at', keepB);}
 } catch (e) { T.push('FAIL 异常 ' + e.stack); }
 close_(); stR = 'all'; keep.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); undo.length = 0; startGame('hybrid');
 return JSON.stringify({pass, fails: T});

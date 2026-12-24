@@ -1,4 +1,4 @@
-const VER='v122'; // 与 sw.js 的版本号一致
+const VER='v123'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -31,7 +31,7 @@ const skyIc=n=>n?'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path 
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
- undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
+ find:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500L20 20',fav:'M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8Z',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
  wolf:'M12 13c-3 0-5 2.300-5 4.500S9 20 12 20s5-.3 5-2.500S15 13 12 13ZM6 10.500a1.800 1.800 0 1 0 0-.01M9.500 6.500a1.800 1.800 0 1 0 0-.01M14.500 6.500a1.800 1.800 0 1 0 0-.01M18 10.500a1.800 1.800 0 1 0 0-.01',ok:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.500l2.700 2.700L16 9.500',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12',
  cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4.500 3 5M17 6h3c0 3-1 4.500-3 5M12 15v5M8.500 20h7',star:'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',warn:'M12 4l9 16H3ZM12 10v4.500M12 17.500h.01'};
 // 标题旁的标志：像素狼头
@@ -204,7 +204,7 @@ let saveOk=true;
 function save(){
  const put=()=>localStorage.setItem(KEY,JSON.stringify(S));
  try{
-  try{put();}catch(e){clearUndo();put();} // 空间不足时先让出撤销记录
+  try{put();}catch(e){clearUndo();try{put();}catch(e){while(true){if(!trimHist())throw e;try{put();break;}catch(e){}}}} // 空间不足时先让出撤销记录，再让出最旧的历史对局
   saveOk=true;
  }catch(e){if(saveOk)toast('无法存档：刷新后记录会丢失');saveOk=false;return;}
  if(undoDirty)saveUndo();
@@ -1652,7 +1652,7 @@ function instNo(){localStorage.setItem('lrs-inst','x');close_();render();}
 function instGo(){if(bip){const e=bip;bip=null;Promise.resolve(e.prompt()).catch(()=>{});e.userChoice.then(c=>{if(c&&c.outcome==='accepted')localStorage.setItem('lrs-inst','x');render();},()=>render());return;}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),I=`<div class="lbl"><strong>iPhone、iPad（用 Safari 打开）</strong></div><ol class="ins"><li>点底部的“分享”按钮（方框加向上箭头）</li><li>往下找“添加到主屏幕”</li><li>点右上角“添加”</li></ol>`,A=`<div class="lbl"><strong>安卓（Chrome 等浏览器）</strong></div><ol class="ins"><li>点右上角 ⋮ 菜单</li><li>选“安装应用”或“添加到主屏幕”</li><li>点“安装”</li></ol>`;
  sheet(`<h2>${ic('save')} 添加到主屏幕</h2>${ios?I+A:A+I}${note('装好后从主屏幕的图标打开，全屏显示，没网也能用；对局记录仍只存在本机。')}<div class="pkf"><button class="btn" onclick="close_()">知道了</button><button class="btn" onclick="instNo()">已装好，不再提示</button></div>`);}
-function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="openHistory()">${ic('folder')} 历史对局<small>${loadHist().length} 局</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
+function openRecords(){sheet(`<h2>${ic('folder')} 记录与数据</h2><div class="opts"><button class="btn" onclick="hqNew()">${ic('folder')} 历史对局<small>${loadHist().length} 局，可搜索</small></button><button class="btn" onclick="openStats()">${ic('chart')} 对局统计<small>胜率、玩家</small></button><button class="btn" onclick="openBackup()">${ic('save')} 备份与恢复<small>${bkAt()?'上次导出 '+when({end:bkAt()}).slice(5):'从未导出'}</small></button></div>`);}
 function render(){
  let h='';wzT='';
  if(home)h+=homeHTML();else{wasHome=false;
@@ -1779,20 +1779,27 @@ function nameKey(e,k){if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
 function saveNames(){const v=[...document.querySelectorAll('.nms input')].map(x=>{const n=cleanName(x.value);return NMG.find(y=>y.toLowerCase()===n.toLowerCase())||n;});const own=nmOwn();S.names=[...v,...S.names.slice(v.length)];const ho=cleanName(document.querySelector('.hob input').value);S.host=HOG.find(y=>y.toLowerCase()===ho.toLowerCase())||ho;nmKeep([...new Set([...own,...v.filter(x=>x&&!nmKnown(x))])].slice(-60));save();close_();render();toast('名字已保存');}
 
 /* ---------- 历史对局 ---------- */
-// 新开一局时自动存入，保留最近 20 局
-const HK='lrs-history',HMAX=20;
+// 新开一局时自动存入，保留最近 100 局；收藏的另算，不会被挤掉。总量也有上限，给当前对局和长期成绩留出空间
+const HK='lrs-history',HMAX=100,HSTAR=50,HBUD=12e5;
 function loadHist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a.filter(g=>g&&g.id&&g.seats&&g.log&&g.names):[];}catch(e){return [];}}
-function saveHist(a){for(let k=Math.min(a.length,HMAX);k>=0;k--)try{return localStorage.setItem(HK,JSON.stringify(a.slice(0,k)));}catch(e){}}
+// a 从新到旧。收藏的全留，其余从新到旧留到满 100 局或满总量为止
+function histKeep(a){let n=0,sz=a.reduce((x,g)=>x+(g.star?JSON.stringify(g).length:0),0),full=false;
+ return a.filter(g=>{if(g.star)return true;if(full)return false;sz+=JSON.stringify(g).length;if(n&&(n>=HMAX||sz>HBUD)){full=true;return false;}n++;return true;});}
+// 去掉最旧的几局没收藏的；没有可去的就返回 null
+function histDrop(a){const u=a.filter(g=>!g.star);if(!u.length)return null;const x=new Set(u.slice(-Math.ceil(u.length/8)));return a.filter(g=>!x.has(g));}
+function saveHist(a,all){for(let l=all?a:histKeep(a);l;l=histDrop(l))try{localStorage.setItem(HK,JSON.stringify(l));return true;}catch(e){}
+ toast('空间不足：历史对局没存上，请取消几局收藏');return false;}
+function trimHist(){const l=histDrop(loadHist());if(!l)return false;try{localStorage.setItem(HK,JSON.stringify(l));return true;}catch(e){return false;}}
 const hist=id=>loadHist().find(g=>g.id===id);
 const bdName=g=>BOARDS[g.board]?BOARDS[g.board].name:g.board;
 const when=g=>{const d=new Date(g.end),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
 function archive(){
  if(!S.log.length)return;
  const {id,board,day,win,names,host,seats,log}=S,jk=S.jk||[];
- const g={id,end:Date.now(),board,day,win,names,host,seats,log,jk},a=[g,...loadHist().filter(x=>x.id!==id)];
+ const g={id,end:Date.now(),board,day,win,names,host,seats,log,jk},h=loadHist(),a=[g,...h.filter(x=>x.id!==id)];if((h.find(x=>x.id===id)||{}).star)g.star=1;
  ltAdd(a,[id]);saveHist(a);
 }
-/* 长期成绩：每局只留身份、结局和各玩家的统计数，历史对局超过 20 局被挤掉后，统计仍然算得到 */
+/* 长期成绩：每局只留身份、结局和各玩家的统计数，历史对局被挤掉后，统计仍然算得到 */
 const LK='lrs-stats',LMAX=1500,CK=['n','w','wolf','ww','sv','sg','ev','ew','kn','kg','xn','xg','sr','sl','jn','jg'];
 function loadLt(){try{const a=JSON.parse(localStorage.getItem(LK));return Array.isArray(a)?a.map(ltOk).filter(Boolean):[];}catch(e){return [];}}
 // 读入时逐项校验（备份文件可能来自别处）
@@ -1802,20 +1809,58 @@ function ltOk(g){if(!g||typeof g.id!=='string'||!BOARDS[g.board]||!Array.isArray
 function ltPack(g){const P=statsOf([g]).P,p={};for(const n in P)p[n]=CK.map(k=>P[n][k]||0);
  return {id:g.id,end:g.end,board:g.board,day:g.day,win:g.win&&g.win.side||'',s:g.seats.map(s=>[cleanName(String(g.names[s.n-1]||'')),s.role||'',s.dead||'',s.dead?s.at:'']),p};}
 const ltOpen=r=>({id:r.id,end:r.end,board:r.board,day:r.day,win:r.win?{side:r.win}:null,names:r.s.map(x=>x[0]),seats:r.s.map((x,i)=>({n:i+1,role:x[1]||null,dead:x[2]||null,at:x[3]})),p:r.p});
-function saveLt(a){try{localStorage.setItem(LK,JSON.stringify(a.sort((x,y)=>y.end-x.end).slice(0,LMAX)));return true;}catch(e){toast('空间不足：长期成绩没存上，请先导出备份');return false;}}
+function saveLt(a){const t=JSON.stringify(a.sort((x,y)=>y.end-x.end).slice(0,LMAX));do{try{localStorage.setItem(LK,t);return true;}catch(e){}}while(trimHist());{toast('空间不足：长期成绩没存上，请先导出备份');return false;}}
 // 把完整对局并入长期成绩；已有的不重算，redo 里的除外（同一局接着打完再存）
 function ltAdd(gs,redo=[]){const a=loadLt(),has=new Set(a.map(g=>g.id)),add=gs.filter(g=>BOARDS[g.board]&&(!has.has(g.id)||redo.includes(g.id))).map(ltPack);if(!add.length)return;const n=new Set(add.map(g=>g.id));saveLt([...add,...a.filter(g=>!n.has(g.id))]);}
 function ltMerge(l){const a=loadLt(),has=new Set(a.map(g=>g.id)),add=(Array.isArray(l)?l:[]).map(ltOk).filter(g=>g&&!has.has(g.id)&&has.add(g.id));if(add.length)saveLt([...a,...add]);}
+/* 历史对局：搜索和筛选。只留成绩的旧局平时不列，搜索或筛选时也找得到 */
+let hq={q:'',r:'',sd:'',w:'',m:60,y:0},hPool=null;
+function hqNew(q=''){hq={q,r:'',sd:'',w:'',m:60,y:0};openHistory();}
+const HWD={'狼':['sd','wolf'],'狼人':['sd','wolf'],'好人':['sd','good'],'赢':['w','1'],'胜':['w','1'],'输':['w','0'],'负':['w','0']};
+const hName=(g,s)=>String(g.names[s.n-1]||'').toLowerCase();
+// 逐词都要符合：玩家名字、板子、主持人、日期、身份；写了玩家时还认得“狼、好人、赢、输”，都指这位玩家
+function hSearch(pool,o){const ts=o.q.trim().toLowerCase().split(/\s+/).filter(Boolean),pl=[],rest=[];
+ ts.forEach(t=>{let ex=false,any=false;for(const g of pool){for(const s of g.seats){const n=hName(g,s);if(n===t){ex=any=true;break;}if(n&&n.includes(t))any=true;}if(ex)break;}
+  if(any)pl.push({t,hit:n=>ex?n===t:n.includes(t)});else rest.push(t);});
+ let sd=pl.length?o.sd:'',w=pl.length?o.w:'';const ws=rest.filter(t=>{const k=pl.length&&HWD[t];if(!k)return true;if(k[0]==='sd')sd=sd||k[1];else w=w||k[1];return false;});
+ const out=[];
+ for(const g of pool){if(o.r==='fav'?!g.star:o.r&&!(g.win&&g.win.side===o.r))continue;
+  const meta=`${bdName(g)} ${g.host||''} ${when(g)}`.toLowerCase(),me=[];let ok=true;
+  const good=s=>(!sd||!!s.role&&sideOf(s)===sd)&&(!w||!!s.role&&!!g.win&&(sideOf(s)===g.win.side)===(w==='1'));
+  for(const p of pl){const a=g.seats.filter(s=>p.hit(hName(g,s))&&good(s));if(a.length)me.push(...a);else if(sd||w||!meta.includes(p.t)){ok=false;break;}}
+  if(!ok)continue;let hs=me;
+  for(const t of ws){if(meta.includes(t))continue;const f=s=>!!s.role&&R[s.role].n.toLowerCase().includes(t);if(me.length){hs=hs.filter(f);ok=hs.length>0;}else ok=!pl.length&&g.seats.some(f);if(!ok)break;}
+  if(ok)out.push({g,me:[...new Set(hs)]});}
+ return {out,pl,sd,w};}
+const hWon=(g,s)=>s.role&&g.win?(sideOf(s)===g.win.side?1:0):-1;
+function hqSet(k,v){hq[k]=hq[k]===v?'':v;hq.m=60;hqDraw();}
+function hqType(v){hq.q=v;hq.m=60;if(!v.trim())hq.sd=hq.w='';hqDraw();}
+function hqClear(){const e=$('#hqi');if(e){e.value='';e.focus();}hqType('');}
+function hqDraw(){const box=$('#hsl');if(!box||!hPool)return;const on=!!(hq.q.trim()||hq.r),{out,pl,sd,w}=hSearch(on?hPool.all:hPool.full,hq),c=(k,v,t)=>{const act=(k==='sd'?sd:k==='w'?w:hq[k])===v;return `<button class="btn ${act?'act':''}" aria-pressed="${act}" onclick="hqSet('${k}','${v}')">${t}</button>`;};
+ const x=$('#hqx');if(x)x.hidden=!hq.q;
+ const one=pl.length===1,won=one?out.filter(o=>o.me.some(s=>hWon(o.g,s)===1)).length:0,lost=one?out.filter(o=>o.me.length&&o.me.every(s=>hWon(o.g,s)===0)).length:0;
+ box.innerHTML=`<div class="gb str">${c('r','','全部')}${c('r','fav','收藏')}${c('r','good','好人胜')}${c('r','wolf','狼人胜')}</div>${pl.length?`<div class="hp"><small>${one?'这位玩家':'这几位玩家'}</small><div class="gb str">${c('sd','good','当好人')}${c('sd','wolf','当狼人')}${c('w','1','赢')}${c('w','0','输')}</div></div>`:''}${on?`<div class="hn" role="status">找到 <b>${out.length}</b> 局${one&&!w&&won+lost?`，这位玩家赢 ${won} 局、输 ${lost} 局`:''}</div>`:''}${out.length?`<div class="hs">${out.slice(0,hq.m).map(({g,me})=>`<div class="hr"><button class="btn" onclick="hq.y=$('#sheet').scrollTop;${g.old?'openOld':'openHist'}('${g.id}')"><b>${xesc(bdName(g))}</b><small>${when(g)} · ${g.day} 天${g.old?' · 只留成绩':''}</small><small class="${g.win?g.win.side:''}">${g.win?g.old?sideWin(g.win):winText(g.win):'未分胜负'}</small>${me.slice(0,3).map(s=>{const k=hWon(g,s);return `<small class="me">${xesc(g.names[s.n-1])}：${s.n}号 ${s.role?R[s.role].n:'未录入'}${k<0?'':k?' · 赢':' · 输'}</small>`;}).join('')}</button>${g.old?'':`<button class="btn fv ${g.star?'on':''}" aria-pressed="${!!g.star}" aria-label="${g.star?'取消收藏':'收藏这一局'}" onclick="histStar('${g.id}')">${ic('fav')}</button>`}</div>`).join('')}</div>${out.length>hq.m?`<button class="btn pk1" style="margin-top:12px" onclick="hq.m+=60;hqDraw()">再显示一些（还有 ${out.length-hq.m} 局）</button>`:''}`:note(on?hq.r==='fav'&&!hq.q.trim()?'还没有收藏。点每局右边的星，就能收藏。':'没有符合的对局。可以少写一个词，或换个筛选。':'还没有历史对局。新开一局时，上一局会自动存到这里。')}`;}
+// 收藏或取消；取消时先不清，等下次新开一局再按上限整理，点错了还能补回来
+function histStar(id,back){const a=loadHist(),g=a.find(x=>x.id===id);if(!g)return;
+ if(!g.star&&a.filter(x=>x.star).length>=HSTAR)return toast(`最多收藏 ${HSTAR} 局，请先取消几局`);
+ if(g.star)delete g.star;else g.star=1;if(!saveHist(a,true))return;
+ if(back)openHist(id);else{hPool&&hPool.all.forEach(x=>{if(x.id===id){if(g.star)x.star=1;else delete x.star;}});hqDraw();}
+ toast(g.star?'已收藏，不会被自动清掉':histKeep(a).includes(g)?'已取消收藏':'已取消收藏，下次新开一局时会清掉完整记录');}
 function openHistory(){
- const a=loadHist();
- sheet(`<h2>${ic('folder')} 历史对局</h2><button class="btn pk1" onclick="openStats()">${ic('chart')} 对局统计</button>${bkDue()?`<div class="res bad">${ic('warn')} 已存 ${a.length} 局，${bkAt()?'超过 7 天':'还从来'}没有导出备份。<button class="btn" onclick="openBackup()">去备份</button></div>`:''}${a.length?`<div class="hs">${a.map(g=>`<button class="btn" onclick="openHist('${g.id}')"><b>${bdName(g)}</b><small>${when(g)} · ${g.day} 天</small><small class="${g.win?g.win.side:''}">${g.win?winText(g.win):'未分胜负'}</small></button>`).join('')}</div>`:note('还没有历史对局。新开一局时，上一局会自动存到这里。')}${note(`最多保留最近 ${HMAX} 局，只存在本机。`)}`);
+ const a=loadHist(),ids=new Set([S.id,...a.map(g=>g.id)]),old=loadLt().filter(g=>!ids.has(g.id)).map(g=>({...ltOpen(g),old:1})),y=hq.y;hq.y=0;
+ hPool={full:a,all:[...a,...old].sort((p,q)=>(q.end||0)-(p.end||0))};
+ sheet(`<h2>${ic('folder')} 历史对局</h2><button class="btn pk1" onclick="openStats()">${ic('chart')} 对局统计</button>${bkDue()?`<div class="res bad">${ic('warn')} 已存 ${a.length} 局，${bkAt()?'超过 7 天':'还从来'}没有导出备份。<button class="btn" onclick="openBackup()">去备份</button></div>`:''}${hPool.all.length?`<div class="hqb">${ic('find')}<input id="hqi" type="text" maxlength="40" enterkeyhint="search" autocomplete="off" aria-label="搜索历史对局" placeholder="搜玩家、板子、身份" value="${xesc(hq.q)}" oninput="hqType(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing)this.blur()"><button class="btn" id="hqx" aria-label="清空搜索" onclick="hqClear()" hidden>×</button></div>`:''}<div id="hsl"></div>${note(`完整记录留最近 ${HMAX} 局，空间不够时会少留一些；点星收藏的不会被清掉，最多 ${HSTAR} 局。${old.length?`另有 ${old.length} 局只留成绩，搜索时也找得到。`:''}都只存在本机。`)}`);
+ hqDraw();if(y)$('#sheet').scrollTop=y;
 }
+// 只留成绩的旧局：看得到身份和结局，没有过程
+function openOld(id){const r=loadLt().find(g=>g.id===id);if(!r)return openHistory();const g=ltOpen(r);
+ sheet(`<h2>${ic('folder')} ${xesc(bdName(g))}</h2>${note(when(g)+` · ${g.day} 天`)}${g.win?`<div class="winbar ${g.win.side}" style="margin-top:8px;cursor:default">${ic('cup')} ${sideWin(g.win)}</div>`:''}${rosterHTML(g)}${note('这一局只留了身份和结局，没有每夜每天的过程，所以不能看讲解或生成长图。')}<div class="pkf"><button class="btn" onclick="openHistory()">← 返回</button></div>`);}
 function openHist(id){
  const g=hist(id);if(!g)return openHistory();
- sheet(`<h2 class="lh"><span>${ic('folder')} ${bdName(g)}</span><span class="hb"><button class="btn" onclick="exportGameXlsx('${id}')">${ic('save')} 导出 Excel</button><button class="btn pri" onclick="copyLog('${id}')">${ic('copy')} 复制</button></span></h2>${note(when(g)+(hostOf(g)?` · 主持人：${hostOf(g)}`:''))}${g.win?`<div class="winbar ${g.win.side}" style="margin-top:8px;cursor:default">${ic('cup')} ${winText(g.win)}</div>`:''}${rosterHTML(g)}${logHTML(g)}
-  <div class="pkf"><button class="btn" onclick="openHistory()">← 返回</button><button class="btn" onclick="openReplay('${id}')">${ic('talk')} 讲解</button><button class="btn" onclick="makeImage('${id}','sum')">${ic('pic')} 总结卡</button><button class="btn" onclick="makeImage('${id}')">${ic('pic')} 长图</button><button class="btn danger" onclick="askDelHist('${id}')">删除这一局</button></div>`);
+ sheet(`<h2 class="lh"><span>${ic('folder')} ${bdName(g)}</span><span class="hb"><button class="btn" onclick="exportGameXlsx('${id}')">${ic('save')} 导出 Excel</button><button class="btn pri" onclick="copyLog('${id}')">${ic('copy')} 复制</button></span></h2><div class="hsn">${note(when(g)+(hostOf(g)?` · 主持人：${hostOf(g)}`:''))}<button class="btn fvb ${g.star?'on':''}" aria-pressed="${!!g.star}" onclick="histStar('${id}',1)">${ic('fav')} ${g.star?'已收藏':'收藏'}</button></div>${g.win?`<div class="winbar ${g.win.side}" style="margin-top:8px;cursor:default">${ic('cup')} ${winText(g.win)}</div>`:''}${rosterHTML(g)}${logHTML(g)}
+  <div class="pkf hdf"><button class="btn" onclick="openHistory()">← 返回</button><button class="btn" onclick="openReplay('${id}')">${ic('talk')} 讲解</button><button class="btn" onclick="makeImage('${id}','sum')">${ic('pic')} 总结卡</button><button class="btn" onclick="makeImage('${id}')">${ic('pic')} 长图</button><button class="btn danger" onclick="askDelHist('${id}')">删除这一局</button></div>`);
 }
-function askDelHist(id){const g=hist(id);if(!g)return;sheet(`<h2>删除这一局？</h2>${note(`${bdName(g)} · ${when(g)}，删除后无法恢复。`)}<div class="pkf"><button class="btn" onclick="openHist('${id}')">取消</button><button class="btn danger" onclick="delHist('${id}')">确认删除</button></div>`);}
+function askDelHist(id){const g=hist(id);if(!g)return;sheet(`<h2>删除这一局？</h2>${note(`${g.star?'这一局已收藏。':''}${bdName(g)} · ${when(g)}，删除后无法恢复。`)}<div class="pkf"><button class="btn" onclick="openHist('${id}')">取消</button><button class="btn danger" onclick="delHist('${id}')">确认删除</button></div>`);}
 function delHist(id){saveLt(loadLt().filter(g=>g.id!==id));saveHist(loadHist().filter(g=>g.id!==id));openHistory();toast('已删除');}
 
 /* ---------- 菜单 ---------- */
@@ -2036,7 +2081,7 @@ function openBackup(){const t=bkAt();
  sheet(`<h2>${ic('save')} 备份与恢复</h2>${note('对局、历史对局、玩家名字和设置只存在这台设备的浏览器里，清除浏览器数据就没了。导出的备份文件也只存在本机，不会上传。')}
   ${row('上次导出',t?when({end:t}):'<i>从未导出</i>')}${row('历史对局',loadHist().length+' 局')}${row('长期成绩',loadLt().length+' 局')}
   <div class="opts" style="margin-top:12px"><button class="btn pri" onclick="exportBackup()">${ic('save')} 导出备份文件</button><button class="btn" onclick="pickBackup()">${ic('folder')} 从文件导入</button></div>
-  ${note('导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 20 局；长期成绩也按局合并，全部保留。导入后可用“撤销上一步”回到导入前。')}
+  ${note(`导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 ${HMAX} 局和收藏的；长期成绩也按局合并，全部保留。导入后可用“撤销上一步”回到导入前。`)}
   <div class="lbl" style="margin-top:16px"><strong>几位主持人合并成绩</strong></div><div class="opts"><button class="btn" onclick="exportScores()">${ic('save')} 导出成绩<small>发给另一位主持人</small></button><button class="btn" onclick="pickBackup(askMerge)">${ic('folder')} 合并成绩<small>选对方发来的文件</small></button></div>
   ${note('合并只加进对方的成绩，同一局不会重复算；你的当前对局、历史对局、名字和设置都不变。对方发来的成绩文件或备份文件都可以用。')}`);}
 function pickBackup(fn=askImport){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
@@ -2075,7 +2120,7 @@ function askImport(t){const d=parseBackup(t);
   ${note('当前对局会先存入历史对局；导入后可用“撤销上一步”回到导入前。')}<div class="pkf"><button class="btn" onclick="openBackup()">取消</button><button class="btn pri" onclick="doImport()">确认导入</button></div>`);}
 function doImport(){const d=window._bk;if(!d)return;window._bk=null;
  archive();snap();
- const seen=new Set(),all=[...d.history,...loadHist()].filter(g=>!seen.has(g.id)&&seen.add(g.id)).sort((a,b)=>(b.end||0)-(a.end||0));
+ const fav=new Set([...loadHist(),...d.history].filter(g=>g.star).map(g=>g.id)),seen=new Set(),all=[...d.history,...loadHist()].map(g=>fav.has(g.id)?{...g,star:1}:g).filter(g=>!seen.has(g.id)&&seen.add(g.id)).sort((a,b)=>(b.end||0)-(a.end||0));
  S=norm(JSON.parse(JSON.stringify(d.game)));ltAdd(all.filter(g=>g.id!==S.id));ltMerge(d.stats);
  saveHist(all.filter(g=>g.id!==S.id));
  Object.entries(d.settings||{}).forEach(([k,v])=>{if(SETK.includes(k)&&typeof v==='string')try{localStorage.setItem(k,v);}catch(e){}});
@@ -2328,7 +2373,7 @@ function zoomOff(){const e=$('#zoom');if(!e)return;e.remove();if(zmBack&&zmBack.
 document.addEventListener('keydown',e=>{if(!$('#zoom'))return;if(e.key==='Escape')zoomOff();else if(e.key==='ArrowLeft'||e.key==='ArrowRight')document.querySelectorAll('#zoom .zf .btn')[e.key==='ArrowLeft'?0:2].click();});
 
 /* ---------- 对局统计 ---------- */
-// 只用本机数据：当前对局、最近 20 局的完整记录，更早的用长期成绩
+// 只用本机数据：当前对局、历史对局里的完整记录，更早的用长期成绩
 function statGames(){const h=fullGames(),has=new Set(h.map(g=>g.id));return [...h,...loadLt().filter(g=>!has.has(g.id)).map(ltOpen)];}
 function fullGames(){const h=loadHist();return S.log.length&&!h.some(g=>g.id===S.id)?[{id:S.id,end:Date.now(),board:S.board,day:S.day,win:S.win,names:S.names,host:S.host,seats:S.seats,log:S.log,jk:S.jk||[]},...h]:h;}
 // 统计范围：按开局日期（对局编号里带开局时间）算
@@ -2424,7 +2469,7 @@ function openPlayer(n){const gs=rangeGames(),p=profOf(gs)[n];if(!p)return openSt
   <div class="lbl"><strong>最近 ${l.length} 局</strong>最新的在最上面</div><ul class="prl">${[...l].reverse().map(x=>`<li>${dots([x])}<span><b>${R[x.role].n}</b> ${x.no}号 · ${xesc(bdName(x))}</span><small>${d(x)}</small></li>`).join('')}</ul>
   <div class="lbl"><strong>各板子</strong>${bestBd(p)?`最拿手：${xesc(bdName({board:bestBd(p)[0]}))}`:`满 ${PMIN} 局才评最拿手`}</div>${Object.entries(p.bd).sort((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w).map(([b,q])=>bar(xesc(bdName({board:b})),q)).join('')}
   <div class="lbl"><strong>和别人</strong>一起或对立满 ${PMIN} 局才算</div>${md||bt||nx?`<ul class="prv">${md?`<li><i>搭档</i><span>和 ${nm(md.ab.find(x=>x!==n)||n)} 同阵营 ${md.n} 局，赢 ${md.w} 局</span></li>`:''}${bt?`<li><i>克制</i><span>对上 ${nm(bt[0])} ${bt[1].n} 局，赢 ${bt[1].w} 局</span></li>`:''}${nx?`<li><i class="w">克星</i><span>对上 ${nm(nx[0])} ${nx[1].n} 局，输 ${nx[1].w} 局</span></li>`:''}</ul>`:note('局数还不够。')}
-  <div class="pkf"><button class="btn" onclick="openStats()">← 对局统计</button></div>`);}
+  <div class="pkf"><button class="btn" onclick="openStats()">← 对局统计</button><button class="btn" onclick="hqNew('${n}')">${ic('find')} 找出全部对局</button></div>`);}
 function openStats(){const t=statsOf(rangeGames()),pf=profOf(t.gs),any=t.gs.length||statGames().length;
  sheet(`<h2 class="lh"><span>${ic('chart')} 对局统计</span>${t.gs.length?`<button class="btn pri" onclick="exportXlsx()">${ic('save')} 导出 Excel</button>`:''}</h2>${any?`<div class="gb str">${Object.entries(STR).map(([k,n])=>`<button class="btn ${k===stR?'act':''}" aria-pressed="${k===stR}" onclick="setRange('${k}')">${n}</button>`).join('')}</div>`:''}${t.gs.length?`
   <div class="sx"><span><b>${t.gs.length}</b>局</span><span><b>${t.fin.length}</b>已分胜负</span><span class="g"><b>${pct(t.good,t.fin.length)}</b>好人胜</span><span class="w"><b>${pct(t.wolf,t.fin.length)}</b>狼人胜</span><span><b>${avgDay(t.fin)}</b>平均天数</span></div>${bar2(t.good,t.wolf)}
@@ -2434,7 +2479,7 @@ function openStats(){const t=statsOf(rangeGames()),pf=profOf(t.gs),any=t.gs.leng
   ${seatWinHTML(t.gs)}${pairHTML(t.gs)}${foeHTML(pf)}
   <div class="lbl"><strong>玩家</strong>点名字看走势、板子和克星</div>${note('小格是最近 10 局，从旧到新：实心是赢，空心是输；红色是当狼人，绿色是当好人。')}
   ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl">${pf[n]?`<button class="pnm" onclick="openPlayer('${n}')"><b>${n}</b><small>${p.n} 局</small><i aria-hidden="true">›</i></button>${profLine(n,pf)}`:`<b>${n}<small>${p.n} 局</small></b>`}<div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g x3"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>站边率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span><span><b>${pct(p.jg,p.jn)}</b>神技率<small>${p.jg}/${p.jn}</small></span></div>`:''}${p.wolf?`<div class="pr2 w x3"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span><span><b>${pct(p.sr,p.sl)}</b>存活率<small>平均 ${rounds(p.sr,p.wolf)} 轮</small></span></div>`:''}</div>`;}).join('')}</div>${note('站边率：当神民时，首轮警长投票（不含 PK）投给好人阵营警上玩家的比例。神技率：当神职时，用技能为好人追回轮次的比例。追回轮次指技能让狼人出局，或保下当夜被刀的好人：女巫毒狼、救人，猎人、幸运儿枪狼，骑士决斗狼，猎魔人狩猎狼，守卫、美队守中刀口，摄梦人、觉醒摄梦人梦亡狼或挡刀，魔术师换号让刀或毒落到狼，舞者舞池出局狼或免刀，孙悟空定海神针、镇魔圈挡刀，关阴嬷甘露水、收服狼，裁判吹哨、红黄牌罚下狼，雷神之锤击杀狼；每用一次技能算一次。预言家、通灵师等只拿信息的神职不计。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。存活率：当狼人时，存活的阶段占整局的比例（一夜一天为一轮），并显示平均存活轮数。')}`:note('录了玩家名字的对局才会统计到人。')}`
-  :note(any?`${STR[stR]}还没有对局。`:'还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的全部对局${S.log.length?'（含当前对局）':''}，按开局日期归月；完整记录只留最近 ${HMAX} 局，更早的保留成绩。数据不上传，换手机前请导出备份。`)}
+  :note(any?`${STR[stR]}还没有对局。`:'还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的全部对局${S.log.length?'（含当前对局）':''}，按开局日期归月；完整记录留最近 ${HMAX} 局和收藏的，更早的保留成绩。数据不上传，换手机前请导出备份。`)}
   <div class="pkf"><button class="btn" onclick="openHistory()">← 历史对局</button></div>`);}
 
 /* ---------- 复盘长图 ---------- */
