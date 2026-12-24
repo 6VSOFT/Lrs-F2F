@@ -39,6 +39,8 @@ try {
  ok('走势按开局先后', F['杰'].seq.map(x => +x.w).join('') === '01111' && streak(F['杰'].seq) === 4 && streak(F['CJ'].seq) === 0 && F['CJ'].seq[0].wolf, F['杰'].seq);
  ok('对立阵营胜负', F['杰'].vs['CJ'].n === 5 && F['杰'].vs['CJ'].w === 4 && !F['杰'].vs['天天'] && nemOf(F['CJ'])[1].w === 4 && !nemOf(F['杰']) && !!beatOf(F['杰']) && !beatOf(F['CJ']));
  ok('拿手板子满 3 局且过半', bestBd(F['杰'])[0] === 'std' && bestBd(F['杰'])[1].w === 2 && !bestBd(F['CJ']), F['杰'].bd); ok('帅哥和没名字的不算', !F['帅哥'] && !F['']);
+ ok('名字撞上内置属性也不出错', (() => { const g = {...Q[1], names: ['valueOf', 'toString', ...names.slice(2)]}, f = profOf([g]); return f.valueOf.seq.length === 1 && statsOf([g]).P.toString.n === 1; })());
+ ok('搭档排名也是局数多的更可信', (() => { const l = pairsOf([...Array(10)].map((_, i) => pg(i + 1, i ? 'good' : 'wolf')).concat([1, 2, 3].map(i => pg(i, 'good', ['新甲', '新乙'])))); return l.findIndex(p => p.ab.includes('天天') && p.ab.includes('杰')) < l.findIndex(p => p.ab.includes('新甲')); })());
  ok('排名局数多的更可信', wsc({n: 10, w: 9}) > wsc({n: 3, w: 3})); const fp = foePairs(F); ok('克星榜只列赢过半的一方', fp.length > 0 && fp.every(p => p.w * 2 > p.n) && !fp.some(p => p.a === 'CJ'), fp[0]);
  ok('长期成绩里的旧局结果相同', JSON.stringify(profOf(Q.map(g => ltOpen(ltPack(g))))) === JSON.stringify(profOf(Q)));
  stR = 'all'; openStats(); const nb = [...document.querySelectorAll('#sheet .pnm')].find(b => b.textContent.includes('天天')); ok('玩家卡有走势', !!nb && nb.parentNode.querySelectorAll('.dts i').length === 10 && sh().includes('克星')); nb.click();

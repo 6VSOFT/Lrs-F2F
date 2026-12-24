@@ -1,4 +1,4 @@
-const VER='v121'; // 与 sw.js 的版本号一致
+const VER='v122'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -2343,7 +2343,7 @@ const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
 const rounds=(ph,n)=>n?(ph/2/n).toFixed(1):'—'; // 阶段数折算成平均轮数
 const avgDay=a=>a.length?(a.reduce((x,g)=>x+(+g.day||0),0)/a.length).toFixed(1):'—';
 const bar2=(g,w)=>`<div class="sb2">${g+w?`<i class="g" style="flex:${g}"></i><i class="w" style="flex:${w}"></i>`:''}</div>`;
-function statsOf(gs){const fin=gs.filter(g=>g.win&&g.win.side),good=fin.filter(g=>g.win.side==='good').length,by={},P={};
+function statsOf(gs){const fin=gs.filter(g=>g.win&&g.win.side),good=fin.filter(g=>g.win.side==='good').length,by={},P=Object.create(null);
  gs.forEach(g=>(by[g.board]=by[g.board]||[]).push(g));
  const P0=n=>P[n]=P[n]||{n:0,w:0,wolf:0,ww:0,sv:0,sg:0,ev:0,ew:0,kn:0,kg:0,xn:0,xg:0,sr:0,sl:0,jn:0,jg:0};
  fin.filter(g=>g.p).forEach(g=>Object.entries(g.p).forEach(([n,v])=>{const p=P0(n);CK.forEach((k,i)=>p[k]+=v[i]);}));
@@ -2389,7 +2389,7 @@ function pairsOf(gs){const P={};gs.filter(g=>g.win&&g.win.side).forEach(g=>{
   const a=g.seats.filter(s=>s.role).map(s=>({n:cleanName(String(g.names[s.n-1]||'')),d:sideOf(s)})).filter(x=>x.n&&!NMO.includes(x.n)),seen=new Set();
   a.forEach((x,i)=>a.slice(i+1).forEach(y=>{if(x.d!==y.d||x.n===y.n)return;const ab=[x.n,y.n].sort(),k=ab.join('\n');if(seen.has(k))return;seen.add(k);
    const p=P[k]=P[k]||{ab,n:0,w:0,wolf:0};p.n++;if(x.d===g.win.side)p.w++;if(x.d==='wolf')p.wolf++;}));});
- return Object.values(P).sort((a,b)=>b.w/b.n-a.w/a.n||b.n-a.n);}
+ return Object.values(P).sort((a,b)=>wsc(b)-wsc(a)||b.n-a.n);}
 function seatWin(gs){const a=Array.from({length:12},(_,i)=>({s:i+1,n:0,w:0,wolf:0}));
  gs.filter(g=>g.win&&g.win.side).forEach(g=>g.seats.forEach(s=>{const x=a[s.n-1];if(!x||!s.role)return;const d=sideOf(s);x.n++;if(d===g.win.side)x.w++;if(d==='wolf')x.wolf++;}));return a;}
 const PMIN=3; // 同阵营不到 3 局的搭档不排名
@@ -2398,9 +2398,9 @@ function pairHTML(gs){const all=pairsOf(gs),a=all.filter(p=>p.n>=PMIN),li=(p,i)=
 function seatWinHTML(gs){const a=seatWin(gs).filter(x=>x.n),e=a.filter(x=>x.n>=PMIN),m=Math.max(0,...e.map(x=>x.w/x.n));if(!a.length)return '';
  return `<div class="lbl"><strong>座位胜率</strong>${e.length&&m?`${e.filter(x=>x.w/x.n===m).map(x=>x.s+'号').join('、')} 赢得最多`:'每个号码赢了几成'}</div><div class="sg12">${a.map(x=>`<span class="${x.n>=PMIN&&m&&x.w/x.n===m?'top':''}"><i>${x.s}号</i><b>${pct(x.w,x.n)}</b><small>${x.w}/${x.n}</small><small>狼 ${x.wolf} 局</small></span>`).join('')}</div>`;}
 // 每位玩家：按开局先后的胜负、各板子胜负、对立阵营时对每个人的胜负。“帅哥”“美女”是好几个人共用的，不算
-function profOf(gs){const P={};[...gs].filter(g=>g.win&&g.win.side).sort((a,b)=>startAt(a)-startAt(b)).forEach(g=>{const a=[],seen=new Set();
+function profOf(gs){const P=Object.create(null);[...gs].filter(g=>g.win&&g.win.side).sort((a,b)=>startAt(a)-startAt(b)).forEach(g=>{const a=[],seen=new Set();
   g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role||NMO.includes(n)||seen.has(n))return;seen.add(n);a.push({n,s,d:sideOf(s)});});
-  a.forEach(x=>{const p=P[x.n]=P[x.n]||{seq:[],bd:{},vs:{}},w=x.d===g.win.side,add=(o,k)=>{const q=o[k]=o[k]||{n:0,w:0};q.n++;if(w)q.w++;};
+  a.forEach(x=>{const p=P[x.n]=P[x.n]||{seq:[],bd:Object.create(null),vs:Object.create(null)},w=x.d===g.win.side,add=(o,k)=>{const q=o[k]=o[k]||{n:0,w:0};q.n++;if(w)q.w++;};
    p.seq.push({w,wolf:x.d==='wolf',role:x.s.role,no:x.s.n,board:g.board,at:startAt(g)});add(p.bd,g.board);a.forEach(y=>{if(y.d!==x.d)add(p.vs,y.n);});});});return P;}
 const wsc=q=>(q.w+1)/(q.n+2); // 排名用：局数多的更可信，3 胜 3 局不会压过 9 胜 10 局；显示的仍是真实胜率
 const streak=a=>{let k=0;while(k<a.length&&a[a.length-1-k].w)k++;return k;};
@@ -2419,7 +2419,7 @@ function foeHTML(P){const a=foePairs(P),li=(p,i)=>`<li><i>${i+1}</i><span><b>${x
 // 个人页：走势、各板子、搭档、克星
 function openPlayer(n){const gs=rangeGames(),p=profOf(gs)[n];if(!p)return openStats();const w=p.seq.filter(x=>x.w).length,l=p.seq.slice(-10),k=streak(p.seq),nm=x=>`<b>${xesc(x)}</b>`;
  const bar=(t,q,s)=>`<div class="pbr"><span>${t}</span><i><i style="width:${Math.round(q.w*100/q.n)}%"></i></i><em>${pct(q.w,q.n)}<small>${s||''}${q.w}/${q.n}</small></em></div>`;
- const md=pairsOf(gs).filter(x=>x.ab.includes(n)&&x.n>=PMIN).sort((a,b)=>wsc(b)-wsc(a)||b.n-a.n)[0],bt=beatOf(p),nx=nemOf(p),d=x=>{const t=new Date(x.at);return `${t.getMonth()+1}/${t.getDate()}`;};
+ const md=pairsOf(gs).filter(x=>x.ab.includes(n)&&x.n>=PMIN&&x.w*2>=x.n)[0],bt=beatOf(p),nx=nemOf(p),d=x=>{const t=new Date(x.at);return `${t.getMonth()+1}/${t.getDate()}`;};
  sheet(`<h2>${ic('chart')} ${xesc(n)}</h2><div class="sx x3"><span><b>${p.seq.length}</b>局</span><span><b>${pct(w,p.seq.length)}</b>总胜率</span><span><b>${k}</b>当前连胜</span></div>${note(`${STR[stR]}的成绩`)}
   <div class="lbl"><strong>最近 ${l.length} 局</strong>最新的在最上面</div><ul class="prl">${[...l].reverse().map(x=>`<li>${dots([x])}<span><b>${R[x.role].n}</b> ${x.no}号 · ${xesc(bdName(x))}</span><small>${d(x)}</small></li>`).join('')}</ul>
   <div class="lbl"><strong>各板子</strong>${bestBd(p)?`最拿手：${xesc(bdName({board:bestBd(p)[0]}))}`:`满 ${PMIN} 局才评最拿手`}</div>${Object.entries(p.bd).sort((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w).map(([b,q])=>bar(xesc(bdName({board:b})),q)).join('')}
@@ -2594,7 +2594,7 @@ function vaSame(g,rs){const by=rs.map(r=>{const m={};r.o.forEach(x=>x.w.forEach(
   let P1=[...P0],X1=[...X0];for(const v of P0){bk([...R0,v],P1.filter(x=>x!==v&&ok(x,v)),X1.filter(x=>ok(x,v)));P1=P1.filter(x=>x!==v);X1.push(v);}};
  bk([],ns,[]);
  return out.map(a=>({a,k:by.filter(m=>a.every(n=>m[n])).length})).filter(x=>x.k>2).sort((x,y)=>y.a.length-x.a.length||y.k-x.k).slice(0,4);}
-const vaLi=f=>`<li><b class="vk ${f[0]}">${f[1]}</b><span>${hl(f[2])}</span></li>`;
+const vaLi=f=>`<li><b class="vtg ${f[0]}">${f[1]}</b><span>${hl(f[2])}</span></li>`;
 const vaName=r=>(r.ex?'放逐投票':'警长投票')+(r.pk?' PK':'');
 // 讲解里每一段：这一段的票型
 function vaBox(g,rs){const a=rs.map(r=>({r,f:vaFacts(g,r)})).filter(x=>x.f.length);

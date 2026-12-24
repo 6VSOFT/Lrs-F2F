@@ -183,6 +183,8 @@ try {
  openLog(); ok('对局记录里有复盘讲解', !!B('复盘讲解')); close_();
  S.win = {side: 'good', why: '测试'}; showWin(); ok('胜负弹窗主按钮是总结卡', document.querySelector('#sheet .opts .pri').textContent.includes('本局总结卡') && !!B('同板再来一局') && !!B('查看本局记录') && !!B('换板子开新局'));
  S.win = null; close_(); render();
+ // v122：记票窗口里“→ 1号”是普通小字，不带底色、不超出格子
+ setup({knife: 5}); confirmDawn(); close_(); sheriff_(9); openVote('exile'); voteFor(1); voteBy(2); {const v = document.querySelector('#sheet .vv button.hv'), k = v.querySelector('.vk'); ok('记票小字没有多余底色、不溢出', getComputedStyle(k).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(k).paddingLeft === '0px' && v.scrollWidth <= v.clientWidth + 1, [getComputedStyle(k).backgroundColor, v.scrollWidth, v.clientWidth]);} close_();
  // v119：票型分析
  {const deck2 = 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' '), vg = lines => ({id: 'va', board: 'std', names: [], win: {side: 'wolf', why: 'x'}, seats: deck2.map((k, j) => ({n: j + 1, role: k})), log: lines.map(x => ({t: x[0], x: x[1]}))}), kinds = g => vaRounds(g).map(r => vaFacts(g, r).map(f => f[1]).join());
  const a = vg([['第1天', '警长投票：9号 4票（5、10、11、12）｜1号 3票（2、3、4）'], ['第1天', '放逐投票：1号 5.5票（9🎖、10、11、12、5）｜9号 5票（2、3、4、6、7）｜弃票 8号'], ['第2天', '放逐投票：10号 5票（2、3、4、9、6）｜3号 1票（10）'], ['第3天', '放逐投票：2号 2票（9🎖）｜3号 2票（4、12）']]);
