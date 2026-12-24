@@ -26,6 +26,14 @@ try {
  ok('编号没有时间时用存档时间', startAt({id: 'h1', end: 123}) === 123);
  // 页面
  const g0 = mk(Date.now() - 72e5, 0, 'good'); ltAdd([g0]); openStats(); ok('统计页显示全部', sh().includes('51局') && !!B('本月') && !!B('上月') && !!B('本季'));
+ // 搭档、座位（v119）
+ const pg = (w, side, nm2) => ({id: 'p' + w + side, end: 1, board: 'std', day: 2, win: {side}, names: nm2 || names, jk: [], seats: deck.map((k, j) => ({n: j + 1, role: k})), log: []}), PG = [pg(1, 'good'), pg(2, 'good'), pg(3, 'wolf')], pp = pairsOf(PG), pf = (a, b) => pp.find(p => p.ab.includes(a) && p.ab.includes(b));
+ ok('搭档：同阵营才算，胜负对', pf('天天', '杰').n === 3 && pf('天天', '杰').w === 2 && pf('CJ', 'DS').w === 1 && pf('CJ', 'DS').wolf === 3 && !pf('天天', 'CJ'), pp.slice(0, 3));
+ ok('搭档：帅哥和没名字的不算', !pp.some(p => p.ab.includes('帅哥') || p.ab.includes('')) && pp.length === 6 + 6, pp.length);
+ const so = seatWin(PG); ok('座位：各号码胜负', so[0].n === 3 && so[0].w === 2 && so[8].w === 1 && so[8].wolf === 3 && so.length === 12, so[8]);
+ ok('座位、搭档：没分胜负的不算', !pairsOf([{...PG[0], win: null}]).length && !seatWin([{...PG[0], win: null}])[0].n);
+ ok('长期成绩里的旧局也算得到', JSON.stringify(pairsOf(PG.map(g => ltOpen(ltPack(g))))) === JSON.stringify(pp));
+ ok('统计页有座位和搭档', !!document.querySelector('#sheet .sg12 .top') && document.querySelectorAll('#sheet .pa li').length > 0 && sheets.map(x => x.name).join() === '总览,各板子,玩家,对局,搭档,座位', sheets.map(x => x.name));
  B('本月').click(); ok('切到本月', stR === 'month' && B('本月').classList.contains('act') && (Date.now() - 72e5 < new Date(Y, M, 1) || sh().includes('1局')), sh().slice(0, 60)); B('全部').click();
  // 删除、备份
  const d = bkData(); ok('备份含长期成绩', d.stats.length === 51); delHist(G[49].id); ok('删除一局，统计也去掉', loadLt().length === 50 && !statGames().some(g => g.id === G[49].id));

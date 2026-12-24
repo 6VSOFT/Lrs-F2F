@@ -183,6 +183,18 @@ try {
  openLog(); ok('对局记录里有复盘讲解', !!B('复盘讲解')); close_();
  S.win = {side: 'good', why: '测试'}; showWin(); ok('胜负弹窗主按钮是总结卡', document.querySelector('#sheet .opts .pri').textContent.includes('本局总结卡') && !!B('同板再来一局') && !!B('查看本局记录') && !!B('换板子开新局'));
  S.win = null; close_(); render();
+ // v119：票型分析
+ {const deck2 = 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' '), vg = lines => ({id: 'va', board: 'std', names: [], win: {side: 'wolf', why: 'x'}, seats: deck2.map((k, j) => ({n: j + 1, role: k})), log: lines.map(x => ({t: x[0], x: x[1]}))}), kinds = g => vaRounds(g).map(r => vaFacts(g, r).map(f => f[1]).join());
+ const a = vg([['第1天', '警长投票：9号 4票（5、10、11、12）｜1号 3票（2、3、4）'], ['第1天', '放逐投票：1号 5.5票（9🎖、10、11、12、5）｜9号 5票（2、3、4、6、7）｜弃票 8号'], ['第2天', '放逐投票：10号 5票（2、3、4、9、6）｜3号 1票（10）'], ['第3天', '放逐投票：2号 2票（9🎖）｜3号 2票（4、12）']]);
+ const k = kinds(a); ok('冲票、票差、狼票决定', k[0] === '狼人冲票,票很近,狼票决定结果' && k[1] === '狼人冲票,票很近,狼票决定结果,警长票决定结果', k);
+ ok('倒钩、平票', k[2] === '狼人倒钩' && k[3] === '平票', k);
+ ok('去掉半票是平票', vaFacts(a, vaRounds(a)[1])[3][2].includes('1号、9号 平票') && vaFacts(a, vaRounds(a)[1])[2][2].includes('最高票变成 9号'), vaFacts(a, vaRounds(a)[1]));
+ const fx = vg([['第1天', '放逐投票：1号 2票（2、3）'], ['第1天', '更正：取消 1号 的放逐'], ['第1天', '放逐投票：5号 3票（2、3、4）｜6号 3票（7、8、9）'], ['第1天', '放逐投票（PK）：5号 4票（2、3、4、7）'], ['第2天', '放逐投票：9号 2票（2、3）']]);
+ ok('更正后重新记票只算后一次', vaRounds(fx).length === 3 && vaRounds(fx)[0].o[0].n === 5, vaRounds(fx)); const sm = vaSame(fx, vaRounds(fx)); ok('一直投得一样的人', sm.length === 1 && sm[0].a.join() === '2,3' && sm[0].k === 3, sm);
+ ok('乌鸦诅咒决定结果', kinds(vg([['第2天', '放逐投票：5号 3票（2、3、乌鸦诅咒）｜6号 2票（7、8）']]))[0].includes('诅咒决定结果'));
+ ok('没有记票时没有票型', !vaRounds(vg([['第1天', '今天无人放逐']])).length && !vaRounds(vg([['第1天', '放逐投票：无人投票']])).length);
+ const h0 = loadHist(); saveHist([{...a, end: Date.now(), day: 3}]); openReplay('va'); const L2 = window._rv.st.length - 1; rvGo(L2); ok('讲解最后一段是整局票型', document.querySelectorAll('#sheet .vat tbody tr').length === 11 && document.querySelector('#sheet .vat tbody tr').textContent.includes('9号') && !document.querySelector('#sheet .rvg') && !document.querySelector('#sheet .winbar'));
+ rvGo(L2 - 1); ok('最后一天仍写胜负，也有票型', !!document.querySelector('#sheet .winbar') && document.querySelector('#sheet .va').textContent.includes('平票')); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight'})); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft'})); ok('票型页也能用方向键翻', window._rv.i === L2 - 1); close_(); saveHist(h0);}
  // v112：解药两个大按钮
  { const DA = dayAll; setup({knife: 6}); S.n.step = stepsOf().indexOf('witch'); render(); const an = () => [...document.querySelectorAll('.an2 .btn')];
  ok('解药两个按钮写明刀口', an().length === 2 && an()[0].textContent.includes('救 6号') && an()[1].classList.contains('act'));
