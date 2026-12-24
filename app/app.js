@@ -1,4 +1,4 @@
-const VER='v119'; // 与 sw.js 的版本号一致
+const VER='v120'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -250,7 +250,7 @@ function sheet(h,keep){const e=$('#sheet');e.classList.remove('rvw');e.innerHTML
 // 防连点：避免双击“下一步”时把下一个环节也跳过
 let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住按钮
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
-function close_(){$('#bg').classList.remove('show');if(!guideDone)guideTry();}
+function close_(){cdOff();$('#bg').classList.remove('show');if(!guideDone)guideTry();}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
 const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
@@ -1387,7 +1387,7 @@ const roarNow=()=>{const t=one('tamer');return !!t&&!t.dead&&nearBy(t.n).some(x=
 function pickExile(){
  // 记过票（还没按记票结果确认）时，在选人窗口标出票数
  const t=S.v&&S.v.kind==='exile'?tally():null,by={};if(t)t.t.forEach(x=>by[x.n]={k:x.k,top:t.top.includes(x.n)});
- seatPicker('今天放逐谁？',{mk:n=>by[n],hd:t&&t.t.length?`刚才记的票：${t.t.slice(0,3).map(x=>`<b>${x.n}号 ${x.k}票</b>（${x.who.join('、')}）`).join('，')}${t.t.length>3?' 等':''}${t.top.length>1?'。票数相同，按规则应 PK':''}`:'',ok:s=>!s.dead&&!s.flip,none:{label:'无人放逐',value:0},done:n=>doExile(n)});}
+ seatPicker('今天放逐谁？',{mk:n=>by[n],hd:t&&t.t.length?`刚才记的票：${t.t.slice(0,3).map(x=>`<b>${x.n}号 ${x.k}票</b>（${x.who.join('、')}）`).join('，')}${t.t.length>3?' 等':''}${t.top.length>1?'。票数相同，按规则应 PK':''}`:cdBtn(),ok:s=>!s.dead&&!s.flip,none:{label:'无人放逐',value:0},done:n=>doExile(n)});}
 function doExile(n){
  close_();
  if(S.night)return toast('夜间不能放逐');
@@ -1474,6 +1474,15 @@ function tally(){
  const t=c.filter(n=>by[n]).map(n=>({n,who:n===cu?[...by[n],'乌鸦诅咒']:by[n],k:by[n].reduce((a,x)=>a+weight(x),0)+(n===cu?1:0)})).sort((a,b)=>b.k-a.k||a.n-b.n);
  return {t,cast,top:t.filter(x=>x.k===t[0].k).map(x=>x.n),none:vs.filter(n=>!c.includes(voteOf(n)))};
 }
+// 投票倒数：整屏大字加朗读“三、二、一、出手”，全场同时举手，少跟票。只在法官点了才念，不含号码
+let cdT=0;const cdBtn=()=>`<button class="btn cdb" onclick="cdGo()">${ic('vol')} 三、二、一，出手<small>大家同时举手，再开始记票</small></button>`;
+function cdGo(){clearTimeout(cdT);let e=$('#cd');if(!e){e=document.createElement('div');e.id='cd';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','投票倒数');document.body.appendChild(e);}
+ const pk=S.v&&S.v.c?`只能投 ${S.v.c.join('、')}号`:'',say=t=>{if(zhVoice()){sp.key='cd';sp.text=t;sp.pos=0;spPlay(t,0);}};
+ const go=i=>{const t=['三','二','一','出手'][i],end=i===3;
+  e.innerHTML=`<p>${end?'举手不要动，等法官记票':'准备投票，先别举手'}</p><b class="${end?'end':''}" aria-live="assertive">${end?'出手':3-i}</b><p>${pk}</p><div><button class="btn" onclick="${end?'cdGo()':'cdOff()'}">${end?'再数一次':'取消'}</button>${end?'<button class="btn pri" onclick="cdOff()">开始记票</button>':''}</div>`;
+  e.querySelector('.btn:last-child').focus({preventScroll:true});say(t);if(end)tmBuzz(1);else cdT=setTimeout(()=>go(i+1),1000);};go(0);}
+function cdOff(){clearTimeout(cdT);const e=$('#cd');if(!e)return;e.remove();if(TTS&&sp.key==='cd')spStop();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cdOff();});
 function openVote(kind){
  if(S.d||kind!=='exile'&&!electing())return;
  if(!S.v||S.v.kind!==kind)S.v={kind,round:1,c:null,m:{}};
@@ -1493,7 +1502,7 @@ function drawVote(keep){
  // 每个被投的人一种颜色，按第一次得票的先后定下来，票数变了颜色也不变
  const cl=voteCl();const q=n=>of(n)?' q'+cl[n]:'';
  const mx=Math.max(1,...r.t.map(x=>x.k)),bars=r.t.length?`<div class="vbs">${[...r.t].sort((x,y)=>y.k-x.k).slice(0,3).map(x=>`<div class="vb ${x.k===mx?'top':''} q${cl[x.n]||0}"><span>${lab(x.n)}</span><i><i style="width:${x.k/mx*100}%"></i></i><em>${x.k} 票</em></div>`).join('')}</div>`:'';
- sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note('先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}${bars}
+ sheet(`<h2>${ic('vote')} ${VN[S.v.kind]}${S.v.round>1?' · PK':''}</h2>${note('先点被投的玩家，再点投给他的人；不点算弃票。'+(S.v.kind==='exile'&&S.seats.some(s=>s.badge&&!s.dead)?'警长 '+ic('badge')+' 算 1.5 票。':''))}${r.cast?'':cdBtn()}${bars}
   <div class="lbl vl"><strong>谁被投？</strong>${window._vc?`正在记：投给 ${window._vc}号`:'先点一位'}</div><div class="pk vc">${slot(c,n=>`<button class="${n===window._vc?'cur':''} ${of(n)?'hv':''}${q(n)}" onclick="voteFor(${n})"><b>${n}</b><small>${S.names[n-1]||''}</small><small class="vk">${of(n)?of(n).k+' 票':'0'}</small></button>`)}</div>
   <div class="lbl vl"><strong>谁投他？</strong>已投 ${vs.filter(n=>c.includes(voteOf(n))).length} / ${vs.length}，其余算弃票</div><div class="pk vv">${slot(vs,n=>{const t=voteOf(n),o=c.includes(t);return `<button class="${o&&t===window._vc?'cur':''} ${o?'hv'+q(t):''}" onclick="voteBy(${n})"><b>${n}${seat(n).badge?''+ic('badge')+'':''}</b><small>${S.names[n-1]||''}</small><small class="vk">${o?'→ '+t+'号':'弃票'}</small></button>`;})}</div>
   <div class="pkf vf"><button class="btn" onclick="voteClear()">清空</button><button class="btn pri" style="flex:2" onclick="adv(voteOk)">${res.t}${res.n&&of(res.n)?`（${of(res.n).k} 票）`:''}</button></div>`,keep);
@@ -1623,7 +1632,7 @@ function enforce(){
 }
 // 南马狼人杀（面杀）：新山，周六周日开局；微信联系（点一下复制微信号）
 const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开局',wx:[['开局找 天天','t1234t977'],['App 订制找 阿杰','gget93']]};
-const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
+const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><button class="btn ivo" onclick="openInvite()">${ic('pic')} 开局通告图</button><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：这次进首页已检查过新版
@@ -2008,32 +2017,58 @@ holdWake();
 
 /* ---------- 备份与恢复 ---------- */
 // 导出的文件保存在本机（下载或“存储到文件”），不上传到任何地方
-const BK='lrs-backup-at',SETK=['lrs-voice','lrs-voice-rate','lrs-tally'];
+const BK='lrs-backup-at',SETK=['lrs-voice','lrs-voice-rate','lrs-tally','lrs-inv'];
 const bkAt=()=>{try{return +localStorage.getItem(BK)||0;}catch(e){return 0;}};
 const bkDue=()=>loadHist().length>=15&&Date.now()-bkAt()>7*864e5;
 function bkData(){const set={};SETK.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)set[k]=v;}catch(e){}});
  return {app:'lrs-werewolf',v:1,ver:VER,at:Date.now(),game:S,history:loadHist(),stats:loadLt(),names:nmOwn(),settings:set};}
 function bkName(){const d=new Date(),p=x=>String(x).padStart(2,'0');return `狼人杀备份-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;}
-async function exportBackup(){
- const name=bkName(),text=JSON.stringify(bkData()),done=()=>{try{localStorage.setItem(BK,String(Date.now()));}catch(e){}openBackup();toast('已导出：'+name);};
+async function exportBackup(){const name=bkName();await giveFile(name,JSON.stringify(bkData()),()=>{try{localStorage.setItem(BK,String(Date.now()));}catch(e){}openBackup();});}
+async function giveFile(name,text,done=()=>{}){
  // 手机上用系统分享面板（可“存储到文件”），电脑上直接下载
  try{const f=new File([text],name,{type:'application/json'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return done();}
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});done();return toast('已导出：'+name);}
  }catch(e){if(e&&e.name==='AbortError')return;}
  const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);done();
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);done();toast('已导出：'+name);
 }
 function openBackup(){const t=bkAt();
  sheet(`<h2>${ic('save')} 备份与恢复</h2>${note('对局、历史对局、玩家名字和设置只存在这台设备的浏览器里，清除浏览器数据就没了。导出的备份文件也只存在本机，不会上传。')}
   ${row('上次导出',t?when({end:t}):'<i>从未导出</i>')}${row('历史对局',loadHist().length+' 局')}${row('长期成绩',loadLt().length+' 局')}
   <div class="opts" style="margin-top:12px"><button class="btn pri" onclick="exportBackup()">${ic('save')} 导出备份文件</button><button class="btn" onclick="pickBackup()">${ic('folder')} 从文件导入</button></div>
-  ${note('导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 20 局；长期成绩也按局合并，全部保留。导入后可用“撤销上一步”回到导入前。')}`);}
-function pickBackup(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
- i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>askImport(String(r.result));r.onerror=()=>toast('读取失败');r.readAsText(f);};i.click();}
+  ${note('导入：当前对局先存入历史对局，再换成备份里的对局；历史对局按局合并，保留最近 20 局；长期成绩也按局合并，全部保留。导入后可用“撤销上一步”回到导入前。')}
+  <div class="lbl" style="margin-top:16px"><strong>几位主持人合并成绩</strong></div><div class="opts"><button class="btn" onclick="exportScores()">${ic('save')} 导出成绩<small>发给另一位主持人</small></button><button class="btn" onclick="pickBackup(askMerge)">${ic('folder')} 合并成绩<small>选对方发来的文件</small></button></div>
+  ${note('合并只加进对方的成绩，同一局不会重复算；你的当前对局、历史对局、名字和设置都不变。对方发来的成绩文件或备份文件都可以用。')}`);}
+function pickBackup(fn=askImport){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>fn(String(r.result));r.onerror=()=>toast('读取失败');r.readAsText(f);};i.click();}
+// 合并别的主持人的成绩：只并入长期成绩，当前对局、历史对局、名字和设置都不动。同一局（编号相同）只算一次
+async function exportScores(){if(!statGames().length)return toast('还没有对局');
+ const d=new Date(),p=x=>String(x).padStart(2,'0'),h=fullGames().filter(g=>g.id!==S.id||g.win).map(ltPack),has=new Set([...h.map(g=>g.id),S.id]);
+ await giveFile(`狼人杀成绩-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`,JSON.stringify({app:'lrs-werewolf',kind:'scores',v:1,ver:VER,at:Date.now(),stats:[...h,...loadLt().filter(g=>!has.has(g.id))]}));}
+function mergeRead(t){let d;try{d=JSON.parse(t);}catch(e){return null;}
+ if(!d||d.app!=='lrs-werewolf'||!Array.isArray(d.stats)&&!Array.isArray(d.history))return null;
+ const raw=[],put=f=>{try{raw.push(f());}catch(e){}},full=[...(Array.isArray(d.history)?d.history:[]),...(d.game&&d.game.win?[{...d.game,end:d.at}]:[])];
+ full.forEach(g=>put(()=>BOARDS[g.board]?ltPack(g):g));(Array.isArray(d.stats)?d.stats:[]).forEach(g=>raw.push(g));
+ const lt=new Map(loadLt().map(g=>[g.id,g])),own=new Set([S.id,...loadHist().map(g=>g.id)]),seen=new Set(),r={at:+d.at||0,add:[],upd:[],dup:0,bad:0};
+ raw.forEach(g=>{if(!g||typeof g.id!=='string'||seen.has(g.id))return;seen.add(g.id);const o=ltOk(g);if(!o){r.bad++;return;}
+  if(own.has(o.id))r.dup++;else if(!lt.has(o.id))r.add.push(o);else if(!lt.get(o.id).win&&o.win)r.upd.push(o);else r.dup++;});
+ const know=new Set([...NMG,...NMO,...nmOwn(),...statGames().flatMap(g=>g.names.map(n=>cleanName(String(n||''))))]);
+ r.names=[...new Set(r.add.flatMap(g=>g.s.map(x=>x[0])).filter(n=>n&&!know.has(n)))];return r;}
+function askMerge(t){const r=mergeRead(t);
+ if(!r)return sheet(`<h2>无法合并</h2>${note('这不是本应用导出的成绩或备份文件，或者文件已损坏。')}<div class="pkf"><button class="btn" onclick="openBackup()">返回</button></div>`);
+ window._mg=r;const n=r.add.length+r.upd.length;
+ sheet(`<h2>${n?`并入 ${n} 局成绩？`:'没有新的成绩'}</h2>${r.at?row('文件导出时间',when({end:r.at})):''}${row('新的对局',r.add.length+' 局')}${r.upd.length?row('补上胜负结果',r.upd.length+' 局'):''}${row('你已经有的',r.dup+' 局，不会重复算')}${r.bad?row('不能并入',r.bad+' 局'):''}
+  ${r.bad?note('不能并入的局，用的是你手机上没有的自定义板子，或者数据不完整。'):''}${r.names.length?note(`<b>第一次出现的名字：</b>${r.names.slice(0,20).map(xesc).join('、')}${r.names.length>20?` 等 ${r.names.length} 个`:''}。同一个人如果写法不同，会算成两个人。`):''}
+  ${note('只并入统计用的成绩。当前对局、历史对局、玩家名字和设置都不变。')}<div class="pkf"><button class="btn" onclick="openBackup()">${n?'取消':'返回'}</button>${n?`<button class="btn pri" onclick="doMerge()">并入 ${n} 局</button>`:''}</div>`);}
+function doMerge(){const r=window._mg;if(!r)return;window._mg=null;const l=loadLt(),new_=[...r.add,...r.upd],ids=new Set(new_.map(g=>g.id)),old=l.filter(g=>ids.has(g.id));
+ if(!saveLt([...new_,...l.filter(g=>!ids.has(g.id))]))return openBackup();window._mgU={ids,old};
+ sheet(`<h2>${ic('save')} 已并入 ${new_.length} 局</h2>${row('长期成绩现在共',loadLt().length+' 局')}${note('统计、搭档和座位胜率都已经算进去。并错了文件，现在就可以撤销。')}<div class="pkf"><button class="btn" onclick="undoMerge()">撤销这次合并</button><button class="btn pri" onclick="setRange('all')">${ic('chart')} 看统计</button></div>`);}
+function undoMerge(){const u=window._mgU;if(!u)return;window._mgU=null;saveLt([...u.old,...loadLt().filter(g=>!u.ids.has(g.id))]);openBackup();toast('已撤销合并');}
 function parseBackup(t){try{const d=JSON.parse(t),g=d&&d.game;
  if(!d||d.app!=='lrs-werewolf'||!g||!Array.isArray(g.seats)||!BOARDS[g.board]||g.seats.length!==(BOARDS[g.board].np||12)||!Array.isArray(g.log))return null;
  d.history=(Array.isArray(d.history)?d.history:[]).filter(h=>h&&h.id&&Array.isArray(h.seats)&&Array.isArray(h.log)&&Array.isArray(h.names));return d;}catch(e){return null;}}
 function askImport(t){const d=parseBackup(t);
+ if(!d&&/"kind":"scores"/.test(t))return askMerge(t); // 选错入口：成绩文件直接走合并
  if(!d)return sheet(`<h2>无法导入</h2>${note('这不是本应用导出的备份文件，或者文件已损坏。')}<div class="pkf"><button class="btn" onclick="openBackup()">返回</button></div>`);
  window._bk=d;const g=d.game;
  sheet(`<h2>导入这份备份？</h2>${row('导出时间',when({end:d.at}))}${row('对局',`${bdName(g)} · 第${g.day}${g.night?'夜':'天'}`)}${row('历史对局',d.history.length+' 局')}${Array.isArray(d.stats)?row('长期成绩',d.stats.length+' 局'):''}
@@ -2574,6 +2609,52 @@ async function saveImage(){const m=lastImg;if(!m)return;
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:m.name});return toast('已分享');}
  }catch(e){if(e&&e.name==='AbortError')return;}
  const a=document.createElement('a');a.href=m.url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();toast('已保存：'+m.name);}
+
+/* ---------- 开局通告图 ---------- */
+// 填日期、时间、地点、板子，画成一张招人图；填过的内容记在本机，下次只要改日期
+const IVK='lrs-inv',IVN=4,ivDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ivNext=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());while(x.getDay()%6)x.setDate(x.getDate()+1);return ivDay(x);}; // 最近的周六或周日（含今天）
+function ivLoad(){let o={};try{o=JSON.parse(localStorage.getItem(IVK))||{};}catch(e){}const s=(v,d,n)=>typeof v==='string'?v.slice(0,n):d;
+ const date=/^\d{4}-\d\d-\d\d$/.test(o.date)&&o.date>=ivDay(new Date())?o.date:ivNext();
+ return {date,time:/^\d\d:\d\d$/.test(o.time)?o.time:'',place:s(o.place,CLUB.sub.split(' ')[0],40),host:s(o.host,S.host||'',20),wx:s(o.wx,CLUB.wx[0][0].replace(/^.*找 /,'')+' '+CLUB.wx[0][1],40),memo:s(o.memo,'',80),bds:(Array.isArray(o.bds)?o.bds:[]).filter(k=>BOARDS[k]).slice(0,IVN)};}
+const ivSave=()=>{try{localStorage.setItem(IVK,JSON.stringify(window._iv));}catch(e){}};
+const ivBd=()=>{const b=window._iv.bds;return b.length?b.map(k=>BOARDS[k].name).join('、'):'不选就写“板子现场决定”';};
+function openInvite(){const v=window._iv=ivLoad(),f=(k,t,type,ph,max)=>`<label class="ivf"><span>${t}</span><input type="${type}" value="${xesc(v[k])}" ${ph?`placeholder="${ph}"`:''} ${max?`maxlength="${max}"`:''} oninput="_iv.${k}=this.value;ivSave()"></label>`;
+ sheet(`<h2>${ic('pic')} 开局通告图</h2>${note('填好后生成一张图，发群里招人。除了日期，其他都可以不填。')}
+  <div class="iv">${f('date','日期','date')}${f('time','时间','time')}${f('place','地点','text','例如：新山 xx 咖啡馆',40)}${f('host','主持人','text','可不填',20)}${f('wx','报名微信','text','可不填',40)}${f('memo','补充','text','例如：满 12 人开局，新手欢迎',80)}</div>
+  <div class="lbl"><strong>板子</strong>最多选 ${IVN} 个</div><p class="ivb">${xesc(ivBd())}</p><div class="gb ivg">${Object.entries(BOARDS).map(([k,b])=>`<button class="btn ${v.bds.includes(k)?'act':''}" aria-pressed="${v.bds.includes(k)}" onclick="ivPick(this,'${k}')">${xesc(b.name)}</button>`).join('')}</div>
+  <div class="pkf"><button class="btn" onclick="close_()">关闭</button><button class="btn pri" onclick="makeInvite()">${ic('pic')} 生成通告图</button></div>`);}
+function ivPick(e,k){const b=window._iv.bds,i=b.indexOf(k);if(i<0&&b.length>=IVN)return toast(`最多选 ${IVN} 个板子`);i<0?b.push(k):b.splice(i,1);
+ e.classList.toggle('act',i<0);e.setAttribute('aria-pressed',i<0);$('#sheet .ivb').textContent=ivBd();ivSave();}
+const ivDate=s=>{const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);return ivDay(d)===s?d:null;};
+const ivTime=s=>{const m=String(s).match(/^(\d\d):(\d\d)$/);if(!m)return '';const h=+m[1];return `${h<6?'凌晨':h<12?'上午':h<13?'中午':h<18?'下午':'晚上'} ${h%12||12}:${m[2]}`;};
+async function drawInvite(v){const W=1080,P=60,F=getComputedStyle(document.body).fontFamily,f=(s,b)=>`${b?700:400} ${s}px ${F}`,d=ivDate(v.date),cv=document.createElement('canvas'),c=cv.getContext('2d');
+ const bs=v.bds.filter(k=>BOARDS[k]),ks=k=>Object.keys(BOARDS[k].cnt).filter(x=>x!=='villager'&&x!=='wolf').slice(0,5),im={};
+ const bg=await loadImg(`img/bd/${bs[0]?BOARDS[bs[0]].bg||bs[0]:'hybrid'}.webp`);await Promise.all([...new Set(bs.flatMap(k=>ks(k).map(x=>k+'/'+x)))].map(async q=>{const [k,x]=q.split('/');im[q]=await loadImg(ip(pic(x,k)));}));
+ c.font=f(38);const rows=[['地点',v.place],['主持人',v.host],['说明',v.memo]].map(([a,b])=>[a,String(b||'').trim()]).filter(x=>x[1]).map(([a,b])=>[a,wrapText(c,b,W-P*2-160)]);
+ const HH=540,BH=150,H=HH+230+rows.reduce((a,r)=>a+r[1].length*54+18,0)+30+(bs.length?70+bs.length*(BH+16):100)+(v.wx.trim()?150:0)+90;
+ cv.width=W;cv.height=H;c.textBaseline='top';c.fillStyle=PAL.bg;c.fillRect(0,0,W,H);
+ if(bg)c.drawImage(bg,0,0,W,HH);const gr=c.createLinearGradient(0,0,0,HH);gr.addColorStop(0,'rgba(20,14,8,.35)');gr.addColorStop(.45,'rgba(20,14,8,.45)');gr.addColorStop(1,PAL.bg);c.fillStyle=gr;c.fillRect(0,0,W,HH+1);
+ c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=18;c.fillStyle='#f3d9b1';c.font=f(108,1);c.fillText(CLUB.name,P,HH-250);
+ c.fillStyle='#fff';c.font=f(46,1);c.fillText(`${CLUB.tag} · 开局通告`,P,HH-112);c.shadowBlur=0;c.shadowColor='transparent';
+ let y=HH;c.fillStyle='#fff';c.font=f(96,1);c.fillText(`${d.getMonth()+1}月${d.getDate()}日`,P,y);const dw=c.measureText(`${d.getMonth()+1}月${d.getDate()}日`).width;c.font=f(54,1);c.fillStyle='#f3d9b1';c.fillText('周'+'日一二三四五六'[d.getDay()],P+dw+28,y+36);
+ y+=128;const tm=ivTime(v.time);c.fillStyle='#fff';c.font=f(60,1);c.fillText(tm?tm+' 开局':'时间请看群里通知',P,y);y+=102;
+ rows.forEach(([a,ls])=>{c.font=f(38);c.fillStyle=PAL.muted;c.fillText(a,P,y);c.fillStyle=PAL.ink;ls.forEach((t,i)=>c.fillText(t,P+160,y+i*54));y+=ls.length*54+18;});
+ y+=30;c.fillStyle=PAL.muted;c.font=f(34);
+ if(bs.length){c.fillText(bs.length>1?`这次玩 ${bs.length} 个板子`:'这次的板子',P,y);y+=70;c.imageSmoothingEnabled=false;
+  bs.forEach(k=>{const b=BOARDS[k],xs=ks(k),iw=xs.length*104;c.fillStyle=PAL.card;rrect(c,P,y,W-P*2,BH,20);c.fill();c.fillStyle=PAL.ink;c.font=f(42,1);c.fillText(fitText(c,b.name,W-P*2-iw-70),P+30,y+34);
+   c.fillStyle=PAL.muted;c.font=f(30);c.fillText(fitText(c,`${Object.values(b.cnt).reduce((a,n)=>a+n,0)} 人 · ${bdSum(b)}`,W-P*2-iw-70),P+30,y+92);
+   xs.forEach((x,i)=>{const m=im[k+'/'+x];if(m)c.drawImage(m,W-P-20-iw+i*104,y+25,100,100);});y+=BH+16;});c.imageSmoothingEnabled=true;}
+ else{c.fillStyle=PAL.ink;c.font=f(42,1);c.fillText('板子现场决定',P,y);y+=100;}
+ if(v.wx.trim()){c.fillStyle='#1f7a45';rrect(c,P,y,W-P*2,116,20);c.fill();c.fillStyle='#d9f2e3';c.font=f(34);c.fillText('微信报名',P+30,y+40);c.fillStyle='#fff';c.font=f(48,1);c.fillText(fitText(c,v.wx.trim(),W-P*2-240),P+200,y+32);y+=150;}
+ c.fillStyle=PAL.muted;c.font=f(26);c.fillText('狼人杀法官记录',P,H-66);return cv;}
+async function makeInvite(){const v=window._iv,d=ivDate(v.date);if(!d)return toast('请先选日期');if(v.date<ivDay(new Date()))return toast('这个日期已经过了');
+ sheet(`<h2>${ic('pic')} 开局通告图</h2>${note('正在生成…')}`);
+ try{const cv=await drawInvite(v),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw Error('toBlob');
+  if(lastImg)URL.revokeObjectURL(lastImg.url);lastImg={name:`狼人杀通告-${v.date.replace(/-/g,'')}.png`,blob,url:URL.createObjectURL(blob),id:''};
+  sheet(`<h2>${ic('pic')} 开局通告图</h2><img class="lp" src="${lastImg.url}" alt="开局通告图预览">${note('手机上也可以长按图片保存。图片只在本机生成。')}
+   <div class="pkf"><button class="btn" onclick="openInvite()">← 修改</button><button class="btn pri" onclick="saveImage()">${ic('save')} 保存 / 分享</button></div>`);
+ }catch(e){sheet(`<h2>${ic('pic')} 开局通告图</h2>${note('生成失败，请再试一次。')}<div class="pkf"><button class="btn" onclick="openInvite()">← 返回</button></div>`);}}
 
 /* ---------- 导出 Excel ---------- */
 // 在本机生成标准 .xlsx（不压缩的 zip），不依赖外部库，不上传

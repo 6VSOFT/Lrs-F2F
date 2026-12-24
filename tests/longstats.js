@@ -46,6 +46,35 @@ try {
  // 新开一局 → 存入；撤销后接着打完，再存时更新而不是重复
  localStorage.removeItem('lrs-stats'); saveHist([]); startGame('std'); deck.forEach((k, i) => { S.seats[i].role = k; }); S.names = names; S.n.knife = 0; settle(); confirmDawn(); const me = S.id; startGame('std'); ok('新开一局时存入长期成绩', loadLt().length === 1 && loadLt()[0].id === me && !loadLt()[0].win);
  doUndo(); ok('撤销后不重复计', S.id === me && statGames().filter(g => g.id === me).length === 1); S.seats.forEach(s => { if (s.role === 'wolf') { s.dead = 'exile'; s.at = label(); } }); settle(); startGame('std'); ok('接着打完再存，结果更新', loadLt().length === 1 && loadLt()[0].win === 'good', loadLt()[0]);
+ // ---------- v120：合并成绩 ----------
+ {const kl = localStorage.getItem('lrs-stats'), kh = localStorage.getItem('lrs-history'), dk = 'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ');
+ const lg = (id, win, nm, board = 'std') => ({id, end: 5e5, board, day: 3, win, s: dk.map((k, i) => [i ? '' : nm, k, '', '']), p: {[nm]: [1, win === 'good' ? 1 : 0]}});
+ saveHist([]); saveLt([lg('m1', 'good', '杰'), lg('m2', '', '杰')]); const s0 = S.id, h0 = JSON.stringify(S);
+ const f = JSON.stringify({app: 'lrs-werewolf', kind: 'scores', at: 1e12, stats: [lg('m1', 'good', '杰'), lg('m2', 'wolf', '杰'), lg('m3', 'good', '新来的<b>'), lg('m4', 'good', '杰', 'c_none'), lg('m3', 'good', '杰'), null, {id: S.id, board: 'std', s: [], p: {}}]});
+ askMerge(f); const m = window._mg; ok('合并：新的、补结果、已有、不能并入分得对', m.add.length === 1 && m.upd.length === 1 && m.dup === 2 && m.bad === 1, [m.add.length, m.upd.length, m.dup, m.bad]);
+ ok('合并前列出第一次出现的名字', m.names.length === 1 && sh().includes('新来的') && !document.querySelector('#sheet .note b b'), m.names);
+ B('并入 2 局').click(); ok('并入后成绩增加、结果补上', loadLt().length === 3 && loadLt().find(g => g.id === 'm2').win === 'wolf' && sh().includes('已并入 2 局'));
+ ok('合并不动当前对局和历史', S.id === s0 && JSON.stringify(S) === h0 && !loadHist().length);
+ B('撤销这次合并').click(); ok('撤销合并', loadLt().length === 2 && loadLt().find(g => g.id === 'm2').win === '' && sh().includes('备份与恢复'));
+ askImport(f); ok('成绩文件从导入进来也走合并', sh().includes('并入 2 局')); doMerge(); askMerge(f); ok('同一文件合并两次不重复', sh().includes('没有新的成绩') && !B('并入')); 
+ askMerge('{"x":1}'); ok('坏文件不能合并', sh().includes('无法合并')); askMerge('坏'); ok('不是 JSON 不能合并', sh().includes('无法合并'));
+ const full = JSON.stringify({...bkData(), stats: [lg('m9', 'good', '杰')], history: [{id: 'h9', end: 9, board: 'std', day: 2, win: {side: 'good', why: ''}, names: ['杰'], seats: dk.map((k, i) => ({n: i + 1, role: k})), log: [{t: '第1夜', x: '狼刀：1号'}]}]}); askMerge(full); ok('完整备份也能拿来合并', window._mg.add.map(g => g.id).sort().join() === 'h9,m9', window._mg.add.map(g => g.id));
+ [['lrs-stats', kl], ['lrs-history', kh]].forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); close_();}
+ // ---------- v120：开局通告图 ----------
+ {const ki = localStorage.getItem('lrs-inv'); localStorage.removeItem('lrs-inv');
+ ok('默认最近的周六周日', ivNext(new Date(2026, 11, 24)) === '2026-12-26' && ivNext(new Date(2026, 11, 27)) === '2026-12-27' && ivNext(new Date(2026, 11, 28)) === '2027-01-02');
+ ok('时间写法', ivTime('20:00') === '晚上 8:00' && ivTime('12:30') === '中午 12:30' && ivTime('00:05') === '凌晨 12:05' && ivTime('') === ''); ok('坏日期认得出', !ivDate('2026-02-30') && !ivDate('') && !!ivDate('2026-12-26'));
+ openInvite(); const pk = t => [...document.querySelectorAll('#sheet .ivg button')].find(b => b.textContent === t); ['预女猎白', '狼王守卫', '西游杀', '世界杯'].forEach(t => pk(t).click()); pk('复仇者联盟').click();
+ ok('最多选 4 个板子', _iv.bds.length === 4 && !pk('复仇者联盟').classList.contains('act') && document.querySelector('.ivb').textContent.includes('西游杀')); pk('西游杀').click(); ok('再点取消', _iv.bds.length === 3);
+ const pl = document.querySelectorAll('#sheet .ivf input')[2]; pl.value = '"><img src=x>'; pl.dispatchEvent(new Event('input')); openInvite(); ok('填过的内容记住，特殊字符安全', document.querySelectorAll('#sheet .ivf input')[2].value === '"><img src=x>' && _iv.bds.length === 3 && !document.querySelector('#sheet .iv img'));
+ const a = await drawInvite(_iv), b = await drawInvite({..._iv, bds: [], place: '', wx: '', host: '', memo: ''}); ok('通告图能画，空的也能画', a.width === 1080 && a.height > b.height && b.height > 800, [a.height, b.height]);
+ _iv.date = '2020-01-01'; await makeInvite(); ok('过去的日期不生成', !!document.querySelector('#sheet .iv')); _iv.date = ivNext(); await makeInvite(); ok('生成后可以保存', !!document.querySelector('#sheet img.lp') && /^狼人杀通告-\d{8}\.png$/.test(lastImg.name));
+ ki === null ? localStorage.removeItem('lrs-inv') : localStorage.setItem('lrs-inv', ki); close_();}
+ // ---------- v120：投票倒数 ----------
+ {startGame('std'); deck.forEach((k, i) => { S.seats[i].role = k; }); S.n.knife = 0; settle(); confirmDawn(); close_(); S.electDone = true; openVote('exile'); const w = ms => new Promise(r => setTimeout(r, ms)), big = () => (document.querySelector('#cd b') || {}).textContent;
+ ok('没记票时有倒数按钮', !!document.querySelector('#sheet .cdb')); document.querySelector('#sheet .cdb').click(); ok('从 3 开始', big() === '3'); await w(1150); ok('再到 2', big() === '2'); await w(2100); ok('最后是出手', big() === '出手' && document.querySelector('#cd').textContent.includes('开始记票'));
+ [...document.querySelectorAll('#cd button')].pop().click(); ok('点开始记票回到记票窗口', !document.querySelector('#cd') && !!document.querySelector('#sheet .vc')); voteFor(9); voteBy(1); ok('开始记票后收起倒数按钮', !document.querySelector('#sheet .cdb'));
+ cdGo(); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); await w(1100); ok('Esc 取消后不再继续数', !document.querySelector('#cd')); S.v.c = [5, 7]; cdGo(); ok('PK 写明只能投几号', document.querySelector('#cd').textContent.includes('只能投 5、7号')); close_(); ok('关窗口时倒数一起关', !document.querySelector('#cd'));}
 } catch (e) { T.push('FAIL 异常 ' + e.stack); }
 close_(); stR = 'all'; keep.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)); undo.length = 0; startGame('hybrid');
 return JSON.stringify({pass, fails: T});
