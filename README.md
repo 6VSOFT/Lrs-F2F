@@ -6,6 +6,18 @@
 
 **南马狼人杀【面杀】· 新山 · 周六周日开局**　微信：开局 天天 `t1234t977`，App 订制 阿杰 `gget93`（首页显示，点一下复制微信号）
 
+## 险恶疑航规则助手
+
+《险恶疑航》（Feed the Kraken，5–11 人）的主持流程和规则查询，代码在 `app/kraken/`，和狼人杀互不影响。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/kraken/>**（狼人杀首页也有入口）
+
+- 一步步带着走：开局准备、选团队、效忠和哗变、领航、歇班；每一步列出当时能用的角色牌，可以返回上一步，刷新后能继续
+- 海盗互认和三种邪教仪式有语音口令；中英双语；打开过一次后断网也能用；可添加到手机屏幕
+- 规则依据：官方说明书 Rulebook 1.0（逐页核对过）、[桌游鼠王的视频](https://www.bilibili.com/video/BV1qnkLBVEHz/)（流程和中文叫法）、[设计师答疑](https://rulespal.com/feed-the-kraken/faq)、[角色牌文字](https://www.lautapeliopas.fi/wp-content/uploads/2024/10/Feed_the_Kraken_Character_Cards_EN-FI.pdf)
+- 角色牌的中文名是自己翻译的，以实体牌为准；紧急领航后照常发歇班标志，按设计师答疑，和说明书第 12 页的写法不同
+- 图片用 Codex CLI 生成。改了 `app/kraken/` 要把 `kraken.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/kraken.mjs`
+
 ## 板子（12 人 36 个 + 6–10 人 20 个，共 56 个）
 
 | # | 板子 | 配置 |

@@ -37,6 +37,8 @@ jobs:
       - uses: ./.github/actions/fonts
         timeout-minutes: 10
       - run: node tests/run.mjs --group ${{ matrix.group }}
+      - if: matrix.group == 1
+        run: node tests/kraken.mjs
   play:
     needs: fonts
     runs-on: ubuntu-latest

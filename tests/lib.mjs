@@ -14,7 +14,7 @@ const TYPE = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png
 // hook(file, buffer) 可在测试里替换文件内容
 export async function serve(hook) {
   const s = http.createServer((q, r) => {
-    const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(APP, u === '/' ? 'index.html' : u);
+    const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(APP, u.endsWith('/') ? u + 'index.html' : u);
     if (!f.startsWith(APP) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     let d = fs.readFileSync(f); if (hook) d = hook(f, d) || d;
     if (d === 503) { r.writeHead(503); return r.end(); } // hook 返回 503：模拟下载失败
