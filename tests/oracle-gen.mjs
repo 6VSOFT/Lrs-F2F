@@ -134,6 +134,7 @@ export function mkOracle(bd,deck,R){
    if(T)die(T,'stab');
    if(dz&&(dz===O.lastDream||C[dm])){if(!C[dz])E.push(C[dm]&&dz!==O.lastDream?`摄梦人死亡，梦游者 ${dz}号 一同死亡`:`${dz}号 连续两夜被摄梦，死亡`);die(dz,'dream');}if(dm)O.lastDream=dz;
    const g=p('ghost');if(g&&alive(g)&&!X.ghost){if(P===g){die(p('witch'),'ghost');X.ghost=1;}else if(n.check===g){die(p('seer'),'ghost');X.ghost=1;}}
+   const bw=p('beauty'),ch=n.charm>0?n.charm:0;if(bd!=='rogue'&&bw&&C[bw]&&ch&&!C[ch]&&alive(ch)){die(ch,'love');E.push(`狼美人死亡，被魅惑的 ${ch}号 殉情`);} // 狼美人夜里被毒，被魅惑者殉情；老流氓板吃毒不能带人
    if(n.check)E.push(`预言家查验：${n.check}号 → ${wolf(n.check)&&role[n.check]!=='hidwolf'?'狼人':'好人'}`);
    if(bd==='tamer'){const t=p('tamer'),side=i=>{for(let j=1;j<N;j++){const y=((t-1+i*j)%N+N)%N+1;if(alive(y))return y;}return 0;}; // 用入夜前的座位
     E.push(alive(t)&&!C[t]&&[side(-1),side(1)].some(y=>y&&wolf(y)&&role[y]!=='hidwolf')?'熊：咆哮':'熊：没有咆哮');}
