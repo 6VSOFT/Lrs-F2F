@@ -1,4 +1,4 @@
-const VER='v130'; // 与 sw.js 的版本号一致
+const VER='v131'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1868,9 +1868,8 @@ function doRevive(i){close_();if(S.d&&S.d.n===i+1)return revokeExile();commit(`$
  revive(s);});}
 /* ---------- 玩家名字 ---------- */
 // 名字模板：选了模板后，每个号码除了手填，还能从下拉名单里选
-const NMT={nm:'南马群',other:'其他','':'不用模板'},NMG=['天天','WILLIS','Anqi','XX','HS','杰','Nugget','CherHui','YueYue','DS','Stanley','套','CJ','Lucas','Koyi','Jerome','Rulin'],NMO=['帅哥','美女'],NMK='lrs-names';
+const NMT={nm:'南马群',other:'其他','':'不用模板'}; // 名单在 names.js
 let nmT='nm'; // 每次打开都从南马群开始；换模板只在这次有效
-const nmKnown=v=>[...NMG,...NMO].some(x=>x.toLowerCase()===v.toLowerCase());
 // 法官手填过的名字（不在模板里的）归到“其他”，只存本机；第一次用时把已有的名字带进来
 function nmOwn(){let a=null;try{a=JSON.parse(localStorage.getItem(NMK));}catch(e){}
  if(!Array.isArray(a))a=[...S.names,...loadHist().flatMap(g=>g.names||[])];
@@ -1886,8 +1885,6 @@ function nmDraw(){const x=$('#nmx');if(!x)return;const own=nmT==='other'?nmOwn()
  document.querySelector('.nms').classList.toggle('tpl',!!nmT);document.querySelectorAll('.nms select').forEach(nmFill);
  x.innerHTML=nmT==='other'?note('手填的名字保存后会自动加到这里'+(own.length?'；点下面的名字可以从名单里删掉。':'。'))+(own.length?`<div class="nmo">${own.map(n=>`<button class="btn" onclick="nmDel('${n}')" aria-label="从名单删除 ${n}">${n} ×</button>`).join('')}</div>`:''):nmT?note('点号码右边的箭头选名字，也可以照常手填。'):'';}
 function nmDel(n){nmKeep(nmOwn().filter(x=>x!==n));nmDraw();}
-// 名字会直接拼进界面，只保留安全字符
-function cleanName(v){return [...v.replace(/[<>&"'`\\]/g,'').trim()].slice(0,8).join('');}
 // 主持人：换新局、撤销都保留，随对局存进历史、长图和导出
 function hostOf(g){return typeof g.host==='string'?cleanName(g.host):'';}
 const hostNote=g=>hostOf(g)?note(`主持人：${hostOf(g)}`):'';

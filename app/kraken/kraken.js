@@ -1,51 +1,102 @@
-const VER='k3'; // 与 sw.js 的版本号一致
+const VER='k4'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
-let lang=mem('lang','zh'),voice=mem('voice',true),setup=mem('setup',{n:8,map:'long',ch:true}),S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',play=null,pos=-1,back=null;
+let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,...mem('setup',{})},rate=mem('rate','std'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',play=null,pos=-1,back=null;
+if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
 const L=(zh,en)=>lang==='zh'?zh:en,T=p=>p?p[lang==='zh'?0:1]:'';
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m),join=a=>a.join(L('、',', '));
 const img=(n,c='')=>`<img src="img/${n}.webp" alt="" ${c}>`;
 const vars=()=>({k:OFF(S.n).length,tok:join(TOK[S.map].map(([a,c])=>`${T(ACT[a])} ×${c}`)),n:S.n,m:S.n-1,map:T(MAPN[S.map]),deck:T(S.map==='quick'?DO.deckQ:DO.deckL),off:join(OFF(S.n).map(k=>T(R[k]))),crew:crewText(S.n)});
 const list=k=>`<ol class="do">${(Array.isArray(k)?k:DO[k]).map(p=>`<li>${fill(T(p),vars())}</li>`).join('')}</ol>`;
 const crewText=n=>['sailor','pirate','leader','cultist'].map((k,i)=>CREW[n][i]?`${CREW[n][i]} ${L('张','')}${T(F[k])}`.replace('  ',' '):'').filter(Boolean).join(L('、',', '));
-const btn=(t,go,c='',sm='')=>`<button class="btn ${c}" data-go="${go}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
+const btn=(t,go,c='',sm='',off=false)=>`<button class="btn ${c}" data-go="${go}" ${off?'disabled':''}>${t}${sm?`<small>${sm}</small>`:''}</button>`;
 const opt=(im,t,go,c='')=>`<button class="btn ${c}" data-go="${go}">${im?img(im):''}<span>${t}</span></button>`;
+
+// ---- 玩家状态：S.P 按座位顺时针排；cap、lieu、navi 是座位下标，offs 是歇班的下标 ----
+const nm=i=>i==null||!S.P[i]?L('空缺','nobody'):S.P[i].n||L(`${i+1}号`,`No. ${i+1}`),isOff=i=>S.offs.includes(i);
+const names=a=>join(a.map(nm)),alive=()=>S.P.map((_,i)=>i).filter(i=>!S.P[i].out);
+// 谁能当副官、领航员：歇班的人只有凑不齐两人时才能选
+const canTeam=()=>{const a=alive().filter(i=>i!==S.cap),b=a.filter(i=>!isOff(i));return b.length<2?a:b;};
+const canCap=()=>alive().filter(i=>i!==S.cap&&!S.P[i].tongue);
+// 醉酒：从船长顺时针数，面前领航牌最少的人，一样少选先遇到的
+function nextCap(){const n=S.P.length,o=[];for(let k=1;k<n;k++){const i=(S.cap+k)%n;if(canCap().includes(i))o.push(i);}const m=Math.min(...o.map(i=>S.P[i].c));return o.length?o.find(i=>S.P[i].c===m):null;}
+// 一格一人；f(i) 返回 [样式, 小字, 能不能点]
+const grid=f=>`<div class="pl">${S.P.map((x,i)=>{const [c,t,on]=f(i);return `<button class="${x.out?'out':c}" data-p="${i}" ${on?`aria-pressed="${c==='sel'}"`:'disabled'}>${nm(i)}<small>${x.out?L('出局','Out'):t}</small></button>`;}).join('')}</div>`;
+const tag=i=>i===S.cap?L('船长','Captain'):S.P[i].tongue?L('被割舌','No tongue'):isOff(i)?L('歇班','Off duty'):'';
+const pickOne=(sel,ok,say,no)=>grid(i=>i===sel?['sel',say]:ok.includes(i)?['',tag(i)||L('可选','Available'),1]:['no',no&&no(i)||tag(i)||L('不能选','Not allowed')]).replace(/class="sel" data-p="(\d+)" disabled/,'class="sel" data-p="$1" aria-pressed="true"');
+const who=()=>S.P?`<p class="who">${[['capt',S.cap],['lieu',S.lieu],['navi',S.navi]].map(([k,i])=>`<span>${T(R[k])} <b>${nm(i)}</b></span>`).join('')}</p>`:'';
+const unsafe=()=>S.P?alive().filter(i=>S.P[i].safe):[];
+const fold=(t,h)=>`<details class="fold"><summary>${t}</summary><div class="in">${h}</div></details>`,tip=k=>S.P?fold(L('规则提醒','Rules reminder'),list(k)):list(k);
+
+// ---- 航海图 ----
+const SZ=27,HH=SZ*Math.sqrt(3)/2;
+function mapSvg(m,at,to,trail,pick){const g=GRID[m],top=Math.max(...g.map(x=>x[1])),W=Math.max(...g.map(x=>Math.abs(x[0]))),X=c=>(c+W)*SZ*1.5+SZ+2,Y=h=>(top-h+1)*HH+2;
+ const an=a=>a*Math.PI/180,pt=(c,h,a,z=SZ)=>`${(X(c)+z*Math.cos(an(a))).toFixed(1)} ${(Y(h)+z*Math.sin(an(a))).toFixed(1)}`,hex=(c,h)=>[0,60,120,180,240,300].map(a=>pt(c,h,a,SZ-1.5)).join(' '),pic=(n,x,y,z)=>`<image href="img/${n}.webp" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}"/>`;
+ let o='';for(const [c,h,k] of g){const end={R:'pirate',B:'sailor',Y:'leader'}[k],nam=end?{R:L('红色终点','Crimson Cove'),B:L('蓝色终点','Bluewater Bay'),Y:L('海怪','The Kraken')}[k]:k?T(ACT[k]):L('普通格子','Plain space');
+  o+=`<g ${pick?`data-cell="${c},${h}" role="button" tabindex="0" aria-label="${nam} ${c} ${h}"`:''}><polygon class="${end?'e'+k:south(m,[c,h])||m==='quick'?'so':'no'}" points="${hex(c,h)}"/>${k&&!end?pic(k,X(c),Y(h),28):end&&(k==='Y'||Math.abs(c)===2)?pic(end,X(c),Y(h),34):''}</g>`;}
+ const ih=ISLE[m];o+=`<ellipse class="isl" cx="${X(0)}" cy="${Y(ih+1)}" rx="15" ry="6"/>`;
+ let sup='';if(m==='long')for(const [c,h] of g)if(south(m,[c,h]))for(const [dc,dh,a,b] of [[0,2,240,300],[1,1,300,0],[-1,1,180,240]])if(cellAt(m,c+dc,h+dh)&&!south(m,[c+dc,h+dh]))sup+=`M${pt(c,h,a)}L${pt(c,h,b)}`;
+ if(sup)o+=`<path class="sup" d="${sup}"/>`;
+ if(trail&&trail.length)o+=`<polyline class="trl" points="${[...trail,at].map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+ if(to)o+=`<polygon class="to" points="${hex(...to)}"/><line class="go ${S.c[0]}" x1="${X(at[0])}" y1="${Y(at[1])}" x2="${X(to[0])}" y2="${Y(to[1])}"/>`;
+ const x=X(at[0]),y=Y(at[1]);o+=`<g class="shp"><circle cx="${x}" cy="${y}" r="13"/><path d="M${x-8} ${y+3}h16l-3 5h-10zM${x} ${y-9}v11h-7zM${x+1.5} ${y-7}v9h6z"/></g>`;
+ return `<svg class="map" viewBox="0 0 ${W*2*SZ*1.5+2*SZ+4} ${(top+2)*HH+4}" role="group" aria-label="${L('航海图','Sea chart')}">${o}</svg>`;}
+const KEY_=()=>`<p class="key"><span><i class="k1"></i>${L('船','Ship')}</span><span><i class="k2"></i>${L('要去的格子','Next space')}</span>${S.map==='long'?`<span><i class="k3"></i>${L('补给线','Supply line')}</span>`:''}</p>`;
+const dest=()=>S.to||sailTo(S.map,S.pos,S.c[0]),crossed=()=>south(S.map,S.pos)&&!south(S.map,dest());
 
 // ---- 流程：每一步返回画面内容；按钮写去向，改动状态的写在 ACTS ----
 const STEPS={
  board:()=>({p:0,t:L('摆好版图和牌','Set up the board'),b:list('board'),n:btn(L('下一步','Next'),'deal','pri'),r:'setup'}),
  deal:()=>({p:0,t:L('发派系牌','Deal the factions'),b:`<div class="crew">${crewHTML(S.n)}</div>`+list(S.n===5?'deal5':'deal')+(S.n===11?note(L('11 人局开局就有 1 名邪教徒，他和首领互不认识。','With 11 players there is a Cultist from the start. They and the leader do not know each other.')):''),n:btn(L('下一步','Next'),'night','pri'),r:'setup'}),
- night:()=>({p:0,im:'pirate',t:L('海盗互认','Pirates meet'),b:list('night')+script('night'),n:btn(L('下一步','Next'),'chars','pri'),r:'setup'}),
- chars:()=>({p:0,t:S.ch?L('发角色牌，定船长','Characters and first captain'):L('定第一任船长','Choose the first captain'),b:(S.ch&&S.n<7?note(T(SMALL)):'')+list(S.ch?'chars':'charsNo'),n:btn(L('开始第 1 轮','Start round 1'),'team','pri'),r:'chars'}),
- team:()=>({p:1,im:'log',t:L('指派领航团队','Appoint the team'),say:L('船长，请指派副官和领航员。','Captain, appoint a lieutenant and a navigator.'),b:list('team')+few()+use('pre'),n:btn(L('选好了','Team chosen'),'loyal','pri'),r:'round'}),
- loyal:()=>({p:2,im:'armed',t:L('要求效忠','Question of loyalty'),say:L('不满意船长的决定，就让枪说话！','If you are not satisfied with the captain’s decision, let your guns speak!'),b:`<p class="big"><b>${NEED(S.n)}</b><span>${L('把枪或更多，哗变成功','guns or more: the mutiny succeeds')}</span></p>`+list('loyal')+`<button class="btn" data-say="1" style="margin-bottom:16px">${L('都藏好了，数一二三','All fists ready: count to three')}</button>`+use('post')+use('guns'),n:btn(L('哗变失败','Mutiny fails'),'fail','pri',L('枪收回，去领航','Guns back, set sail'))+btn(L('哗变成功','Mutiny succeeds'),'mutiny','',L('换船长','New captain')),r:'mutiny'}),
- mutiny:()=>({p:2,im:'armed',t:L('换新船长','A new captain'),b:list('mutiny'),n:btn(L('新船长选团队','New captain appoints'),'team','pri'),r:'mutiny'}),
- draw:()=>({p:3,im:'log',t:S.em?L('紧急领航','Emergency navigation'):L('船长和副官选牌','Captain and lieutenant choose'),say:L('领航开始，请保持安静。','Navigation begins. Silence, please.'),b:list('draw')+(S.ab<3?note(L('在场不到 3 人，按常见问题里的“不到 3 人怎么领航”来做。','Fewer than 3 players are left. See “What if fewer than 3 players are left?” in the FAQ.')):'')+use('nav'),n:btn(L('日志交给领航员了','Logbook passed on'),'pick','pri'),r:'nav'}),
- pick:()=>({p:3,im:'log',t:L('领航员选牌','Navigator chooses'),say:L('领航员，请从日志中选择一张。','Navigator, choose one card from the logbook.'),b:list('pick'),n:btn(L('选好了','Card chosen'),'card','pri')+btn(L('领航员跳船','Navigator jumps'),'jump'),r:'nav'}),
- jump:()=>({p:3,im:'feed',t:L('领航员跳船','Navigator overboard'),b:list('jump'),n:btn(L('重新领航','Navigate again'),'draw','pri'),r:'nav'}),
- card:()=>({p:3,im:'log',t:L('翻开了哪张领航牌？','Which card was revealed?'),b:list('card')+`<div class="opt">${CARDS.filter(c=>c[2][S.map==='quick'?0:1]).map(c=>opt(c[1],`${T(SYM[c[1]])}<br>${T(DIR[c[0]])}`,`card:${c[0]}:${c[1]}`,c[0])).join('')}</div>`,r:'syms'}),
- move:()=>({p:3,im:S.c[1],t:L('移动船','Move the ship'),say:{b:L('船向东，沿蓝色箭头移动。','The ship sails east, along the blue arrow.'),r:L('船向西，沿红色箭头移动。','The ship sails west, along the red arrow.'),y:L('船向北，沿黄色箭头移动。','The ship sails north, along the yellow arrow.')}[S.c[0]],b:(S.map==='long'?note(L('越过补给线（版图上的虚线）时，不足 3 把枪的人立刻补到 3 把。','If the ship crosses the supply line (the dashed line), everyone with fewer than 3 guns refills to 3.')):'')+(S.c[0]==='y'?use('yel'):'')+`<h2 style="font-size:21px;margin:0 0 10px">${L('船停在哪里？','Where did it stop?')}</h2><div class="opt">${opt('',L('普通格子','Plain space'),'sym')}${(S.map==='quick'?['search','feed']:['search','flog','tongue','feed']).map(k=>opt(k,T(ACT[k]),'act:'+k)).join('')}${opt('sailor',L('蓝色终点（东）','Bluewater Bay (east)'),'win:sailor','b')}${opt('pirate',L('红色终点（西）','Crimson Cove (west)'),'win:pirate','r')}${opt('leader',L('海怪（北）','The Kraken (north)'),'win:leader','y')}</div>`,r:'acts'}),
- act:()=>({p:3,im:S.a,t:T(ACT[S.a]),b:list(S.a),n:S.a==='feed'?btn(L('不是首领，继续','Not the leader, go on'),'fed','pri')+btn(L('他是邪教首领','It was the Cult Leader'),'win:fed'):btn(L('做完了，执行领航牌图标','Done, resolve the card symbol'),'sym','pri'),r:'acts'}),
- sym:()=>{const k=S.c[1];if(k!=='ritual')return{p:3,im:k,t:T(SYM[k]),b:list(k),n:btn(L('进入歇班','Go to off duty'),'off','pri'),r:'syms'};
+ night:()=>({p:0,im:'pirate',t:L('海盗互认','Pirates meet'),b:script('night',list('night')),n:scrBtns('night',L('下一步','Next'),'chars'),r:'setup'}),
+ chars:()=>({p:0,t:S.ch?L('发角色牌，定船长','Characters and first captain'):L('定第一任船长','Choose the first captain'),b:(S.ch&&S.n<7?note(T(SMALL)):'')+list(S.ch?'chars':'charsNo')+(S.P?`<h2 class="q">${L('谁是第一任船长？','Who is the first captain?')}</h2>`+pickOne(S.cap,S.P.map((_,i)=>i),L('船长','Captain')):''),n:btn(L('开始第 1 轮','Start round 1'),'team','pri','',S.P&&S.cap==null),r:'chars'}),
+ team:()=>{const ok=S.P?canTeam():[],need=Math.min(2,ok.length),got=S.P?(S.lieu!=null)+(S.navi!=null):0;return{p:1,im:'log',t:L('指派领航团队','Appoint the team'),say:S.P?L(`${nm(S.cap)}船长，请指派副官和领航员。`,`Captain ${nm(S.cap)}, appoint a lieutenant and a navigator.`):L('船长，请指派副官和领航员。','Captain, appoint a lieutenant and a navigator.'),b:(S.P?`<p class="hint">${got<need?S.lieu==null?L('先点副官，再点领航员。','Tap the lieutenant, then the navigator.'):L('再点领航员。','Now tap the navigator.'):L('点一下已选的人可以取消。','Tap a chosen player to undo.')}</p>`+grid(i=>i===S.cap?['cap',tag(i)]:i===S.lieu?['sel',T(R.lieu),1]:i===S.navi?['sel',T(R.navi),1]:ok.includes(i)?['',tag(i)||L('可选','Available'),got<2]:['no',tag(i)])+tip('team'):list('team'))+few()+use('pre'),n:btn(L('选好了','Team chosen'),'loyal','pri','',S.P&&got<need),r:'round'};},
+ loyal:()=>({p:2,im:'armed',t:L('要求效忠','Question of loyalty'),say:L('不满意船长的决定，就让枪说话！','If you are not satisfied with the captain’s decision, let your guns speak!'),b:`<p class="big"><b>${NEED(S.n)}</b><span>${L('把枪或更多<br>哗变成功','guns or more:<br>the mutiny succeeds')}</span></p>`+who()+`<button class="btn cta" data-say="1">${L('都藏好了，数一二三','All fists ready: count to three')}</button>`+fold(L('怎么出枪','How to show guns'),list('loyal'))+use('post')+use('guns'),n:btn(L(`不到 ${NEED(S.n)} 把`,`Fewer than ${NEED(S.n)}`),'fail','',L('枪收回，去领航','Guns back, set sail'))+btn(L(`${NEED(S.n)} 把或更多`,`${NEED(S.n)} or more`),'mutiny','',L('哗变成功，换船长','Mutiny: new captain')),r:'mutiny'}),
+ mutiny:()=>({p:2,im:'armed',t:L('换新船长','A new captain'),b:list('mutiny')+(S.P?`<h2 class="q">${L('谁当新船长？','Who is the new captain?')}</h2>`+pickOne(S.nx,canCap(),L('新船长','New captain')):''),n:btn(L('新船长选团队','New captain appoints'),'newcap','pri','',S.P&&S.nx==null&&canCap().length>0),r:'mutiny'}),
+ draw:()=>({p:3,im:'log',t:S.em?L('紧急领航','Emergency navigation'):L('船长和副官选牌','Captain and lieutenant choose'),say:L('领航开始，请保持安静。','Navigation begins. Silence, please.'),b:who()+list('draw')+(S.ab<3?note(L('在场不到 3 人，按常见问题里的“不到 3 人怎么领航”来做。','Fewer than 3 players are left. See “What if fewer than 3 players are left?” in the FAQ.')):'')+use('nav'),n:btn(L('日志交给领航员了','Logbook passed on'),'pick','pri'),r:'nav'}),
+ pick:()=>({p:3,im:'log',t:L('领航员选牌','Navigator chooses'),say:L('领航员，请从日志中选择一张。','Navigator, choose one card from the logbook.'),b:who()+list('pick'),n:btn(L('选好了','Card chosen'),'card','pri')+btn(L('领航员跳船','Navigator jumps'),'jump'),r:'nav'}),
+ jump:()=>({p:3,im:'feed',t:L('领航员跳船','Navigator overboard'),b:list('jump')+(S.P?`<h2 class="q">${L('谁当紧急领航员？','Who is the emergency navigator?')}</h2>`+pickOne(S.navi,canJump(),L('领航员','Navigator')):''),n:btn(L('重新领航','Navigate again'),'draw','pri','',S.P&&S.navi==null&&canJump().length>0),r:'nav'}),
+ card:()=>({p:3,im:'log',t:L('翻开了哪张领航牌？','Which card was revealed?'),b:`<div class="cg">${Object.keys(DIR).map(d=>{const [a,b]=T(DIR[d]).split(' · ');return `<section class="${d}"><h3><span>${a}</span><span>${b}</span></h3><div class="cr">${CARDS.filter(c=>c[0]===d&&c[2][S.map==='quick'?0:1]).map(c=>`<button data-go="card:${d}:${c[1]}">${img(c[1])}${T(SYM[c[1]])}</button>`).join('')}</div></section>`;}).join('')}</div>`+note((S.P?L(`牌正面朝上放在船长${nm(S.cap)}面前，不会洗回牌堆。`,`Keep the card face up in front of captain ${nm(S.cap)}. It is never reshuffled.`):L('牌正面朝上放在船长面前，不会洗回牌堆。','Keep the card face up in front of the captain. It is never reshuffled.'))+L('现在可以说话了，说真话、说假话都行。',' Everyone may talk again, and may lie.')),r:'syms'}),
+ move:()=>{const to=dest(),k=(cellAt(S.map,...to)||[])[2],end={R:'pirate',B:'sailor',Y:'leader'}[k],box=(im,t,u)=>`<div class="res">${img(im)}<div><b>${t}</b>${u?`<br>${u}`:''}</div></div>`;
+  return{p:3,t:{b:L('船向东','East'),r:L('船向西','West'),y:L('船向北','North')}[S.c[0]],hid:1,say:{b:L('船向东，沿蓝色箭头移动。','The ship sails east, along the blue arrow.'),r:L('船向西，沿红色箭头移动。','The ship sails west, along the red arrow.'),y:L('船向北，沿黄色箭头移动。','The ship sails north, along the yellow arrow.')}[S.c[0]],
+   b:mapSvg(S.map,S.pos,to,S.trail,1)+KEY_()+(crossed()?box('armed',L('越过补给线','Supply line crossed'),L('不足 3 把枪的人补到 3 把。','Everyone with fewer than 3 guns refills to 3.')):'')+(end?box(end,{R:L('到达红色终点','Crimson Cove reached'),B:L('到达蓝色终点','Bluewater Bay reached'),Y:L('到达海怪','The Kraken reached')}[k],''):k?box(k,T(ACT[k]),L('船停在行动格，下一步执行。','The ship stops on an action space. Resolve it next.')):crossed()?'':note(L('普通格子，没有地图行动。','Plain space, no map action.')))+(S.c[0]==='y'?use('yel'):'')+`<p class="hint">${L('和实体版图不一样？直接点图上正确的格子。','Different from your board? Tap the right space on the chart.')}</p>`,
+   n:btn(end?L('船到终点，游戏结束','The game is over'):L('船已移动，继续','Ship moved, go on'),'sail','pri'),r:'map'};},
+ act:()=>({p:3,im:S.a,t:T(ACT[S.a]),b:list(S.a)+(S.P?`<h2 class="q">${L('船长选了谁？','Who did the captain choose?')}</h2>`+pickOne(S.tg,canAct(),L('选中','Chosen')):''),n:S.a==='feed'?btn(L('不是首领，继续','Not the leader, go on'),'fed','pri','',noTg())+btn(L('他是邪教首领','It was the Cult Leader'),'win:fed'):btn(L('做完了，执行领航牌图标','Done, resolve the card symbol'),'did','pri','',noTg()),r:'acts'}),
+ sym:()=>{const k=S.c[1];if(k==='drunk'&&S.P){const x=S.nx;return{p:3,im:k,t:T(SYM[k]),say:x==null?'':L(`新船长是 ${nm(x)}。`,`The new captain is ${nm(x)}.`),b:grid(i=>i===S.cap?['no',L('下台','Steps down')]:i===x?['sel',L(`新船长 · ${S.P[i].c} 张`,`Captain · ${S.P[i].c}`),1]:canCap().includes(i)?['',L(`${S.P[i].c} 张`,`${S.P[i].c} cards`),1]:['no',tag(i)])+note(x==null?L('没有人能接任，船长不变。','Nobody can take over. The captain stays.'):L(`从${nm(S.cap)}顺时针数，面前领航牌最少的是${nm(nextCap())}（${S.P[nextCap()].c} 张）。算错了可以点别人。`,`Clockwise from ${nm(S.cap)}, ${nm(nextCap())} is the first with the fewest cards (${S.P[nextCap()].c}). Tap someone else to correct it.`))+tip('drunk'),n:btn(L('交出日志，进入歇班','Pass the logbook, off duty'),'drunk','pri'),r:'syms'};}
+  if(k!=='ritual')return{p:3,im:k,t:T(SYM[k]),b:(S.P&&/armed|disarm/.test(k)?`<p class="who"><span>${T(R.navi)} <b>${nm(S.navi)}</b></span></p>`:'')+list(k),n:btn(L('进入歇班','Go to off duty'),'off','pri'),r:'syms'};
   const left=Object.keys(RIT).filter(x=>S.rit[x]<RITN[x]);return{p:3,im:'ritual',t:T(SYM.ritual),b:left.length?list('ritual')+`<div class="opt">${left.map(x=>opt('',`${T(RIT[x])}<br>${L('还剩','Left:')} ${RITN[x]-S.rit[x]}`,'rit:'+x,'y')).join('')}</div>`:list('ritualNone'),n:left.length?'':btn(L('进入歇班','Go to off duty'),'off','pri'),r:'rits'};},
- rit:()=>({p:3,im:'ritual',t:T(RIT[S.x]),b:list(S.x)+script(S.x),n:btn(L('进入歇班','Go to off duty'),'off','pri'),r:'rits'}),
- off:()=>{const l=DO.off.slice();l[1]=S.n>8?off9:S.n<7?off5:DO.off[1];if(S.n<9)l[1]=off5;return{p:4,im:'rest',t:L('歇班','Off duty'),b:list(l)+few(),n:btn(L(`开始第 ${S.rd+1} 轮`,`Start round ${S.rd+1}`),'next','pri'),r:'offs'};}
+ rit:()=>({p:3,im:'ritual',t:T(RIT[S.x]),b:(S.x==='convert'&&unsafe().length?note(`<b>${L('不能被转化：','Cannot be converted: ')}</b>${names(unsafe())}${L('。他们不伸拳头。','. They keep their fists back.')}`):S.x==='csearch'?who():'')+script(S.x,list(S.x)),n:scrBtns(S.x,L('进入歇班','Go to off duty'),'off'),r:'rits'}),
+ off:()=>{const l=DO.off.slice();l[1]=S.n>8?off9:S.n<7?off5:DO.off[1];if(S.n<9)l[1]=off5;return{p:4,im:'rest',t:L('歇班','Off duty'),b:(S.P?note(`<b>${L('歇班标志发给：','Off-duty signs go to: ')}</b>${names(offNow())||L('没有人','nobody')}`):'')+list(l)+few(),n:btn(L(`开始第 ${S.rd+1} 轮`,`Start round ${S.rd+1}`),'next','pri'),r:'offs'};}
 };
 const note=t=>`<p class="note">${t}</p>`;
+const canAct=()=>alive().filter(i=>i!==S.cap),canJump=()=>canAct().filter(i=>i!==S.lieu),noTg=()=>S.P&&S.tg==null&&canAct().length>0;
+const offNow=()=>OFF(S.n).map(k=>({capt:S.nc,lieu:S.lieu,navi:S.navi})[k]).filter(i=>i!=null&&!S.P[i].out);
 // 够不够人：船长之外还要两名不歇班的人
-const few=()=>S.ab<=3||S.ab-1-OFF(S.n).filter(k=>k!=='capt').length<2?note(L('不歇班的人不够选副官和领航员时，忽略歇班标志。','If there are not enough other players for both roles, ignore the off-duty signs.')):'';
+const few=()=>S.P?(S.st==='team'&&canTeam().some(isOff)?note(L('不歇班的人凑不齐副官和领航员，这一轮可以选歇班的人。','There are not enough other players, so off-duty players may be chosen this round.')):''):S.ab<=3||S.ab-1-OFF(S.n).filter(k=>k!=='capt').length<2?note(L('不歇班的人不够选副官和领航员时，忽略歇班标志。','If there are not enough other players for both roles, ignore the off-duty signs.')):'';
 const chRow=c=>`<p><b>${L(c[0],c[1])}</b>${lang==='zh'?` <span style="color:var(--mut)">${c[1]}</span>`:''}<br>${L(c[3],c[4])}</p>`;
 function use(w){if(!S.ch)return '';const a=CH.filter(c=>c[2]===w);return `<details class="use"><summary>${L('可用角色牌：','Characters: ')}${T(WHEN[w])}${L('（','(')}${a.length}${L('）',')')}</summary><div class="in">${a.map(chRow).join('')}</div></details>`;}
 const crewHTML=n=>['sailor','pirate','leader','cultist'].map((k,i)=>CREW[n][i]?`<div>${img(k)}<b>${n===5&&i<2?(i?L('1 或 2','1 or 2'):L('3 或 2','3 or 2')):CREW[n][i]}</b><span>${T(F[k])}</span></div>`:'').join('');
+// 改一名玩家的状态，返回新的 P
+const setP=(i,o)=>S.P&&i!=null?S.P.map((x,k)=>k===i?{...x,...o}:x):S.P,gone=P=>P?{P,ab:P.filter(x=>!x.out).length}:{ab:S.ab-1};
 const ACTS={
  fail:()=>go('draw',{em:0}),
- jump:()=>go('jump',{ab:S.ab-1,em:1}),
- fed:()=>go('sym',{ab:S.ab-1}),
- next:()=>go('team',{rd:S.rd+1,em:0}),
- card:(c,k)=>go('move',{c:[c,k]}),
- act:k=>go('act',{a:k}),
+ newcap:()=>go('team',S.P?{cap:S.nx==null?S.cap:S.nx,nx:null,lieu:null,navi:null}:{}),
+ jump:()=>go('jump',{...gone(setP(S.navi,{out:1})),navi:null,em:1}),
+ fed:()=>go('sym',{...gone(setP(S.tg,{out:1})),...symIn(setP(S.tg,{out:1}))}),
+ did:()=>{const P=setP(S.tg,S.a==='tongue'?{tongue:1}:{safe:1});go('sym',{P,...symIn(P)});},
+ drunk:()=>go('off',{cap:S.nx==null?S.cap:S.nx,nx:null}),
+ next:()=>go('team',{rd:S.rd+1,em:0,to:null,...(S.P?{offs:offNow(),lieu:null,navi:null}:{})}),
+ card:(c,k)=>go('move',{c:[c,k],to:null,...(S.P?{nc:S.cap,P:setP(S.cap,{c:S.P[S.cap].c+1})}:{})}),
+ sail:()=>{const to=dest(),k=cellAt(S.map,...to)[2],o={pos:to,trail:[...S.trail,S.pos],to:null},w={R:'pirate',B:'sailor',Y:'leader'}[k];if(w)go('win',{...o,w});else if(k)go('act',{...o,a:k,tg:null});else go('sym',{...o,...symIn(S.P)});},
+ act:k=>go('act',{a:k,tg:null}),
  rit:k=>go('rit',{x:k,rit:{...S.rit,[k]:S.rit[k]+1}}),
  win:k=>go('win',{w:k})
 };
+// 进入图标步骤时，醉酒先算好新船长
+function symIn(P){if(!P||S.c[1]!=='drunk')return{nx:null};const o=S.P;S.P=P;const nx=nextCap();S.P=o;return{nx};}
+// 点玩家：各步骤存到不同的位置
+const PICK={chars:i=>S.cap=S.cap===i?null:i,mutiny:i=>S.nx=S.nx===i?null:i,jump:i=>S.navi=S.navi===i?null:i,act:i=>S.tg=S.tg===i?null:i,sym:i=>S.nx=i,
+ team:i=>{if(S.lieu===i)S.lieu=null;else if(S.navi===i)S.navi=null;else if(S.lieu==null)S.lieu=i;else S.navi=i;}};
+function keep(f,sel){const y=scrollY;f();draw();scrollTo(0,y);const e=$(sel);if(e)e.focus({preventScroll:true});}
 function go(st,o={}){H.push(JSON.stringify(S));if(H.length>60)H.shift();S={...S,...o,st};stop();save();draw(true);auto();}
 function save(){put('game',S);put('hist',H);}
 function undo(){stop();if(H.length){S=JSON.parse(H.pop());save();draw(true);}else{scr='home';draw(true);}}
@@ -56,10 +107,16 @@ function speak(t,done){const id=++tk;let ok=false;const fin=()=>{if(ok||id!==tk)
  clearTimeout(tmr);tmr=setTimeout(fin,sy&&voice?2500+t.length*(lang==='zh'?420:110):600); // 有的手机不报“念完了”，按字数兜底
  if(!sy||!voice)return;sy.cancel();const u=new SpeechSynthesisUtterance(t),vs=sy.getVoices(),p=lang==='zh'?/^(zh|cmn)/i:/^en/i;
  u.lang=lang==='zh'?'zh-CN':'en-US';const v=vs.find(v=>v.lang.replace('_','-')===u.lang)||vs.find(v=>p.test(v.lang)&&!/HK|yue/i.test(v.lang));if(v)u.voice=v;u.rate=.92;u.onend=fin;u.onerror=e=>{if(id===tk&&e.error!=='canceled'&&e.error!=='interrupted'){clearTimeout(tmr);tmr=setTimeout(fin,1500);}};sy.speak(u);}
-function stop(){tk++;clearTimeout(tmr);if(sy)sy.cancel();play=null;pos=-1;}
-function run(k,i){const s=SCRIPT[k];if(i>=s.length){play=null;pos=s.length;mark();return;}play=k;pos=i;mark();speak(L(s[i][0],s[i][1]),()=>{const id=tk;tmr=setTimeout(()=>{if(id===tk&&play===k)run(k,i+1);},s[i][2]*1000);});}
-function mark(){document.querySelectorAll('.scr li').forEach((e,i)=>{e.className=i===pos?'on':i<pos?'ok':'';});const o=play&&$('.scr .on');if(o)o.scrollIntoView({block:'center'});const b=$('[data-play]');if(b)b.textContent=play?L('停止','Stop'):pos>0?L('重新播放口令','Play again'):L('播放口令','Play the script');}
-const script=k=>`<ol class="scr">${SCRIPT[k].map(s=>`<li>${L(s[0],s[1])}${s[2]>9?`<i>${L(`停 ${s[2]} 秒`,`${s[2]} s pause`)}</i>`:''}</li>`).join('')}</ol><button class="btn" data-play="${k}" style="margin-bottom:16px">${L('播放口令','Play the script')}</button>${sy?'':note(L('这个浏览器不能朗读，请由一人照着念。','This browser cannot speak. One player reads the lines aloud.'))}`;
+function stop(){tk++;clearTimeout(tmr);clearInterval(cd);if(sy)sy.cancel();play=null;pos=-1;till=0;}
+const RATE={fast:.7,std:1,slow:1.5},secsOf=x=>Math.round(x*RATE[rate]);let cd=0,till=0;
+function run(k,i){const s=SCRIPT[k];clearInterval(cd);till=0;if(i>=s.length){play=null;pos=s.length;mark();return;}play=k;pos=i;mark();speak(L(s[i][0],s[i][1]),()=>{const id=tk,ms=(s[i][2]<1?s[i][2]:secsOf(s[i][2]))*1000;till=Date.now()+ms;tick();cd=setInterval(tick,250);tmr=setTimeout(()=>{if(id===tk&&play===k)run(k,i+1);},ms);});}
+function tick(){const e=$('#cnt');if(e)e.textContent=till>Date.now()?Math.ceil((till-Date.now())/1000):'';}
+// 口令换句时只更新这一屏，不滚动
+function mark(){if(scr!=='game'||!$('#scr'))return;const f=document.activeElement?.dataset?.play!=null;keep(()=>{},f?'.bar [data-play]':'#none');tick();}
+function script(k,how){const s=SCRIPT[k],i=Math.max(0,Math.min(pos,s.length-1)),done=pos>=s.length,on=play===k,long=Math.max(...s.map(x=>x[2]));
+ return `<div id="scr"><p class="now" aria-live="off">${done?L('口令念完了。','The script is finished.'):L(s[i][0],s[i][1])}</p><div class="pg" aria-hidden="true">${s.map((_,x)=>`<i class="${x<pos||done?'ok':x===pos?'on':''}"></i>`).join('')}</div>${on?`<p class="cnt"><b id="cnt"></b><small>${s[i+1]?L('下一句：','Next: ')+L(s[i+1][0],s[i+1][1]):L('最后一句','Last line')}</small></p>`:how+`<h2 class="lb">${L('口令快慢（最长的停顿）','Pace (longest pause)')}</h2><div class="seg" style="margin-bottom:16px">${[['fast',L('快','Fast')],['std',L('标准','Normal')],['slow',L('慢','Slow')]].map(([r,t])=>`<button data-rate="${r}" aria-pressed="${rate===r}">${t}<small>${Math.round(long*RATE[r])} ${L('秒','s')}</small></button>`).join('')}</div>`+fold(L('全部口令','All lines'),`<ol class="scr">${s.map(x=>`<li>${L(x[0],x[1])}${x[2]>9?`<i>${L(`停 ${secsOf(x[2])} 秒`,`${secsOf(x[2])} s pause`)}</i>`:''}</li>`).join('')}</ol>`)+(sy?'':note(L('这个浏览器不能朗读，请由一人照着念。','This browser cannot speak. One player reads the lines aloud.')))}</div>`;}
+// 底部按钮：没播先播，播着能停，播完往下走
+const scrBtns=(k,t,to)=>play===k?`<button class="btn pri" data-play="${k}">${L('停止口令','Stop')}</button>`:pos>=SCRIPT[k].length?`<button class="btn" data-play="${k}">${L('再播一次','Play again')}</button>`+btn(t,to,'pri'):`<button class="btn pri" data-play="${k}">${L('播放口令','Play the script')}</button>`+btn(t,to);
 function auto(){const v=S&&STEPS[S.st]&&STEPS[S.st]();if(voice&&v&&v.say)speak(v.say);awake();}
 async function awake(){try{if(navigator.wakeLock&&!wl&&scr==='game'&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);}}catch(e){}}
 
@@ -75,32 +132,74 @@ function howTo(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navig
  panel(L('添加到手机屏幕','Add to home screen'),`<p style="padding-top:14px">${L('这个浏览器不能直接弹出安装框，请按下面做。如果是在微信里打开的，先点右上角“…”，选“在浏览器打开”。','This browser cannot show an install prompt, so follow these steps. If you opened this inside a chat app, open it in your browser first.')}</p>`+(ios?I+A:A+I));}
 
 // ---- 画面 ----
-const tools=()=>`<button class="ib" data-do="lang" aria-label="${L('切换到英文','Switch to Chinese')}" lang="${L('en','zh')}">${L('EN','中文')}</button><button class="ib" data-do="voice" aria-pressed="${voice}">${voice?L('语音：开','Voice on'):L('语音：关','Voice off')}</button>`;
+const vic=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z${voice?'M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;
+const tools=()=>`<button class="ib" data-do="lang" aria-label="${L('切换到英文','Switch to Chinese')}" lang="${L('en','zh')}">${L('EN','中文')}</button><button class="ib" data-do="voice" aria-pressed="${voice}" aria-label="${L('语音','Voice')}">${vic()}</button>`;
 function home(){const {n}=setup,ms=MAPS(n);if(!ms.includes(setup.map))setup.map=ms[0];
+ const on=S&&S.st!=='win',seg=(a,cur,k)=>`<div class="seg">${a.map(([v,t,off])=>`<button data-${k}="${v}" aria-pressed="${cur===v}" ${off?'disabled':''}>${t}</button>`).join('')}</div>`,got=seats.slice(0,n).filter(Boolean);
  return `<div class="hero"><div class="w"><div class="top"><a class="ib" href="../">${L('狼人杀','Werewolf')}</a><b></b>${tools()}</div>
- <div class="ttl"><h1>${L('险恶疑航','Feed the Kraken')}</h1><p>${L('主持流程和规则查询，5–11 人','Step-by-step host and rules lookup, 5–11 players')}</p></div>
- <main>${S&&S.st!=='win'?`<div class="sec stack"><button class="btn pri" data-do="resume">${L('继续这局','Resume game')}<small>${S.n} ${L('人','players')} · ${S.rd?L(`第 ${S.rd} 轮`,`round ${S.rd}`):L('开局准备','setup')}</small></button></div>`:''}
- ${instBar()}<section class="sec"><h2>${L('几个人玩','Players')}</h2><div class="seg">${[5,6,7,8,9,10,11].map(i=>`<button data-n="${i}" aria-pressed="${i===n}">${i}</button>`).join('')}</div>
+ <div class="ttl"><h1>${L('险恶疑航','Feed the Kraken')}</h1><p>${L('主持流程和规则查询','Host guide and rules lookup')}</p></div>
+ <main class="hm">${on?note(`<b>${L('有一局没打完：','Game in progress: ')}</b>${S.n} ${L('人','players')}，${S.rd?L(`第 ${S.rd} 轮`,`round ${S.rd}`):L('开局准备','setup')}`.replace('，',L('，',', '))):''}
+ ${instBar()}<section class="sec"><h2 class="lb">${L('几个人玩','Players')}</h2>${seg([5,6,7,8,9,10,11].map(i=>[i,i]),n,'n')}
  <div class="crew">${crewHTML(n)}</div>
- <dl><dt>${L('哗变成功','Mutiny')}</dt><dd>${L(`${NEED(n)} 把枪或更多`,`${NEED(n)} guns or more`)}</dd><dt>${L('歇班','Off duty')}</dt><dd>${join(OFF(n).map(k=>T(R[k])))}</dd></dl></section>
- <section class="sec"><h2>${L('地图','Map')}</h2>${`<div class="seg">${['quick','long'].map(m=>`<button data-map="${m}" aria-pressed="${setup.map===m}" ${m==='long'&&n<7?'disabled style="opacity:.45"':''}>${T(MAPN[m])}</button>`).join('')}</div>`}<p style="margin-top:8px;color:var(--mut);font-size:15px">${n<7?L('长航程要 7 人以上。','The Long Journey needs 7 or more players.'):L('第一次玩，建议用快速航程。','For a first game, use the Quick Journey.')}</p></section>
- <section class="sec"><h2>${L('角色牌','Character cards')}</h2><div class="seg"><button data-ch="1" aria-pressed="${setup.ch}">${L('使用','Use them')}</button><button data-ch="0" aria-pressed="${!setup.ch}">${L('不用','Leave out')}</button></div></section>
- <div class="stack"><button class="btn ${S&&S.st!=='win'?'':'pri'}" data-do="start">${L('开始新局','Start a new game')}</button><button class="btn" data-rules="">${L('查规则','Look up rules')}</button></div>
- <p class="src" style="padding-top:20px">${L('非官方辅助工具，游戏版权归原作者和出版社所有。','Unofficial aid. The game belongs to its designers and publisher.')}</p></main></div></div>`;}
+ <p class="facts"><span>${L('哗变','Mutiny')} <b>${NEED(n)} ${L('把枪','guns')}</b></span><span>${L('歇班','Off duty')} <b>${join(OFF(n).map(k=>T(R[k])))}</b></span></p></section>
+ <section class="sec two"><div><h2 class="lb">${L('地图','Map')}</h2>${seg([['quick',L('快速','Quick')],['long',L('长航程','Long'),n<7]],setup.map,'map')}</div><div><h2 class="lb">${L('角色牌','Characters')}</h2>${seg([['1',L('使用','Use')],['0',L('不用','Skip')]],setup.ch?'1':'0','ch')}</div></section>
+ <p class="hint" style="margin-top:-8px">${n<7?L('长航程要 7 人以上。','The Long Journey needs 7 or more players.'):L('第一次玩，建议用快速航程。','For a first game, use the Quick Journey.')}</p>
+ <section class="sec"><h2 class="lb">${L('记录玩家状态','Track the players')}</h2>${seg([['1',L('记录','Track')],['0',L('不记录','Do not track')]],setup.tr?'1':'0','tr')}
+ ${setup.tr?`<button class="btn lft" data-do="seat">${got.length?`${L('座位：','Seats: ')}${join(got.slice(0,3))}${got.length>3?L(` 等 ${got.length} 人`,` and ${got.length-3} more`):''}`:L('点名字入座','Choose seats')}</button>`:''}</section>
+ <div class="two"><button class="btn" data-rules="one">${L('新手一页纸','One-page guide')}</button><button class="btn" data-rules="flow">${L('流程图','Flowchart')}</button></div>
+ <p class="src" style="padding-top:20px">${L('非官方辅助工具，游戏版权归原作者和出版社所有。','Unofficial aid. The game belongs to its designers and publisher.')}</p></main></div><div class="bar"><div class="w"><div class="row">${on?`<button class="btn pri" data-do="resume">${L('继续这局','Resume')}</button>`:''}<button class="btn ${on?'':'pri'}" data-do="start">${L('开始新局','New game')}</button><button class="btn" data-rules="">${L('查规则','Rules')}</button></div></div></div></div>`;}
+// 入座：共用狼人杀的南马名单；手填过的名字也共用
+function ownNames(){const rd=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};let a=rd(NMK);if(!Array.isArray(a)){const g=rd('lrs-werewolf-v2'),h=rd('lrs-history');a=[...(g&&Array.isArray(g.names)?g.names:[]),...(Array.isArray(h)?h:[]).flatMap(x=>x&&Array.isArray(x.names)?x.names:[])];}
+ return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);}
+function sit(v){const n=setup.n;seats[act]=v;for(let k=1;k<=n;k++){const i=(act+k)%n;if(!seats[i]){act=i;break;}}put('seats',seats);}
+function seatHTML(){const n=setup.n,used=seats.slice(0,n),chips=a=>`<div class="chips">${a.map(x=>`<button data-nm="${x}" ${used.includes(x)&&!NMO.includes(x)?'disabled':''}>${x}</button>`).join('')}</div>`;
+ return `<div class="w step"><div class="top"><button class="ib" data-do="home">${L('返回','Back')}</button><b id="tt" tabindex="-1">${L('按座位顺序点名字','Tap names in seat order')}<small>${L('顺时针，已选','Clockwise,')} ${used.filter(Boolean).length} / ${n}</small></b></div>
+ <main><div class="pl" style="margin-top:12px">${Array.from({length:n},(_,i)=>`<button data-seat="${i}" class="${i===act?'sel':used[i]?'cap':'no'}" aria-pressed="${i===act}">${used[i]||L('空位','Empty')}<small>${L(`${i+1} 号`,`No. ${i+1}`)}</small></button>`).join('')}</div><p class="hint">${L('点已坐好的人可以清掉。空位会用号码代替。','Tap a seated player to clear the seat. Empty seats use their number.')}</p>
+ <h2 class="lb">${L('南马群','Club')}</h2>${chips(NMG)}<h2 class="lb">${L('其他','Others')}</h2>${chips([...NMO,...ownNames()])}
+ <form id="nf"><input maxlength="8" id="ni" aria-label="${L('手填名字','Type a name')}" placeholder="${L('手填名字','Type a name')}" enterkeyhint="done" autocomplete="off"><button class="btn">${L('入座','Add')}</button></form></main></div>
+ <div class="bar"><div class="w"><div class="row"><button class="btn" data-do="clear">${L('清空','Clear')}</button><button class="btn pri" data-do="begin">${L('开始新局','New game')}</button></div></div></div>`;}
+// 玩家状态：角色牌会改变职位、歇班和领航牌，在这里手动改
+function stateHTML(){const chip=(i,k,t,on)=>`<button data-st="${i}:${k}" aria-pressed="${!!on}">${t}</button>`;
+ return `<p class="hint" style="padding-top:14px">${L('平时会自动记录。角色牌改变了什么，或记错了，点一下就能改。','This fills in by itself. Tap to correct it, for example after a character card.')}</p>${S.rd?`<button class="btn" data-do="re" style="margin-bottom:8px">${L('回到选团队（船长不变）','Back to appointing the team')}</button>`:''}`+S.P.map((x,i)=>`<section class="ps"><h3>${nm(i)}<span><button data-st="${i}:-" aria-label="${L('少一张','One less')}">−</button><i>${x.c} ${L('张领航牌','cards')}</i><button data-st="${i}:+" aria-label="${L('多一张','One more')}">＋</button></span></h3><div class="chips">${chip(i,'cap',T(R.capt),S.cap===i)}${chip(i,'lieu',T(R.lieu),S.lieu===i)}${chip(i,'navi',T(R.navi),S.navi===i)}${chip(i,'off',L('歇班','Off duty'),isOff(i))}${chip(i,'tongue',L('割舌','No tongue'),x.tongue)}${chip(i,'safe',L('搜过或鞭刑','Searched / flogged'),x.safe)}${chip(i,'out',L('出局','Out'),x.out)}</div></section>`).join('');}
+function setSt(v){const [a,k]=v.split(':'),i=+a,x=S.P[i],o={};
+ if(k==='+'||k==='-')o.P=setP(i,{c:Math.max(0,x.c+(k==='+'?1:-1))});
+ else if(k==='off')o.offs=isOff(i)?S.offs.filter(z=>z!==i):[...S.offs,i];
+ else if(k==='cap'){if(S.cap===i)return;o.cap=i;if(S.lieu===i)o.lieu=null;if(S.navi===i)o.navi=null;}
+ else if(k==='lieu'||k==='navi'){const z=k==='lieu'?'navi':'lieu';if(S.cap===i||x.out)return;if(S[k]===i)o[k]=null;else{if(S[z]===i)o[z]=S[k];o[k]=i;}}
+ else{o.P=setP(i,{[k]:x[k]?0:1});if(k==='out'){o.ab=o.P.filter(z=>!z.out).length;if(!x.out){if(S.lieu===i)o.lieu=null;if(S.navi===i)o.navi=null;}}}
+ H.push(JSON.stringify(S));S={...S,...o};if(S.st==='sym')S={...S,...symIn(S.P)};save();const e=$('#rules'),y=e.scrollTop;$('#rb').innerHTML=stateHTML();e.scrollTop=y;$(`[data-st="${v}"]`).focus({preventScroll:true});draw();}
 const PH=()=>[L('准备','Setup'),L('选团队','Team'),L('效忠','Loyalty'),L('领航','Sail'),L('歇班','Off duty')];
 function game(){if(S.st==='win')return winHTML();const v=STEPS[S.st]();
  return `<div class="w step"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b>${S.rd?L(`第 ${S.rd} 轮`,`Round ${S.rd}`):L('开局准备','Setup')}<small>${S.n} ${L('人','players')}${S.ab<S.n?L(`，在场 ${S.ab}`,`, ${S.ab} aboard`):''}</small></b>${tools()}</div>
  <ol class="ph">${PH().map((t,i)=>`<li class="${i===v.p?'on':i<v.p?'ok':''}" ${i===v.p?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
- <main><div class="hd">${v.im?img(v.im):''}<h2 tabindex="-1" id="tt">${v.t}</h2></div>${v.say?`<p class="say">${v.say}</p>`:''}${v.b}</main></div>
- <div class="bar"><div class="w">${v.n?`<div class="row">${v.n}</div>`:''}<div class="row"><button class="btn" data-do="undo">${L('上一步','Back')}</button><button class="btn" data-rules="${v.r}">${L('查规则','Rules')}</button></div></div></div>`;}
+ <main><div class="hd">${v.im?img(v.im):''}<h2 tabindex="-1" id="tt">${v.t}</h2></div>${v.say&&!v.hid?`<p class="say">${v.say}</p>`:''}${v.b}</main></div>
+ <div class="bar"><div class="w">${v.n?`<div class="row">${v.n}</div>`:''}<div class="row"><button class="btn" data-do="undo">${L('上一步','Back')}</button>${S.P?`<button class="btn" data-do="state">${L('玩家状态','Players')}</button>`:''}<button class="btn" data-rules="${v.r}">${L('查规则','Rules')}</button></div></div></div>`;}
 function winHTML(){const k=S.w==='fed'?'leader':S.w,W={sailor:[L('水手获胜','Sailors win'),L('船抵达蓝色终点。','The ship reached Bluewater Bay.')],pirate:[L('海盗获胜','Pirates win'),L('船抵达红色终点。','The ship reached Crimson Cove.')],leader:[L('邪教获胜','The Cult wins'),L('船开到了海怪面前。','The ship reached the Kraken.')],fed:[L('邪教获胜','The Cult wins'),L('邪教首领被祭祀给海怪。','The Cult Leader was fed to the Kraken.')]}[S.w];
- return `<div class="w"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b></b>${tools()}</div><main class="win">${img(k)}<h2 tabindex="-1" id="tt">${W[0]}</h2><p>${W[1]}</p><p style="margin-top:12px;color:var(--mut)">${L('所有人亮出派系牌。出局的人也跟着自己的派系赢；被转化的人算邪教。','Everyone reveals their faction. Eliminated players win with their team, and converts count as the Cult.')}</p></main><div class="stack"><button class="btn pri" data-do="again">${L('再来一局','Play again')}</button><button class="btn" data-do="undo">${L('点错了，返回','Undo')}</button></div></div>`;}
-function draw(top){$('#app').innerHTML=scr==='game'&&S?game():home();document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=L('险恶疑航 · 规则助手','Feed the Kraken · Rules helper');if(top){scrollTo(0,0);const t=$('#tt');if(t)t.focus({preventScroll:true});}}
+ return `<div class="w"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b></b>${tools()}</div><main class="win">${img(k)}<h2 tabindex="-1" id="tt">${W[0]}</h2><p>${W[1]}</p>${S.w==='fed'?'':mapSvg(S.map,S.pos,null,S.trail)}<p style="margin-top:12px;color:var(--mut)">${L('所有人亮出派系牌。出局的人也跟着自己的派系赢；被转化的人算邪教。','Everyone reveals their faction. Eliminated players win with their team, and converts count as the Cult.')}</p></main><div class="stack"><button class="btn pri" data-do="again">${L('再来一局','Play again')}</button><button class="btn" data-do="undo">${L('点错了，返回','Undo')}</button></div></div>`;}
+function draw(top){$('#app').innerHTML=scr==='game'&&S?game():scr==='seat'?seatHTML():home();document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=L('险恶疑航 · 规则助手','Feed the Kraken · Rules helper');if(top){scrollTo(0,0);const t=$('#tt');if(t)t.focus({preventScroll:true});}}
+
+// ---- 流程图：主线竖排，右边是例外，左边回到下一轮；对局中标亮当前这一步 ----
+function flowSvg(){const N=[[L('开局准备','Setup'),L('发派系牌，海盗互认，定船长','Factions, pirates meet, captain')],[L('选团队','Appoint the team'),L('船长选副官和领航员','Lieutenant and navigator')],[L('要求效忠','Question of loyalty'),L(`大家出枪，满 ${NEED(cfgN())} 把就哗变`,`${NEED(cfgN())}+ guns make a mutiny`)],[L('船长和副官选牌','Captain, lieutenant'),L('各抽 2 张，交出 1 张','Draw 2 each, pass on 1')],[L('领航员选牌','Navigator'),L('2 张里留 1 张','Keeps 1 of the 2')],[L('移动船','Move the ship'),L('按牌的颜色，越线就补枪','By card colour; refill guns')],[L('地图行动','Map action'),L('格子上有图标才做','Only if the space has one')],[L('牌上图标','Card symbol'),L('醉酒、缴械、邪教暴动等','Drunk, Disarmed, Uprising…')],[L('歇班','Off duty'),L('发歇班标志','Hand out the signs')]],
+ at=scr==='game'&&S&&S.st!=='win'?{board:0,deal:0,night:0,chars:0,team:1,loyal:2,mutiny:2,draw:3,pick:4,jump:4,card:5,move:5,act:6,sym:7,rit:7,off:8}[S.st]:-1,H=52,P=88,X=38,W=196,R=X+W,Y=i=>4+i*P,M=i=>Y(i)+H/2,C=X+W/2,SX=252,SW=86,SC=SX+SW/2;
+ const box=(c,a,b,cy,h=46)=>`<rect class="${c}" x="${SX}" y="${cy-h/2}" width="${SW}" height="${h}" rx="9"/><text class="s1" x="${SC}" y="${cy-3}">${a}</text><text class="s2" x="${SC}" y="${cy+14}">${b}</text>`;
+ let o=`<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#a9bccb"/></marker></defs>`;
+ N.forEach(([a,b],i)=>{o+=`<rect class="${i===at?'on':'nd'}" x="${X}" y="${Y(i)}" width="${W}" height="${H}" rx="11"/><text class="${i===at?'t1 onx':'t1'}" x="${C}" y="${Y(i)+22}">${a}</text><text class="${i===at?'t2 onx':'t2'}" x="${C}" y="${Y(i)+41}">${b}</text>`;if(i<8)o+=`<path class="ln" d="M${C} ${Y(i)+H}V${Y(i+1)-1}"/>`;});
+ o+=`<text class="s2" style="text-anchor:start" x="${C+8}" y="${Y(2)+H+22}">${L('枪不够','Not enough guns')}</text>`;
+ const up=(from,to,a,b)=>{const m=(M(from)+M(to))/2;o+=`<path class="ln" d="M${R} ${M(from)}H${SC}V${m+24}"/>`+box('sd',a,b,m)+`<path class="ln" d="M${SC} ${m-23}V${M(to)}H${R+1}"/>`;};
+ up(2,1,L('哗变成功','Mutiny'),L('换船长','New captain'));up(4,3,L('跳船','Jumps'),L('换领航员','New navigator'));
+ o+=`<path class="ln" d="M${R} ${M(5)}H${SX-1}"/>`+box('wn',L('到达终点','Harbour'),L('对应派系赢','That side wins'),M(5))+`<path class="ln" d="M${R} ${M(6)}H${SX-1}"/>`+box('wy',L('献祭首领','Leader fed'),L('邪教赢','Cult wins'),M(6));
+ o+=`<path class="ln" d="M${X} ${M(8)}H18V${M(1)}H${X-1}"/><text class="s2" transform="translate(12 ${(M(1)+M(8))/2}) rotate(-90)">${L('下一轮','Next round')}</text>`;
+ return `<svg class="flow" viewBox="0 0 342 ${Y(8)+H+6}" role="img" aria-label="${L('流程图：','Flowchart: ')}${N.map(x=>x[0]).join(L('，',', '))}">${o}</svg>`;}
+const cfgN=()=>scr==='game'&&S?S.n:setup.n;
 
 // ---- 规则 ----
 const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,pl=k=>{const o=S;if(!S)S={n:setup.n,map:setup.map,ch:true,ab:setup.n};const n=S.n,r=ul((Array.isArray(k)?k:DO[k]).map(p=>fill(T(p),vars())));S=o;return r;};
 function secs(){const n=scr==='game'&&S?S.n:setup.n,h=t=>`<h3>${t}</h3>`,sect=(o,ks)=>ks.map(k=>h(T(o[k]))+pl(k)).join('');
+ const g=(a)=>`<div class="g3">${a.map(([i,t,u])=>`<div>${img(i)}<b>${t}</b><br>${u}</div>`).join('')}</div>`,m=scr==='game'&&S?S:{map:setup.map,pos:[0,0],trail:[]};
  return [
+ ['one',L('新手一页纸','One-page guide'),`<div class="one"><section><h3>${L('你要让船去哪里','Where you want the ship to go')}</h3>${g([['sailor',L('水手','Sailors'),L('东边蓝色终点','Blue, in the east')],['pirate',L('海盗','Pirates'),L('西边红色终点','Red, in the west')],['leader',L('邪教','Cult'),L('北边海怪，或首领被祭祀','The Kraken, or the leader is fed to it')]])}</section><section><h3>${L('每一轮','Each round')}</h3><ol><li>${L('船长选副官和领航员','The captain picks a lieutenant and a navigator')}</li><li>${L(`大家出枪，满 ${NEED(n)} 把就换船长，重新选人`,`Everyone may show guns. ${NEED(n)} or more means a new captain and a new team`)}</li><li>${L('船长、副官各抽 2 张交 1 张，领航员从中选 1 张','Captain and lieutenant draw 2 and pass 1 each; the navigator keeps 1')}</li><li>${L('船按牌的颜色走，再执行格子和牌上的图标','The ship follows the card colour, then the space and the card symbol take effect')}</li><li>${L('刚领航的人歇班，下一轮不能当副官、领航员','The team goes off duty and cannot serve next round')}</li></ol></section><section><h3>${L('牌上的图标','Card symbols')}</h3>${g([['drunk',T(SYM.drunk),L('换船长','New captain')],['disarm',T(SYM.disarm),L('领航员弃 1 把枪','Navigator loses a gun')],['armed',T(SYM.armed),L('领航员拿 1 把枪','Navigator gains a gun')],['mermaid',T(SYM.mermaid),L('看弃掉的 3 张','See 3 discards')],['scope',T(SYM.scope),L('看牌堆顶 1 张','See the top card')],['ritual',T(SYM.ritual),L('翻仪式牌','Ritual card')]])}</section><section><h3>${L('记住这三件事','Three things to remember')}</h3><ol><li>${L('派系只给自己看，嘴上可以说谎','Keep your faction secret. You may lie')}</li><li>${L('领航时不能说话，翻牌之后才能说','Stay silent during navigation until the card is revealed')}</li><li>${L('出局的人仍跟着自己的派系赢','Eliminated players still win with their team')}</li></ol></section></div>`],
+ ['flow',L('流程图','Flowchart'),flowSvg()+`<h3>${L('三方怎样获胜','How each side wins')}</h3>`+g([['sailor',L('水手','Sailors'),L('船到东边的蓝色终点','Blue harbour, east')],['pirate',L('海盗','Pirates'),L('船到西边的红色终点','Red harbour, west')],['leader',L('邪教','Cult'),L('船到北边海怪，或首领被祭祀','The Kraken, north, or the leader is fed to it')]])],
+ ['map',L('航海图','Sea chart'),mapSvg(m.map,m.pos,null,m.trail)+`<p>${T(MAPN[m.map])}${L('。红牌走左上，黄牌走正上，蓝牌走右上；贴着岸或小岛的格子，以箭头为准，助手会自动算。','. Red cards go up-left, yellow straight up, blue up-right. Spaces next to land follow the printed arrows; the helper works this out.')}</p>`+(m.map==='long'?`<p>${L('白色虚线是补给线。','The white dashed line is the supply line.')}</p>`:'')],
  ['conf',L('人数配置','Player counts'),`<div class="tw"><table><tr><th>${L('人数','Players')}</th>${['sailor','pirate','leader','cultist'].map(k=>`<th>${k==='leader'?L('首领','Leader'):T(F[k])}</th>`).join('')}<th>${L('哗变','Mutiny')}</th><th>${L('歇班','Off')}</th></tr>${Object.keys(CREW).map(i=>`<tr class="${+i===n?'me':''}"><td>${i}</td>${CREW[i].map(x=>`<td>${x}</td>`).join('')}<td>${NEED(+i)}</td><td>${OFF(+i).length}</td></tr>`).join('')}</table></div><p>${L('5 人局是 3 水手 1 海盗，或 2 水手 2 海盗，谁都不知道是哪种。歇班：1 是领航员，2 加上副官，3 再加上船长。','With 5 players it is 3 Sailors and 1 Pirate, or 2 and 2, and nobody knows which. Off duty: 1 is the navigator, 2 adds the lieutenant, 3 adds the captain.')}</p>`],
  ['wins',L('怎样算赢','How to win'),ul([L('水手：船抵达东边的蓝色终点。','Sailors: the ship reaches Bluewater Bay in the east.'),L('海盗：船抵达西边的红色终点。','Pirates: the ship reaches Crimson Cove in the west.'),L('邪教：船抵达北边的海怪，或邪教首领被选去祭祀海怪。','Cult: the ship reaches the Kraken in the north, or the Cult Leader is fed to the Kraken.'),L('出局的人跟着自己的派系赢。','Eliminated players win with their team.')])],
  ['setup',L('开局准备','Setup'),h(L('版图和牌','Board and cards'))+pl('board')+h(L('派系牌','Factions'))+pl(n===5?'deal5':'deal')+h(L('海盗互认','Pirates meet'))+ul(SCRIPT.night.map(s=>L(s[0],s[1])))+h(L('角色牌和船长','Characters and captain'))+pl('chars')],
@@ -119,9 +218,12 @@ function found(){const k=q.trim().toLowerCase().split(/\s+/),hit=s=>k.every(x=>s
   if(hit(t)&&!r.length)r.push(h);if(r.length)o.push(`<details open><summary>${t}</summary><div class="in">${r.join('')}</div></details>`);}
  return o.join('')||`<p style="padding:20px 0">${L('没有找到。换个词试试，例如“平手”“歇班”“跳船”。','Nothing found. Try another word, such as “tie”, “off duty” or “jump”.')}</p>`;}
 const src=()=>`<p class="src">${L('依据：官方说明书 1.0、','Based on: official Rulebook 1.0; ')}<a href="https://www.bilibili.com/video/BV1qnkLBVEHz/" target="_blank" rel="noopener">${L('桌游鼠王的规则视频','rules video (Chinese)')}</a>${L('、','; ')}<a href="https://rulespal.com/feed-the-kraken/faq" target="_blank" rel="noopener">${L('设计师答疑','designer rulings')}</a>${L('、','; ')}<a href="https://www.lautapeliopas.fi/wp-content/uploads/2024/10/Feed_the_Kraken_Character_Cards_EN-FI.pdf" target="_blank" rel="noopener">${L('角色牌文字','character card text')}</a>${L('。说明书没写到的，按设计师答疑。','. Designer rulings cover what the rulebook leaves open.')}</p>`;
-function body(open){$('#rb').innerHTML=q.trim()?found():secs().map(([k,t,h])=>`<details id="r-${k}" ${k===open?'open':''}><summary>${t}</summary><div class="in">${h}</div></details>`).join('')+src();}
+const ICON={one:'log',flow:'scope',map:'mermaid',conf:'disarm',wins:'sailor',setup:'leader',round:'cultist',mutiny:'armed',nav:'feed',syms:'drunk',acts:'search',rits:'ritual',offs:'rest',chars:'pirate',faq:'tongue'};
+const LOOK=['one','flow','wins','round','setup','map','mutiny','nav','syms','acts','rits','offs','chars','conf','faq'];
+function body(open){const a=secs(),s=a.find(x=>x[0]===open);sec=q.trim()?null:s?open:null;$('#rb').innerHTML=q.trim()?found():s?`<button class="btn bk" data-sec="">← ${L('全部规则','All rules')}</button><section id="r-${s[0]}"><h2 class="rh">${s[1]}</h2><div class="in">${s[2]}</div></section>`:`<div class="gr">${LOOK.map(k=>`<button data-sec="${k}">${img(ICON[k])}${a.find(x=>x[0]===k)[1].replace(/ ?[（(].*/,'')}</button>`).join('')}</div>`+src();}
+let sec=null;
 function panel(t,html,top=''){back=document.activeElement;rulesOpen=true;const e=$('#rules');e.setAttribute('aria-label',t);e.innerHTML=`<div class="hdr"><div class="w"><div class="top"><b style="font-size:20px">${t}</b><button class="ib" data-do="close">${L('关闭','Close')}</button></div>${top}</div></div><div class="w" id="rb">${html}</div>`;e.hidden=false;e.scrollTop=0;$('#app').inert=true;document.body.style.overflow='hidden';$('[data-do=close]').focus({preventScroll:true});if(!history.state?.r)history.pushState({r:1},'');}
-function openRules(k){q='';panel(L('规则','Rules'),'',`<input type="search" id="q" placeholder="${L('搜索：平手、醉酒、跳船…','Search: tie, drunk, jump…')}" aria-label="${L('搜索规则','Search rules')}">`);body(k);$('#q').oninput=x=>{q=x.target.value;body(k);};const e=$('#rules'),d=k&&$('#r-'+k);e.scrollTop=d?d.offsetTop-e.querySelector('.hdr').offsetHeight:0;}
+function openRules(k){q='';panel(L('规则','Rules'),'',`<input type="search" id="q" placeholder="${L('搜索：平手、醉酒、跳船…','Search: tie, drunk, jump…')}" aria-label="${L('搜索规则','Search rules')}">`);body(k);$('#q').oninput=x=>{q=x.target.value;body('');};}
 function shut(){rulesOpen=false;$('#rules').hidden=true;$('#app').inert=false;document.body.style.overflow='';if(back&&back.isConnected)back.focus({preventScroll:true});}
 addEventListener('popstate',()=>{if(rulesOpen)shut();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&rulesOpen)history.back();});
@@ -130,20 +232,34 @@ const DOS={
  lang(){stop();lang=lang==='zh'?'en':'zh';put('lang',lang);draw();},
  voice(){voice=!voice;put('voice',voice);if(!voice)stop();draw();if(voice)speak(L('语音已打开','Voice is on'));},
  home(){stop();scr='home';draw(true);},resume(){scr='game';draw(true);auto();},
- start(){if(S&&S.st!=='win'&&!confirm(L('正在进行的这局会被清掉，开始新局吗？','This clears the current game. Start a new one?')))return;DOS.again();},
- again(){const o=S&&S.st==='win'?{n:S.n,map:S.map,ch:S.ch}:setup;H=[];S={...o,ab:o.n,rd:0,st:'board',rit:{convert:0,stash:0,csearch:0},em:0};scr='game';save();draw(true);awake();},
+ start(){if(S&&S.st!=='win'&&!confirm(L('正在进行的这局会被清掉，开始新局吗？','This clears the current game. Start a new one?')))return;if(setup.tr&&scr==='home'&&!seats.slice(0,setup.n).some(Boolean))return DOS.seat();DOS.again();},
+ begin(){DOS.start();},
+ again(){const o=S&&S.st==='win'?{n:S.n,map:S.map,ch:S.ch,tr:!!S.P}:setup;H=[];S={n:o.n,map:o.map,ch:o.ch,ab:o.n,rd:0,st:'board',pos:[0,0],trail:[],to:null,...(o.tr?{P:Array.from({length:o.n},(_,i)=>({n:seats[i]||'',c:0})),cap:null,lieu:null,navi:null,nc:null,nx:null,tg:null,offs:[]}:{}),rit:{convert:0,stash:0,csearch:0},em:0};scr='game';save();draw(true);awake();},
  undo,close(){history.back();},
+ seat(){scr='seat';act=Math.max(0,Array.from({length:setup.n},(_,i)=>i).findIndex(i=>!seats[i]));draw(true);},clear(){seats=[];act=0;put('seats',seats);draw();},
+ state(){panel(L('玩家状态','Players'),stateHTML());},re(){history.back();go('team',{lieu:null,navi:null,nx:null});},
  async inst(){if(!bip)return howTo();const e=bip;bip=null;try{await e.prompt();if((await e.userChoice).outcome==='accepted'){put('inst',1);draw();}}catch(x){howTo();}},
  noinst(){put('inst',1);draw();}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
- if(d.go){const [k,...a]=d.go.split(':');if(k==='team'&&S.st==='chars')go('team',{rd:1});else if(ACTS[k]&&(a.length||!STEPS[k]||k==='jump'))ACTS[k](...a);else go(k);}
+ if(d.go){const [k,...a]=d.go.split(':');if(k==='team'&&S.st==='chars')go('team',{rd:1});else if(k==='mutiny')go('mutiny',{nx:null});else if(ACTS[k]&&(a.length||!STEPS[k]||k==='jump'))ACTS[k](...a);else go(k);}
  else if(d.do)DOS[d.do]();
  else if('rules' in d)openRules(d.rules);
  else if(d.say)speak(L('一，，二，，三，，亮枪！','One. Two. Three. Reveal!'));
  else if(d.play){if(play)stop(),mark();else run(d.play,0);}
- else if(d.n||d.map||d.ch){if(d.n){setup.n=+d.n;setup.map=+d.n<7?'quick':'long';}if(d.map)setup.map=d.map;if(d.ch)setup.ch=d.ch==='1';put('setup',setup);const y=scrollY;draw();scrollTo(0,y);const f=d.n?`[data-n="${d.n}"]`:d.map?`[data-map="${d.map}"]`:`[data-ch="${d.ch}"]`;$(f).focus({preventScroll:true});}
+ else if(d.p)keep(()=>{PICK[S.st](+d.p);save();},`[data-p="${d.p}"]`);
+ else if(d.st)setSt(d.st);
+ else if(d.rate){rate=d.rate;put('rate',rate);keep(()=>{},`[data-rate="${rate}"]`);}
+ else if('sec' in d){body(d.sec);$('#rules').scrollTop=0;$('[data-sec],[data-do=close]').focus({preventScroll:true});}
+ else if(d.seat){const i=+d.seat;keep(()=>{if(seats[i])seats[i]='';act=i;put('seats',seats);},`[data-seat="${i}"]`);}
+ else if(d.nm)keep(()=>sit(d.nm),`[data-seat="${act}"]`);
+ else if(d.n||d.map||d.ch||d.tr){if(d.n){setup.n=+d.n;setup.map=+d.n<7?'quick':'long';}if(d.map)setup.map=d.map;if(d.ch)setup.ch=d.ch==='1';if(d.tr)setup.tr=d.tr==='1';put('setup',setup);const y=scrollY;draw();scrollTo(0,y);const f=d.n?`[data-n="${d.n}"]`:d.map?`[data-map="${d.map}"]`:d.ch?`[data-ch="${d.ch}"]`:`[data-tr="${d.tr}"]`;$(f).focus({preventScroll:true});}
 });
+// 航海图上点格子：改船的落点
+const cell=e=>{const g=e.target.closest&&e.target.closest('[data-cell]');if(!g||!S||S.st!=='move')return;const c=g.dataset.cell;if(c===S.pos.join())return;keep(()=>{S.to=c.split(',').map(Number);save();},`[data-cell="${c}"]`);};
+document.addEventListener('click',cell);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-cell]')){e.preventDefault();cell(e);}});
+// 手填名字入座，并记进两边共用的名单
+document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=cleanName($('#ni').value),v=NMG.find(x=>x.toLowerCase()===n.toLowerCase())||n;if(!v||seats.slice(0,setup.n).includes(v)&&!NMO.includes(v))return;if(!nmKnown(v))try{localStorage.setItem(NMK,JSON.stringify([...new Set([...ownNames(),v])].slice(-60)));}catch(x){}keep(()=>sit(v),'#ni');});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake();});
 if(sy)sy.getVoices();
 draw();
