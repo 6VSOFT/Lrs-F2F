@@ -154,7 +154,7 @@ close_();ok('胜负条显示屠城',document.querySelector('.endw').textContent.
 kill('gargoyle',['seer','witch','hunter','grave','gargoyle','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('石像鬼不见面：不屠城',!S.win);
 kill('nightmare',['seer','witch','hunter','dreamer','nightmare','wolf','wolf','wolf','villager','villager','villager','villager'],[1,2,9,10,6]);doExile(3);ok('噩梦之影首夜不见面：不屠城',!S.win);
 ok('速查写明屠城',(openGuide('std'),document.querySelector('#sheet').textContent.includes('屠城'))&&(openGuide('gargoyle'),!document.querySelector('#sheet').textContent.includes('屠城')));close_();
-ok('哪些板子算全部见面',['hybrid','std','wkguard','demon','beauty','magician','wkdream','blood','agarg','agargg','whitewolf','ww8','ww15','wonder','won6','cfox','cfoxcrow'].every(b=>allMeet(BOARDS[b]))&&['bros','gargoyle','mech','nightmare','masq','xiyou','worldcup','avengers'].every(b=>!allMeet(BOARDS[b])));
+ok('哪些板子算全部见面',['hybrid','std','wkguard','demon','beauty','magician','wkdream','blood','agarg','agargg','whitewolf','ww8','ww15','wonder','won6','cfox','cfoxcrow','fast10','mask10','agd10'].every(b=>allMeet(BOARDS[b]))&&['bros','gargoyle','mech','nightmare','masq','xiyou','worldcup','avengers','hid10'].every(b=>!allMeet(BOARDS[b])));
 
 startGame('std');S.seats.forEach((s,i)=>{if(i<4)s.dead='night';});doBadge(0);ok('身份未录全不判',!S.win);close_();
 startGame('std');STD.forEach((k,i)=>S.seats[i].role=k);S.day=3;S.n.knife=2;S.n.step=2;render();ok('第3夜不可自救',!B('使用解药')&&document.querySelector('.side').textContent.includes('女巫全程不可自救'));S.n.knife=9;render();ok('可救他人',!!B('使用解药'));B('使用解药').click();S.n.knife=2;render();ok('改刀女巫清解药',!S.n.anti);openMenu();ok('菜单无自救开关',!document.querySelector('#sheet').textContent.includes('自救'));close_();

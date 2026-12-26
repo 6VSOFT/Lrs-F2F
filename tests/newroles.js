@@ -70,7 +70,7 @@ const sh = () => document.querySelector('#sheet').innerText; const H = () => doc
  }
  ok('角色图不重复、比例一致', KS.length === 65 && !badA.length, badA);
  const badB = []; for (const k in BOARDS) { const im = new Image(); im.src = `img/bd/${k}.webp`; try { await im.decode(); if (im.naturalWidth !== 720 || im.naturalHeight !== 360) badB.push(k); } catch (e) { badB.push(k + ' 缺图'); } }
- ok('每个板子都有背景图', Object.keys(BOARDS).length === 42 && !badB.length, badB);
+ ok('每个板子都有背景图', Object.keys(BOARDS).length === 54 && !badB.length, badB);
  // 身份速查放大
  openGuide('std'); const rows = [...document.querySelectorAll('.rg>div')]; rows[1].click(); const Z = () => document.querySelector('#zoom');
  ok('放大女巫', Z() && Z().textContent.includes('女巫') && Z().textContent.includes(RI.witch) && Z().querySelector('img').offsetWidth >= 200, Z() && Z().querySelector('img').offsetWidth);

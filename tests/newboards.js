@@ -10,10 +10,10 @@ const pickable = () => [...document.querySelectorAll('#sheet .pk button')].filte
 const seatBtn = n => [...document.querySelectorAll('#sheet .pk button')].find(b => +b.querySelector('b').textContent === n).click(), B = t => [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes(t));
 try {
  // 配置：人数、狼数，首夜每个要确认身份的角色都会叫到
- const N = {hguard: [12, 4], beautyh: [12, 4], agargg: [12, 3], ww7: [7, 2], ww8: [8, 3], ww10: [10, 3], whitewolf: [12, 4], wwknight: [12, 4], ww15: [12, 4], won6: [6, 2], won10: [10, 3], wonder: [12, 4], cfox10: [10, 3], cfox: [12, 4], cfoxcrow: [12, 3]};
+ const N = {hguard: [12, 4], beautyh: [12, 4], agargg: [12, 3], ww7: [7, 2], ww8: [8, 3], ww10: [10, 3], whitewolf: [12, 4], wwknight: [12, 4], ww15: [12, 4], won6: [6, 2], won10: [10, 3], wonder: [12, 4], cfox10: [10, 3], cfox: [12, 4], cfoxcrow: [12, 3], open6: [6, 2], dark6: [6, 2], hunt6: [6, 2], cloud6: [6, 2], last8: [8, 3], fast10: [10, 3], beauty10: [10, 3], mask10: [10, 3], hunt10: [10, 3], hid10: [10, 3], agar10: [10, 2], agd10: [10, 2]};
  for (const [k, [n, w]] of Object.entries(N)) { startGame(k); close_(); const c = BD().cnt, t = Object.values(c).reduce((a, b) => a + b, 0), wn = Object.entries(c).reduce((a, [x, v]) => a + (R[x].c === 'wolf' ? v : 0), 0);
   ok(k + ' 人数、狼数', t === n && NS() === n && wn === w && document.querySelectorAll('.seat').length === n, [t, NS(), wn]);
-  const miss = Object.keys(c).filter(x => x !== 'villager' && !BD().n1.includes(x) && !BD().pack.includes(x)); ok(k + ' 首夜叫全角色', !miss.length, miss);
+  const miss = Object.keys(c).filter(x => x !== 'villager' && x !== BD().fill && !BD().n1.includes(x) && !BD().pack.includes(x)); ok(k + ' 首夜叫全角色', !miss.length, miss);
   ok(k + ' 每步都有内容', stepsOf().every((x, i) => { S.n.step = i; render(); return document.querySelector('.wiz').innerText.length > 10; }) && !/undefined|NaN/.test(app()));
   openGuide(k); ok(k + ' 身份速查', Object.keys(c).every(x => sh().includes(R[x].n)) && !/undefined/.test(sh())); close_(); }
  // ---------- 白狼王 ----------
@@ -63,6 +63,23 @@ try {
  go('cfox', CF); S.n.check = 1; settle(); dawn(); out(6, 7, 8); ok('咒狐先出局，狼人屠边正常获胜', S.win && S.win.side === 'wolf', S.win);
  go('cfox', CF); S.n.check = 1; settle(); dawn(); next(); S.n.knife = 6; settle(); dawn(); out(9, 10, 11, 12); ok('咒狐前一晚出局，好人正常获胜', S.win && S.win.side === 'good', S.win);
  go('cfoxcrow', 'cfox seer witch hunter crow villager villager villager villager wolf wolf wolfking'); dawn(); ok('放逐咒狐不算好人出局', (doExile(1), !S.win)); close_();
+ // ---------- v128：猎杀潜狼（全是猎人、首夜无狼刀） ----------
+ go('hunt6', 'wolf wolf hunter hunter hunter hunter'); S.seats.forEach(s => s.role = null); S.seats[0].role = S.seats[1].role = 'wolf'; settle(); ok('录完狼人，其余自动补成猎人', S.seats.filter(s => s.role === 'hunter').length === 4);
+ pickWolves(); ok('可以改选狼人', pickable().length === 6); close_(); ok('首夜没有刀口按钮', step('wolf').includes('首夜没有狼刀') && !document.querySelector('.wiz [onclick*=knife]') && !document.querySelector('.wiz .say').innerText.includes('袭击谁') && document.querySelector('.wiz').innerText.includes('不要问袭击谁') && !document.querySelector('.wiz').innerText.includes('录刀口')); S.n.knife = 3; settle(); ok('首夜刀口固定为空', S.n.knife === 0);
+ dawn(); next(); ok('第二晚可以刀人', /袭击谁/.test(step('wolf')) && !!document.querySelector('.wiz [onclick*=knife]')); S.n.knife = 3; settle(); dawn(); ok('猎人出局可以开枪', gunners().map(s => s.n).join() === '3'); shoot(3, 4); close_(); ok('带走的猎人也能接着开枪', gunners().some(s => s.n === 4 && !s.shot) && !S.win, S.win); ok('2 狼 2 猎不算狼人胜（还能开枪）', !S.win); shoot(4, 1); close_(); exile_(5); close_(); ok('一狼一猎，仍未结束', !S.win, S.win); shoot(5, 2); close_(); ok('枪带走最后一狼，好人胜', S.win && S.win.side === 'good', S.win);
+ go('last8', 'seer guard knight villager villager wolf wolf wolf'); S.n.knife = 4; settle(); ok('末日狂徒首夜无狼刀', S.n.knife === 0 && !resolve().D.length); dawn(); out(4, 5); ok('末日狂徒屠边', S.win && S.win.side === 'wolf', S.win);
+ go('open6', 'seer hunter villager villager wolf wolf'); dawn(); out(3); ok('6人屠城：3 好 2 狼未结束', !S.win, S.win); out(4); ok('2 好 2 狼，屠城条件', S.win && S.win.side === 'wolf', S.win);
+ // ---------- 假面之夜（五抽三） ----------
+ close_(); startGame('mask10'); ok('开局先问抽到哪三张', sh().includes('抽到哪三张')); drawTap('hunter'); ok('不足三张不能确定', !!B('确定').disabled); drawTap('guard'); drawOk(); ok('换成预女守', cntOf('guard') === 1 && cntOf('hunter') === 0 && Object.values(BD().cnt).reduce((a, b) => a + b, 0) === 10, BD().cnt);
+ ok('夜里照样叫五个神职', stepsOf().join(' ') === 'close guard wolf witch seer hunter idiot dawn'); const q1 = step('hunter'); ok('没抽到的空喊，可以下一步', q1.includes('本局没有抽到猎人') && q1.includes('猎人请睁眼') && !document.querySelector('.wf .pri').disabled); ok('抽到的照常录', step('guard').includes('守护'));
+ 'wolf wolf wolf seer witch guard'.split(' ').forEach((k, i) => S.seats[i].role = k); S.n.knife = 7; S.n.guard = 7; settle(); ok('四个平民自动补', S.seats.filter(s => s.role === 'villager').length === 4 && !resolve().D.length); save(); ok('刷新后抽牌还在', JSON.stringify(load()) === JSON.stringify(S) && load().draw.includes('guard'));
+ openDraw(['seer', 'witch', 'idiot']); drawOk(); ok('改抽白痴：守卫身份和守护清掉', !one('guard') && S.n.guard === null && S.seats.filter(s => !s.role).length === 5 && !cntOf('guard')); S.seats[5].role = 'idiot'; settle(); dawn(); openDraw(); ok('过了首夜不能改', !sh().includes('抽到哪三张') || !document.querySelector('#bg').classList.contains('show')); close_();
+ for (let i = 0; i < 20; i++) { startGame('mask10'); drawRnd(); if (window._dr.length !== 3 || new Set(window._dr).size !== 3) { ok('随机抽三张', false, window._dr); break; } } ok('随机抽三张不重复', window._dr.length === 3); close_();
+ openGuide('mask10'); ok('速查列出五张神职', ['预言家', '女巫', '猎人', '守卫', '白痴'].every(x => sh().includes(x)) && sh().includes('抽三张')); close_(); startGame('std'); ok('换板子不带抽牌', S.draw === null); close_();
+ // 隐狼骑士：两个同伴出局后带刀
+ go('hid10', 'wolf wolf hidwolf seer witch knight villager villager villager villager'); S.n.check = 3; settle(); ok('隐狼被验为好人', step('seer').includes('好人')); dawn(); out(1, 2); next(); ok('同伴全部出局，隐狼带刀', step('hidwolf').includes('带刀 · 大拇指'));
+ // 10 人局转化：座位首尾相接
+ go('agar10', 'villager seer witch guard grave villager villager villager wolf agargoyle'); ok('1 号和 10 号相邻，可以转化', TG.conv[1](seat(1)) && TG.conv[1](seat(8)) && !TG.conv[1](seat(4)));
  // 首页删除正在用的自定义板子不出错
  const c0 = localStorage.getItem('lrs-cb'); openCB(); const ck = window._cb.k; cbSave(); home = true; render(); openCB(ck); cbDel(); cbDel2(); let er = ''; try { render(); BD().name; } catch (e) { er = e.message; } ok('首页删自定义板子', !er && ![...document.querySelectorAll('.bds .bd')].some(e => e.dataset.k === ck), er);
  home = false; startGame('std'); delete BOARDS[ck]; if (c0) localStorage.setItem('lrs-cb', c0); else localStorage.removeItem('lrs-cb');

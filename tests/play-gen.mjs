@@ -90,7 +90,9 @@ async function handleSheet(){if(await ev("!!document.querySelector('#sheet .wn')
 async function game(bd){
  await ev('close_()');await btn('⋯');await btn('新开一局');await ev("setBd('all')");await tap(`[...document.querySelectorAll('#sheet .bd')].find(b=>b.firstChild.textContent===${JSON.stringify(BOARDS[bd].name)})`);
  let s=await st();need(s.board===bd&&s.day===1&&s.night&&!s.log.length&&s.seats.every(x=>!x.role),'new game');await sleep(1450);
- const B0=BOARDS[bd],base=[];for(const[k,c]of Object.entries(B0.cnt))for(let i=0;i<c;i++)base.push(k);
+ const B0={...BOARDS[bd]},base=[];
+ if(B0.draw){const d=shuf(B0.draw).slice(0,3),D="[...document.querySelectorAll('#sheet .dr button')]";for(const k of B0.draw)if(d.includes(k)!==await ev(`${D}.find(b=>b.textContent==='${R[k].n}').classList.contains('pri')`))await tap(`${D}.find(b=>b.textContent==='${R[k].n}')`);await btn('确定（3/3）');B0.cnt={...Object.fromEntries(d.map(k=>[k,1])),villager:4,wolf:3};G.draw=(G.draw||0)+1;}
+ for(const[k,c]of Object.entries(B0.cnt))for(let i=0;i<c;i++)base.push(k);
  const deck=shuf(base),at=k=>deck.indexOf(k)+1,byName=Object.fromEntries(Object.keys(B0.cnt).map(k=>[R[k].n,k])),packR=B0.pack,wn=B0.wn||'狼人';
  let nights=0,d=0;const OR=mkOracle(bd,deck,R);
  const winChk=async w=>{s=await st();const e=OR.judge();need((s.win?s.win.side:null)===e,`${w} win ${JSON.stringify(s.win)} 独立计算 ${e}`);if(e)G.wins=(G.wins||0)+1;
@@ -163,6 +165,7 @@ async function game(bd){
     if(!acts.length){if(it>30)throw Error('stuck '+key+' :: '+(await ev("document.querySelector('.wiz').innerText")).replace(/\n/g,'/').slice(0,500));tried.clear();continue;}
     const a=pick(acts),[j,nm]=[+a.split('|')[0],a.split('|')[1]];tried.add(nm);
     await tap(`${ACT}[${j}]`);G.act=(G.act||0)+1;await sleep(60);
+    if(nm.startsWith('本局神职')){need(await ev("document.querySelectorAll('#sheet .dr .pri').length===3"),'draw sheet');await btn('确定（3/3）');continue;} // 假面之夜：打开抽牌窗口，原样确定
     if(process.env.DEBUG){const r=(await st()).seats.map(x=>x.role).join();console.log('  ',key,nm,'| sheet:',await ev("document.querySelector('#bg.show')?(document.querySelector('#sheet h2')||{textContent:'胜负'}).textContent:''"),'|',r);}
    }
    need(await ev("!!Q.btn('下一步')||!!Q.btn('跳过 →')"),'next disabled at '+key);

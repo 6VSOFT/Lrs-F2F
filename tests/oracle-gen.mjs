@@ -1,13 +1,13 @@
 // 世界杯、觉醒石像鬼、复仇者联盟，以及 v85 新增 10 个板子的独立计算：只用真实身份和当晚录入的技能，按规则自己算死亡、比分、查验、胜负
 // 不调用 App 的 resolve / judge / wcScore 等函数；跨夜状态（比分、黄牌、诅咒、盔甲、转化者……）也自己记
-export const NEW=new Set(['silence','butterfly','ghost','rogue','bigwolf','hidwolf','wildchild','tamer','fox9','std9','hguard','beautyh','ww7','ww8','ww10','whitewolf','wwknight','ww15','won6','won10','wonder','cfox10','cfox','cfoxcrow']);
+export const NEW=new Set(['silence','butterfly','ghost','rogue','bigwolf','hidwolf','wildchild','tamer','fox9','std9','hguard','beautyh','ww7','ww8','ww10','whitewolf','wwknight','ww15','won6','won10','wonder','cfox10','cfox','cfoxcrow','open6','dark6','hunt6','cloud6','last8','fast10','beauty10','mask10','hunt10','hid10']);
 // v127：屠城板、女巫首夜可自救的板子
-const CITYB=new Set(['ww8','won6']),SELF1=new Set(['ww7','ww8','ww10','won10','cfox10']);
+const CITYB=new Set(['ww8','won6','open6','dark6','hunt6','cloud6','hunt10']),NOK1=new Set(['hunt6','last8','hunt10']),SELF1=new Set(['ww7','ww8','ww10','won10','cfox10','cloud6','fast10','beauty10','mask10','hid10','agar10','agd10']);
 // 所有狼人夜里见面的板子才有屠城条件；大灰狼、隐狼离群，不算
-const CITY=new Set(['silence','butterfly','ghost','rogue','wildchild','fox9','std9','hguard','beautyh','ww7','ww8','ww10','whitewolf','wwknight','ww15','won6','won10','wonder','cfox10','cfox','cfoxcrow']);
+const CITY=new Set(['silence','butterfly','ghost','rogue','wildchild','fox9','std9','hguard','beautyh','ww7','ww8','ww10','whitewolf','wwknight','ww15','won6','won10','wonder','cfox10','cfox','cfoxcrow','open6','dark6','cloud6','last8','fast10','beauty10','mask10']); // 猎杀潜狼全是猎人，人数相等时还能开枪翻盘，不算屠城条件
 export function mkOracle(bd,deck,R){
  const N=deck.length,S12=Array.from({length:N},(_,i)=>i+1); // 9 人板只有 9 个座位
- const NB=NEW.has(bd),AG=bd==='agarg'||bd==='agargg';
+ const NB=NEW.has(bd),AG=['agarg','agargg','agar10','agd10'].includes(bd);
  const role=[null,...deck],orig=k=>deck.indexOf(k)+1,cur=k=>role.indexOf(k);
  const how={},alive=x=>!!x&&!how[x],shot=new Set();
  const O={role,how,win:null,conv:0,lastDream:0,lastEx:0,todayEx:0,used:{anti:0,poison:0},
@@ -61,7 +61,7 @@ export function mkOracle(bd,deck,R){
  // 夜里各步骤面板上必须出现的话
  function says(k,d){
   if(k==='fox9'&&alive(orig('fox9')))return `现在有 ${tails()} 条尾巴`;
-  if(k==='hidwolf'&&bd==='hidwolf'&&d>1&&alive(orig('hidwolf')))return S12.some(x=>alive(x)&&role[x]==='wolf')?'未带刀 · 倒拇指':'隐狼带刀 · 大拇指';
+  if(k==='hidwolf'&&bd!=='tamer'&&d>1&&alive(orig('hidwolf')))return S12.some(x=>alive(x)&&role[x]==='wolf')?'未带刀 · 倒拇指':'隐狼带刀 · 大拇指';
   return '';}
  const save=()=>JSON.stringify({O,how,ng,shot:[...shot]});
  const load=j=>{const o=JSON.parse(j);for(const [t,s] of [[how,o.how],[ng,o.ng]]){for(const k in t)delete t[k];Object.assign(t,s);}shot.clear();o.shot.forEach(x=>shot.add(x));for(const k in o.O)if(!['role','how'].includes(k))O[k]=o.O[k];};
@@ -70,6 +70,7 @@ export function mkOracle(bd,deck,R){
  function night(d,n){
   const C={},E=[],bad=[],chk=(c,m)=>{if(!c)bad.push(m);};
   const die=(x,c)=>{if(x&&alive(x)&&!C[x])C[x]=c;};
+  if(NOK1.has(bd)&&d===1)chk(n.knife===0,'首夜无狼刀的板子首夜刀了人');
   if(bd==='worldcup'){
    const h=orig('haaland'),m=orig('mbappe'),ref=orig('referee'),vr=orig('var'),hH=alive(h),hM=alive(m),rA=alive(ref);
    chk(hH||!n.hK,'哈队出局后还出招');chk(hM||!n.mK,'姆队出局后还出招');
@@ -140,16 +141,16 @@ export function mkOracle(bd,deck,R){
    chk(blk(ad)?!n.dream:(!!n.dream&&n.dream!==O.lastDream&&alive(n.dream)),'摄取不合规则 '+n.dream+' 昨晚 '+O.lastDream);
    chk(d===1||!n.conv,'第二晚还在转化');
    if(d===1&&alive(ag))chk(!!n.conv,'首夜没有转化');
-   if(d===1&&n.conv)chk(alive(n.conv)&&!wolf(n.conv)&&[n.conv%12+1,(n.conv+10)%12+1].some(wolf),'转化目标不是狼人相邻的好人');
+   if(d===1&&n.conv)chk(alive(n.conv)&&!wolf(n.conv)&&[n.conv%N+1,(n.conv+N-2)%N+1].some(wolf),'转化目标不是狼人相邻的好人');
    chk(!(n.anti||n.poison)||!blk(wi),'女巫不能用药时用了药');
-   chk(!n.anti||(!O.used.anti&&n.knife>0&&n.knife!==wi),'解药不合规则（女巫不能自救、只有一瓶）');
+   chk(!n.anti||(!O.used.anti&&n.knife>0&&(n.knife!==wi||d===1&&SELF1.has(bd))),'解药不合规则（女巫不能自救、只有一瓶）');
    chk(!n.poison||!O.used.poison,'毒药用了两次');
    chk(!n.dkill||(d>1&&!blk(ad)),'梦语出局不合规则');
    chk(!n.check||!blk(se),'预言家不能验时验了人');
    if(gu)chk(!(n.guard>0)||(!blk(gu)&&alive(n.guard)&&n.guard!==O.x.lastGuard),'守护不合规则');
    const safe=x=>!!n.dream&&x===n.dream; // 梦语者当晚免疫一切夜间伤害
    if(n.poison&&!safe(n.poison))die(n.poison,'poison');
-   if(n.knife>0&&!safe(n.knife)&&(gu&&n.guard===n.knife)===!!n.anti)die(n.knife,'knife');O.x.lastGuard=n.guard>0?n.guard:0;
+   if(n.knife>0&&!safe(n.knife)&&(!!gu&&n.guard===n.knife)===!!n.anti)die(n.knife,'knife');O.x.lastGuard=n.guard>0?n.guard:0;
    if(n.dkill&&n.dream&&d>1&&!blk(ad)&&alive(n.dream))C[n.dream]='dreamkill';
    if(n.check)E.push(`预言家查验：${n.check}号 → ${base(n.check)==='wolf'||(n.check===O.conv&&d>1)?'狼人':'好人'}`);
    if(n.anti)O.used.anti=1;if(n.poison)O.used.poison=1;
