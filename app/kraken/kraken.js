@@ -1,4 +1,4 @@
-const VER='k11'; // 与 sw.js 的版本号一致
+const VER='k12'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -31,7 +31,7 @@ const who=()=>S.P?`<p class="who">${[['capt',S.cap],['lieu',S.lieu],['navi',S.na
 const unsafe=()=>S.P?alive().filter(i=>S.P[i].safe):[];
 const OP={},fold=(t,h,id='')=>`<details class="fold" ${id?`data-op="${id}"`:''} ${OP[id]?'open':''}><summary>${t}</summary><div class="in">${h}</div></details>`,
  // 图标说明：选团队时放在规则提醒里
- lgd=()=>`<div class="lg">${[['ok',L('可选','Available')],['cap',T(R.capt)],['lieu',T(R.lieu)],['navi',T(R.navi)],['off',L('歇班','Off duty')]].map(([k,t])=>`<span><i class="pi ${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[k]}</svg></i>${t}</span>`).join('')}</div>`,tip=k=>S.P?fold(L('规则提醒','Rules reminder'),(k==='team'?lgd():'')+list(k)):list(k);
+ lgd=()=>`<div class="icl">${[['ok',L('可选','Available')],['cap',T(R.capt)],['lieu',T(R.lieu)],['navi',T(R.navi)],['off',L('歇班','Off duty')]].map(([k,t])=>`<span><i class="pi ${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[k]}</svg></i>${t}</span>`).join('')}</div>`,tip=k=>S.P?fold(L('规则提醒','Rules reminder'),(k==='team'?lgd():'')+list(k)):list(k);
 
 // ---- 航海图 ----
 const SZ=27,HH=SZ*Math.sqrt(3)/2;
