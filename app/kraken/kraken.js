@@ -1,4 +1,4 @@
-const VER='k10'; // 与 sw.js 的版本号一致
+const VER='k11'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -20,13 +20,18 @@ const canTeam=()=>{const a=alive().filter(i=>i!==S.cap),b=a.filter(i=>!isOff(i))
 const canCap=()=>alive().filter(i=>i!==S.cap&&!S.P[i].tongue);
 // 醉酒：从船长顺时针数，面前领航牌最少的人，一样少选先遇到的
 function nextCap(){const n=S.P.length,o=[];for(let k=1;k<n;k++){const i=(S.cap+k)%n;if(canCap().includes(i))o.push(i);}const m=Math.min(...o.map(i=>S.P[i].c));return o.length?o.find(i=>S.P[i].c===m):null;}
+// 名字下面的状态图标：船舵（船长）、军衔条纹（副官）、指南针（领航员）、吊床（歇班）、加号（可选）；文字留给读屏软件
+const PI={cap:'<circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="2.2"/><path d="M14.2 12.0L22.5 12.0M13.6 13.6L19.4 19.4M12.0 14.2L12.0 22.5M10.4 13.6L4.6 19.4M9.8 12.0L1.5 12.0M10.4 10.4L4.6 4.6M12.0 9.8L12.0 1.5M13.6 10.4L19.4 4.6"/>',off:'<path d="M3 4v16M21 4v16M3 7c3.500 10 14.500 10 18 0M3 7c4.500 4.500 13.500 4.500 18 0M8 10v3.500M12 10.500v4M16 10v3.500"/>',lieu:'<path d="M4 9.5l8-5.500 8 5.500M4 14.500L12 9l8 5.500M4 19.500L12 14l8 5.500"/>',navi:'<circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M16 8l-2.500 5.500L8 16l2.500-5.500z"/>',ok:'<circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/>'};
+const pic1=(k,w)=>`<small class="pi ${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[k]}</svg><span class="sr">${w}</span></small>`,st1=(t,on)=>t===L('船长','Captain')?pic1('cap',t):t===L('歇班','Off duty')?pic1('off',t):t===T(R.lieu)?pic1('lieu',t):t===T(R.navi)?pic1('navi',t):!t&&on?pic1('ok',L('可选','Available')):t?`<small>${t}</small>`:'';
 // 一格一人；f(i) 返回 [样式, 小字, 能不能点]
-const grid=f=>`<div class="pl">${S.P.map((x,i)=>{const [c,t,on]=f(i);return `<button class="${x.out?'out':c}" data-p="${i}" ${on?`aria-pressed="${c==='sel'}"`:'disabled'}>${nm(i)}${x.out||t?`<small>${x.out?L('出局','Out'):t}</small>`:''}</button>`;}).join('')}</div>`;
+const grid=f=>`<div class="pl">${S.P.map((x,i)=>{const [c,t,on]=f(i);return `<button class="${x.out?'out':c}" data-p="${i}" ${on?`aria-pressed="${c==='sel'}"`:'disabled'}>${nm(i)}${x.out?`<small>${L('出局','Out')}</small>`:st1(t,on)}</button>`;}).join('')}</div>`;
 const OFFT=()=>L('歇班','Off duty'),tag=i=>i===S.cap?L('船长','Captain'):S.P[i].tongue?L('被割舌','No tongue'):isOff(i)?L('歇班','Off duty'):'';
 const pickOne=(sel,ok,say,no)=>grid(i=>i===sel?['sel',say]:ok.includes(i)?['',tag(i),1]:['no',no&&no(i)||tag(i)||L('不能选','Not allowed')]).replace(/class="sel" data-p="(\d+)" disabled/,'class="sel" data-p="$1" aria-pressed="true"');
 const who=()=>S.P?`<p class="who">${[['capt',S.cap],['lieu',S.lieu],['navi',S.navi]].map(([k,i])=>`<span>${T(R[k])} <b>${nm(i)}</b></span>`).join('')}</p>`:'';
 const unsafe=()=>S.P?alive().filter(i=>S.P[i].safe):[];
-const OP={},fold=(t,h,id='')=>`<details class="fold" ${id?`data-op="${id}"`:''} ${OP[id]?'open':''}><summary>${t}</summary><div class="in">${h}</div></details>`,tip=k=>S.P?fold(L('规则提醒','Rules reminder'),list(k)):list(k);
+const OP={},fold=(t,h,id='')=>`<details class="fold" ${id?`data-op="${id}"`:''} ${OP[id]?'open':''}><summary>${t}</summary><div class="in">${h}</div></details>`,
+ // 图标说明：选团队时放在规则提醒里
+ lgd=()=>`<div class="lg">${[['ok',L('可选','Available')],['cap',T(R.capt)],['lieu',T(R.lieu)],['navi',T(R.navi)],['off',L('歇班','Off duty')]].map(([k,t])=>`<span><i class="pi ${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[k]}</svg></i>${t}</span>`).join('')}</div>`,tip=k=>S.P?fold(L('规则提醒','Rules reminder'),(k==='team'?lgd():'')+list(k)):list(k);
 
 // ---- 航海图 ----
 const SZ=27,HH=SZ*Math.sqrt(3)/2;
