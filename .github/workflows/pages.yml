@@ -8,12 +8,35 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # 只改了险恶疑航助手，就不跑狼人杀的测试。和“上次成功发布的版本”比，中途被取消的改动也算在内；查不到就全跑
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wolf: ${{ steps.c.outputs.wolf }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          wolf=true
+          if [ "${{ github.event_name }}" = push ]; then
+            base=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" --jq '[.workflow_runs[]|select(.event!="pull_request")][0].head_sha // ""' || true)
+            if [ -n "$base" ] && files=$(git diff --name-only --no-renames "$base" HEAD -- app tests .github); then
+              echo "$files" | grep -vE '^(app/kraken/.*|tests/kraken\.mjs)?$' || wolf=false
+            fi
+          fi
+          echo "wolf=$wolf" | tee -a "$GITHUB_OUTPUT"
   # 先备好字体缓存，后面的任务直接取用
   fonts:
     runs-on: ubuntu-latest
@@ -21,8 +44,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/fonts
-  test:
+  kraken:
     needs: fonts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: ./.github/actions/fonts
+        timeout-minutes: 10
+      - run: node tests/kraken.mjs
+  test:
+    needs: [changes, fonts]
+    if: needs.changes.outputs.wolf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -37,10 +73,9 @@ jobs:
       - uses: ./.github/actions/fonts
         timeout-minutes: 10
       - run: node tests/run.mjs --group ${{ matrix.group }}
-      - if: matrix.group == 1
-        run: node tests/kraken.mjs
   play:
-    needs: fonts
+    needs: [changes, fonts]
+    if: needs.changes.outputs.wolf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -62,7 +97,8 @@ jobs:
           name: play-${{ matrix.round }}-${{ strategy.job-index }}
           path: tests/out
   play-gen:
-    needs: fonts
+    needs: [changes, fonts]
+    if: needs.changes.outputs.wolf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -84,8 +120,9 @@ jobs:
           name: play-gen-${{ matrix.round }}-${{ strategy.job-index }}
           path: tests/out
   deploy:
-    needs: [test, play, play-gen]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [changes, kraken, test, play, play-gen]
+    # 跳过的不算失败；有任何一项失败或取消就不发布
+    if: ${{ !failure() && !cancelled() && needs.kraken.result == 'success' && (needs.changes.outputs.wolf == 'false' || (needs.test.result == 'success' && needs.play.result == 'success' && needs['play-gen'].result == 'success')) && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
