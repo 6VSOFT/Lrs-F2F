@@ -1,5 +1,5 @@
-const V='kraken-k15'; // 改了 kraken/ 里的文件，这里和 kraken.js 的 VER 一起加一
-const FILES=['./','./index.html','./data.js','./kraken.js','../names.js','./manifest.webmanifest','./icon-192.png','./icon-512.png',...'hero sailor pirate leader cultist search flog tongue feed drunk mermaid scope armed disarm ritual log rest mutiny capt chart flow faq convert stash csearch win-sailor win-pirate win-leader logo'.split(' ').map(n=>`./img/${n}.webp`)];
+const V='kraken-k16'; // 改了 kraken/ 里的文件，这里和 kraken.js 的 VER 一起加一
+const FILES=['./','./index.html','./data.js','./kraken.js','../names.js','./manifest.webmanifest','./icon-192.png','./icon-512.png',...'hero sailor pirate leader cultist search flog tongue feed drunk mermaid scope armed disarm ritual log rest mutiny capt chart flow faq convert stash csearch win-sailor win-pirate win-leader logo setup round chars wins'.split(' ').map(n=>`./img/${n}.webp`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kraken-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // 先用网上最新的，3 秒没回应或断网就用缓存；图片直接用缓存
