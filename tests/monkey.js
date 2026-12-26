@@ -40,7 +40,10 @@ for(const bd of BS){for(let run=0;run<6;run++){
   if(S.seats.some(s=>s.flip&&!s.dead))note('flip alive',(e.textContent||'').trim().slice(0,30));
   if(S.seats.some(s=>s.dead&&!CAUSE[s.dead]))note('bad cause');
   const et=(e.textContent||'').trim().slice(0,30);
-  for(const s of S.seats){if(s.shot&&s.shot.t&&seat(s.shot.t).dead!=='shot'&&!['rogue','ghost'].includes(seat(s.shot.t).role))note('shot target alive '+bd,et);if(s.dead==='shot'&&S.seats.filter(x=>x.shot&&x.shot.t===s.n).length!==1)note('shot without shooter '+bd,et);if(s.shot&&s.shot.t&&s.shot.d&&!s.dead)note('shooter alive '+bd,et);if(s.shot&&s.shot.t&&noGun(s))note('nogun shot '+bd,et);}
+  for(const s of S.seats){const hs=[s.shot,s.shot2].filter(h=>h&&h.t); // 觉醒狼王有第二爪 shot2
+   if(s.shot2&&!(s.shot&&s.shot.t))note('second claw without first '+bd,et);
+   for(const h of hs){if(seat(h.t).dead!=='shot'&&!['rogue','ghost'].includes(seat(h.t).role))note('shot target alive '+bd,et);if(h.d&&!s.dead)note('shooter alive '+bd,et);}
+   if(s.dead==='shot'&&S.seats.flatMap(x=>[x.shot,x.shot2]).filter(h=>h&&h.t===s.n).length!==1)note('shot without shooter '+bd,et);if(hs.length&&noGun(s))note('nogun shot '+bd,et);}
   if(S.lucky&&S.lucky.skill==='gun'&&(!!(seat(S.lucky.n).shot&&seat(S.lucky.n).shot.t))!==S.lucky.used)note('lucky used mismatch',et);
   if(S.seats.some(x=>x.dead==='boom'&&['beauty','gargoyle','mechwolf'].includes(x.role))&&/自爆|竞选/.test(et)&&!/"dead":"boom"/.test(before))note('bad boom '+bd,et);
   if(S.d&&S.v)note('draft after result',et);if(S.night&&S.v)note('draft at night',et);if(S.badgeLost&&S.seats.some(x=>x.badge))note('lost but badge',et);

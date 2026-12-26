@@ -100,9 +100,9 @@ async function game(bd){
  // 白天操作后：新出局的人必须和独立计算一致
  const dayChk=async(w,pre,kind,p,tk)=>{s=await st();const nd=s.seats.filter(x=>x.dead&&OR.alive(x.n)).map(x=>x.n).sort((a,b)=>a-b);let exp=[];
   if(p)exp=OR.dayKill(p,kind,d);if(tk&&OR.alive(tk))exp=[...exp,...OR.dayKill(tk,'ww',d)].sort((a,b)=>a-b);
-  {const sh=s.seats.find(x=>x.shot&&JSON.stringify(x.shot)!==JSON.stringify(pre.seats[x.n-1].shot));if(sh&&pre.seats[sh.n-1].shot){need(!pre.seats[sh.n-1].shot.t,w+' 已开枪又改');OR.shot.delete(sh.n);G.reShot=(G.reShot||0)+1;}
-   if(!sh){if(kind==='shot')G.sameShot=(G.sameShot||0)+1;}else{need(!!sh,w+' 没有记下开枪 '+(await ev("(document.querySelector(\"#bg.show #sheet\")||{innerText:\"\"}).innerText.slice(0,200)"))+' | '+s.log.slice(-4).map(l=>l.x).join("/"));need(OR.gunOK(sh.n,d),`${w} ${sh.n}号 按规则不能开枪`);OR.shot.add(sh.n);
-   if(sh.shot.t){need(sh.shot.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.shotAt(sh.n,sh.shot.t,d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
+  {const js=x=>JSON.stringify([x.shot||0,x.shot2||0]),sh=s.seats.find(x=>x.shot&&js(x)!==js(pre.seats[x.n-1])),h=sh&&(sh.shot2||sh.shot);if(sh&&sh.shot2){need(OR.role[sh.n]==='awolfking'&&pre.seats[sh.n-1].shot.t>0&&!pre.seats[sh.n-1].shot2,w+' 第二爪');G.shot2=(G.shot2||0)+1;}else if(sh&&pre.seats[sh.n-1].shot){need(!pre.seats[sh.n-1].shot.t,w+' 已开枪又改');OR.shot.delete(sh.n);G.reShot=(G.reShot||0)+1;}
+   if(!sh){if(kind==='shot')G.sameShot=(G.sameShot||0)+1;}else{need(!!sh,w+' 没有记下开枪 '+(await ev("(document.querySelector(\"#bg.show #sheet\")||{innerText:\"\"}).innerText.slice(0,200)"))+' | '+s.log.slice(-4).map(l=>l.x).join("/"));need(OR.gunOK(sh.n,d),`${w} ${sh.n}号 按规则不能开枪`);OR.shot.add(sh.n,!h.t);
+   if(h.t){need(h.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.shotAt(sh.n,h.t,d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
   need(nd.join()===exp.join(),`${w} 出局 ${nd} 独立计算 ${exp}`);await winChk(w);};
  const consistent=async w=>{
   s=await st();need(await ev('localStorage.getItem(KEY)===JSON.stringify(S)'),w+' persist');
@@ -182,7 +182,7 @@ async function game(bd){
   const nowDead=before.filter(x=>s.seats[x-1].dead);need(nowDead.join()===exA.join(),'dawn deaths '+nowDead+' 独立计算 '+exA+' '+JSON.stringify(r.C));G.deaths=(G.deaths||0)+exp.length;
   const lg=s.log.slice(L0).map(l=>l.x).join('\n');
   for(const e of r.E){if(typeof e==='string')need(lg.includes(e),'记录缺少「'+e+'」：'+lg.replace(/\n/g,'/').slice(0,600));else need(e.f(lg),e.m+'：'+lg.replace(/\n/g,'/').slice(0,400));G.info=(G.info||0)+1;}
-  for(const x of exp)if(['hunter','wolfking'].includes(OR.role[x]))need(!!s.seats[x-1].ng===!!OR.ng[x],`${x}号 开枪资格 ${s.seats[x-1].ng||'可开枪'} 独立计算 ${OR.ng[x]?'不能':'能'}`);
+  for(const x of exp)if(OR.gunRole(x))need(!!s.seats[x-1].ng===!!OR.ng[x],`${x}号 开枪资格 ${s.seats[x-1].ng||'可开枪'} 独立计算 ${OR.ng[x]?'不能':'能'}`);
   await winChk('dawn');
   if(OR.NB){need(pv===(s.win?s.win.side:null),`夜里预判 ${pv} 天亮 ${JSON.stringify(s.win)}`);
    const g=JSON.parse(await ev('JSON.stringify([cursedToday(),mutedToday()])'));need(g.join()===[OR.cursed(),OR.muted()].join(),`诅咒、禁言 ${g} 独立计算 ${[OR.cursed(),OR.muted()]}`);}

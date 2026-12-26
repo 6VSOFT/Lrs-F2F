@@ -67,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         round: [1, 2]
-        boards: [worldcup, agarg, avengers, 'silence,butterfly,ghost', 'rogue,bigwolf,hidwolf', 'wildchild,tamer,fox9,std9', 'hguard,beautyh,agargg', 'ww7,ww8,ww10,whitewolf', 'wwknight,ww15,won6', 'won10,wonder', 'cfox10,cfox,cfoxcrow', 'open6,dark6,hunt6,cloud6,last8', 'fast10,beauty10,mask10', 'hunt10,hid10,agar10,agd10']
+        boards: [worldcup, agarg, avengers, 'silence,butterfly,ghost', 'rogue,bigwolf,hidwolf', 'wildchild,tamer,fox9,std9', 'hguard,beautyh,agargg', 'ww7,ww8,ww10,whitewolf', 'wwknight,ww15,won6', 'won10,wonder', 'cfox10,cfox,cfoxcrow', 'open6,dark6,hunt6,cloud6,last8', 'fast10,beauty10,mask10', 'hunt10,hid10,agar10,agd10', 'awk10,awk']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
