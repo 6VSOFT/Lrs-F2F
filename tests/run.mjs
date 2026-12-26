@@ -40,7 +40,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  const NL = Object.keys(files()).filter(f => !f.startsWith('./img/summer/')).length; ok('缓存全部文件（夏日派对图选了才下载）', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === NL + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 27 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 3 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  const NL = Object.keys(files()).filter(f => !f.startsWith('./img/summer/')).length; ok('缓存全部文件（夏日派对图选了才下载）', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === NL + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 42 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 3 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -57,6 +57,7 @@ await part('西游杀', async () => { const r = JSON.parse(await ev(src('xiyou.j
 await part('防流局', async () => { const r = JSON.parse(await ev(src('flow.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('防流局用例数', r.pass >= 25, r.pass); });
 await part('白天折叠界面', async () => { const r = JSON.parse(await ev(src('fold.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('折叠界面天数 ' + r.days, r.days >= 80, r.days); });
 await part('世界杯', async () => { const r = JSON.parse(await ev(src('worldcup.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('世界杯用例数', r.pass >= 40, r.pass); });
+await part('v127 新板子和新角色', async () => { const r = JSON.parse(await ev(src('newboards.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('新板子用例数', r.pass >= 90, r.pass); });
 await part('复仇者联盟', async () => { const r = JSON.parse(await ev(src('avengers.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('复仇者联盟用例数', r.pass >= 50, r.pass); });
 await part('备份、语音、西游面板', async () => { const r = JSON.parse(await ev(src('extra.js'))); pass += r.pass; r.fails.forEach(f => ok(f, false)); ok('备份等用例数', r.pass >= 35, r.pass); });
 await reload();
@@ -94,7 +95,7 @@ await reload(); await part('大字模式、语音帮助、新手引导', async (
   await ev("openSettings();[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('重看新手引导')).click()"); ok('重看：当前就是技能步骤时马上显示', await ev(G + "&&document.querySelector('#guide .gc').textContent.includes('轮到守卫发动技能')"));
   await ev("document.querySelector('#guide .gb .btn').click()"); ok('可以跳过', !await ev(G) && await ev("guideDone&&!$('#bg').classList.contains('show')"));
   await ev("S.n.step=0;render();guideAgain()"); await sleep(500); const w0 = await ev(G); await ev("S.n.step=1;render()"); await sleep(600); ok('重看：不在技能步骤时，走到再显示', !w0 && await ev(G)); await ev('guideEnd()');
-  const miss = JSON.parse(await ev("(()=>{const o=[];for(const k in BOARDS){startGame(k);close_();if(!stepsOf().some((x,i)=>{S.n.step=i;render();return !!guideAt()}))o.push(k);S.night=false;S.seats.forEach(s=>s.role=s.role||'villager');render();if(!guideAt())o.push(k+' 白天')}startGame('std');close_();return JSON.stringify(o)})()")); ok('27 个板子首夜、首个白天都会引导到', !miss.length, miss);
+  const miss = JSON.parse(await ev("(()=>{const o=[];for(const k in BOARDS){startGame(k);close_();if(!stepsOf().some((x,i)=>{S.n.step=i;render();return !!guideAt()}))o.push(k);S.night=false;S.seats.forEach(s=>s.role=s.role||'villager');render();if(!BD().noSh&&!guideAt())o.push(k+' 白天')}startGame('std');close_();return JSON.stringify(o)})()")); ok('42 个板子首夜、首个白天都会引导到', !miss.length, miss);
 });
 await part('离线下载失败会重试', async () => {
   const no = {}, bad = f => { const k = f.replace(/\\/g, '/').match(/(icon-512|summer\/butterfly)\.png$/)?.[1]; if (!k) return; no[k] = (no[k] || 0) + 1; return no[k] < 3 ? 503 : undefined; }; // 这两个文件头两次都失败

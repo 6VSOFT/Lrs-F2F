@@ -29,11 +29,11 @@ for(const bd of BS){for(let run=0;run<6;run++){
   if(S.night&&n.anti&&w&&w.n===n.knife&&!(BD().self1&&S.day===1))note('self save',S.board+' d'+S.day+' '+(e.textContent||'').trim().slice(0,20)); // 乱点会走到自定义板子：选了“女巫首夜可自救”时首夜合法
   if(S.night&&n.anti&&n.poison)note('both potions');
   if(S.night&&n.knife>0&&seat(n.knife).dead)note('knife dead seat '+bd,(e.textContent||'').trim().slice(0,30));
-  if(S.night)for(const f of ['poison','check','guard','dream','charm','hunt','bknife','dcheck','gcheck','fear','learn','lpoison','lcheck','mpoison','mguard','mknife'])if(n[f]>0&&seat(n[f]).dead)note('target dead '+f,bd+' '+(e.textContent||'').trim().slice(0,20));
+  if(S.night)for(const f of ['poison','check','guard','dream','charm','hunt','bknife','dcheck','gcheck','fear','learn','lpoison','lcheck','lguard','mpoison','mguard','mknife'])if(n[f]>0&&seat(n[f]).dead)note('target dead '+f,bd+' '+(e.textContent||'').trim().slice(0,20));
   // 录入顺序：先点目标、后录或改身份，已录的目标也必须仍是规则允许的
   if(S.night){for(const f in TG)if(n[f]>0){let k=false;try{k=TG[f][1](seat(n[f]));}catch(x){}if(!k)note('illegal target '+f,bd+' '+n[f]+' '+seat(n[f]).role+' '+(e.textContent||'').trim().slice(0,24));}
    for(const [f,k] of [['sac','thor'],['odin','thor'],['stS','strange'],['vc','var'],['wkT','wukong'],['elT','erlang']])if(Array.isArray(n[f])&&one(k)&&n[f].includes(one(k).n))note('illegal target '+f,bd);
-   if(n.trade&&one('merchant')&&n.trade.n===one('merchant').n)note('illegal target trade',bd);}
+   if(n.trade&&one(MK())&&n.trade.n===one(MK()).n)note('illegal target trade',bd);}
   if(S.night&&one('nightmare')&&n.fear===one('nightmare').n)note('nightmare fears self');
   if(S.model&&one('hybrid')&&S.model===one('hybrid').n)note('model self');
   if(!S.night&&S.d&&S.d.n&&!seat(S.d.n).dead)note('exiled but alive',(e.textContent||'').trim().slice(0,30));
@@ -46,6 +46,8 @@ for(const bd of BS){for(let run=0;run<6;run++){
   if(S.d&&S.v)note('draft after result',et);if(S.night&&S.v)note('draft at night',et);if(S.badgeLost&&S.seats.some(x=>x.badge))note('lost but badge',et);
   if(undo.length&&uCnt&&localStorage.getItem('lrs-u'+uTop%UN)!==undo.at(-1))note('undo not saved',et);
   if(!S.night&&S.d&&S.d.skip==='boom'&&seat(S.d.boom).dead!=='boom')note('boom but alive',et);
+  if(!S.night&&S.d&&S.d.take&&!seat(S.d.take).dead)note('taken but alive',et);
+  if(one('cfox')&&!one('cfox').dead&&S.win&&S.win.side!=='fox')note('fox alive but lost',bd);
   if(S.win){const j=judge();if(!j||j.side!==S.win.side)note('stale win',bd+' '+(e.textContent||'').trim().slice(0,30));}else if(judge())note('missed win',bd+' '+(e.textContent||'').trim().slice(0,30));
   if(/undefined|NaN|null号|\[object/.test(document.querySelector('#app').textContent+(document.querySelector('#bg').classList.contains('show')?document.querySelector('#sheet').textContent:'')))note('bad text',(document.querySelector('#app').textContent+document.querySelector('#sheet').textContent).match(/.{15}(undefined|NaN|null号|\[object).{10}/)?.[0]);
   if(S.log.some(l=>/undefined|NaN|null/.test(l.x)))note('bad log',S.log.find(l=>/undefined|NaN|null/.test(l.x)).x);

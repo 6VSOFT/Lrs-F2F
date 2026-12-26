@@ -125,7 +125,7 @@ try {
  ok('数据已存盘', localStorage.getItem(KEY) === JSON.stringify(S));
  ok('页面无 undefined', !/undefined|NaN/.test(app()));
  // ---------- 竞选后再公布死讯（所有板子） ----------
- for (const b of Object.keys(BOARDS)) { startGame(b); const roles = []; for (const [k, c] of Object.entries(BD().cnt)) for (let i = 0; i < c; i++) roles.push(k); roles.forEach((k, i) => S.seats[i].role = k);
+ for (const b of Object.keys(BOARDS)) { if (BOARDS[b].noSh) continue; startGame(b); const roles = []; for (const [k, c] of Object.entries(BD().cnt)) for (let i = 0; i < c; i++) roles.push(k); roles.forEach((k, i) => S.seats[i].role = k);
   const v = S.seats.find(x => x.role === 'villager').n; S.seats[v - 1].dead = 'night'; S.seats[v - 1].at = '第1夜'; S.night = false; S.d = null; S.badgeDone = false; S.badgeLost = false; settle();
   const t1 = document.querySelector('.side').textContent; if (!(t1.includes('警长竞选') && t1.includes('竞选结束后公布') && !t1.includes('玩家出局'))) { ok('竞选时不公布死讯 ' + b, false, t1.slice(0, 200)); continue; }
   sheriff_(0); settle(); const t2 = document.querySelector('.side').textContent;

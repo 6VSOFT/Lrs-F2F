@@ -47,7 +47,7 @@ const res1=()=>ev("(document.querySelector('.side .res')||{textContent:''}).text
 const need=(c,m)=>{if(!c)throw Error(m);};
 const ready=async()=>{for(let i=0;i<150;i++){try{if(await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&!!document.querySelector('#app header')"))return;}catch{}await sleep(100);}}; // 等页面真正就绪，电脑忙时固定秒数不够
 await cdp('Page.navigate',{url:URL_});await sleep(4000);await ready();await nav();await ev("localStorage.setItem('lrs-tally','1');tallyOn=true"); // 走逐人记票
-const BOARDS=JSON.parse(await ev('JSON.stringify(BOARDS)')),R=JSON.parse(await ev('JSON.stringify(R)')),SK={check:'查验',poison:'毒药',gun:'猎枪'},CA=JSON.parse(await ev('JSON.stringify(CAUSE)'));
+const BOARDS=JSON.parse(await ev('JSON.stringify(BOARDS)')),R=JSON.parse(await ev('JSON.stringify(R)')),SK={check:'查验',poison:'毒药',gun:'猎枪',guard:'守护'},CA=JSON.parse(await ev('JSON.stringify(CAUSE)'));
 const W0=new Set(['mask','wolf','wolfking','demon','beauty','elder','younger','gargoyle','mechwolf','nightmare','bloodmoon','erlang','tianbing']);
 const NAMES=['小明','阿强','Amy李','美玲','老王老王老王老王','Ken','张三丰','大飞','阿珍','小白','Leo','陈大文'];
 const out={round,url:URL_,boards:{}};
@@ -96,8 +96,8 @@ async function game(bd){
  const winChk=async w=>{s=await st();const e=OR.judge();need((s.win?s.win.side:null)===e,`${w} win ${JSON.stringify(s.win)} 独立计算 ${e}`);if(e)G.wins=(G.wins||0)+1;
   if(OR.NB){const q=await ev('S.seats.filter(x=>!x.dead&&isWolf(x)).map(x=>x.n).join()'),x=OR.S.filter(y=>OR.alive(y)&&OR.wolf(y)).join();need(q===x,`${w} 狼人阵营 ${q} 独立计算 ${x}`);}};
  // 白天操作后：新出局的人必须和独立计算一致
- const dayChk=async(w,pre,kind,p)=>{s=await st();const nd=s.seats.filter(x=>x.dead&&OR.alive(x.n)).map(x=>x.n).sort((a,b)=>a-b);let exp=[];
-  if(p)exp=OR.dayKill(p,kind,d);
+ const dayChk=async(w,pre,kind,p,tk)=>{s=await st();const nd=s.seats.filter(x=>x.dead&&OR.alive(x.n)).map(x=>x.n).sort((a,b)=>a-b);let exp=[];
+  if(p)exp=OR.dayKill(p,kind,d);if(tk&&OR.alive(tk))exp=[...exp,...OR.dayKill(tk,'ww',d)].sort((a,b)=>a-b);
   {const sh=s.seats.find(x=>x.shot&&JSON.stringify(x.shot)!==JSON.stringify(pre.seats[x.n-1].shot));if(sh&&pre.seats[sh.n-1].shot){need(!pre.seats[sh.n-1].shot.t,w+' 已开枪又改');OR.shot.delete(sh.n);G.reShot=(G.reShot||0)+1;}
    if(!sh){if(kind==='shot')G.sameShot=(G.sameShot||0)+1;}else{need(!!sh,w+' 没有记下开枪 '+(await ev("(document.querySelector(\"#bg.show #sheet\")||{innerText:\"\"}).innerText.slice(0,200)"))+' | '+s.log.slice(-4).map(l=>l.x).join("/"));need(OR.gunOK(sh.n,d),`${w} ${sh.n}号 按规则不能开枪`);OR.shot.add(sh.n);
    if(sh.shot.t){need(sh.shot.t!==OR.shield(),w+' 枪打中了美队的盾');exp=[...exp,...OR.shotAt(sh.n,sh.shot.t,d)].sort((a,b)=>a-b);}G.shotChk=(G.shotChk||0)+1;}}
@@ -130,9 +130,10 @@ async function game(bd){
  const boom=async pre=>{
   const can=OR.canBoom();if(!can.length)return;await rb('狼人自爆');
   const l=await ev("[...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent).join()");need(l===can.join(),`可自爆 ${l} 独立计算 ${can}`);
-  const x=pick(can);await pk(x);
-  if(await ev("!!Q.btn('不是竞选阶段')")){const later=await ev("!!Q.btn('竞选延到明天')");need(later===(bd!=='std9'&&d===1),'竞选延到明天 '+later);await btn(pick(['不是竞选阶段','警徽流失',...later?['竞选延到明天']:[]]));}
-  G.boom++;await consistent('boom');await dayChk('boom',pre,'boom',x);};
+  const x=pick(can);await pk(x);let tk=0;
+  if(OR.role[x]==='whitewolf'){const ts=OR.S.filter(y=>OR.alive(y)&&y!==x);const l2=await ev("[...document.querySelectorAll('#sheet .pk button')].filter(b=>!b.disabled).map(b=>+b.querySelector('b').textContent).join()");need(l2===ts.join(),`白狼王可带走 ${l2} 独立计算 ${ts}`);if(rnd()<.8){tk=pick(ts);await pk(tk);G.take=(G.take||0)+1;}else await none();}
+  if(await ev("!!Q.btn('不是竞选阶段')")){const later=await ev("!!Q.btn('竞选延到明天')");need(later===(!B0.boomLost&&d===1),'竞选延到明天 '+later);await btn(pick(['不是竞选阶段','警徽流失',...later?['竞选延到明天']:[]]));}
+  G.boom++;await consistent('boom');await dayChk('boom',pre,'boom',x,tk);};
  // 更正放逐：连带出局、变狼都要还原，再重新放逐
  const fix=async(pre,sv)=>{if((await st()).win||rnd()>.12)return;const v=OR.O.x.vote;await tap("[...document.querySelectorAll('.side .res button')].find(b=>b.textContent==='更正')");OR.load(sv);OR.O.x.vote=v;
   s=await st();const f=z=>z.seats.map(x=>x.dead||'').join();need(f(s)===f(pre)&&s.d===null,'更正放逐 '+f(s)+' 应为 '+f(pre));await winChk('更正放逐');G.revoke++;};
