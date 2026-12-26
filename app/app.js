@@ -1,4 +1,4 @@
-const VER='v125'; // 与 sw.js 的版本号一致
+const VER='v126'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1525,7 +1525,7 @@ function voteOk(){
 }
 
 /* ---------- 狼人自爆 ---------- */
-const canBoom=s=>isWolf(s)&&s.n!==S.conv&&!['beauty','gargoyle','mechwolf','erlang','tianbing','ghost','bigwolf','hidwolf'].includes(s.role); // 狼美人、石像鬼、机械狼、恶灵骑士不能自爆
+const NOBOOM=['beauty','gargoyle','mechwolf','erlang','tianbing','ghost','bigwolf','hidwolf'],canBoom=s=>isWolf(s)&&s.n!==S.conv&&!NOBOOM.includes(s.role); // 狼美人、石像鬼、机械狼、恶灵骑士不能自爆
 function pickBoom(){seatPicker('哪位狼人自爆？',{ok:s=>alive(s)&&canBoom(s),done:askBoom});}
 // 警长还没选出的竞选日，问清是否在竞选中自爆
 function askBoom(n){
@@ -1736,7 +1736,7 @@ function doRevive(i){close_();if(S.d&&S.d.n===i+1)return revokeExile();commit(`$
  revive(s);});}
 /* ---------- 玩家名字 ---------- */
 // 名字模板：选了模板后，每个号码除了手填，还能从下拉名单里选
-const NMT={nm:'南马群',other:'其他','':'不用模板'},NMG=['天天','WILLIS','Anqi','XX','HS','杰','Nugget','CherHui','YueYue','DS','Stanley','套','CJ','Lucas','Koyi','Jerry','Rulin'],NMO=['帅哥','美女'],NMK='lrs-names';
+const NMT={nm:'南马群',other:'其他','':'不用模板'},NMG=['天天','WILLIS','Anqi','XX','HS','杰','Nugget','CherHui','YueYue','DS','Stanley','套','CJ','Lucas','Koyi','Jerome','Rulin'],NMO=['帅哥','美女'],NMK='lrs-names';
 let nmT='nm'; // 每次打开都从南马群开始；换模板只在这次有效
 const nmKnown=v=>[...NMG,...NMO].some(x=>x.toLowerCase()===v.toLowerCase());
 // 法官手填过的名字（不在模板里的）归到“其他”，只存本机；第一次用时把已有的名字带进来
@@ -2397,22 +2397,25 @@ function statsOf(gs){const fin=gs.filter(g=>g.win&&g.win.side),good=fin.filter(g
  full.forEach(g=>skillOf(g,P));
  return {gs,fin,good,wolf:fin.length-good,by,P};}
 // 从对局记录算玩家表现：神民的警长票、放逐票；狼人的夜刀、白天放逐
-// 站边率：神民首轮警长投票（不含 PK）里，投给好人阵营警上玩家的比例；投狼率：神民投的放逐票里，投给狼人的比例（不论是否放逐成功）
+// 站边率：神民的首轮警长票投给好人、第 1 天放逐票投给狼人的比例（两张票合计，都不含 PK）；投狼率：神民投的放逐票里，投给狼人的比例（不论是否放逐成功）
 // 屠神率：狼人在场的夜里，狼刀刀中神职的比例；抗推率：狼人在场的白天，实际放逐出局的是好人的比例
 // 存活率：狼人存活的阶段数 / 整局阶段数（一夜一天为一轮）
 // 神技率：神职用技能为好人追回轮次的比例——女巫毒药毒狼、猎人开枪带走狼、守卫守中狼刀、摄梦人梦亡狼人（连续两夜摄同一人 / 觉醒摄梦人梦语出局）
 const phaseKey=t=>{const m=String(t).match(/第(\d+)(夜|天)/);return m?m[1]*2-(m[2]==='夜'?1:0):0;};
+// 首回合放逐：第 1 天的首轮放逐票；更正后重记的只看最后一次
+const firstEx=g=>g.log.filter(l=>l.t==='第1天'&&/^放逐投票：/.test(l.x)).pop();
 function skillOf(g,P){
  const who=n=>P[cleanName(String(g.names[n-1]||''))],st=n=>g.seats[n-1],on=(s,p)=>!s.dead||phaseKey(s.at)>=p,isGod=s=>!!(s&&s.role&&R[s.role]&&R[s.role].c==='god');
  const wolvesAt=p=>g.seats.filter(s=>s.role&&sideOf(s)==='wolf'&&on(s,p)),ex={},gd={},kf={},dr={};
  const isW=n=>{const t=st(n);return !!(t&&t.role&&sideOf(t)==='wolf');},god=k=>{const s=g.seats.find(x=>x.role===k);return s&&isGod(s)&&who(s.n);};
  const jx=(q,n)=>{if(!q)return;q.jn=(q.jn||0)+1;if(isW(n))q.jg=(q.jg||0)+1;};
+ const f1=firstEx(g);
  g.log.forEach(l=>{const p=phaseKey(l.t);
   const v=l.x.match(/^(放逐投票|警长投票)(（PK）)?：([\s\S]*)$/);
   if(v&&v[1]==='警长投票'&&v[2])return; // 站边率只算首轮警长投票
   if(v)return v[3].split('｜').forEach(t=>{const a=t.match(/^(\d+)号 [\d.]+票（(.*)）$/),c=a&&st(+a[1]);if(!c)return;
    a[2].split('、').forEach(w=>{const vs=st(parseInt(w)),q=vs&&vs.role&&sideOf(vs)==='good'&&who(vs.n);if(!q)return;
-    if(v[1]==='警长投票'){q.sv++;if(c.role&&sideOf(c)==='good')q.sg++;}else{q.ev++;if(c.role&&sideOf(c)==='wolf')q.ew++;}});});
+    if(v[1]==='警长投票'){q.sv++;if(c.role&&sideOf(c)==='good')q.sg++;}else{const h=c.role&&sideOf(c)==='wolf';q.ev++;if(h)q.ew++;if(l===f1){q.sv++;if(h)q.sg++;}}});});
   let j=!g.jk&&l.x.match(/^女巫：.*毒 (\d+)号/);if(j){jx(god('witch'),+j[1]);return;}
   j=l.x.match(/^(\S+) (\d+)号\S* 开枪带走 (\d+)号/);if(j){const sh=st(+j[2]);if(j[1]==='幸运儿')jx(god('merchant'),+j[3]);else if(isGod(sh))jx(who(sh.n),+j[3]);return;}
   j=l.x.match(/^骑士决斗：(\d+)号/);if(j){jx(god('knight'),+j[1]);return;}
@@ -2461,11 +2464,40 @@ function profLine(n,P){const p=P[n];if(!p)return '';const l=p.seq.slice(-10),k=s
 function foePairs(P){const o=[];Object.entries(P).forEach(([a,p])=>Object.entries(p.vs).forEach(([b,q])=>{if(q.n>=PMIN&&foeOk(q))o.push({a,b,n:q.n,w:q.w});}));return o.sort((x,y)=>wsc(y)-wsc(x)||y.n-x.n);}
 function foeHTML(P){const a=foePairs(P),li=(p,i)=>`<li><i>${i+1}</i><span><b>${xesc(p.a)} 克 ${xesc(p.b)}</b><small>对立 ${p.n} 局，${xesc(p.a)} 赢 ${p.w} 局</small></span><em>${pct(p.w,p.n)}</em></li>`;
  return `<div class="lbl"><strong>克星</strong>不同阵营时赢对方六成以上</div>${a.length?`<ol class="pa">${a.slice(0,5).map(li).join('')}</ol>${a.length>5?`<details class="pam"><summary>再看 ${Math.min(a.length,30)-5} 对</summary><ol class="pa">${a.slice(5,30).map((p,i)=>li(p,i+5)).join('')}</ol></details>`:''}`:note(`还没有对立满 ${PMIN} 局、而且胜负分得出的两个人。`)}`;}
-// 个人页：走势、各板子、搭档、克星
-function openPlayer(n,from=''){plFrom=from;const gs=rangeGames(),p=profOf(gs)[n];if(!p)return from?openLeague():openStats();const w=p.seq.filter(x=>x.w).length,l=p.seq.slice(-10),k=streak(p.seq),nm=x=>`<b>${xesc(x)}</b>`;
+// 个人数据图：全部 / 好人 / 狼人各五项，画成五边形。每项存 [次数, 总数]，总数是 0 就是没有记录
+// 上警率、抢警徽率、冲锋率、存活率要读过程，只算完整记录；胜率、自爆率看结果，更早的成绩也算
+// 抢警徽率：狼人上警且没退水，最后当选警长；冲锋率：狼人的首轮警长票投给狼（警上有狼时才算）、第 1 天放逐票投给好人，两张票合计；自爆率不算不能自爆的狼
+const RDX={'':[['存活率','live'],['狼人胜率','wwin'],['投票准确率','vote'],['好人胜率','gwin'],['站边率','side']],good:[['上警率','gpol'],['平民胜率','vil'],['技能准确率','skill'],['站边率','side'],['神职胜率','god']],wolf:[['上警率','wpol'],['抢警徽率','badge'],['冲锋率','rush'],['存活率','wl'],['自爆率','boom']]};
+let rd={n:'',sd:'',gk:''};
+function rdOf(gs,n){const o={},ro={},add=(k,h,m=1)=>{const q=o[k];q[1]+=m;q[0]+=+h;};Object.values(RDX).flat().forEach(x=>o[x[1]]=[0,0]);
+ const fin=gs.filter(g=>g.win&&g.win.side),at=g=>g.seats.find(s=>s.role&&cleanName(String(g.names[s.n-1]||''))===n),nl={live:0,wl:0},st=statsOf(fin).P[n],nums=x=>(x||'').split('、').filter(Boolean).map(Number);if(st){o.vote=[st.ew||0,st.ev||0];o.side=[st.sg||0,st.sv||0];o.skill=[st.jg||0,st.jn||0];}
+ fin.forEach(g=>{const s=at(g);if(!s)return;const w=sideOf(s)==='wolf',won=g.win.side===sideOf(s),W=x=>{const q=g.seats[x-1];return !!(q&&q.role)&&sideOf(q)==='wolf';};ro[s.role]=(ro[s.role]||0)+1;add(w?'wwin':'gwin',won);
+  if(!w)add(R[s.role].c==='god'?'god':'vil',won);else if(!NOBOOM.includes(s.role))add('boom',s.dead==='boom');
+  if(g.p||!g.log)return;
+  const L=Math.max(1,...g.log.map(l=>phaseKey(l.t))),d=s.dead&&phaseKey(s.at),lv=d?Math.min(L,d-1):L;(w?['live','wl']:['live']).forEach(k=>{add(k,lv,L);nl[k]++;});
+  const to=l=>{for(const t of l?l.x.slice(5).split('｜'):[]){const a=t.match(/^(\d+)号 [\d.]+票（(.*)）$/);if(a&&a[2].split('、').some(x=>parseInt(x)===s.n))return +a[1];}return 0;},fx=w&&to(firstEx(g));if(fx)add('rush',!W(fx));
+  const el=g.log.map(l=>l.x.match(/^警长竞选：上警 ([\d、]+)号(?:，退水 ([\d、]+)号)? → (?:(\d+)号)?/)).filter(Boolean).pop();if(!el)return; // 没录上警名单的不算
+  const p=nums(el[1]),q=nums(el[2]),run=p.filter(x=>!q.includes(x));add(w?'wpol':'gpol',p.includes(s.n));if(!w)return;
+  if(run.includes(s.n))add('badge',+el[3]===s.n);
+  const sv=run.some(W)&&to(g.log.filter(l=>/^警长投票：/.test(l.x)).pop());if(sv)add('rush',W(sv));});
+ const gk=Object.keys(ro).filter(k=>R[k].c==='god').map(k=>{const x=statsOf(fin.filter(g=>{const s=at(g);return s&&s.role===k;})).P[n]||{};return [k,[x.jg||0,x.jn||0]];}).filter(x=>x[1][1]);
+ return {o,nl,ro,gk};}
+function rdHTML(){const {n,sd}=rd,r=rdOf(rangeGames(),n),ax=RDX[sd],W=358,H=sd?250:252,cx=sd?138:218,cy=126,gk=r.gk.find(x=>x[0]===rd.gk),f=x=>x.toFixed(1),pt=(i,k)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+Math.cos(a)*66*k,cy+Math.sin(a)*66*k];},poly=k=>ax.map((_,i)=>pt(i,k).map(f).join()).join(' ');
+ const tabs=`<div class="rdt">${[['','全部数据'],['good','好人数据'],['wolf','狼人数据']].map(([k,t])=>`<button class="${k===sd?'on':''}" aria-pressed="${k===sd}" onclick="rdSet('sd','${k}')">${t}</button>`).join('')}</div>`,mine=Object.entries(r.ro).filter(([k])=>!sd||(R[k].c==='wolf')===(sd==='wolf')).sort((a,b)=>b[1]-a[1]);
+ if(!mine.length)return `<div class="rd ${sd}">${tabs}<p class="rde">${STR[stR]}还没有当${sd==='wolf'?'狼人':'好人'}、又分出胜负的局。</p></div>`;
+ const v=ax.map(([t,k])=>{const q=k==='skill'&&gk?gk[1]:r.o[k];return {t,k,q,p:q[1]?q[0]/q[1]:null};}),P=v.map((x,i)=>pt(i,x.p||0).map(f)),pv=x=>x.p===null?'—':Math.round(x.p*100)+'%';
+ const lab=v.map((x,i)=>{const [a,b]=pt(i,1),X=a+[0,10,10,-10,-10][i],Y=b+[-32,-8,22,22,-8][i];return `<g text-anchor="${['middle','start','middle','middle','end'][i]}"><text class="rt" x="${f(X)}" y="${f(Y)}">${x.t}</text><text class="rv" x="${f(X)}" y="${f(Y+18)}">${pv(x)}</text></g>`;}).join('');
+ const top=mine[0][0],img=`href="${ip(pic(sd==='wolf'?'wolf':sd?'seer':top,'std'))}"`;
+ return `<div class="rd ${sd}">${tabs}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${v.map(x=>x.t+' '+(x.p===null?'没有记录':pv(x))).join('，')}">${[.25,.5,.75,1].map(k=>`<polygon class="rg${k===1?' o':''}" points="${poly(k)}"/>`).join('')}${ax.map((_,i)=>{const [x,y]=pt(i,1);return `<line class="rg" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}"/>`;}).join('')}<polygon class="ra" points="${P.map(p=>p.join()).join(' ')}"/>${P.map((p,i)=>`<circle class="rp${v[i].p===null?' no':''}" cx="${p[0]}" cy="${p[1]}" r="4.5"/>`).join('')}${lab}${sd?`<image ${img} x="242" y="124" width="112" height="112"/>`:`<image ${img} x="14" y="88" width="66" height="66"/><circle class="rav" cx="47" cy="121" r="37"/><text class="rn" x="47" y="178" text-anchor="middle">最常拿</text><text class="rn" x="47" y="194" text-anchor="middle">${R[top].n}</text>`}</svg>
+  ${sd==='good'&&r.gk.length>1?`<div class="rdf"><span>技能准确率看哪个身份</span><div>${[['','全部'],...r.gk.map(([k])=>[k,R[k].n])].map(([k,t])=>`<button class="${k===(gk?gk[0]:'')?'on':''}" aria-pressed="${k===(gk?gk[0]:'')}" onclick="rdSet('gk','${k}')">${t}</button>`).join('')}</div></div>`:''}
+  <div class="rdn">${v.map(x=>`<span>${x.t} <b>${x.p===null?'没有记录':r.nl[x.k]?`平均活 ${rounds(x.q[0],r.nl[x.k])} 轮`:x.q.join('/')}</b></span>`).join('')}</div>
+  <details class="rdh"><summary>每一项怎么算</summary>${sd==='wolf'?'<p><b>抢警徽率</b>：上警后没退水，最后当选警长。</p><p><b>冲锋率</b>：警长票投给狼人，第 1 天放逐票投给好人；两张票合计。警上没有狼人时，警长票不算。</p><p><b>存活率</b>：平均活过整局的几成。</p><p><b>自爆率</b>：不能自爆的狼不算。</p>':`${sd?'':'<p><b>存活率</b>：平均活过整局的几成。</p><p><b>投票准确率</b>：当好人时，放逐票投给狼人（就是统计页的投狼率）。</p>'}<p><b>站边率</b>：当好人时，警长票投给好人，第 1 天放逐票投给狼人；两张票合计。</p>${sd?'<p><b>技能准确率</b>：毒中狼、枪中狼、守住刀口等（就是统计页的神技率）。</p>':''}`}<p>投票的几项要有记票才算得出，PK 轮不算站边和冲锋。上警、抢警徽、冲锋和存活只算有完整记录的局。</p></details></div>`;}
+function rdSet(k,v){rd[k]=v;if(k==='sd')rd.gk='';const e=$('#rdw');if(e)e.innerHTML=rdHTML();}
+// 个人页：数据图、走势、各板子、搭档、克星
+function openPlayer(n,from=''){plFrom=from;const gs=rangeGames(),p=profOf(gs)[n];if(!p)return from?openLeague():openStats();rd={n,sd:'',gk:''};const w=p.seq.filter(x=>x.w).length,l=p.seq.slice(-10),k=streak(p.seq),nm=x=>`<b>${xesc(x)}</b>`;
  const bar=(t,q,s)=>`<div class="pbr"><span>${t}</span><i><i style="width:${Math.round(q.w*100/q.n)}%"></i></i><em>${pct(q.w,q.n)}<small>${s||''}${q.w}/${q.n}</small></em></div>`;
  const md=pairsOf(gs).filter(x=>x.ab.includes(n)&&x.n>=PMIN&&x.w*2>=x.n)[0],bt=beatOf(p),nx=nemOf(p),d=x=>{const t=new Date(x.at);return `${t.getMonth()+1}/${t.getDate()}`;};
- sheet(`<h2>${ic('chart')} ${xesc(n)}</h2><div class="sx x3"><span><b>${p.seq.length}</b>局</span><span><b>${pct(w,p.seq.length)}</b>总胜率</span><span><b>${k}</b>当前连胜</span></div>${note(`${STR[stR]}的成绩`)}
+ sheet(`<h2>${ic('chart')} ${xesc(n)}</h2><div class="sx x3"><span><b>${p.seq.length}</b>局</span><span><b>${pct(w,p.seq.length)}</b>总胜率</span><span><b>${k}</b>当前连胜</span></div>${note(`${STR[stR]}的成绩`)}<div id="rdw">${rdHTML()}</div>
   <div class="lbl"><strong>最近 ${l.length} 局</strong>最新的在最上面</div><ul class="prl">${[...l].reverse().map(x=>`<li>${dots([x])}<span><b>${R[x.role].n}</b> ${x.no}号 · ${xesc(bdName(x))}</span><small>${d(x)}</small></li>`).join('')}</ul>
   <div class="lbl"><strong>各板子</strong>${bestBd(p)?`最拿手：${xesc(bdName({board:bestBd(p)[0]}))}`:`满 ${PMIN} 局才评最拿手`}</div>${Object.entries(p.bd).sort((a,b)=>b[1].n-a[1].n||b[1].w-a[1].w).map(([b,q])=>bar(xesc(bdName({board:b})),q)).join('')}
   <div class="lbl"><strong>和别人</strong>一起或对立满 ${PMIN} 局才算</div>${md||bt||nx?`<ul class="prv">${md?`<li><i>搭档</i><span>和 ${nm(md.ab.find(x=>x!==n)||n)} 同阵营 ${md.n} 局，赢 ${md.w} 局</span></li>`:''}${bt?`<li><i>克制</i><span>对上 ${nm(bt[0])} ${bt[1].n} 局，赢 ${bt[1].w} 局</span></li>`:''}${nx?`<li><i class="w">克星</i><span>对上 ${nm(nx[0])} ${nx[1].n} 局，输 ${nx[1].w} 局</span></li>`:''}</ul>`:note('局数还不够。')}
@@ -2478,7 +2510,7 @@ function openStats(){const t=statsOf(rangeGames()),pf=profOf(t.gs),any=t.gs.leng
    return `<div><b>${bdName({board:k})}</b><small>${a.length} 局 · 好人 ${g} 胜 · 狼人 ${f.length-g} 胜 · 平均 ${avgDay(f)} 天</small>${bar2(g,f.length-g)}</div>`;}).join('')}</div>
   ${seatWinHTML(t.gs)}${pairHTML(t.gs)}${foeHTML(pf)}
   <div class="lbl"><strong>玩家</strong>点名字看走势、板子和克星</div>${note('小格是最近 10 局，从旧到新：实心是赢，空心是输；红色是当狼人，绿色是当好人。')}
-  ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl">${pf[n]?`<button class="pnm" onclick="openPlayer('${n}')"><b>${n}</b><small>${p.n} 局</small><i aria-hidden="true">›</i></button>${profLine(n,pf)}`:`<b>${n}<small>${p.n} 局</small></b>`}<div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g x3"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>站边率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span><span><b>${pct(p.jg,p.jn)}</b>神技率<small>${p.jg}/${p.jn}</small></span></div>`:''}${p.wolf?`<div class="pr2 w x3"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span><span><b>${pct(p.sr,p.sl)}</b>存活率<small>平均 ${rounds(p.sr,p.wolf)} 轮</small></span></div>`:''}</div>`;}).join('')}</div>${note('站边率：当神民时，首轮警长投票（不含 PK）投给好人阵营警上玩家的比例。神技率：当神职时，用技能为好人追回轮次的比例。追回轮次指技能让狼人出局，或保下当夜被刀的好人：女巫毒狼、救人，猎人、幸运儿枪狼，骑士决斗狼，猎魔人狩猎狼，守卫、美队守中刀口，摄梦人、觉醒摄梦人梦亡狼或挡刀，魔术师换号让刀或毒落到狼，舞者舞池出局狼或免刀，孙悟空定海神针、镇魔圈挡刀，关阴嬷甘露水、收服狼，裁判吹哨、红黄牌罚下狼，雷神之锤击杀狼；每用一次技能算一次。预言家、通灵师等只拿信息的神职不计。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。存活率：当狼人时，存活的阶段占整局的比例（一夜一天为一轮），并显示平均存活轮数。')}`:note('录了玩家名字的对局才会统计到人。')}`
+  ${Object.keys(t.P).length?`<div class="st2">${Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n||b[1].w/b[1].n-a[1].w/a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return `<div class="pl">${pf[n]?`<button class="pnm" onclick="openPlayer('${n}')"><b>${n}</b><small>${p.n} 局</small><i aria-hidden="true">›</i></button>${profLine(n,pf)}`:`<b>${n}<small>${p.n} 局</small></b>`}<div class="pr"><span><b>${pct(p.w,p.n)}</b>总胜率<small>${p.w}/${p.n}</small></span><span class="g"><b>${pct(gw,gn)}</b>神民胜率<small>${gw}/${gn}</small></span><span class="w"><b>${pct(p.ww,p.wolf)}</b>狼人胜率<small>${p.ww}/${p.wolf}</small></span></div>${gn?`<div class="pr2 g x3"><i>神民</i><span><b>${pct(p.sg,p.sv)}</b>站边率<small>${p.sg}/${p.sv}</small></span><span><b>${pct(p.ew,p.ev)}</b>投狼率<small>${p.ew}/${p.ev}</small></span><span><b>${pct(p.jg,p.jn)}</b>神技率<small>${p.jg}/${p.jn}</small></span></div>`:''}${p.wolf?`<div class="pr2 w x3"><i>狼人</i><span><b>${pct(p.kg,p.kn)}</b>屠神率<small>${p.kg}/${p.kn}</small></span><span><b>${pct(p.xg,p.xn)}</b>抗推率<small>${p.xg}/${p.xn}</small></span><span><b>${pct(p.sr,p.sl)}</b>存活率<small>平均 ${rounds(p.sr,p.wolf)} 轮</small></span></div>`:''}</div>`;}).join('')}</div>${note('站边率：当神民时，警长票投给好人、第 1 天放逐票投给狼人的比例（两张票合计，不含 PK）。神技率：当神职时，用技能为好人追回轮次的比例。追回轮次指技能让狼人出局，或保下当夜被刀的好人：女巫毒狼、救人，猎人、幸运儿枪狼，骑士决斗狼，猎魔人狩猎狼，守卫、美队守中刀口，摄梦人、觉醒摄梦人梦亡狼或挡刀，魔术师换号让刀或毒落到狼，舞者舞池出局狼或免刀，孙悟空定海神针、镇魔圈挡刀，关阴嬷甘露水、收服狼，裁判吹哨、红黄牌罚下狼，雷神之锤击杀狼；每用一次技能算一次。预言家、通灵师等只拿信息的神职不计。投狼率：当神民时投的放逐票，投给狼人的比例；好人是闭眼视角，投给狼人即算，不论最后是否放逐成功（需用“记票”记录）。屠神率：当狼人时，狼刀刀中神职的比例。抗推率：当狼人时，白天实际放逐出局的是好人的比例；狼人是睁眼视角，只算成功放逐。存活率：当狼人时，存活的阶段占整局的比例（一夜一天为一轮），并显示平均存活轮数。')}`:note('录了玩家名字的对局才会统计到人。')}`
   :note(any?`${STR[stR]}还没有对局。`:'还没有对局。新开一局时，上一局会存入历史对局并计入统计。')}${note(`统计本机保存的全部对局${S.log.length?'（含当前对局）':''}，按开局日期归月；完整记录留最近 ${HMAX} 局和收藏的，更早的保留成绩。数据不上传，换手机前请导出备份。`)}
   <div class="pkf"><button class="btn" onclick="openHistory()">← 历史对局</button></div>`);}
 
@@ -2815,7 +2847,7 @@ function statSheets(t){
  return [
   {name:'总览',w:[16,12],rows:[['项目','数值'],['统计范围',STR[stR]],['对局数',t.gs.length],['已分胜负',t.fin.length],['好人胜',t.good],['狼人胜',t.wolf],['好人胜率',rate(t.good,t.fin.length)],['狼人胜率',rate(t.wolf,t.fin.length)],['平均天数',t.fin.length?+avgDay(t.fin):''],['导出时间',when({end:Date.now()})]]},
   {name:'各板子',w:[20,8,10,8,8,10,10],rows:[['板子','局数','已分胜负','好人胜','狼人胜','好人胜率','平均天数'],...Object.entries(t.by).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>{const f=a.filter(g=>g.win&&g.win.side),g=f.filter(x=>x.win.side==='good').length;return [bdName({board:k}),a.length,f.length,g,f.length-g,rate(g,f.length),f.length?+avgDay(f):''];})]},
-  {name:'玩家',w:[12,6,6,8,8,8,10,8,8,10,12,10,8,8,8,8,10,10,8,8,8,10,8,8,10,8,12,8],rows:[['玩家','局数','胜','总胜率','神民局','神民胜','神民胜率','狼人局','狼人胜','狼人胜率','首轮警长票','投给好人','站边率','放逐票','投给狼人','投狼率','神技次数','神技有效','神技率','狼刀','刀中神职','屠神率','放逐','放逐好人','抗推率','平均存活轮数','存活率'],
+  {name:'玩家',w:[12,6,6,8,8,8,10,8,8,10,12,10,8,8,8,8,10,10,8,8,8,10,8,8,10,8,12,8],rows:[['玩家','局数','胜','总胜率','神民局','神民胜','神民胜率','狼人局','狼人胜','狼人胜率','站边票数','站对次数','站边率','放逐票','投给狼人','投狼率','神技次数','神技有效','神技率','狼刀','刀中神职','屠神率','放逐','放逐好人','抗推率','平均存活轮数','存活率'],
    ...Object.entries(t.P).sort((a,b)=>b[1].n-a[1].n).map(([n,p])=>{const gn=p.n-p.wolf,gw=p.w-p.ww;return [n,p.n,p.w,rate(p.w,p.n),gn,gw,rate(gw,gn),p.wolf,p.ww,rate(p.ww,p.wolf),p.sv,p.sg,rate(p.sg,p.sv),p.ev,p.ew,rate(p.ew,p.ev),p.jn,p.jg,rate(p.jg,p.jn),p.kn,p.kg,rate(p.kg,p.kn),p.xn,p.xg,rate(p.xg,p.xn),p.wolf?+(p.sr/2/p.wolf).toFixed(1):'',rate(p.sr,p.sl)];})]},
   {name:'玩家走势',w:[12,14,8,18,10,12,12],rows:[['玩家','最近 10 局','连胜','最拿手的板子','板子战绩','克星','输给克星'],...Object.entries(profOf(t.gs)).sort((a,b)=>b[1].seq.length-a[1].seq.length).map(([n,p])=>{const b=bestBd(p),x=nemOf(p);return [n,p.seq.slice(-10).map(q=>q.w?'胜':'负').join(''),streak(p.seq),b?bdName({board:b[0]}):'',b?`${b[1].w}/${b[1].n}`:'',x?x[0]:'',x?`${x[1].w}/${x[1].n}`:''];})]},
   {name:'对局',w:[17,18,6,10,...Array(12).fill(18)],rows:[['结束时间','板子','天数','结果',...Array.from({length:12},(_,i)=>`${i+1}号`)],
@@ -2849,7 +2881,7 @@ async function exportGameXlsx(id){const g=id?hist(id):S;if(!g)return;if(!g.log.l
 async function exportXlsx(){const t=statsOf(rangeGames());if(!t.gs.length)return toast('还没有对局');
  await saveXlsx(xlsxName(),xlsxBlob(statSheets(t)));}
 
-loadPrefs();ltAdd(loadHist()); // 升级后把已有的历史对局并入长期成绩
+loadPrefs();{const h=loadHist(),k='lrs-side2';ltAdd(h,localStorage.getItem(k)?[]:h.map(g=>g.id));try{localStorage.setItem(k,'1');}catch(e){}} // 升级后把已有的历史对局并入长期成绩
 home=pristine()&&!S.n.step; // 走过一步就算已开局，刷新后留在对局
 settle(); // 打开旧存档时也整理一次并补判胜负
 booted=true;
