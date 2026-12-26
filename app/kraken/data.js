@@ -70,12 +70,12 @@ function sailTo(m,[c,h],k){let d;if(k==='y'&&c===0&&h===ISLE[m])d=[-1,1];
 // 补给线以南（长航程）；从南边开到北边就补枪
 const south=(m,[c,h])=>m==='long'&&h<[8,7,6,0][Math.abs(c)];
 
-// 朗读口令：[中文, 英文, 念完后停几秒]
+// 朗读口令：[中文, 英文, 念完后停几秒（标准）, “快”停几秒；不写就是标准的 0.7 倍]
 const SCRIPT={
  night:[['所有玩家，请闭眼。','All players, close your eyes.',4],['海盗请睁眼，记住你的同伴。','Pirates, open your eyes and remember your crewmates.',20],['海盗请闭眼。','Pirates, close your eyes.',4],['所有玩家，请睁眼。','All players, open your eyes.',0]],
  convert:[['可以被转化的玩家，请把一个拳头伸到桌子中央。','Players who can be converted, put one fist in the centre.',5],['所有玩家，请闭眼，船长也要闭眼。','All players, close your eyes. Captain, you too.',5],['邪教首领请睁眼，选择一名可以被转化的玩家。','Cult Leader, open your eyes and choose a convertible player.',15],['请像触手一样，用手指触碰他的拳头。','Touch that player’s fist with your tentacle fingers.',6],['被碰到的玩家，你现在是邪教徒，不再是水手或海盗。请睁眼，认识你的首领。','Chosen player, you are now a Cultist instead of a Sailor or Pirate. Open your eyes and meet your leader.',15],['邪教首领和邪教徒，请闭眼。','Cult Leader and Cultist, close your eyes.',4],['所有玩家，请收回拳头，睁眼。','All players, take back your fists and open your eyes.',0]],
  stash:[['所有玩家，请把一只手摊开，伸到桌子中央，然后闭眼。','All players, hold an open hand over the centre and close your eyes.',6],['邪教首领请睁眼，把三把枪分给任意玩家。','Cult Leader, open your eyes and hand out the three guns.',20],['邪教首领请闭眼。','Cult Leader, close your eyes.',4],['所有玩家，请睁眼。','All players, open your eyes.',0]],
- csearch:[['所有玩家，请闭眼。','All players, close your eyes.',5],['船长、副官和领航员，请闭着眼亮出派系牌。','Captain, lieutenant and navigator, keep your eyes closed and show your faction cards.',5],['邪教首领请睁眼，查看这三人的派系。','Cult Leader, open your eyes and look at the three factions.',30],['邪教首领请闭眼。','Cult Leader, close your eyes.',4],['船长、副官和领航员，请收好派系牌。','Captain, lieutenant and navigator, hide your cards.',5],['所有玩家，请睁眼。','All players, open your eyes.',0]]
+ csearch:[['所有玩家，请闭眼。','All players, close your eyes.',5],['船长、副官和领航员，请闭着眼亮出派系牌。','Captain, lieutenant and navigator, keep your eyes closed and show your faction cards.',5],['邪教首领请睁眼，查看这三人的派系。','Cult Leader, open your eyes and look at the three factions.',30,14],['邪教首领请闭眼。','Cult Leader, close your eyes.',4],['船长、副官和领航员，请收好派系牌。','Captain, lieutenant and navigator, hide your cards.',5],['所有玩家，请睁眼。','All players, open your eyes.',0]]
 };
 
 // 角色牌：[中文名, 英文名, 使用时机, 中文效果, 英文效果]；中文名是本助手的翻译
