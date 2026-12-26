@@ -1,4 +1,4 @@
-const VER='k14'; // 与 sw.js 的版本号一致
+const VER='k15'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -105,7 +105,7 @@ const ACTS={
  drunk:()=>go('off',{...ent(()=>({dr:S.nx})),cap:S.nx==null?S.cap:S.nx,nx:null}),
  symg:()=>go('off',{P:setP(S.navi,{g:gAfter()})}),
  stg:()=>go('off',{P:S.P.map((x,i)=>({...x,g:x.g+((S.st3||{})[i]||0)})),st3:{}}),
- next:()=>go('team',{rd:S.rd+1,em:0,to:null,...(S.P?{offs:offNow(),lieu:null,navi:null}:{})}),
+ next:()=>go('team',{rd:S.rd+1,em:0,to:null,...(S.P?{...ent(()=>({of:offNow()})),offs:offNow(),lieu:null,navi:null}:{})}),
  card:(c,k)=>go('move',{...ent(()=>({c:[c,k],...crewNow()})),c:[c,k],to:null,...(S.P?{nc:S.cap,P:setP(S.cap,{c:S.P[S.cap].c+1})}:{})}),
  sail:()=>{const to=dest(),x=crossed(),k=cellAt(S.map,...to)[2],P=gOn()&&x?S.P.map(p=>p.out?p:{...p,g:Math.max(p.g,3)}):S.P,o={...ent(()=>({x})),P,pos:to,trail:[...S.trail,S.pos],to:null},w={R:'pirate',B:'sailor',Y:'leader'}[k];if(w)go('win',{...o,w});else if(k)go('act',{...o,a:k,tg:null});else go('sym',{...o,...symIn(P)});},
  act:k=>go('act',{a:k,tg:null}),
@@ -159,10 +159,21 @@ function howTo(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navig
 
 // ---- 画面 ----
 const vic=()=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z${voice?'M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;
+// LOGO：点一下就取最新版并刷新；对局存在本机，刷新后回到原来的画面
+const logo=()=>`<button class="logo" data-do="fresh" aria-label="${L('检查最新版本并刷新','Get the latest version and refresh')}" title="${L('检查最新版本并刷新','Get the latest version and refresh')}"><img src="img/logo.webp" alt="" width="40" height="40"></button>`;
+let tst=null;
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('p');e.id='toast';e.setAttribute('role','status');document.body.append(e);}e.textContent=t;e.hidden=false;clearTimeout(tst);tst=setTimeout(()=>{e.hidden=true;},3500);}
+let fresh=false;
+async function refresh(){if(fresh)return;fresh=true;document.querySelectorAll('.logo').forEach(e=>e.classList.add('spin'));toast(L('正在检查最新版本…','Checking for the latest version…'));
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch('sw.js?t='+Date.now(),{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;const v=((await r.text()).match(/kraken-(k\d+)/)||[])[1];clearTimeout(t);if(!v)throw 0;
+  const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(g){await g.update();const w=g.installing||g.waiting;if(w&&w.state!=='activated')await new Promise(ok=>{const e=setTimeout(ok,15000);w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant'){clearTimeout(e);ok();}});});}
+  stop();if(S)save();sessionStorage.setItem('kraken-fresh',JSON.stringify({scr,v:VER,n:v}));location.reload();
+ }catch(e){fresh=false;document.querySelectorAll('.logo').forEach(e=>e.classList.remove('spin'));toast(L('连不上网，没有更新。这局还在，可以继续。','No connection, so nothing was updated. Your game is safe.'));}}
 const tools=()=>`<button class="ib" data-do="lang" aria-label="${L('切换到英文','Switch to Chinese')}" lang="${L('en','zh')}">${L('EN','中文')}</button><button class="ib" data-do="voice" aria-pressed="${voice}" aria-label="${L('语音','Voice')}">${vic()}</button>`;
 function home(){const {n}=setup,ms=MAPS(n);if(!ms.includes(setup.map))setup.map=ms[0];
  const on=S&&S.st!=='win',seg=(a,cur,k)=>`<div class="seg">${a.map(([v,t,off])=>`<button data-${k}="${v}" aria-pressed="${cur===v}" ${off?'disabled':''}>${t}</button>`).join('')}</div>`,got=seats.slice(0,n).filter(Boolean),ON=L('开','on'),OF=L('关','off'),YN=[['1',L('记录','Track')],['0',L('不记录','Do not track')]];
- return `<div class="hero"><div class="w"><div class="top"><a class="ib" href="../">${L('狼人杀','Werewolf')}</a><b></b>${tools()}</div>
+ return `<div class="hero"><div class="w"><div class="top"><a class="ib" href="../">${L('狼人杀','Werewolf')}</a>${logo()}<b></b>${tools()}</div>
  <div class="ttl"><h1>${L('险恶疑航','Feed the Kraken')}</h1><p>${L('主持流程和规则查询','Host guide and rules lookup')}</p></div>
  <main class="hm">${on?note(`<b>${L('有一局没打完：','Game in progress: ')}</b>${S.n} ${L('人','players')}，${S.rd?L(`第 ${S.rd} 轮`,`round ${S.rd}`):L('开局准备','setup')}`.replace('，',L('，',', '))):''}
  ${instBar()}<section class="sec"><h2 class="lb">${L('几个人玩','Players')}</h2>${seg([5,6,7,8,9,10,11].map(i=>[i,i]),n,'n')}
@@ -189,9 +200,13 @@ function gameHTML(){const t=[...(S.P?[['pl',L('玩家','Players')]]:[]),['log',L
  return `<div class="seg tabs">${t.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>`+(tab==='pl'?stateHTML():tab==='log'?logHTML(S):cardHTML())+`<button class="btn" data-do="tv" style="margin:16px 0 28px">${tv?L('退出大屏模式','Leave big screen'):L('大屏模式（平板横放）','Big screen (tablet, landscape)')}</button>`;}
 const pill=c=>`<span class="pill ${c[0]}">${img(c[1])}${T(DIR[c[0]]).split(' · ')[0]} · ${T(SYM[c[1]])}</span>`;
 // 选团队页的每轮概览：已经走完的轮次，第 1 轮在第一格
-function roundsHTML(){const a=(S.log||[]).filter(e=>e.r<S.rd);return a.length?`<section class="ov"><h3>${L('每轮概览','Rounds so far')}</h3><div class="ovg">${logHTML({log:a})}</div></section>`:'';}
+function roundsHTML(){const a=(S.log||[]).filter(e=>e.r<S.rd);return a.length?`<section class="ov"><h3>${L('每轮概览','Rounds so far')}</h3>${S.P?resHTML(a):''}<div class="ovg">${logHTML({log:a})}</div></section>`:'';}
+// 那一轮领航后歇班的人：上一轮以现在桌上的标志为准（可能手动改过）；旧存档没记的按人数表推
+const offOf=e=>!S||!S.P?null:e.r===S.rd-1?S.offs:e.of||(e.r<S.rd&&e.tm?OFF(S.n).map(k=>e.tm[{capt:0,lieu:1,navi:2}[k]]):null);
+// 船长履历：每位船长面前留着的领航牌，按张数从多到少
+function resHTML(a){const m=new Map();a.forEach(e=>{if(e.c&&e.tm)m.set(e.tm[0],[...(m.get(e.tm[0])||[]),e]);});const o=[...m].sort((x,y)=>y[1].length-x[1].length||x[0]-y[0]);return o.length?`<section class="rs"><h4>${L('船长履历','Captains’ résumés')}</h4>${o.map(([i,k])=>`<div><p><b>${nm(i)}</b><small>${L(`${k.length} 张`,`${k.length} ${k.length===1?'card':'cards'}`)}${S.P[i].out?L('，出局',', out'):''}</small></p><p>${k.map(e=>pill(e.c)).join('')}</p></div>`).join('')}</section>`:'';}
 function logHTML(g){const a=g.log||[],n=nm;if(!a.length)return `<p class="hint" style="padding:14px 0">${L('第 1 轮开始后，这里会自动记下每一轮。','Each round is recorded here once round 1 begins.')}</p>`;
- return a.map(e=>{const l=[];(e.mu||[]).forEach(m=>l.push([L('哗变成功','Mutiny'),m.length?`${n(m[0])} → ${n(m[1])}`:L('换了船长','New captain')]));(e.ju||[]).forEach(i=>l.push([L('跳船','Jumped'),i<0?L('领航员','Navigator'):n(i)]));if(e.x)l.push([L('补给线','Supply line'),L('越过，补枪','Crossed, guns refilled')]);if(e.a)l.push([T(ACT[e.a]),e.tg==null?L('已执行','Done'):n(e.tg)]);if(e.dr!=null)l.push([L('新船长','New captain'),n(e.dr)]);if(e.x3)l.push([L('邪教仪式','Ritual'),T(RIT[e.x3])]);
+ return a.map(e=>{const l=[];(e.mu||[]).forEach(m=>l.push([L('哗变成功','Mutiny'),m.length?`${n(m[0])} → ${n(m[1])}`:L('换了船长','New captain')]));(e.ju||[]).forEach(i=>l.push([L('跳船','Jumped'),i<0?L('领航员','Navigator'):n(i)]));if(e.x)l.push([L('补给线','Supply line'),L('越过，补枪','Crossed, guns refilled')]);if(e.a)l.push([T(ACT[e.a]),e.tg==null?L('已执行','Done'):n(e.tg)]);if(e.dr!=null)l.push([L('新船长','New captain'),n(e.dr)]);if(e.x3)l.push([L('邪教仪式','Ritual'),T(RIT[e.x3])]);const of=offOf(e);if(of)l.push([`<i class="pi off"><svg viewBox="0 0 24 24" aria-hidden="true">${PI.off}</svg></i>${L('领航后歇班','Off duty after')}`,names(of)||L('无','none')]);
   return `<section class="lg"><h3>${L(`第 ${e.r} 轮`,`Round ${e.r}`)}${e.c?pill(e.c):''}</h3>${e.tm?`<p class="tm">${[['capt',0],['lieu',1],['navi',2]].map(([k,i])=>`<span>${T(R[k])}<b>${n(e.tm[i])}</b></span>`).join('')}</p>`:''}${l.length?`<dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}</section>`;}).join('');}
 const seen=()=>(S.log||[]).filter(e=>e.c).map(e=>e.c),TOT=(c,k)=>CARDS.filter(x=>x[0]===c&&(!k||x[1]===k)).reduce((a,x)=>a+x[2][S.map==='quick'?0:1],0);
 function cardHTML(){const a=seen();return `<p class="hint" style="padding-top:14px">${L(`已翻开 ${a.length} 张，全副 ${CARDS.reduce((t,x)=>t+x[2][S.map==='quick'?0:1],0)} 张。背面朝上弃掉的牌没人公开，所以这里不等于“还剩几张”。`,`${a.length} revealed. Face-down discards are secret, so this does not show how many are left.`)}</p>`+Object.keys(DIR).map(c=>{const n=a.filter(x=>x[0]===c).length,t=TOT(c);return `<section class="ct ${c}"><h3>${T(DIR[c]).replace(' · ',L('，',', '))}<span><b>${n}</b> / ${t}</span></h3><div class="mt"><i style="width:${n/t*100}%"></i></div><p>${CARDS.filter(x=>x[0]===c&&TOT(c,x[1])).map(x=>`<span>${img(x[1])}${T(SYM[x[1]])} <b>${a.filter(y=>y[0]===c&&y[1]===x[1]).length}</b>/${TOT(c,x[1])}</span>`).join('')}</p></section>`;}).join('');}
@@ -240,12 +255,12 @@ function setSt(v){const [a,k]=v.split(':'),i=+a,x=S.P[i],o={};
  H.push(JSON.stringify(S));S={...S,...o};if(S.st==='sym')S={...S,...symIn(S.P)};save();const e=$('#rules'),y=e.scrollTop;$('#rb').innerHTML=gameHTML();e.scrollTop=y;$(`[data-st="${v}"]`).focus({preventScroll:true});draw();}
 const PH=()=>[L('准备','Setup'),L('选团队','Team'),L('效忠','Loyalty'),L('领航','Sail'),L('歇班','Off duty')];
 function game(){if(S.st==='win')return winHTML();const v=STEPS[S.st]();
- return (tv?asideHTML():'')+`<div class="w step"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b>${S.rd?L(`第 ${S.rd} 轮`,`Round ${S.rd}`):L('开局准备','Setup')}<small>${S.n} ${L('人','players')}${S.ab<S.n?L(`，在场 ${S.ab}`,`, ${S.ab} aboard`):''}</small></b>${tools()}</div>
+ return (tv?asideHTML():'')+`<div class="w step"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b>${S.rd?L(`第 ${S.rd} 轮`,`Round ${S.rd}`):L('开局准备','Setup')}<small>${S.n} ${L('人','players')}${S.ab<S.n?L(`，在场 ${S.ab}`,`, ${S.ab} aboard`):''}</small></b>${logo()}<i class="sp"></i>${tools()}</div>
  <ol class="ph">${PH().map((t,i)=>`<li class="${i===v.p?'on':i<v.p?'ok':''}" ${i===v.p?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
  <main><div class="hd">${v.im?img(v.im):''}<h2 tabindex="-1" id="tt">${v.t}</h2></div>${v.say&&!v.hid?`<p class="say">${v.say}</p>`:''}${v.b}${S.st==='team'&&S.rd>1?roundsHTML():''}</main></div>
  <div class="bar"><div class="w">${v.n?`<div class="row">${v.n}</div>`:''}<div class="row"><button class="btn" data-do="undo">${L('上一步','Back')}</button><button class="btn" data-do="state">${L('本局','This game')}</button><button class="btn" data-rules="${v.r}">${L('查规则','Rules')}</button></div></div></div>`;}
 function winHTML(){const k=S.w==='fed'?'leader':S.w,W={sailor:[L('水手获胜','Sailors win'),L('船抵达蓝色终点。','The ship reached Bluewater Bay.')],pirate:[L('海盗获胜','Pirates win'),L('船抵达红色终点。','The ship reached Crimson Cove.')],leader:[L('邪教获胜','The Cult wins'),L('船开到了海怪面前。','The ship reached the Kraken.')],fed:[L('邪教获胜','The Cult wins'),L('邪教首领被祭祀给海怪。','The Cult Leader was fed to the Kraken.')]}[S.w];
- return `<div class="w"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button><b></b>${tools()}</div><main class="win ${k}"><div class="wp" style="background-image:url(img/win-${k}.webp)"></div>${img(k)}<h2 tabindex="-1" id="tt">${W[0]}</h2><p>${W[1]}</p>${S.w==='fed'?'':mapSvg(S.map,S.pos,null,S.trail)}<p style="margin-top:12px;color:var(--mut)">${L('所有人亮出派系牌。出局的人也跟着自己的派系赢；被转化的人算邪教。','Everyone reveals their faction. Eliminated players win with their team, and converts count as the Cult.')}</p></main><div class="stack">${S.P?`<button class="btn" data-gm="${S.id}:fac">${L('填每人派系，算胜率','Record factions')}</button>`:''}<button class="btn" data-gm="${S.id}:pic">${L('生成战绩图','Make a result image')}</button><button class="btn pri" data-do="again">${L('再来一局','Play again')}</button><button class="btn" data-do="undo">${L('点错了，返回','Undo')}</button></div></div>`;}
+ return `<div class="w"><div class="top"><button class="ib" data-do="home">${L('首页','Home')}</button>${logo()}<b></b>${tools()}</div><main class="win ${k}"><div class="wp" style="background-image:url(img/win-${k}.webp)"></div>${img(k)}<h2 tabindex="-1" id="tt">${W[0]}</h2><p>${W[1]}</p>${S.w==='fed'?'':mapSvg(S.map,S.pos,null,S.trail)}<p style="margin-top:12px;color:var(--mut)">${L('所有人亮出派系牌。出局的人也跟着自己的派系赢；被转化的人算邪教。','Everyone reveals their faction. Eliminated players win with their team, and converts count as the Cult.')}</p></main><div class="stack">${S.P?`<button class="btn" data-gm="${S.id}:fac">${L('填每人派系，算胜率','Record factions')}</button>`:''}<button class="btn" data-gm="${S.id}:pic">${L('生成战绩图','Make a result image')}</button><button class="btn pri" data-do="again">${L('再来一局','Play again')}</button><button class="btn" data-do="undo">${L('点错了，返回','Undo')}</button></div></div>`;}
 function draw(top){document.body.classList.toggle('tv',!!(tv&&scr==='game'&&S&&S.st!=='win'));$('#app').innerHTML=scr==='game'&&S?game():scr==='seat'?seatHTML():home();document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=L('险恶疑航 · 规则助手','Feed the Kraken · Rules helper');fitStep();if(top){scrollTo(0,0);const t=$('#tt');if(t)t.focus({preventScroll:true});}}
 
 function fitStep(){const m=$('.step main'),b=$('.bar');if(!m||!b||scr!=='game')return;const f=()=>m.getBoundingClientRect().bottom+scrollY<=innerHeight-b.offsetHeight-14;for(const c of ['lo2','lo1','']){m.className=c;if(!c||f())break;}}
@@ -303,6 +318,7 @@ addEventListener('popstate',()=>{if(rulesOpen)shut();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&rulesOpen)history.back();});
 
 const DOS={
+ fresh(){refresh();},
  lang(){stop();lang=lang==='zh'?'en':'zh';put('lang',lang);draw();},
  voice(){voice=!voice;put('voice',voice);if(!voice)stop();draw();if(voice)speak(L('语音已打开','Voice is on'));},
  home(){stop();scr='home';draw(true);},resume(){scr='game';draw(true);auto();},
@@ -343,5 +359,6 @@ document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDef
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.op;if(k)OP[k]=e.target.open;},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake();});
 if(sy)sy.getVoices();
-draw();
+// 点 LOGO 刷新回来：回到原来的画面，告诉用户有没有更新
+{let f=null;try{f=JSON.parse(sessionStorage.getItem('kraken-fresh'));sessionStorage.removeItem('kraken-fresh');}catch(e){}if(f&&(f.scr!=='game'||S))scr=f.scr;draw();if(f)toast(f.n!==VER?L('新版还在下载，过一会儿再点一次 LOGO。','The new version is still downloading. Tap the logo again in a moment.'):f.v===VER?L(`已经是最新版（${VER}）`,`You have the latest version (${VER})`):L(`已更新到最新版（${VER}）`,`Updated to the latest version (${VER})`));}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
