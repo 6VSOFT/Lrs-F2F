@@ -79,6 +79,12 @@ await ev("go('night')"); ok('口令设置默认收起', await ev("!document.quer
 await ev("scr='home';draw()"); await ev("document.querySelector('[data-op=home]').open=true"); await sleep(80); await click('[data-gun="1"]'); ok('首页更多设置：改了仍展开', await ev("document.querySelector('[data-op=home]').open&&setup.gun")); await click('[data-gun="0"]');
 await ev("scr='game';draw()"); for (const w of ['sailor', 'pirate', 'leader']) { await ev(`go('win',{w:'${w}'})`); ok(w + ' 胜利大图', await ev(`fetch('img/win-${w}.webp').then(r=>r.ok&&getComputedStyle(document.querySelector('.wp')).backgroundImage.includes('win-${w}'))`)); await click('[data-do=undo]'); }
 ok('用到的图都在离线清单里', await ev(`window.swt=${JSON.stringify(sw)};`+"(async()=>{const t=swt,n=new Set([...Object.values(ICON),...Object.keys(BRIEF),...Object.keys(ACT),...Object.keys(RIT),'mutiny','capt','win-sailor','win-pirate','win-leader']);for(const x of n)if(!t.includes(x)||!(await fetch('img/'+x+'.webp')).ok)return x;return true})()") === true);
+// 歇班（说明书第 11 页）：人数表、标志留到下次领航完成、被割舌又歇班时写“歇班”、人不够时忽略、不记录时的提示
+ok('歇班人数表', await ev("[5,6,7,8,9,10,11].map(n=>OFF(n).join('+')).join()") === 'navi,navi,lieu+navi,lieu+navi,capt+lieu+navi,capt+lieu+navi,capt+lieu+navi');
+await ev("setup={n:9,map:'long',ch:false,tr:true,gun:false};DOS.again();S={...S,rd:3,cap:0,offs:[0,1,2]};S.P[1].tongue=1;go('team',{lieu:null,navi:null})"); ok('被割舌又歇班，写歇班', await ev("document.querySelector('[data-p=\"1\"]').innerText.includes('歇班')&&document.querySelector('[data-p=\"1\"]').disabled"));
+await ev("S.lieu=3;S.navi=4;go('mutiny',{nx:1+1});ACTS.newcap()"); ok('哗变后标志不动，旧船长仍歇班', await ev("S.cap===2&&S.offs.join()==='0,1,2'&&document.querySelector('[data-p=\"0\"]').disabled&&S.P.every((_,i)=>i<3||canTeam().includes(i))"));
+await ev("setup.tr=false;DOS.again();go('team',{rd:3,ab:5})"); ok('9 人局剩 5 人、不记录时，提示可忽略标志', await ev("document.querySelector('.step').innerText.includes('忽略歇班标志')"));
+for (const [n, t] of [[5, '领航员歇班'], [8, '副官、领航员歇班'], [11, '船长、副官、领航员歇班']]) { await ev(`S=null;scr='home';setup.n=${n};draw();openRules('one')`); ok(n + ' 人局一页纸写对谁歇班', await ev(`[...document.querySelectorAll('#rb li')].some(x=>x.textContent.startsWith('${t}'))`)); await ev('history.back()'); await sleep(120); }
 // 助手里不放外部链接
 for (const l of ['zh', 'en']) { await ev(`lang='${l}';openRules('')`); ok(l + ' 没有外部链接', await ev("[...document.querySelectorAll('a[href]')].every(a=>a.origin===location.origin)&&!!document.querySelector('.src')")); await ev('history.back()'); await sleep(120); }
 await ev("lang='zh';draw()");
