@@ -11,6 +11,8 @@ const CARDS=[
  ['b','drunk',[3,4]],['b','disarm',[2,2]],['r','drunk',[5,5]],['r','mermaid',[2,2]],['r','scope',[2,2]],['r','armed',[0,2]],['y','ritual',[5,6]]];
 const DIR={b:['蓝色 · 向东','Blue · east'],r:['红色 · 向西','Red · west'],y:['黄色 · 向北','Yellow · north']};
 const SYM={drunk:['醉酒','Drunk'],disarm:['缴械','Disarmed'],mermaid:['美人鱼','Mermaid'],scope:['望远镜','Telescope'],armed:['武装','Armed'],ritual:['邪教暴动','Cult Uprising']};
+// 每个图标一句话说明，详细做法在 DO 里
+const BRIEF={drunk:['换船长：顺时针找面前领航牌最少的人接任。','New captain: clockwise, the next player with the fewest navigation cards.'],disarm:['领航员弃 1 把枪，没有就跳过。','The navigator discards 1 gun, if they have any.'],armed:['领航员拿 1 把枪。只在长航程出现。','The navigator gains 1 gun. Long Journey only.'],mermaid:['船长选另一人，偷看最后弃掉的 3 张领航牌。','The captain picks another player to look at the last 3 discarded navigation cards.'],scope:['船长选另一人，偷看牌堆顶 1 张，放回或弃掉。','The captain picks another player to look at the top card, then keep or discard it.'],ritual:['船长翻 1 张邪教仪式牌并执行。','The captain reveals 1 Cult Ritual card and carries it out.']};
 const ACT={search:['搜索船舱','Cabin Search'],flog:['鞭刑','Flogging'],tongue:['割舌','Off with the Tongue'],feed:['祭祀海怪','Feed the Kraken']};
 const RIT={convert:['皈依邪教','Conversion to Cult'],stash:['秘密发枪',"Cult's Guns Stash"],csearch:['邪教搜索船舱','Cult Cabin Search']};
 const RITN={convert:3,stash:1,csearch:1};
