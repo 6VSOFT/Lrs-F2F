@@ -64,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        groups: ['1 2 4', '3 5'] # 引号里的几组在同一台机器上同时跑，合起来就是全部
+        groups: ['1 2 4', '3', '5'] # 引号里的几组在同一台机器上同时跑，合起来就是全部
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
