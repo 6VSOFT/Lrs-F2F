@@ -85,6 +85,11 @@ await ev("setup={n:9,map:'long',ch:false,tr:true,gun:false};DOS.again();S={...S,
 await ev("S.lieu=3;S.navi=4;go('mutiny',{nx:1+1});ACTS.newcap()"); ok('哗变后标志不动，旧船长仍歇班', await ev("S.cap===2&&S.offs.join()==='0,1,2'&&document.querySelector('[data-p=\"0\"]').disabled&&S.P.every((_,i)=>i<3||canTeam().includes(i))"));
 await ev("setup.tr=false;DOS.again();go('team',{rd:3,ab:5})"); ok('9 人局剩 5 人、不记录时，提示可忽略标志', await ev("document.querySelector('.step').innerText.includes('忽略歇班标志')"));
 for (const [n, t] of [[5, '领航员歇班'], [8, '副官、领航员歇班'], [11, '船长、副官、领航员歇班']]) { await ev(`S=null;scr='home';setup.n=${n};draw();openRules('one')`); ok(n + ' 人局一页纸写对谁歇班', await ev(`[...document.querySelectorAll('#rb li')].some(x=>x.textContent.startsWith('${t}'))`)); await ev('history.back()'); await sleep(120); }
+// 每轮概览：选团队页列出走完的轮次，第 1 轮在第一格；“本局”里的每轮记录同样顺序
+await ev("lang='zh';setup={n:8,map:'long',ch:false,tr:true,gun:false};DOS.again();S={...S,rd:1,cap:2};go('team',{lieu:null,navi:null})"); ok('第 1 轮没有每轮概览', await ev("!document.querySelector('.ov')"));
+await ev("S={...S,rd:3,log:[{r:1,tm:[1,2,3],c:['b','drunk']},{r:2,tm:[2,5,6],c:['b','disarm']},{r:3,mu:[[2,4]]}]};go('team',{lieu:null,navi:null})"); ok('每轮概览从第 1 轮排起，不列进行中的一轮', await ev("[...document.querySelectorAll('.ov .lg h3')].map(e=>e.firstChild.textContent).join()") === '第 1 轮,第 2 轮');
+await ev("go('loyal')"); ok('每轮概览只在选团队页', await ev("!document.querySelector('.ov')"));
+await ev("DOS.state();document.querySelector('[data-tab=log]').click()"); ok('每轮记录从第 1 轮排起', await ev("[...document.querySelectorAll('#rb .lg h3')].map(e=>e.firstChild.textContent).join()") === '第 1 轮,第 2 轮,第 3 轮'); await ev('history.back()'); await sleep(120);
 // 助手里不放外部链接
 for (const l of ['zh', 'en']) { await ev(`lang='${l}';openRules('')`); ok(l + ' 没有外部链接', await ev("[...document.querySelectorAll('a[href]')].every(a=>a.origin===location.origin)&&!!document.querySelector('.src')")); await ev('history.back()'); await sleep(120); }
 await ev("lang='zh';draw()");
