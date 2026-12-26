@@ -1,4 +1,4 @@
-const VER='k17'; // 与 sw.js 的版本号一致
+const VER='k18'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
