@@ -310,5 +310,15 @@ await part('首页检查新版', async () => {
   await sleep(2500); ok('不会自动换', await V() === old); await b.ev("document.querySelector('.upd').click()"); ok('点了才更新', await wait(async () => await V() === 'v999')); await sleep(800);
   ok('对局保留、网址不带版本号、提示消失', await b.ev('S.id') === id && await b.ev('location.search') === '' && !await t()); ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
+await part('点 LOGO 更新和刷新', async () => {
+  let bump = 0, down = 0; const s = await serve((f, d) => down && /sw\.js$/.test(f) ? 503 : bump && /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/app\.js":")[0-9a-f]+/g, '$1ffffffff')) : d), b = await browser(), V = async () => { try { return await b.ev('VER'); } catch { return ''; } }, T = async () => b.ev("document.querySelector('#toast').textContent");
+  await b.size(390, 844); await b.go(s.url, 3000); const old = await V(), tap = () => b.ev("window.__pg=1;document.querySelector('.lgb').click()"), fresh = () => wait(async () => await b.ev("!window.__pg&&typeof booted!=='undefined'&&booted&&!!document.querySelector('#app header')"), 15000);
+  await b.ev("startGame('std');S.names[0]='甲';S.n.step=2;save();goHome();void 0"); const id = await b.ev('S.id');
+  ok('LOGO 是按钮，够大，有说明', await b.ev("(()=>{const e=document.querySelector('.lgb'),r=e.getBoundingClientRect();return e.tagName==='BUTTON'&&r.width>=44&&r.height>=44&&!!e.getAttribute('aria-label')})()"));
+  await tap(); ok('没有新版：刷新页面', await fresh()); ok('说明已是最新版', (await T()).includes('已刷新，现在是最新版 ' + old), await T()); ok('对局保留，仍在首页', await b.ev('S.id') === id && await b.ev('home') === true && await b.ev('S.names[0]') === '甲');
+  await b.ev('render()'); await b.reload(1500); ok('平常刷新不再提示', !(await T()).includes('已刷新'), await T()); await b.ev('goHome()'); down = 1; await tap(); ok('查不到新版也照样刷新', await fresh()); ok('说明没连上网', (await T()).includes('没连上网'), await T()); down = 0;
+  await sleep(1500); bump = 1; await b.ev('goHome()'); await tap(); ok('有新版：下载并换上', await wait(async () => await V() === 'v999', 25000)); await wait(async () => (await T()).includes('已更新')); ok('说明更新到哪一版，对局保留', (await T()).includes('已更新到最新版 v999') && await b.ev('S.id') === id && await b.ev('home') === true, await T());
+  ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+});
 console.log(`\n${fails.length ? '失败' : '通过'}：${pass} 项通过，${fails.length} 项失败`); fails.forEach(f => console.log('  ✗ ' + f));
 process.exit(fails.length ? 1 : 0);

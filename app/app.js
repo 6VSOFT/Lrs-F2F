@@ -1,4 +1,4 @@
-const VER='v131'; // 与 sw.js 的版本号一致
+const VER='v132'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -35,7 +35,7 @@ const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 
  wolf:'M12 13c-3 0-5 2.300-5 4.500S9 20 12 20s5-.3 5-2.500S15 13 12 13ZM6 10.500a1.800 1.800 0 1 0 0-.01M9.500 6.500a1.800 1.800 0 1 0 0-.01M14.500 6.500a1.800 1.800 0 1 0 0-.01M18 10.500a1.800 1.800 0 1 0 0-.01',ok:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.500l2.700 2.700L16 9.500',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12',
  cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4.500 3 5M17 6h3c0 3-1 4.500-3 5M12 15v5M8.500 20h7',star:'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',warn:'M12 4l9 16H3ZM12 10v4.500M12 17.500h.01'};
 // 标题旁的标志：像素狼头
-const LOGO='<img class="logo" src="logo.png" width="44" height="44" alt="">';
+const LOGO='<button class="lgb" onclick="logoTap()" title="检查新版并刷新" aria-label="检查新版并刷新"><img class="logo" src="logo.png" width="44" height="44" alt=""></button>';
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 /* ---------- 身份与板子 ---------- */
 // c：阵营 god 神职 / villager 平民（含混血儿） / wolf 狼人 / third 第三方（咒狐，单独获胜）
@@ -3048,6 +3048,17 @@ async function checkNew(){if(Date.now()-ckAt<5e3)return;ckAt=Date.now();
  try{const t=await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/werewolf-judge-v(\d+)/);if(!m||+m[1]<=verNo)return;
   const n=+m[1]!==latest;latest=+m[1];if(swReg)swReg.update().catch(()=>{});if(n)render();}catch(e){}} // 新版已在后台下载好也重画，提示里写明版本号
 function updBar(){return newSW||latest>verNo?`<div class="winbar upd" onclick="applyUpdate()">${ic('star')} ${upWait?'正在下载新版，请稍候…':`有新版${latest>verNo?` v${latest}（现在是 ${VER}）`:''}，点此更新（对局保留）`}</div>`:'';}
+// 点 LOGO：问服务器最新版本；有新版就下载换上，没有就刷新页面。对局先存盘，刷新后留在原来的画面，并说明结果
+let lgBusy=false;const RFK='lrs-refresh';
+async function logoTap(){if(lgBusy||upWait||applying)return;lgBusy=true;save();document.querySelector('.lgb')?.classList.add('on');toast('正在检查最新版…');
+ let n=0;const c=new AbortController(),t=setTimeout(()=>c.abort(),8e3);
+ try{n=+((await (await fetch('sw.js?t='+Date.now(),{cache:'no-store',signal:c.signal})).text()).match(/werewolf-judge-v(\d+)/)||[])[1]||0;}catch(e){}clearTimeout(t);
+ try{sessionStorage.setItem(RFK,JSON.stringify({v:VER,home,net:!!n}));}catch(e){}
+ if(newSW||n>verNo){lgBusy=false;latest=Math.max(latest,n);toast('正在更新到最新版…');applyUpdate();return;}
+ location.reload();}
+function afterRefresh(){let r=null;try{r=JSON.parse(sessionStorage.getItem(RFK));sessionStorage.removeItem(RFK);}catch(e){}if(!r)return;if(r.home&&!home)goHome();
+ toast(r.v!==VER?`已更新到最新版 ${VER}`:r.net?`已刷新，现在是最新版 ${VER}`:`已刷新。没连上网，查不到有没有新版（现在是 ${VER}）`);}
+afterRefresh();
 function applyUpdate(){save();
  if(newSW){applying=true;newSW.postMessage('skip');setTimeout(()=>location.reload(),3000);return;}
  if(!swReg){upWait=1;render();Promise.all(['','app.js','sw.js'].map(f=>fetch(f||location.pathname,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload());return;} // 没有离线缓存的浏览器：重新下载网页再刷新

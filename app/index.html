@@ -41,7 +41,7 @@ button{cursor:pointer}
 /* 顶栏 */
 header{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line);clip-path:inset(0 -100vmax -1px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px;min-height:var(--head);display:flex;align-items:center;gap:8px;margin-bottom:16px}
 header h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;min-width:0}
-header .logo{width:44px;height:44px;flex:none;margin:0 auto 0 4px}
+header .lgb{width:44px;height:44px;flex:none;margin:0 auto 0 4px;padding:0;border:0;background:none;border-radius:var(--r-sm);cursor:pointer;-webkit-tap-highlight-color:transparent}.lgb .logo{display:block;width:44px;height:44px;transition:transform .15s}.lgb:active .logo{transform:scale(.9)}.lgb.on .logo{animation:lgs .9s linear infinite}@keyframes lgs{50%{transform:scale(.86);opacity:.6}}@media (prefers-reduced-motion:reduce){.lgb.on .logo{animation:none;opacity:.6}}
 /* 窄屏：标题和菜单同一行 */
 @media (max-width:560px){header{column-gap:6px}}
 header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -397,7 +397,7 @@ header h1 small.hc{display:flex;gap:8px;align-items:baseline}header h1 small.hc 
 .btn.again{width:100%;margin:4px 0 12px;display:block}.btn.again small,.btn.rst small{display:block;font-weight:400}.btn.rst{width:100%;margin:4px 0 12px}
 .inst{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 6px 10px 14px;border:1px dashed var(--line2,#c9cfd8);border-radius:var(--r-md);background:var(--card)}.inst>div{flex:1;min-width:0}.inst b{display:flex;align-items:center;gap:6px;font-size:15px}.inst small{display:block;color:var(--muted);font-size:13px}.inst .ib{border:0}
 ol.ins{margin:4px 0 14px;padding-left:22px;line-height:1.8}
-header.g h1{flex:1}@media (max-width:560px){header.g .logo{display:none}}
+header.g h1{flex:1}@media (max-width:560px){header.g .lgb{display:none}}
 .resume{min-height:72px;font-size:18px}.resume small{width:100%;font-size:14px}
 @media (max-width:560px){.chips{flex-wrap:wrap;overflow:visible}}
 /* v111：复盘讲解、天亮核对小格、胜负弹窗 */
@@ -463,6 +463,6 @@ html.big .sheet{max-height:calc(88dvh / 1.18)}
 <div id="app"></div>
 <div class="sheet-bg" id="bg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-<script src="names.js?v=e114ee19"></script><script src="app.js?v=8deb1f24"></script>
+<script src="names.js?v=e114ee19"></script><script src="app.js?v=32621bd2"></script>
 </body>
 </html>
