@@ -1,12 +1,12 @@
 // 全量自动测试：node tests/run.mjs（失败时退出码 1）
-// 本机想快些：--group 1 到 4 各跑一组，四组可以同时跑，合起来就是全部；不写就一次全跑
+// 本机想快些：--group 1 到 5 各跑一组，五组可以同时跑，合起来就是全部；不写就一次全跑
 import fs from 'node:fs';
 import path from 'node:path';
 import {here, APP, serve, browser, sleep} from './lib.mjs';
 import {files, block, current, scriptOk} from './stamp.mjs';
 let pass = 0; const fails = [];
 const ok = (n, c, d) => { if (c) pass++; else { fails.push(n + (d === undefined ? '' : ' ' + JSON.stringify(d).slice(0, 400))); console.log('✗ ' + fails.at(-1)); } };
-const GROUP = +(process.argv[process.argv.indexOf('--group') + 1] || 0) || 0, HEAVY = {'12 板模拟与场景': 1, '西游杀': 2, '发言计时': 2, '朗读不泄露信息': 3, '随机乱点': 3};
+const GROUP = +(process.argv[process.argv.indexOf('--group') + 1] || 0) || 0, HEAVY = {'12 板模拟与场景': 1, '西游杀': 2, '发言计时': 2, '朗读不泄露信息': 3, '随机乱点': 5};
 const part = async (n, f) => { if (GROUP && (HEAVY[n] || 4) !== GROUP) return; const t = Date.now(), p0 = pass; try { await f(); } catch (e) { ok(n + ' 异常', false, e.stack); } console.log(`· ${n}：${pass - p0} 项，${((Date.now() - t) / 1000).toFixed(1)}s`); };
 const src = f => fs.readFileSync(path.join(here, f), 'utf8');
 const wait = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await f()) return true; } catch {} await sleep(150); } return false; };
