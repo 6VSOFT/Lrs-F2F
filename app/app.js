@@ -1,4 +1,4 @@
-const VER='v135'; // 与 sw.js 的版本号一致
+const VER='v136'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -31,7 +31,7 @@ const skyIc=n=>n?'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path 
 const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
- find:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500L20 20',fav:'M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8Z',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
+ find:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500L20 20',fav:'M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8Z',home:'M4 11L12 4l8 7M6 9.500V20h12V9.500M10 20v-6h4v6',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
  wolf:'M12 13c-3 0-5 2.300-5 4.500S9 20 12 20s5-.3 5-2.500S15 13 12 13ZM6 10.500a1.800 1.800 0 1 0 0-.01M9.500 6.500a1.800 1.800 0 1 0 0-.01M14.500 6.500a1.800 1.800 0 1 0 0-.01M18 10.500a1.800 1.800 0 1 0 0-.01',ok:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12.500l2.700 2.700L16 9.500',no:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM6 6l12 12',
  cup:'M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4.500 3 5M17 6h3c0 3-1 4.500-3 5M12 15v5M8.500 20h7',star:'M12 4v16M4 12h16M6.500 6.500l11 11M17.500 6.500l-11 11',warn:'M12 4l9 16H3ZM12 10v4.500M12 17.500h.01'};
 // 标题旁的标志：像素狼头
@@ -1793,7 +1793,7 @@ function render(){
  h+=`<div class="stats"><div class="in">${wfHTML}<div class="cnt"><button class="btn" onclick="openLog()">记录</button></div></div></div>`;
  }
  h=`<header class="${home?'':'g'}"><a class="skip-link" href="#top">跳到内容</a><h1>${home?`狼人杀法官记录<small>6–12 人 · ${Object.keys(BOARDS).length} 个板子</small>`:headHTML()}</h1>${LOGO}
-  <button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`+h;
+  ${home?'':`<button class="ib" onclick="goHome()" title="回首页，本局保留" aria-label="回首页，本局保留">${ic('home')}</button>`}<button class="ib" onclick="openMenu()" title="菜单" aria-label="菜单">${ic('more')}<span class="sr">⋯</span></button></header>`+h;
  $('#app').innerHTML=h;if(!home)wasHome=false; // 下次进首页再检查一次新版
  {const st=$('.wiz .spt');if(st)st.textContent=sayText()===spText('step',1)?'':sayText();} // 朗读的内容和屏幕上的口令一样时只显示一遍（灰字不念）；有号码、朗读内容不同时才另外列出
  document.documentElement.classList.toggle('dim',S.night&&!home);document.documentElement.classList.toggle('day',!S.night);
@@ -2025,8 +2025,8 @@ function openMenu(){
   <button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>已录 ${S.names.slice(0,NS()).filter(x=>x).length}/${NS()}</small></button>
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
   <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、主题、画风、语音</small></button>
-  ${home?'':`<button class="btn" onclick="goHome()">${ic('undo')} 回首页<small>本局保留，可继续</small></button>`}
-  <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div>${note('版本 '+VER)}`);
+  ${home?'':`<button class="btn" onclick="goHome()">${ic('home')} 回首页<small>本局保留，可继续</small></button>`}
+  <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div><div class="lbl"><strong>切换应用</strong>${home?'':'本局保留，回来可继续'}</div><div class="opts"><a class="btn" href="kraken/">险恶疑航<small>规则助手</small></a><a class="btn" href="dice/">Dice Throne<small>英雄速查</small></a></div>${note('版本 '+VER)}`);
 }
 // sw：开关；li：显示目前的值，点一下换下一个或打开
 const sw=(i,t,fn,on,no)=>`<button role="switch" aria-checked="${!!on}" ${no?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span>${no?`<em>${no}</em>`:`<i class="sw ${on?'y':''}"><span class="sr">${on?'已开启':'已关闭'}</span></i>`}</button>`;

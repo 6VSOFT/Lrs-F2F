@@ -7,8 +7,10 @@ const K = path.join(APP, 'kraken'), rd = f => fs.readFileSync(path.join(K, f), '
 ok('版本号一致', rd('kraken.js').match(/VER='(\w+)'/)[1] === sw.match(/kraken-(\w+)/)[1]);
 const imgs = fs.readdirSync(path.join(K, 'img')).map(f => f.replace('.webp', '')); ok('图片都在离线清单里', imgs.every(i => sw.includes(i)) && imgs.length === 34, imgs);
 const srv = await serve(), B = await browser(), {ev, size, cdp} = B, url = srv.url + 'kraken/index.html';
+// 等页面真正载入完；电脑忙时固定秒数不够
+const ready = async ev => { for (let i = 0; i < 150; i++) { await sleep(100); try { if (await ev("typeof NMG!=='undefined'&&typeof DOS==='object'&&document.readyState==='complete'&&!!document.querySelector('.top')")) return; } catch {} } };
 process.on('uncaughtException', async e => { console.log('✗ 测试中断', e.stack); await B.close(); process.exit(1); }); // 出错也要关掉浏览器，不然会一直挂着
-await size(375, 812); await cdp('Page.navigate', {url}); await sleep(1500); await ev("voice=false;lang='zh';draw()");
+await size(375, 812); await cdp('Page.navigate', {url}); await ready(ev); await ev("voice=false;lang='zh';draw()");
 ok('航海图：每格都到得了、不会开出界、标志数量对', await ev(`(()=>{const o=[];for(const m of ['quick','long']){const seen=new Set();const go=p=>{const k=p.join();if(seen.has(k))return;seen.add(k);const x=cellAt(m,...p);if(!x)return o.push(m+k);if('RBY'.includes(x[2]||'-'))return;'ryb'.split('').forEach(c=>go(sailTo(m,p,c)));};go([0,0]);if(seen.size!==GRID[m].length)o.push(m+seen.size+'/'+GRID[m].length);for(const [a,n] of TOK[m])if(GRID[m].filter(x=>x[2]===a).length!==n)o.push(m+a);}return o.join()})()`) === '');
 // 说明书版图上逐格看到的特殊箭头
 ok('航海图：贴岸格子的箭头', await ev(`[['quick',[0,2],'y','-1,3'],['quick',[-2,2],'r','-2,4'],['quick',[2,2],'b','2,4'],['quick',[3,5],'b','3,7'],['quick',[3,5],'y','2,6'],['quick',[-2,6],'y','-1,7'],['quick',[2,6],'b','2,8'],['long',[1,1],'b','1,3'],['long',[0,4],'y','-1,5'],['long',[2,4],'b','2,6'],['long',[-3,7],'r','-3,9'],['long',[3,7],'y','2,8'],['long',[2,8],'y','1,9'],['long',[-2,8],'r','-2,10']].filter(([m,p,c,t])=>sailTo(m,p,c).join()!==t).length`) === 0);
@@ -24,7 +26,7 @@ const click = s => ev(`(()=>{const b=document.querySelector(${JSON.stringify(s)}
 // 每一屏：不横向溢出、按钮够大、没有漏掉的占位符
 const check = async n => { const r = await ev("(()=>{const t=document.querySelector('#app').innerText;return{w:document.documentElement.scrollWidth<=innerWidth,b:[...document.querySelectorAll('#app button,#app a.ib')].filter(b=>b.offsetHeight<44||b.scrollWidth>b.clientWidth+1).map(b=>b.textContent),h:/undefined|NaN|\\{\\w+\\}/.test(t),z:lang==='en'&&/[\\u4e00-\\u9fff]/.test(t.replace(/中文|天天|杰|套|帅哥|美女/g,''))}})()"); ok(n, r.w && !r.b.length && !r.h && !r.z, r); };
 // 三种屏宽、两种语言各开一个浏览器同时跑
-const screens = async ([w, lg]) => { const b = await browser(), {ev, size, cdp} = b; try { await cdp('Page.navigate', {url}); await sleep(1500); await ev('voice=false');
+const screens = async ([w, lg]) => { const b = await browser(), {ev, size, cdp} = b; try { await cdp('Page.navigate', {url}); await ready(ev); await ev('voice=false');
 const click = s => ev(`(()=>{const b=document.querySelector(${JSON.stringify(s)});if(!b)throw Error('没有按钮 '+${JSON.stringify(s)}+' @'+(S&&S.st));b.click();return S&&S.st})()`), g = k => click(`[data-go="${k}"]`);
 // 每一屏：不横向溢出、按钮够大、没有漏掉的占位符
 const check = async n => { const r = await ev("(()=>{const t=document.querySelector('#app').innerText;return{w:document.documentElement.scrollWidth<=innerWidth,b:[...document.querySelectorAll('#app button,#app a.ib')].filter(b=>b.offsetHeight<44||b.scrollWidth>b.clientWidth+1).map(b=>b.textContent),h:/undefined|NaN|\\{\\w+\\}/.test(t),z:lang==='en'&&/[\\u4e00-\\u9fff]/.test(t.replace(/中文|天天|杰|套|帅哥|美女/g,''))}})()"); ok(n, r.w && !r.b.length && !r.h && !r.z, r); };

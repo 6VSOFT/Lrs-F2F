@@ -1,4 +1,4 @@
-const VER='k19'; // 与 sw.js 的版本号一致
+const VER='k20'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -171,9 +171,11 @@ async function refresh(){if(fresh)return;fresh=true;document.querySelectorAll('.
   stop();if(S)save();sessionStorage.setItem('kraken-fresh',JSON.stringify({scr,v:VER,n:v}));location.reload();
  }catch(e){fresh=false;document.querySelectorAll('.logo').forEach(e=>e.classList.remove('spin'));toast(L('连不上网，没有更新。这局还在，可以继续。','No connection, so nothing was updated. Your game is safe.'));}}
 const tools=()=>`<button class="ib" data-do="lang" aria-label="${L('切换到英文','Switch to Chinese')}" lang="${L('en','zh')}">${L('EN','中文')}</button><button class="ib" data-do="voice" aria-pressed="${voice}" aria-label="${L('语音','Voice')}">${vic()}</button>`;
+// 切换应用：回到首页，或跳到另外两个应用；这局会留着
+const appsHTML=()=>`<div class="aps">${scr==='home'?'':`<button class="btn" data-do="tohome">${L('回到首页','Home screen')}<small>${L('险恶疑航，这局保留','Your game is kept')}</small></button>`}<a class="btn" href="../">${L('狼人杀','Werewolf')}<small>${L('法官记录','Moderator helper (Chinese)')}</small></a><a class="btn" href="../dice/">Dice Throne<small>${L('英雄速查','Hero lookup (Chinese)')}</small></a></div>`;
 function home(){const {n}=setup,ms=MAPS(n);if(!ms.includes(setup.map))setup.map=ms[0];
  const on=S&&S.st!=='win',seg=(a,cur,k)=>`<div class="seg">${a.map(([v,t,off])=>`<button data-${k}="${v}" aria-pressed="${cur===v}" ${off?'disabled':''}>${t}</button>`).join('')}</div>`,got=seats.slice(0,n).filter(Boolean),ON=L('开','on'),OF=L('关','off'),YN=[['1',L('记录','Track')],['0',L('不记录','Do not track')]];
- return `<div class="hero"><div class="w"><div class="top"><a class="ib" href="../">${L('狼人杀','Werewolf')}</a>${logo()}<b></b>${tools()}</div>
+ return `<div class="hero"><div class="w"><div class="top"><button class="ib" data-do="apps">${L('切换','Apps')}</button>${logo()}<b></b>${tools()}</div>
  <div class="ttl"><h1>${L('险恶疑航','Feed the Kraken')}</h1><p>${L('主持流程和规则查询','Host guide and rules lookup')}</p></div>
  <main class="hm">${on?note(`<b>${L('有一局没打完：','Game in progress: ')}</b>${S.n} ${L('人','players')}，${S.rd?L(`第 ${S.rd} 轮`,`round ${S.rd}`):L('开局准备','setup')}`.replace('，',L('，',', '))):''}
  ${instBar()}<section class="sec"><h2 class="lb">${L('几个人玩','Players')}</h2>${seg([5,6,7,8,9,10,11].map(i=>[i,i]),n,'n')}
@@ -333,7 +335,7 @@ const DOS={
  again(){const o=S&&S.st==='win'?{n:S.n,map:S.map,ch:S.ch,tr:!!S.P,gun:!!S.gun}:setup;H=[];S={id:Date.now(),log:[],n:o.n,map:o.map,ch:o.ch,ab:o.n,rd:0,st:'board',pos:[0,0],trail:[],to:null,...(o.tr?{gun:o.gun,sh:{},P:Array.from({length:o.n},(_,i)=>({n:seats[i]||'',c:0,g:3})),cap:null,lieu:null,navi:null,nc:null,nx:null,tg:null,offs:[]}:{}),rit:{convert:0,stash:0,csearch:0},em:0};scr='game';save();draw(true);awake();},
  undo,close(){history.back();},
  seat(){scr='seat';act=Math.max(0,Array.from({length:setup.n},(_,i)=>i).findIndex(i=>!seats[i]));draw(true);},clear(){seats=[];act=0;put('seats',seats);draw();},
- state(){panel(L('本局','This game'),gameHTML());},re(){history.back();go('team',{lieu:null,navi:null,nx:null});},
+ state(){panel(L('本局','This game'),gameHTML()+`<h2 style="margin:32px 0 12px;font-size:22px">${L('切换应用','Switch app')}</h2>`+appsHTML());},apps(){panel(L('切换应用','Switch app'),appsHTML());},tohome(){shut();history.back();DOS.home();},re(){history.back();go('team',{lieu:null,navi:null,nx:null});},
  stats(){panel(L('战绩','Results'),statsHTML());},async share(){try{await navigator.share({files:[shot.f]});}catch(e){}},
  tv(){tv=!tv;put('tv',tv);try{if(tv)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();}catch(e){}if(rulesOpen)history.back();const y=scrollY;draw();scrollTo(0,y);if(tv&&!matchMedia('(min-width:900px) and (min-height:560px) and (orientation:landscape)').matches)alert(L('大屏模式已打开。请用平板或电脑，把屏幕横过来。','Big screen is on. Use a tablet or computer in landscape.'));},
  async inst(){if(!bip)return howTo();const e=bip;bip=null;try{await e.prompt();if((await e.userChoice).outcome==='accepted'){put('inst',1);draw();}}catch(x){howTo();}},

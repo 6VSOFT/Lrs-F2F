@@ -1,4 +1,4 @@
-const VER='d2'; // 与 sw.js 的版本号一致
+const VER='d3'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IDS=Object.keys(H),TABS=[['skills','技能'],['states','状态'],['cards','卡牌'],['panels','面板图']];
 for(const h of IDS){const x=H[h];x.id=h;x.deck=[...x.k.filter(k=>k[4]).map(k=>[k[0]+' II',1,M,k[4][0],k[4][1]+(k[5]?`。新增「${k[5][0]}」：${k[5][2]}`:'')]),...x.c,...common];}
@@ -17,13 +17,13 @@ const skill=(h,k,link)=>`<li class="it ${k[6]==='终极'?'ult':''}"${link?` data
 const state=(h,s,link)=>`<li class="it"${link?` data-h="${h}"`:''}><h3>${s[0]}${link?tag(H[h].n):''}</h3><p class="meta">${s[1]}</p><p>${s[2]}</p></li>`;
 const thumb=(h,i,n)=>`<button class="th" data-pic="${h}:${i}" aria-label="看大图：${esc(n)}"><img src="img/t-${i}.webp" alt="" loading="lazy" width="150" height="${/p\d$/.test(i)?200:210}"></button>`;
 const card=(h,c,who)=>`<li class="it cd"${who?` data-h="${h}"`:''}>${thumb(h,imgOf(h,c[0]),c[0])}<div><h3>${c[0]}${who?tag(who):''}</h3><p class="meta">${TYPES[c[1]]} · ${c[2]}${c[3]==null?'':` · ${c[3]}CP`}</p><p>${terms(h,c[4])}</p></div></li>`;
-const top_=(t,s)=>`<div class="w top"><button class="logo" data-do="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>${t}${s?`<small>${s}</small>`:''}</b><a class="ib" href="../">狼人杀</a></div>`;
+const top_=(t,s)=>`<div class="w top"><button class="logo" data-do="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>${t}${s?`<small>${s}</small>`:''}</b><button class="ib" data-do="apps">切换</button></div>`;
 const ord=()=>match.length>1?match:IDS;
 // —— 每一页 ——
 const V={
  home:()=>`${top_('Dice Throne','英雄速查')}<main class="w" id="m" tabindex="-1"><h1 style="margin:12px 0 16px">选英雄</h1><div class="heroes">${IDS.map(h=>`<a class="tile" data-h="${h}" href="#/h/${h}"><img src="img/h-${h}.webp" alt="" width="640" height="512"><span><b>${H[h].n}</b>${H[h].t}</span></a>`).join('')}</div>
 <footer><p>按实拍卡牌整理，效果是概括，不是卡面原文；有出入时以实体卡为准。插图是原创重绘，不是官方美术。</p><p>蜘蛛侠只收录到 31 张卡，可能还缺 1 张。起始生命和 CP 没有记录。</p><p>申明：研究学习用途，版权归原作者。非官方工具。</p><p>版本 ${VER}</p></footer></main>`,
- hero(h,t){const x=H[h];return `<div data-h="${h}"><div class="hd"><div class="w"><div class="top"><a class="ib" href="#/" style="background:none;border-color:#ffffff73">返回</a><nav class="sw" style="flex:1" aria-label="切换英雄">${ord().concat(ord().includes(h)?[]:[h]).map(i=>`<a href="#/h/${i}/${t}" data-rep ${i===h?'aria-current="page"':''}>${H[i].n}</a>`).join('')}</nav></div><div class="intro"><h1>${x.full}</h1><p>${x.t}</p><p class="mut">${x.m}</p></div></div></div>
+ hero(h,t){const x=H[h];return `<div data-h="${h}"><div class="hd"><div class="w"><div class="top"><a class="ib" href="#/" style="background:none;border-color:#ffffff73">首页</a><nav class="sw" style="flex:1" aria-label="切换英雄">${ord().concat(ord().includes(h)?[]:[h]).map(i=>`<a href="#/h/${i}/${t}" data-rep ${i===h?'aria-current="page"':''}>${H[i].n}</a>`).join('')}</nav></div><div class="intro"><h1>${x.full}</h1><p>${x.t}</p><p class="mut">${x.m}</p></div></div></div>
 <div class="stick"><div class="w">${faces(h)}<nav class="tabs" aria-label="资料分页">${TABS.map(([k,n])=>`<a href="#/h/${h}/${k}" data-rep data-keep ${k===t?'aria-current="page"':''}>${n}</a>`).join('')}</nav></div></div>
 <main class="w" id="m" tabindex="-1">${this[t](h)}</main></div>`;},
  skills:h=>`<ul class="list">${H[h].k.map(k=>skill(h,k)).join('')}</ul>`,
@@ -101,7 +101,7 @@ async function refresh(){if(fresh)return;fresh=true;$('.logo')?.classList.add('s
   if(g){await g.update();const w=g.installing||g.waiting;if(w&&w.state!=='activated')await new Promise(ok=>{const e=setTimeout(ok,15000);w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant'){clearTimeout(e);ok();}});});}
   location.reload();
  }catch(e){fresh=false;$('.logo')?.classList.remove('spin');toast('连不上网，没有更新。现有资料可以继续查。');}}
-const DO={fresh:refresh,close:shutDlg,zoom:()=>zoom(),prev:()=>pic(at-1),next:()=>pic(at+1),mclear(){match=[];store('dice-match',match);draw();},dclear(){dice=[];draw();}};
+const DO={apps(){$('#ahome').hidden=parse()[0]==='home';openDlg($('#apps'));},tohome(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.replaceState(null,'','#/');route();$('#m').focus({preventScroll:true});},fresh:refresh,close:shutDlg,zoom:()=>zoom(),prev:()=>pic(at-1),next:()=>pic(at+1),mclear(){match=[];store('dice-match',match);draw();},dclear(){dice=[];draw();}};
 // 重画后把焦点放回同一个按钮
 const redraw=s=>{draw();$(s)?.focus({preventScroll:true});};
 document.addEventListener('click',e=>{
