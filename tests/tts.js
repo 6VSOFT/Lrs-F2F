@@ -21,6 +21,8 @@ let pass=0;const fails=[],ok=(n,c,d)=>{if(c)pass++;else fails.push(n+(d===undefi
 const ids=Object.keys(texts);
 ok('朗读内容和屏幕口令不同时才另外列出',shown>1000*full&&!miss.length,[shown,miss.slice(0,5)]);ok('收集到足够多的步骤',ids.length>=300*full*.6,ids.length);
 for(const id of ids){const v=[...texts[id]];
+ // 复仇者集结：美国队长满 5 票觉醒时才喊，复仇者听到才睁眼，规则要求全场听见；没觉醒时不念。喊的内容仍须固定
+ if(/^avengers\|第\d夜\|assemble$/.test(id)&&v.length===2&&v.includes(''))v.splice(v.indexOf(''),1);
  ok('朗读不念号码 '+id,v.every(t=>!/[0-9０-９]/.test(t)&&!/[一二三四五六七八九十]+号(?!码)/.test(t)),v);
  ok('朗读不随局面变化 '+id,v.length===1,v);}
 for(const bd of BS)ok('板子都录到朗读 '+bd,ids.some(id=>id.startsWith(bd+'|')));

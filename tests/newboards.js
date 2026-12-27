@@ -96,6 +96,12 @@ try {
  go('awk', AW); S.n.dream = 5; settle(); dawn(); askBoom(4); close_(); if (!seat(4).dead) boom(4); close_(); ok('自爆不能开枪', seat(4).dead === 'boom' && noGun(seat(4)) === '自爆', seat(4).dead);
  go('awk', AW); S.n.claw = 1; settle(); S.seats[0].role = 'villager'; S.seats[4].role = 'wolf'; settle(); ok('接爪的人改成好人：传爪作废要重录', !(S.n.claw > 0) && !!S.n.voidT, S.n); save(); ok('刷新后存档一致', JSON.stringify(load()) === JSON.stringify(S));
  startGame('awk10'); close_(); ok('10 人板步骤', stepsOf().join(' ') === 'close wonder wolf witch seer lucky awolfking dawn' && BD().self1 && BD().boomLost); ok('首夜没录完狼人不能传', !document.querySelector('.wiz [onclick*=claw]:not([disabled])'));
+ // 打到一半改同一个自定义板子、另开一局，再撤销：原局仍用原来的配置（v140）
+ {const c1 = localStorage.getItem('lrs-cb'), wasB = S.board; openCB(); const k = window._cb.k; window._cb.name = '改前'; cbSave(); setRole(0, 'guard'); const st = stepsOf().includes('guard');
+  openCB(k); window._cb.name = '改后'; delete window._cb.cnt.guard; window._cb.cnt.villager = 5; cbSave(); ok('改过的自定义板子开新局用新配置', st && S.board === k && !cntOf('guard') && cntOf('villager') === 5 && BD().name === '改后' && S.cbd.name === '改后');
+  doUndo(); ok('撤销回原局用原来的配置', S.board === k && S.seats[0].role === 'guard' && cntOf('guard') === 1 && cntOf('villager') === 4 && stepsOf().includes('guard') && BD().name === '改前', [BD().name, cntOf('guard')]);
+  S = load(); ok('刷新后原局仍是原来的配置', cntOf('guard') === 1 && BD().name === '改前'); const d = document.createElement('div'); d.innerHTML = boardsHTML(); ok('板子列表显示改过的', d.querySelector(`[data-k="${k}"] .bn`).textContent === '改后'); startGame(k); ok('从列表再开用改过的', !cntOf('guard') && BD().name === '改后');
+  startGame(wasB); if (c1 === null) localStorage.removeItem('lrs-cb'); else localStorage.setItem('lrs-cb', c1); delete BOARDS[k];}
  // 首页删除正在用的自定义板子不出错
  const c0 = localStorage.getItem('lrs-cb'); openCB(); const ck = window._cb.k; cbSave(); home = true; render(); openCB(ck); cbDel(); cbDel2(); let er = ''; try { render(); BD().name; } catch (e) { er = e.message; } ok('首页删自定义板子', !er && ![...document.querySelectorAll('.bds .bd')].some(e => e.dataset.k === ck), er);
  home = false; startGame('std'); delete BOARDS[ck]; if (c0) localStorage.setItem('lrs-cb', c0); else localStorage.removeItem('lrs-cb');

@@ -231,7 +231,7 @@ function norm(s){
  delete s.hide; // 旧版的“隐藏身份”已移除
   const o=Object.assign(fresh(),s);o.n=Object.assign(freshNight(),s.n);
   o.host=hostOf(o);
-  if(o.cbd&&!BOARDS[o.board])regB(o.cbd); // 自定义板子已删：用存档里带的那份
+  if(o.cbd&&o.cbd.k===o.board)regB(o.cbd); // 自定义板子用这一局开局时的配置：之后改过、删掉都不影响这一局
   if(!BOARDS[o.board])o.board='hybrid'; // 旧存档默认原板子
   {const dr=BOARDS[o.board].draw;if(!dr||!Array.isArray(o.draw)||o.draw.length!==3||new Set(o.draw).size!==3||!o.draw.every(k=>dr.includes(k)))o.draw=null;}
   o.seats.forEach(x=>{if(x.flip&&!x.dead)x.dead='exile';}); // 旧存档：已翻牌的白痴补记为出局
@@ -2067,7 +2067,7 @@ const BDT={top:'常用',all:'全部',easy:'入门',mid:'进阶',spec:'特殊'};
 let bdTab='top';
 const bdIn=(k,t=bdTab)=>t==='all'||(isCB(k)?t==='top'&&topBoards().includes(k):false)||!isCB(k)&&((t==='top'?topBoards().includes(k):t==='mid'?!BDC.easy.includes(k)&&!BDC.spec.includes(k):BDC[t].includes(k)));
 const boardsHTML=()=>{const t=topBoards(),ks=[...t,...Object.keys(BOARDS).filter(k=>!t.includes(k))];
- return `<div class="chips" role="group" aria-label="板子分类">${Object.entries(BDT).map(([k,n])=>`<button data-t="${k}" class="${k===bdTab?'on':''}" aria-pressed="${k===bdTab}" onclick="setBd('${k}')">${n}${k==='top'?'':' '+ks.filter(x=>bdIn(x,k)).length}</button>`).join('')}</div><div class="bds">${ks.filter(k=>!BOARDS[k].custom||cbList().some(d=>d.k===k)||(!home&&S.board===k)).map(k=>bdBtn([k,BOARDS[k]]).replace('<button ',`<button data-k="${k}" ${bdIn(k)?'':'hidden'} `)).join('')}</div><button class="btn cbn" onclick="openCB()">${ic('edit')} 自定义板子${cbList().length?`<small>已存 ${cbList().length} 个，可编辑</small>`:'<small>自选角色和人数</small>'}</button>`;};
+ return `<div class="chips" role="group" aria-label="板子分类">${Object.entries(BDT).map(([k,n])=>`<button data-t="${k}" class="${k===bdTab?'on':''}" aria-pressed="${k===bdTab}" onclick="setBd('${k}')">${n}${k==='top'?'':' '+ks.filter(x=>bdIn(x,k)).length}</button>`).join('')}</div><div class="bds">${ks.filter(k=>!BOARDS[k].custom||cbList().some(d=>d.k===k)||(!home&&S.board===k)).map(k=>{const d=isCB(k)&&cbList().find(x=>x.k===k);return bdBtn([k,d?cbBoard(d):BOARDS[k]]).replace('<button ',`<button data-k="${k}" ${bdIn(k)?'':'hidden'} `);}).join('')}</div><button class="btn cbn" onclick="openCB()">${ic('edit')} 自定义板子${cbList().length?`<small>已存 ${cbList().length} 个，可编辑</small>`:'<small>自选角色和人数</small>'}</button>`;};
 // 自定义板子编辑器：window._cb 是正在编辑的板子
 function openCB(k){const d=k&&cbList().find(x=>x.k===k);
  window._cb=d?JSON.parse(JSON.stringify(d)):{k:'c_'+Date.now().toString(36),name:'我的板子 '+(cbList().length+1),cnt:{seer:1,witch:1,hunter:1,guard:1,villager:4,wolf:3,wolfking:1},city:false,noSh:false,self1:false,isNew:true};drawCB();}
@@ -2089,7 +2089,7 @@ function cbSet(f,v){window._cb[f]=v;drawCB(true);}
 function cbAdd(k,x){const c=window._cb.cnt,n=Math.max(0,Math.min(8,(c[k]||0)+x));if(n)c[k]=n;else delete c[k];drawCB(true);}
 function cbSave(){const d=window._cb;d.name=String(d.name||'').trim();if(cbWhy(d))return toast(cbWhy(d));const o={k:d.k,name:d.name,cnt:Object.fromEntries(Object.entries(d.cnt).filter(([,v])=>v>0)),city:!!d.city,noSh:!!d.noSh,self1:!!d.self1};
  const a=cbList().filter(x=>x.k!==o.k);a.push(o);try{localStorage.setItem(CBK,JSON.stringify(a));}catch(e){return toast('保存失败：本机存储已满');}
- regB(o);startGame(o.k);}
+ startGame(o.k);}
 function cbDel(){const d=window._cb;sheet(`<h2>删除“${xesc(d.name)}”？</h2>${note('只删除这个自定义板子，已经打完的历史对局不受影响。')}<div class="pkf"><button class="btn" onclick="drawCB()">取消</button><button class="btn danger" onclick="cbDel2()">删除</button></div>`);}
 function cbDel2(){const k=window._cb.k;try{localStorage.setItem(CBK,JSON.stringify(cbList().filter(x=>x.k!==k)));}catch(e){}if(S.board!==k)delete BOARDS[k];close_();render();toast('已删除自定义板子');}
 function setBd(t){bdTab=t;document.querySelectorAll('.chips button').forEach(b=>{const o=b.dataset.t===t;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);});document.querySelectorAll('.bds .bd').forEach(b=>{b.hidden=!bdIn(b.dataset.k);});}
@@ -2104,7 +2104,7 @@ function drawRnd(){const a=[...BD().draw];for(let i=a.length-1;i>0;i--){const j=
 function drawOk(){const d=window._dr;if(d.length!==3)return;close_();upd(()=>{const out=BD().draw.filter(k=>!d.includes(k));if(S.seats.some(s=>out.includes(s.role))||BD().draw.some(k=>d.includes(k)&&!cntOf(k)))S.seats.forEach(s=>{if(out.includes(s.role)||s.role==='villager')s.role=null;});
  const n=S.n;if(out.includes('seer'))n.check=null;if(out.includes('witch')){n.anti=false;n.poison=null;}if(out.includes('guard'))n.guard=null;S.draw=BD().draw.filter(k=>d.includes(k));});}
 // 误点可从菜单“撤销上一步”找回
-function startGame(k){const {names,host}=S;close_();archive();tmReset();home=false;snap();S=Object.assign(fresh(k),{names,host},BOARDS[k].custom?{cbd:BOARDS[k].custom}:{});settle();toast('已开新局：'+BD().name);voiceCheck();if(BD().draw)openDraw();} // settle：新局也按板子整理一次，和刷新后读出的一致
+function startGame(k){const {names,host}=S;close_();archive();tmReset();home=false;snap();{const d=cbList().find(x=>x.k===k);if(d)regB(d);}S=Object.assign(fresh(k),{names,host},BOARDS[k].custom?{cbd:BOARDS[k].custom}:{});settle();toast('已开新局：'+BD().name);voiceCheck();if(BD().draw)openDraw();} // settle：新局也按板子整理一次，和刷新后读出的一致
 function copyLog(id){
  const g=id?hist(id):S;if(!g)return;
  const t=[`【狼人杀法官记录】${bdName(g)}${id?' '+when(g):''}`,...(hostOf(g)?['主持人：'+hostOf(g)]:[]),...(g.win?['结果：'+winText(g.win)]:[]),...g.seats.map(s=>`${s.n}号${g.names[s.n-1]?' '+g.names[s.n-1]:''} ${s.role?R[s.role].n:'-'}${s.badge?' 🎖':''}${s.dead?`（${s.at}${CAUSE[s.dead]}）`:''}`),'','过程：',...g.log.map(l=>`[${l.t}] ${l.x.split('｜').join('\n　　　　')}`)].join('\n');
