@@ -1,4 +1,4 @@
-const VER='v144'; // 与 sw.js 的版本号一致
+const VER='v145'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -2932,8 +2932,10 @@ const topRole=s=>{const c={},z={};s.forEach((x,i)=>{c[x.role]=(c[x.role]||0)+1;z
 const cImg=k=>loadImg(`img/${pic(k,'std')}.png`);
 // 本周 MVP：积分最高；同分依次比胜率、投狼率
 function wkOf(gs,t0){const t1=wkEnd(t0),a=gs.filter(g=>{const t=startAt(g);return t>=t0&&t<t1;}),st=statsOf(a),t=lgRank(st.fin,'','pt'),v=n=>{const p=st.P[n]||{};return p.ev?p.ew/p.ev:-1;};
- const top=t.main.slice().sort((x,y)=>x.r-y.r||v(y.n)-v(x.n));return {t0,t1,a,st,top,mvp:top[0]};}
+ const top=t.main.slice().sort((x,y)=>x.r-y.r||v(y.n)-v(x.n));return {t0,t1,a,st,top,mvp:top[0],tie:top.filter(p=>p.r===top[0].r&&v(p.n)===v(top[0].n)).length-1};}
 const cTxt=(c,s,x,y,font,col,al='left')=>{c.font=font;c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y);const w=c.measureText(s).width;c.textAlign='left';return w;};
+// 名字最多 8 个字：放不下就缩小字号，不截断
+const cName=(c,s,x,y,w,f,z,col)=>{c.font=f(z,1);const m=c.measureText(s).width;cTxt(c,s,x,y,f(m>w?Math.floor(z*w/m):z,1),col);};
 function cHead(c,W,h,f,a,b){const gr=c.createLinearGradient(0,0,W,h);gr.addColorStop(0,'#123a86');gr.addColorStop(1,'#1f5fcf');c.fillStyle=gr;c.fillRect(0,0,W,h);cTxt(c,a,56,82,f(60,1),'#fff');cTxt(c,b,56,148,f(32),'#dbe7fb');}
 const cBox=(c,x,y,w,h)=>{c.fillStyle=CC.card;rrect(c,x,y,w,h,24);c.fill();};
 async function drawWeek(k){const W=1080,P=48,F=getComputedStyle(document.body).fontFamily,f=(s,b)=>`${b?700:400} ${s}px ${F}`,cv=document.createElement('canvas'),c=cv.getContext('2d'),{st,mvp}=k,top=k.top.slice(0,5),n=st.fin.length,im={};
@@ -2949,14 +2951,14 @@ async function drawWeek(k){const W=1080,P=48,F=getComputedStyle(document.body).f
  // MVP
  const r=topRole(mvp.s),q=st.P[mvp.n]||{};cBox(c,P,y,W-P*2,330);c.save();rrect(c,P,y,W-P*2,330,24);c.clip();c.fillStyle='#fff3d1';c.fillRect(P,y,330,330);c.restore();
  if(im[r[0][0]])c.drawImage(im[r[0][0]],P+20,y+20,290,290);const mx=P+372;
- c.fillStyle='#8a5a00';rrect(c,mx,y+36,190,54,27);c.fill();cTxt(c,'本周 MVP',mx+95,y+64,f(32,1),'#fff','center');
- c.font=f(76,1);cTxt(c,fitText(c,mvp.n,W-P-mx-40),mx,y+148,f(76,1),CC.ink);
+ c.fillStyle='#8a5a00';rrect(c,mx,y+36,190,54,27);c.fill();cTxt(c,'本周 MVP',mx+95,y+64,f(32,1),'#fff','center');if(k.tie>0)cTxt(c,`另有 ${k.tie} 人并列`,mx+214,y+64,f(30),CC.mu);
+ cName(c,mvp.n,mx,y+148,W-P-mx-40,f,76,CC.ink);
  cTxt(c,`${mvp.pt} 分 · ${mvp.w} 胜 ${mvp.l} 负 · 胜率 ${pct(mvp.w,mvp.m)}`,mx,y+220,f(36,1),CC.b);
  cTxt(c,[`最常拿${R[r[0][0]].n}`,q.ev?`投中狼人 ${q.ew}/${q.ev} 票`:''].filter(Boolean).join(' · '),mx,y+276,f(32),CC.mu);y+=358;
  // 前五
  cBox(c,P,y,W-P*2,92+top.length*RH+4);cTxt(c,`积分前 ${top.length}`,P+36,y+48,f(38,1),CC.ink);cTxt(c,'胜负',650,y+50,f(28),CC.mu,'center');cTxt(c,'胜率',800,y+50,f(28),CC.mu,'center');cTxt(c,'积分',W-P-70,y+50,f(28),CC.mu,'center');y+=92;
  top.forEach(p=>{const m=y+RH/2,k=topRole(p.s)[0][0];c.fillStyle=CC.ln;c.fillRect(P+36,y,W-P*2-72,2);c.fillStyle=p.r===1?'#8a5a00':'#e3ebf7';c.beginPath();c.arc(P+64,m,28,0,7);c.fill();cTxt(c,String(p.r),P+64,m+2,f(32,1),p.r===1?'#fff':CC.ink,'center');
-  if(im[k])c.drawImage(im[k],P+112,m-44,88,88);c.font=f(40,1);cTxt(c,fitText(c,p.n,300),P+218,m,f(40,1),CC.ink);cTxt(c,`${p.w} 胜 ${p.l} 负`,650,m,f(32),CC.ink,'center');cTxt(c,pct(p.w,p.m),800,m,f(32),CC.ink,'center');cTxt(c,String(p.pt),W-P-70,m,f(46,1),CC.b,'center');y+=RH;});}else y-=30;
+  if(im[k])c.drawImage(im[k],P+112,m-44,88,88);cName(c,p.n,P+218,m,290,f,40,CC.ink);cTxt(c,`${p.w} 胜 ${p.l} 负`,650,m,f(32),CC.ink,'center');cTxt(c,pct(p.w,p.m),800,m,f(32),CC.ink,'center');cTxt(c,String(p.pt),W-P-70,m,f(46,1),CC.b,'center');y+=RH;});}else y-=30;
  y+=56;cTxt(c,mvp?'赢 3 分，输 0 分；同分看胜率。MVP 再打平，看放逐票投中狼人的比例':'这一周没有录玩家名字，所以没有 MVP 和积分',P,y,f(26),CC.mu);cTxt(c,`${CLUB.sub} · 狼人杀法官记录`,P,y+40,f(26),CC.mu);return cv;}
 async function drawCard(n,gs){const W=1080,P=48,F=getComputedStyle(document.body).fontFamily,f=(s,b)=>`${b?700:400} ${s}px ${F}`,cv=document.createElement('canvas'),c=cv.getContext('2d'),s=profOf(gs)[n].seq,w=s.filter(x=>x.w).length,rs=topRole(s),l=s.slice(-10),im={};
  await Promise.all([...new Set([...rs.slice(0,3).map(x=>x[0]),...l.map(x=>x.role)])].map(async k=>im[k]=await cImg(k)));
@@ -2964,7 +2966,7 @@ async function drawCard(n,gs){const W=1080,P=48,F=getComputedStyle(document.body
  const gr=c.createLinearGradient(0,0,W,520);gr.addColorStop(0,'#123a86');gr.addColorStop(1,'#1f5fcf');c.fillStyle=gr;c.fillRect(0,0,W,520);
  // 头像、名字、胜率
  c.fillStyle='rgba(255,255,255,.14)';rrect(c,P,56,408,408,32);c.fill();if(im[rs[0][0]])c.drawImage(im[rs[0][0]],P+14,70,380,380);const x0=P+452;
- cTxt(c,`${CLUB.name} · 玩家卡`,x0,92,f(30),'#dbe7fb');c.font=f(84,1);cTxt(c,fitText(c,n,W-x0-P),x0,166,f(84,1),'#fff');
+ cTxt(c,`${CLUB.name} · 玩家卡`,x0,92,f(30),'#dbe7fb');cName(c,n,x0,166,W-x0-P,f,84,'#fff');
  const pw=cTxt(c,pct(w,s.length),x0,300,f(140,1),'#fff');cTxt(c,'胜率',x0+pw+20,334,f(38),'#dbe7fb');cTxt(c,`${s.length} 局 · ${w} 胜 ${s.length-w} 负${streak(s)>2?` · ${streak(s)} 连胜`:''}`,x0,424,f(38,1),'#fff');let y=548;
  // 最常拿的身份
  cBox(c,P,y,W-P*2,330);cTxt(c,'最常拿的身份',P+36,y+48,f(38,1),CC.ink);const cw=(W-P*2-72)/3;
@@ -2972,13 +2974,13 @@ async function drawCard(n,gs){const W=1080,P=48,F=getComputedStyle(document.body
  // 最擅长的阵营：两边都满 3 局才评
  const camp=[['好人',s.filter(x=>!x.wolf&&!x.fox),CC.g],['狼人',s.filter(x=>x.wolf),CC.w]].map(([t,a,col])=>({t,n:a.length,w:a.filter(x=>x.w).length,col})),[a,b]=camp,ok=a.n>=PMIN&&b.n>=PMIN,df=a.w*b.n-b.w*a.n;
  cBox(c,P,y,W-P*2,292);cTxt(c,'最擅长的阵营',P+36,y+48,f(38,1),CC.ink);cTxt(c,!ok?`两边都满 ${PMIN} 局才评`:df?(df>0?a:b).t:'两边一样强',W-P-36,y+48,f(ok?42:30,ok),!ok?CC.mu:df>0?CC.g:df<0?CC.w:CC.ink,'right');
- camp.forEach((q,i)=>{const yy=y+134+i*104,B=P+150,BW=560;cTxt(c,q.t,P+36,yy,f(36,1),q.col);c.fillStyle='#e3ebf7';rrect(c,B,yy-26,BW,52,10);c.fill();if(q.w){c.fillStyle=q.col;rrect(c,B,yy-26,Math.max(20,BW*q.w/q.n),52,10);c.fill();}cTxt(c,pct(q.w,q.n),W-P-172,yy,f(42,1),CC.ink,'right');cTxt(c,`${q.w}/${q.n} 局`,W-P-36,yy,f(28),CC.mu,'right');});y+=320;
+ camp.forEach((q,i)=>{const yy=y+134+i*104,B=P+150,BW=520;cTxt(c,q.t,P+36,yy,f(36,1),q.col);c.fillStyle='#e3ebf7';rrect(c,B,yy-26,BW,52,10);c.fill();if(q.w){c.fillStyle=q.col;rrect(c,B,yy-26,Math.max(20,BW*q.w/q.n),52,10);c.fill();}cTxt(c,pct(q.w,q.n),W-P-172,yy,f(42,1),CC.ink,'right');cTxt(c,`${q.w}/${q.n} 局`,W-P-36,yy,f(28),CC.mu,'right');});y+=320;
  // 最近 10 局：赢在上、输在下，从旧到新
  cBox(c,P,y,W-P*2,390);cTxt(c,`最近 ${l.length} 局`,P+36,y+48,f(38,1),CC.ink);cTxt(c,'从旧到新，最右边是最近一局',W-P-36,y+50,f(28),CC.mu,'right');
  const sw=(W-P*2-72)/10,pt=l.map((x,i)=>[P+36+sw*(i+.5),y+(x.w?126:206)]);c.strokeStyle='#9fb4d3';c.lineWidth=5;c.beginPath();pt.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();
  l.forEach((x,i)=>{const [px,py]=pt[i];c.fillStyle=CC.card;c.beginPath();c.arc(px,py,33,0,7);c.fill();c.fillStyle=x.w?CC.b:'#fff';c.beginPath();c.arc(px,py,28,0,7);c.fill();if(!x.w){c.strokeStyle=CC.mu;c.lineWidth=4;c.stroke();}cTxt(c,x.w?'胜':'负',px,py+2,f(28,1),x.w?'#fff':CC.mu,'center');
   if(im[x.role])c.drawImage(im[x.role],px-38,y+254,76,76);cTxt(c,x.fox?'第三方':x.wolf?'狼人':'好人',px,y+354,f(24,1),x.fox?CC.f:x.wolf?CC.w:CC.g,'center');});y+=390;
- const d=t=>{const q=new Date(t);return `${q.getFullYear()}年${q.getMonth()+1}月${q.getDate()}日`;};cTxt(c,`${d(s[0].at)} 至 ${d(s[s.length-1].at)} 的成绩`,P,y+40,f(26),CC.mu);cTxt(c,`${CLUB.sub} · 狼人杀法官记录`,P,y+78,f(26),CC.mu);return cv;}
+ const d=t=>{const q=new Date(t);return `${q.getFullYear()}年${q.getMonth()+1}月${q.getDate()}日`;};const d0=d(s[0].at),d1=d(s[s.length-1].at);cTxt(c,`${d0===d1?d0:`${d0} 至 ${d1}`} 的成绩`,P,y+40,f(26),CC.mu);cTxt(c,`${CLUB.sub} · 狼人杀法官记录`,P,y+78,f(26),CC.mu);return cv;}
 // 有对局的几周，从新到旧；默认看最近一周
 const wkList=()=>[...new Set(statGames().filter(g=>g.win&&g.win.side).map(g=>wkStart(startAt(g))))].sort((a,b)=>b-a);
 async function imgSheet(T,name,alt,draw,back,more='',tip='手机上也可以长按图片保存。图片只在本机生成。'){const h=`<h2>${ic('pic')} ${T}</h2>`;sheet(`${h}${more}${note('正在生成…')}`);const me=$('#sheet').firstElementChild;

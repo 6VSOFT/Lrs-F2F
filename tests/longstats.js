@@ -150,6 +150,11 @@ try {
  ok('周日打过半夜的局算这一周，下周一早上之后的不算；没分胜负的不计', k.st.fin.length === 3 && k.st.good === 1 && k.st.wolf === 2, [k.st.fin.length, k.st.good, k.st.wolf]);
  ok('MVP 是当周积分第一', k.mvp.r === 1 && k.mvp.pt === Math.max(...k.top.map(p => p.pt)) && k.mvp.pt === k.mvp.w * 3);
  {const nm = ['甲', '乙', ...Array(10).fill('')], v = {...at(6, 'good', mon + dy, nm), log: [{t: '第1天', x: '放逐投票：9号 1票（2号）｜3号 1票（1号）'}]}, q = wkOf([v], mon); ok('完全同分时，投中狼人多的当 MVP', q.top.length === 2 && q.top[0].r === q.top[1].r && q.mvp.n === '乙', q.top.map(p => p.n));}
+ {const g = at(8, 'good', mon + dy, Array(12).fill('')), gd = g.seats.filter(x => R[x.role].c !== 'wolf').slice(0, 3), tx = [], ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) {const m = this.measureText(t).width; tx.push([t, this.textAlign === 'right' ? x - m : this.textAlign === 'center' ? x - m / 2 : x, m]); ft.call(this, t, x, y);};
+ const nm = ['一二三四五六七八', '乙', '丙']; gd.forEach((x, i) => {g.names[x.n - 1] = nm[i];}); const q = wkOf([g], mon); await drawWeek(q); const wt = tx.splice(0); await drawCard(nm[0], [g]); CanvasRenderingContext2D.prototype.fillText = ft; const nw = wt.filter(x => x[0] === nm[0]);
+ ok('八个字的名字完整画出，不截断也不超出', nw.length >= 1 && nw.every(x => x[1] + x[2] <= 1032) && tx.some(x => x[0] === nm[0] && x[1] + x[2] <= 1033) && ![...wt, ...tx].some(x => x[0].includes('…')), nw);
+ ok('完全并列时写明还有几人', q.tie === 2 && wt.some(x => x[0] === `另有 ${q.tie} 人并列`), q.tie);
+ ok('玩家卡：100% 不压到长条，同一天只写一个日期', tx.filter(x => x[0] === '100%').every(x => x[1] > 730 || x[1] < 520) && tx.some(x => /^2026年11月3日 的成绩$/.test(x[0])), tx.filter(x => /100%|的成绩/.test(x[0])));}
  ok('最常拿的身份：一样多时取最近拿过的', topRole([{role: 'seer'}, {role: 'witch'}, {role: 'wolf'}, {role: 'wolf'}, {role: 'seer'}])[0][0] === 'seer');
  localStorage.removeItem('lrs-stats'); saveHist([]); S.log = []; stR = 'all'; lg = {sd: '', by: 'pt'}; openLeague(); B('每周战报').click(); ok('没有对局时有说明', sh().includes('还没有分出胜负的对局'));
  const NN = at(7, 'good', mon + 15 * dy, Array(12).fill('')); ltAdd([...WG.slice(0, 4), NN]); saveHist([...WG.slice(0, 4), NN]); ok('只列有对局的周，新的在前', wkList().length === 3 && wkList()[0] === mon + 14 * dy && wkList()[2] === mon, wkList().length);
