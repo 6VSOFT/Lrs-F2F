@@ -39,8 +39,8 @@ try {
  S.badgeLost = true; next(); S.n.knife = 4; settle(); dawn(); ok('尾巴掉光随之出局', seat(1).dead === 'fox', foxTails()); ok('面板公布九尾狐出局', app().includes('1号玩家随之出局'));
  // 名字模板
  S.names = Array(12).fill(''); localStorage.setItem(NMK, '[]'); openNames(); const sel = () => [...document.querySelectorAll('.nms select')], list = i => [...sel()[i].options].slice(1);
- ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 17); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); close_(); openNames(); ok('换过模板，再打开仍默认南马群', nmT === 'nm' && document.querySelector('.nmt select').value === 'nm' && getComputedStyle(sel()[0]).display !== 'none');
- nmSet('nm'); ok('南马群 17 人', list(0).length === 17 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && getComputedStyle(sel()[0]).display !== 'none');
+ ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 18); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); close_(); openNames(); ok('换过模板，再打开仍默认南马群', nmT === 'nm' && document.querySelector('.nmt select').value === 'nm' && getComputedStyle(sel()[0]).display !== 'none');
+ nmSet('nm'); ok('南马群 18 人', list(0).length === 18 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && list(0)[17].value === 'EMELY' && getComputedStyle(sel()[0]).display !== 'none');
  sel()[0].value = '杰'; nmPick(sel()[0]); nmFill(sel()[1]); const I = document.querySelectorAll('.nms input');
  ok('下拉填入名字，不能重复选', I[0].value === '杰' && list(1).find(o => o.value === '杰').disabled);
  I[1].value = '阿强'; I[2].value = 'willis'; I[3].value = '帅哥'; saveNames(); ok('保存；大小写按模板统一', S.names.slice(0, 4).join() === '杰,阿强,WILLIS,帅哥', S.names);
