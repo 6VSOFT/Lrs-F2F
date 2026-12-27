@@ -15,7 +15,7 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # 只改了险恶疑航或 Dice Throne 助手，就不跑狼人杀的测试。和“上次成功发布的版本”比，中途被取消的改动也算在内；查不到就全跑
+  # 只改了险恶疑航、Dice Throne、妙探寻凶这些助手，就不跑狼人杀的测试。和“上次成功发布的版本”比，中途被取消的改动也算在内；查不到就全跑
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -33,7 +33,7 @@ jobs:
           if [ "${{ github.event_name }}" = push ]; then
             base=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" --jq '[.workflow_runs[]|select(.event!="pull_request")][0].head_sha // ""' || true)
             if [ -n "$base" ] && files=$(git diff --name-only --no-renames "$base" HEAD -- app tests .github); then
-              echo "$files" | grep -vE '^(app/(kraken|dice)/.*|tests/(kraken|dice|nav)\.mjs)?$' || wolf=false
+              echo "$files" | grep -vE '^(app/(kraken|dice|cluedo)/.*|tests/(kraken|dice|cluedo|nav)\.mjs)?$' || wolf=false
             fi
           fi
           echo "wolf=$wolf" | tee -a "$GITHUB_OUTPUT"
@@ -57,6 +57,7 @@ jobs:
         timeout-minutes: 10
       - run: node tests/kraken.mjs
       - run: node tests/dice.mjs
+      - run: node tests/cluedo.mjs
       - run: node tests/nav.mjs
   test:
     needs: [changes, fonts]

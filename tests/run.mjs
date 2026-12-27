@@ -224,7 +224,7 @@ await part('座位卡片比例、白天黑夜图标', async () => {
 await part('选择板子的高亮', async () => {
   const b3 = await browser(); try { await b3.size(1100, 900); await b3.go(srv.url, 1500); const bad = [];
     for (const th of ['blue', 'green', 'classic']) for (const where of ['首页', '弹窗']) { await b3.ev(`close_();setTheme('${th}');startGame('hybrid');close_();` + (where === '首页' ? 'home=true;render();scrollTo(0,0)' : 'newGame()')); await sleep(200);
-      for (const i of [0, 1, 4]) { const p = JSON.parse(await b3.ev(`(()=>{const r=[...document.querySelectorAll('${where === '首页' ? '.home' : '#sheet'} .bds .bd')][${i}].getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`)); await b3.mouse('mouseMoved', p[0], p[1]); await sleep(200);
+      for (const i of [0, 1, 4]) { const p = JSON.parse(await b3.ev(`(()=>{const r=[...document.querySelectorAll('${where === '首页' ? '.home' : '#sheet'} .bds .bd')][${i}];r.scrollIntoView({block:'center'});const q=r.getBoundingClientRect();return JSON.stringify([q.left+q.width/2,q.top+q.height/2])})()`)); await b3.mouse('mouseMoved', p[0], p[1]); await sleep(200);
         const r = JSON.parse(await b3.ev(`(()=>{const e=[...document.querySelectorAll('${where === '首页' ? '.home' : '#sheet'} .bds .bd')][${i}],c=getComputedStyle(e);return JSON.stringify({h:e.matches(':hover'),bg:/img\\/bd\\//.test(c.backgroundImage)})})()`)); if (!r.h || !r.bg) bad.push([th, where, i, r]); }
       const n = await b3.ev("document.querySelectorAll('" + (where === '首页' ? '.home' : '#sheet') + " .bd .cu').length"), w = where === '首页' ? 0 : 1; if (n !== w) bad.push([th, where, '角标', n]); await b3.mouse('mouseMoved', 1, 1); }
     ok('鼠标指着时背景图还在，弹窗里只有当前板子有角标', !bad.length, JSON.stringify(bad));

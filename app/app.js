@@ -1,4 +1,4 @@
-const VER='v140'; // 与 sw.js 的版本号一致
+const VER='v142'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -28,7 +28,7 @@ let newSW=null,applying=false,latest=0,swReg=null,ckAt=0,upWait=0; // 已下载�
 // 面板标题旁的白天、黑夜示意：太阳 / 月亮加星星
 const skyIc=n=>n?'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.8 3.2A9 9 0 1 0 21 14.6 7.6 7.6 0 0 1 14.8 3.2Z" fill="#6d7fe0" stroke="#4453b4" stroke-width="1.4" stroke-linejoin="round"/><path d="m19 3.2.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="#f2b632"/></svg>'
  :'<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6v3M12 19.4v3M1.6 12h3M19.4 12h3M4.6 4.6l2.2 2.2M17.2 17.2l2.2 2.2M4.6 19.4l2.2-2.2M17.2 6.8l2.2-2.2" stroke="#e08a00" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="5" fill="#ffc53d" stroke="#e08a00" stroke-width="1.4"/></svg>';
-const IC={theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+const IC={dice:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01',theme:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h4M12 12h5M12 16h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2',chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h11',pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',talk:'M4 5h16v11H10l-5 4v-4H4z',vol:'M4 9v6h4l5 4V5L8 9H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',save:'M12 4v11M7 10l5 5 5-5M5 20h14',eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
  more:'M5 12h.01M12 12h.01M19 12h.01',badge:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.500-.8Z',vote:'M4 11h16v9H4ZM8 11V4h8v7M9.500 15.500h5',moon:'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z',
  gun:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 2v5M12 17v5M2 12h5M17 12h5',redo:'M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500',edit:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19ZM14 6.500l3.500 3.500',tag:'M4 4h8l8 8-8 8-8-8ZM8 8h.01',
  find:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500L20 20',fav:'M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8Z',home:'M4 11L12 4l8 7M6 9.500V20h12V9.500M10 20v-6h4v6',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',log:'M6 3h12v18H6ZM9.500 8h5M9.500 12h5M9.500 16h3',wx:'M8.500 16c-.600 0-1.200-.1-1.700-.2L4 17l.700-2.500C3 13.400 2 11.800 2 10c0-3.300 3.400-6 7.500-6 3.500 0 6.400 1.900 7.200 4.600M22 15c0-2.800-2.900-5-6.500-5S9 12.200 9 15s2.900 5 6.500 5c.800 0 1.500-.1 2.200-.300L20.300 21l-.700-2.200C21.100 17.900 22 16.500 22 15ZM7 8.500h.010M11 8.500h.010M13.500 14h.010M17.500 14h.010',copy:'M9 9h11v11H9ZM5 15H4V4h11v1',folder:'M3 6h6l2 2h10v11H3Z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5',
@@ -1762,17 +1762,23 @@ function enforce(){
 // 南马狼人杀（面杀）：新山，周六周日开局；微信联系（点一下复制微信号）
 const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开局',wx:[['开局找 天天','t1234t977'],['App 订制找 阿杰','gget93']]};
 const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><button class="btn ivo" onclick="openInvite()">${ic('pic')} 开局通告图</button><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
-// 《险恶疑航》规则助手：单独的页面，在 app/kraken/
-const krakenHTML=()=>`<a class="kk" href="kraken/"><b>险恶疑航</b><span>Feed the Kraken 规则助手 · 5–11 人</span></a>`;
-// Dice Throne 英雄速查：单独的页面，在 app/dice/
-const diceHTML=()=>`<a class="kk dt" href="dice/"><b>Dice Throne</b><span>英雄资料速查</span></a>`;
+// 桌游规则辅助：每个是单独的页面，在 app/<k>/。新加的只要在这里加一行，就会出现在“更多桌游”里
+// k 目录，n 名字，s 说明，c 横幅样式（index.html 的 .kk.xx，不写用默认底色），home:1 首页也放横幅
+const GAMES=[
+ {k:'kraken',n:'险恶疑航',s:'Feed the Kraken 规则助手 · 5–11 人',c:'fk',home:1},
+ {k:'dice',n:'Dice Throne',s:'英雄资料速查',c:'dt',home:1},
+ {k:'cluedo',n:'妙探寻凶',s:'Cluedo 规则和流程图 · 2–6 人',c:'cl'},
+];
+const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
+const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;
+function openGames(){sheet(`<h2>${ic('dice')} 更多桌游</h2><p class="gmp">桌游规则辅助，点一下打开。${home?'':'本局保留，回来可继续。'}</p>${GAMES.map(gameHTML).join('')}${note('之后新加的桌游会放在这里')}`);}
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：这次进首页已检查过新版
 function homeHTML(){
  if(!wasHome){wasHome=true;setTimeout(checkNew,0);}
  const nm=S.names.slice(0,NS()).filter(x=>x).length,nt=[nm?`已录 ${nm}/${NS()}`:'',S.host?'主持人 '+S.host:''].filter(Boolean).join(' · ');
- return `<main class="home" id="top" tabindex="-1">${updBar()}${resumeBar()}${clubHTML()}${krakenHTML()}${diceHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}${instHTML()}
+ return `<main class="home" id="top" tabindex="-1">${updBar()}${resumeBar()}${clubHTML()}${gamesHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}${instHTML()}
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nt||'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
 }
 // 添加到主屏幕：没装过才提示；安卓 Chrome 能直接弹安装框，iPhone 给步骤
@@ -2026,7 +2032,7 @@ function openMenu(){
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
   <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、主题、画风、语音</small></button>
   ${home?'':`<button class="btn" onclick="goHome()">${ic('home')} 回首页<small>本局保留，可继续</small></button>`}
-  <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div><div class="lbl"><strong>切换应用</strong>${home?'':'本局保留，回来可继续'}</div><div class="opts"><a class="btn" href="kraken/">险恶疑航<small>规则助手</small></a><a class="btn" href="dice/">Dice Throne<small>英雄速查</small></a></div>${note('版本 '+VER)}`);
+  <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div><div class="lbl"><strong>切换应用</strong>${home?'':'本局保留，回来可继续'}</div><div class="opts"><a class="btn" href="kraken/">险恶疑航<small>规则助手</small></a><a class="btn" href="dice/">Dice Throne<small>英雄速查</small></a><button class="btn" onclick="openGames()" style="grid-column:1/-1">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button></div>${note('版本 '+VER)}`);
 }
 // sw：开关；li：显示目前的值，点一下换下一个或打开
 const sw=(i,t,fn,on,no)=>`<button role="switch" aria-checked="${!!on}" ${no?'disabled':''} onclick="${fn}">${ic(i)}<span>${t}</span>${no?`<em>${no}</em>`:`<i class="sw ${on?'y':''}"><span class="sr">${on?'已开启':'已关闭'}</span></i>`}</button>`;

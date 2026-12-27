@@ -4,10 +4,11 @@ const _adv=ADV;ADV=0;
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const BS=window.__boards||Object.keys(BOARDS),full=BS.length/Object.keys(BOARDS).length;const texts={},norm=t=>t.replace(/\s+/g,'');
 const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
-const grab=bd=>{if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=bd+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spt');shown++;if(!e||e.textContent!==(t===spText('step',1)?'':t))miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
+const grab=()=>{ // 按当前板子归类：撤销可能退回上一个板子的对局
+ if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=S.board+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spt');shown++;if(!e||e.textContent!==(t===spText('step',1)?'':t))miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
 let steps=0,shown=0;const miss=[];
 for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);save();render();
- for(let i=0;i<500;i++){grab(bd);steps++;const open=document.querySelector('#bg').classList.contains('show');
+ for(let i=0;i<500;i++){grab();steps++;const open=document.querySelector('#bg').classList.contains('show');
   let els=[...(open?document.querySelector('#sheet'):document.querySelector('#app')).querySelectorAll('button,.seat,.winbar')].filter(e=>!e.disabled);
   // 不点换板子、回首页：离开这局后点开别的板子，会把两个板子的口令混在一起比
   els=els.filter(e=>!/新开一局|换板子|清空全部|确认删除|删除这一局|新版|新窗口|保存 \/ 分享|导出备份|从文件导入|朗读|暂停|继续/.test(e.textContent)&&!e.classList.contains('bd')&&!/copyLog|goHome/.test(e.getAttribute('onclick')||''));

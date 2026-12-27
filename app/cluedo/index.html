@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>妙探寻凶 Cluedo · 规则和流程图</title>
+<meta name="description" content="妙探寻凶 Cluedo 规则和流程图讲解：开局、回合、提问、指控、秘密通道，可离线使用">
+<meta name="theme-color" content="#14182b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#14182b;--pan:#1f2540;--pan2:#2a3154;--line:#414a75;--ink:#f6f1e4;--mut:#bcc1d8;--y:#f3c14b;--red:#c8293a;--g:#2f8f5b;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;padding:22px 18px;border-radius:var(--r);background:linear-gradient(90deg,#14182b 40%,#14182b40 80%),#14182b url(img/banner.webp) 100% 50%/auto 100% no-repeat;border:1px solid var(--line)}.hero p{margin-top:8px;max-width:11em}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:#1d1a10;font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:#2b2716;border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:#14182b;margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.names div{background:var(--pan);border-radius:var(--r);padding:12px 14px;font-size:16px}.names b{color:var(--y);display:block}
+.names i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;border:1px solid #ffffff80}
+.map{display:block;width:100%;height:auto;margin-top:14px}.map text{font:700 17px system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--ink);text-anchor:middle}
+.key{display:grid;gap:6px;margin-top:10px;font-size:16px}.key i{display:inline-block;width:26px;border-top:4px dashed var(--y);margin-right:8px;vertical-align:5px}.key i.d{border-top:6px solid #7fc4ff}.key i.b{width:18px;height:18px;border:0;border-radius:4px;background:var(--red);vertical-align:-3px;margin-right:16px}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:#14182b;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:#14182b;text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>妙探寻凶<small>Cluedo 规则和流程图</small></b><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><h1>谁、用什么、<br>在哪里？</h1><p>最先推理出信封里那 3 张牌的人获胜。</p><p class="mut">2–6 人 · 8 岁以上</p></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程图</a><a href="#setup">开局</a><a href="#map">版图</a><a href="#eg">示范</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一局的重点</h2>
+<div class="trio"><div><b>谁</b>6 个嫌疑人</div><div><b>用什么</b>6 件凶器</div><div><b>在哪里</b>9 个房间</div></div>
+<p style="margin-top:12px">三类牌各抽 1 张藏进信封。你见过的牌都不是答案：一张张划掉，剩下的就是真相。</p>
+
+<h2 id="f1">流程图 1：轮到你</h2>
+<div class="fl">
+<div class="n"><b>轮到你</b><span>一回合只做一次移动</span></div><i class="a"></i>
+<div class="q"><b>三样都推理出来了？</b><span>人、凶器、房间各剩 1 个没划掉</span></div>
+<div class="br"><div><span class="l">是</span><i class="a"></i><div class="n"><b>往版图中央走</b><span>一样用下面的走法</span></div><p class="back">到了中央就指控，<br>看 <a href="#f3">流程图 3</a></p></div>
+<div><span class="l">还没有</span><i class="a"></i><div class="n"><b>想办法进房间</b><span>进了房间才能提问</span></div></div></div>
+<i class="a"></i>
+<div class="opt" role="group" aria-label="移动方式，选一种"><div><b>掷骰走</b>：2 颗骰子加起来，最多走这么多步</div><div><b>走秘密通道或相连的门</b>：人在这种房间里才行，不用掷骰</div><div><b>留在原地</b>：上回合之后，棋子被别人搬进了这个房间才行</div></div>
+<i class="a"></i>
+<div class="q"><b>现在在房间里吗？</b></div>
+<div class="br"><div><span class="l">在</span><i class="a"></i><div class="n"><b>停下，提问</b><span>剩下的步数作废</span></div><p class="back">看 <a href="#f2">流程图 2</a></p></div>
+<div><span class="l">在走廊</span><i class="a"></i><div class="n"><b>停在问号格？</b><span>抽 1 张红色奖励卡，照做</span></div><p class="back">没踩到问号就什么都不做</p></div></div>
+<i class="a"></i><div class="n"><b>回合结束</b><span>划好记录纸，轮到左手边的人</span></div>
+</div>
+<div class="why"><ul><li>只能上下左右走，不能走斜线。</li><li>进房间不必刚好走完，步数够就能进。</li><li>一回合不能穿过房间：进了就要停。</li><li>奖励卡让你进了房间，一样要停下提问。</li></ul></div>
+
+<h2 id="f2">流程图 2：提问</h2>
+<div class="fl">
+<div class="n"><b>问一个组合</b><span>1 个人 + 1 件凶器 + 你所在的房间</span></div><i class="a"></i>
+<div class="n"><b>把那个人的棋子和凶器搬进来</b><span>问完就留在这里，不放回去</span></div><i class="a"></i>
+<div class="n"><b>从左手边的人开始回答</b></div><i class="a"></i>
+<div class="q"><b>他有这 3 张里的任何一张？</b></div>
+<div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>只给你看 1 张</b><span>有几张都只看 1 张，别人不能看</span></div><i class="a"></i><div class="n"><b>你把它划掉</b><span>提问结束</span></div></div>
+<div><span class="l">没有</span><i class="a"></i><div class="n"><b>说“我没有”</b><span>换再左边的人回答</span></div><p class="back">↑ 回到上面的判断，<br>一直问到有人给你看牌</p><i class="a" style="margin-top:8px"></i><div class="n"><b>一圈都没有人有</b><span>你问的牌里，不在自己手上的就在信封里。别露出表情！</span></div></div></div>
+</div>
+<div class="why"><ul><li>只能问你现在所在的房间；想问别的房间，就要走过去。</li><li>可以故意问自己手上的牌，用来误导别人，或只查其中一样。</li><li>不管谁回答，下一个都是<b>你</b>左手边的人。</li></ul></div>
+
+<h2 id="f3">流程图 3：指控</h2>
+<div class="fl">
+<div class="n"><b>走到版图中央</b></div><i class="a"></i>
+<div class="n"><b>大声说出答案</b><span>“我指控：某人，用某凶器，在某房间！”</span></div><i class="a"></i>
+<div class="n"><b>自己一个人看信封</b><span>不要让别人看到</span></div><i class="a"></i>
+<div class="q"><b>3 张全对？</b></div>
+<div class="br"><div><span class="l">全对</span><i class="a"></i><div class="e ok"><b>你赢了</b><span>把 3 张牌公开</span></div></div>
+<div><span class="l">错 1 张也算错</span><i class="a"></i><div class="e"><b>你出局</b><span>牌放回信封，别说错在哪</span></div><i class="a"></i><div class="n"><b>其他人继续</b><span>你不能再提问和指控，但要继续回答别人</span></div></div></div>
+</div>
+<p class="back" style="text-align:left">所有人都指控错：没有人赢，打开信封公布真相。</p>
+</section>
+
+<section id="setup"><h2>开局准备</h2>
+<ol><li>6 个人物棋子和 6 件凶器<b>全部</b>放在版图中央，人少也一样。每人选一个角色。</li><li>牌分成人物、凶器、房间三叠，分别洗好。每叠抽 1 张，<b>谁都不看</b>，放进黄色信封。</li><li>剩下 18 张混在一起洗，平均发给大家。分不完的 2 或 3 张翻开放在版图旁。</li><li>每人一张记录纸和一支笔，先划掉自己的手牌和翻开的牌。手牌和记录纸都不要给人看。</li><li>红色奖励卡洗好放旁边；想玩原版就收回盒子。</li><li>每人掷骰，点数最大的先走，之后往左轮。</li></ol>
+<h3>每人几张牌</h3>
+<table class="num"><thead><tr><th>人数</th><th>每人</th><th>版图旁</th></tr></thead><tbody id="deal"></tbody></table>
+<h3>2 人局（或分两队）的不同</h3>
+<ul><li>发牌前先抽 4 张，盖着在版图旁排成一排；其余每人 7 张。</li><li>对方答不出来时，你偷看那 4 张里的 1 张，划掉，再<b>放回原位</b>。每次看不同的一张。</li><li>不用红色奖励卡。</li></ul>
+<h3>牌的名字</h3>
+<div class="names"><div><b>人物</b><i style="background:#d12a3a"></i>红小姐 Scarlet<br><i style="background:#e6b422"></i>黄上校 Mustard<br><i style="background:#fff"></i>白太太 White<br><i style="background:#2f9e5b"></i>绿先生 Green<br><i style="background:#2f62d9"></i>蓝夫人 Peacock<br><i style="background:#8a4bc4"></i>梅教授 Plum</div><div><b>凶器</b>螺丝钳 Wrench<br>烛台 Candlestick<br>匕首 Dagger<br>手枪 Pistol<br>铅管 Lead Pipe<br>绳索 Rope</div><div><b>房间</b>浴室 · 书房 · 饭厅<br>游戏室 · 车库 · 睡房<br>客厅 · 厨房 · 庭院</div></div>
+</section>
+
+<section id="map"><h2>版图和秘密通道</h2>
+<svg class="map" viewBox="0 0 400 400" role="img" aria-label="版图示意：左上睡房、上面浴室和书房、右上厨房、左边游戏室、右边饭厅、左下车库、下面庭院、右下客厅，中央是指控的地方。秘密通道：睡房通客厅，厨房通车库。厨房和饭厅有门相连。">
+<rect x="2" y="2" width="396" height="396" rx="12" fill="#1f2540" stroke="#414a75" stroke-width="2"/>
+<g fill="#364071" stroke="#8d97c9" stroke-width="2"><rect x="14" y="40" width="108" height="100" rx="6"/><rect x="128" y="14" width="68" height="66" rx="6"/><rect x="202" y="14" width="74" height="96" rx="6"/><rect x="282" y="26" width="104" height="114" rx="6"/><rect x="14" y="150" width="108" height="106" rx="6"/><rect x="270" y="150" width="116" height="92" rx="6"/><rect x="14" y="266" width="108" height="118" rx="6"/><rect x="140" y="326" width="124" height="58" rx="6"/><rect x="282" y="252" width="104" height="132" rx="6"/></g>
+<rect x="152" y="182" width="96" height="62" rx="8" fill="#f3c14b"/>
+<g stroke="#f3c14b" stroke-width="4" stroke-dasharray="9 7" fill="none" stroke-linecap="round"><path d="M112 130L292 262"/><path d="M292 130L112 276" stroke="#6fdba0"/></g>
+<rect x="152" y="182" width="96" height="62" rx="8" fill="#f3c14b"/>
+<path d="M334 134v22" stroke="#7fc4ff" stroke-width="14"/>
+<text x="68" y="96">睡房</text><text x="162" y="53">浴室</text><text x="239" y="68">书房</text><text x="334" y="84">厨房</text><text x="68" y="209">游戏室</text><text x="330" y="202">饭厅</text><text x="68" y="331">车库</text><text x="202" y="361">庭院</text><text x="334" y="324">客厅</text><text x="200" y="208" style="fill:#1d1a10">中央</text><text x="200" y="231" style="fill:#1d1a10">指控</text>
+<g fill="#c8293a"><rect x="180" y="118" width="20" height="20" rx="4"/><rect x="136" y="150" width="20" height="20" rx="4"/><rect x="250" y="216" width="18" height="20" rx="4"/><rect x="180" y="262" width="20" height="20" rx="4"/><rect x="222" y="296" width="20" height="20" rx="4"/></g><g style="font-size:15px"><text x="190" y="134">?</text><text x="146" y="166">?</text><text x="259" y="232">?</text><text x="190" y="278">?</text><text x="232" y="312">?</text></g>
+</svg>
+<div class="key"><span><i></i>秘密通道：睡房 ↔ 客厅</span><span><i style="border-color:#6fdba0"></i>秘密通道：厨房 ↔ 车库</span><span><i class="d"></i>相连的门：厨房 ↔ 饭厅</span><span><i class="b"></i>问号格：抽红色奖励卡（位置是大概）</span></div>
+<ul style="margin-top:14px"><li>人在有通道的房间里，回合开始时可以直接过去，<b>不用掷骰</b>。</li><li>到了新房间就停下提问，这回合不能再走。</li><li>这是示意图，门和格子以你手上的版图为准。</li></ul>
+</section>
+
+<section id="eg"><h2>示范一回合</h2>
+<p>三个人玩，往左轮的顺序是：小明（黄上校）→ 阿美（红小姐）→ 阿强。</p>
+<ol style="margin-top:12px"><li>小明掷出 8，走进<b>车库</b>，停下。</li><li>他问：“是<b>红小姐</b>，用<b>绳索</b>，在<b>车库</b>吗？”，把红小姐的棋子和绳索搬进车库。</li><li>阿美先答。她三张都没有，说“我没有”。</li><li>轮到阿强。他有绳索，只给小明偷看这一张。</li><li>小明划掉绳索，回合结束。红小姐和绳索留在车库。</li><li>轮到阿美。她的棋子刚被搬进车库，所以可以不掷骰，留在车库直接提问。</li></ol>
+<div class="why"><h3 style="margin-top:0">大家还能听出什么</h3><ul><li>阿美没有红小姐、绳索、车库，这是公开的，每个人都可以记下来。</li><li>阿强至少有其中一张，但只有小明知道是哪张。</li><li>记录纸有好几栏：一栏记一个人，“没有”也值得记。</li></ul></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<p class="mut"><span class="src">说明书</span>有写明 <span class="src no">没写明</span>开局前先说好</p>
+<details><summary>下一回合可以留在同一个房间再问吗？</summary><p><span class="src">说明书</span>只有棋子是被别人搬进来的，才可以留下来问。自己走进来的，下回合要移动。旧版（1996）则可以一直留着。</p></details>
+<details><summary>走出去再走回同一个房间，算吗？</summary><p><span class="src no">没写明</span>说明书没有禁止，也没有说可以。建议开局前说好。</p></details>
+<details><summary>秘密通道可以来回走吗？</summary><p><span class="src">说明书</span>每个回合开始都可以走一次，没有次数限制。每次到了都要提问。</p></details>
+<details><summary>提问时，可以问自己手上的牌吗？</summary><p><span class="src">说明书</span>可以，这是用来误导别人的招数。</p></details>
+<details><summary>有两三张符合，要给看哪一张？</summary><p><span class="src">说明书</span>只能给看 1 张，不能多给。给哪张由回答的人决定。</p></details>
+<details><summary>进中央要刚好走完步数吗？</summary><p><span class="src no">没写明</span>说明书只说要先到中央。进房间不必刚好，中央可以照样算，开局前说好。</p></details>
+<details><summary>走廊上被别人的棋子挡住怎么办？</summary><p><span class="src no">没写明</span>这一版没有提到。旧版（1996）：不能停在同一格，也不能穿过别人的棋子；房间里可以站很多人。</p></details>
+<details><summary>有人漏给看牌怎么办？</summary><p><span class="src no">没写明</span>这一版没有提到。旧版（1996）：漏给的人不能再查案，但要继续回答别人。</p></details>
+<details><summary>出局的人可以离开吗？</summary><p><span class="src">说明书</span>不行，还要用手牌回答别人的提问。</p></details>
+<h3>你的是旧版吗？</h3>
+<table><thead><tr><th></th><th>这里讲的版本</th><th>旧版（1996）</th></tr></thead><tbody><tr><th>房间</th><td>有车库、浴室、庭院</td><td>有大厅、舞厅、温室</td></tr><tr><th>起点</th><td>全部在中央</td><td>各角色有自己的起点</td></tr><tr><th>多出的牌</th><td>翻开给大家看</td><td>照发，有人多一张</td></tr><tr><th>指控</th><td>要先走到中央</td><td>提问后同一回合就能指控</td></tr><tr><th>留在房间</th><td>被别人搬进来才行</td><td>可以一直留</td></tr><tr><th>通道</th><td>睡房↔客厅，厨房↔车库</td><td>客厅↔温室，厨房↔书房</td></tr></tbody></table>
+</section>
+
+<footer><p>讲解影片：<a href="https://www.youtube.com/watch?v=SkPUPu16L9U" target="_blank" rel="noopener">勃根地桌游《妙探寻凶》教学</a>。规则按 Hasbro 2011 年说明书（38712）核对；旧版按 <a href="https://cluedofan.com/origrule.htm" target="_blank" rel="noopener">1996 年规则</a>。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="cluedo.js"></script></body></html>
