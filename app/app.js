@@ -1,4 +1,4 @@
-const VER='v142'; // 与 sw.js 的版本号一致
+const VER='v143'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1767,7 +1767,7 @@ const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CL
 const GAMES=[
  {k:'kraken',n:'险恶疑航',s:'Feed the Kraken 规则助手 · 5–11 人',c:'fk',home:1},
  {k:'dice',n:'Dice Throne',s:'英雄资料速查',c:'dt',home:1},
- {k:'cluedo',n:'妙探寻凶',s:'Cluedo 规则和流程图 · 2–6 人',c:'cl'},
+ {k:'cluedo',n:'妙探寻凶',s:'Cluedo 规则和流程图 · 3–6 人',c:'cl'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;

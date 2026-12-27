@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>妙探寻凶 Cluedo · 规则和流程图</title>
-<meta name="description" content="妙探寻凶 Cluedo 规则和流程图讲解：开局、回合、提问、指控、秘密通道，可离线使用">
+<meta name="description" content="妙探寻凶 Cluedo 1996 年经典版规则和流程图讲解：开局、回合、提问、指控、秘密通道，可离线使用">
 <meta name="theme-color" content="#14182b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -48,9 +48,9 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 @media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>妙探寻凶<small>Cluedo 规则和流程图</small></b><button class="ib" id="sw">切换</button></header>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>妙探寻凶<small>Cluedo 1996 年版规则</small></b><button class="ib" id="sw">切换</button></header>
 <main>
-<div class="w"><div class="hero"><h1>谁、用什么、<br>在哪里？</h1><p>最先推理出信封里那 3 张牌的人获胜。</p><p class="mut">2–6 人 · 8 岁以上</p></div></div>
+<div class="w"><div class="hero"><h1>谁、用什么、<br>在哪里？</h1><p>最先推理出信封里那 3 张牌的人获胜。</p><p class="mut">3–6 人 · 1996 年经典版</p></div></div>
 <nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程图</a><a href="#setup">开局</a><a href="#map">版图</a><a href="#eg">示范</a><a href="#faq">问答</a></div></nav>
 <div class="w">
 
@@ -60,19 +60,15 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 
 <h2 id="f1">流程图 1：轮到你</h2>
 <div class="fl">
-<div class="n"><b>轮到你</b><span>一回合只做一次移动</span></div><i class="a"></i>
-<div class="q"><b>三样都推理出来了？</b><span>人、凶器、房间各剩 1 个没划掉</span></div>
-<div class="br"><div><span class="l">是</span><i class="a"></i><div class="n"><b>往版图中央走</b><span>一样用下面的走法</span></div><p class="back">到了中央就指控，<br>看 <a href="#f3">流程图 3</a></p></div>
-<div><span class="l">还没有</span><i class="a"></i><div class="n"><b>想办法进房间</b><span>进了房间才能提问</span></div></div></div>
-<i class="a"></i>
-<div class="opt" role="group" aria-label="移动方式，选一种"><div><b>掷骰走</b>：2 颗骰子加起来，最多走这么多步</div><div><b>走秘密通道或相连的门</b>：人在这种房间里才行，不用掷骰</div><div><b>留在原地</b>：上回合之后，棋子被别人搬进了这个房间才行</div></div>
+<div class="n"><b>轮到你，选一种走法</b></div><i class="a"></i>
+<div class="opt" role="group" aria-label="移动方式，选一种"><div><b>掷骰走</b>：2 颗骰子加起来，走这么多格</div><div><b>走秘密通道</b>：人在四个角落的房间才行，不用掷骰</div><div><b>留在房间</b>：人已经在房间里就可以，想留几回合都行</div></div>
 <i class="a"></i>
 <div class="q"><b>现在在房间里吗？</b></div>
-<div class="br"><div><span class="l">在</span><i class="a"></i><div class="n"><b>停下，提问</b><span>剩下的步数作废</span></div><p class="back">看 <a href="#f2">流程图 2</a></p></div>
-<div><span class="l">在走廊</span><i class="a"></i><div class="n"><b>停在问号格？</b><span>抽 1 张红色奖励卡，照做</span></div><p class="back">没踩到问号就什么都不做</p></div></div>
+<div class="br"><div><span class="l">在</span><i class="a"></i><div class="n"><b>提问</b><span>进房间就停，不能再走</span></div><p class="back">看 <a href="#f2">流程图 2</a></p><i class="a" style="margin-top:8px"></i><div class="n"><b>知道答案了？</b><span>知道：同一回合可以马上指控</span></div><p class="back">看 <a href="#f3">流程图 3</a></p></div>
+<div><span class="l">在走廊</span><i class="a"></i><div class="n"><b>不能提问</b><span>下回合继续走</span></div></div></div>
 <i class="a"></i><div class="n"><b>回合结束</b><span>划好记录纸，轮到左手边的人</span></div>
 </div>
-<div class="why"><ul><li>只能上下左右走，不能走斜线。</li><li>进房间不必刚好走完，步数够就能进。</li><li>一回合不能穿过房间：进了就要停。</li><li>奖励卡让你进了房间，一样要停下提问。</li></ul></div>
+<div class="why"><ul><li>只能上下左右走，不能走斜线。</li><li>只能从门进出房间，门口不算一格。</li><li>走廊一格只能站一个人，也不能穿过别人的棋子。房间里站多少人都行。</li></ul></div>
 
 <h2 id="f2">流程图 2：提问</h2>
 <div class="fl">
@@ -83,67 +79,67 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 <div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>只给你看 1 张</b><span>有几张都只看 1 张，别人不能看</span></div><i class="a"></i><div class="n"><b>你把它划掉</b><span>提问结束</span></div></div>
 <div><span class="l">没有</span><i class="a"></i><div class="n"><b>说“我没有”</b><span>换再左边的人回答</span></div><p class="back">↑ 回到上面的判断，<br>一直问到有人给你看牌</p><i class="a" style="margin-top:8px"></i><div class="n"><b>一圈都没有人有</b><span>你问的牌里，不在自己手上的就在信封里。别露出表情！</span></div></div></div>
 </div>
-<div class="why"><ul><li>只能问你现在所在的房间；想问别的房间，就要走过去。</li><li>可以故意问自己手上的牌，用来误导别人，或只查其中一样。</li><li>不管谁回答，下一个都是<b>你</b>左手边的人。</li></ul></div>
+<div class="why"><ul><li>只能问你现在所在的房间；想问别的房间，就要走过去。</li><li>可以故意问自己手上的牌，用来误导别人，或只查其中一样。</li><li>没人玩的角色也可以问，一样把棋子搬进来。</li><li>不管谁回答，下一个都是<b>你</b>左手边的人。</li></ul></div>
 
 <h2 id="f3">流程图 3：指控</h2>
 <div class="fl">
-<div class="n"><b>走到版图中央</b></div><i class="a"></i>
-<div class="n"><b>大声说出答案</b><span>“我指控：某人，用某凶器，在某房间！”</span></div><i class="a"></i>
+<div class="n"><b>提问之后，决定指控</b><span>同一回合就可以，不用走到中央</span></div><i class="a"></i>
+<div class="n"><b>把答案写在记录纸上</b><span>人物、凶器、房间各写 1 个</span></div><i class="a"></i>
 <div class="n"><b>自己一个人看信封</b><span>不要让别人看到</span></div><i class="a"></i>
 <div class="q"><b>3 张全对？</b></div>
 <div class="br"><div><span class="l">全对</span><i class="a"></i><div class="e ok"><b>你赢了</b><span>把 3 张牌公开</span></div></div>
-<div><span class="l">错 1 张也算错</span><i class="a"></i><div class="e"><b>你出局</b><span>牌放回信封，别说错在哪</span></div><i class="a"></i><div class="n"><b>其他人继续</b><span>你不能再提问和指控，但要继续回答别人</span></div></div></div>
+<div><span class="l">错 1 张也算错</span><i class="a"></i><div class="e"><b>你输了</b><span>牌放回信封，别让人看到</span></div><i class="a"></i><div class="n"><b>其他人继续</b><span>你不能再提问和指控，但要继续回答别人</span></div></div></div>
 </div>
-<p class="back" style="text-align:left">所有人都指控错：没有人赢，打开信封公布真相。</p>
+<p class="back" style="text-align:left">每人整局只能指控一次，有把握才出手。</p>
 </section>
 
 <section id="setup"><h2>开局准备</h2>
-<ol><li>6 个人物棋子和 6 件凶器<b>全部</b>放在版图中央，人少也一样。每人选一个角色。</li><li>牌分成人物、凶器、房间三叠，分别洗好。每叠抽 1 张，<b>谁都不看</b>，放进黄色信封。</li><li>剩下 18 张混在一起洗，平均发给大家。分不完的 2 或 3 张翻开放在版图旁。</li><li>每人一张记录纸和一支笔，先划掉自己的手牌和翻开的牌。手牌和记录纸都不要给人看。</li><li>红色奖励卡洗好放旁边；想玩原版就收回盒子。</li><li>每人掷骰，点数最大的先走，之后往左轮。</li></ol>
+<ol><li>6 个人物棋子<b>全部</b>放到各自的起点，人少也一样。每人用离自己最近的那个角色。</li><li>6 件凶器放进指定的房间（看下面的表）。</li><li>牌分成人物、凶器、房间三叠，分别洗好。每叠抽 1 张，<b>谁都不看</b>，放进信封。</li><li>剩下 18 张混在一起洗，<b>全部发完</b>。有人会多 1 张，这是正常的。</li><li>每人一张记录纸，先划掉自己的手牌。手牌和记录纸都不要给人看。</li><li>每人掷 1 颗骰子，点数最大的先走，之后往左轮。</li></ol>
+<h3>凶器放在哪</h3>
+<table><thead><tr><th>凶器</th><th>房间</th></tr></thead><tbody><tr><td>匕首 Dagger</td><td>客厅 Lounge</td></tr><tr><td>烛台 Candlestick</td><td>饭厅 Dining Room</td></tr><tr><td>左轮手枪 Revolver</td><td>书房 Study</td></tr><tr><td>绳索 Rope</td><td>舞厅 Ballroom</td></tr><tr><td>铅管 Lead Piping</td><td>温室 Conservatory</td></tr><tr><td>扳手 Spanner</td><td>厨房 Kitchen</td></tr></tbody></table>
 <h3>每人几张牌</h3>
-<table class="num"><thead><tr><th>人数</th><th>每人</th><th>版图旁</th></tr></thead><tbody id="deal"></tbody></table>
-<h3>2 人局（或分两队）的不同</h3>
-<ul><li>发牌前先抽 4 张，盖着在版图旁排成一排；其余每人 7 张。</li><li>对方答不出来时，你偷看那 4 张里的 1 张，划掉，再<b>放回原位</b>。每次看不同的一张。</li><li>不用红色奖励卡。</li></ul>
+<table><thead><tr><th>人数</th><th>每人</th></tr></thead><tbody id="deal"></tbody></table>
 <h3>牌的名字</h3>
-<div class="names"><div><b>人物</b><i style="background:#d12a3a"></i>红小姐 Scarlet<br><i style="background:#e6b422"></i>黄上校 Mustard<br><i style="background:#fff"></i>白太太 White<br><i style="background:#2f9e5b"></i>绿先生 Green<br><i style="background:#2f62d9"></i>蓝夫人 Peacock<br><i style="background:#8a4bc4"></i>梅教授 Plum</div><div><b>凶器</b>螺丝钳 Wrench<br>烛台 Candlestick<br>匕首 Dagger<br>手枪 Pistol<br>铅管 Lead Pipe<br>绳索 Rope</div><div><b>房间</b>浴室 · 书房 · 饭厅<br>游戏室 · 车库 · 睡房<br>客厅 · 厨房 · 庭院</div></div>
+<div class="names"><div><b>人物</b><i style="background:#d12a3a"></i>红小姐 Miss Scarlett<br><i style="background:#e6b422"></i>黄上校 Col. Mustard<br><i style="background:#fff"></i>白太太 Mrs. White<br><i style="background:#2f9e5b"></i>绿牧师 Rev. Green<br><i style="background:#2f62d9"></i>蓝夫人 Mrs. Peacock<br><i style="background:#8a4bc4"></i>梅教授 Prof. Plum</div><div><b>没放凶器的房间</b>大厅 Hall<br>图书室 Library<br>台球室 Billiard Room</div></div>
 </section>
 
 <section id="map"><h2>版图和秘密通道</h2>
-<svg class="map" viewBox="0 0 400 400" role="img" aria-label="版图示意：左上睡房、上面浴室和书房、右上厨房、左边游戏室、右边饭厅、左下车库、下面庭院、右下客厅，中央是指控的地方。秘密通道：睡房通客厅，厨房通车库。厨房和饭厅有门相连。">
+<svg class="map" viewBox="0 0 400 400" role="img" aria-label="版图示意：左上厨房、上面舞厅、右上温室、右边台球室和图书室、右下书房、下面大厅、左下客厅、左边饭厅，中央放信封。秘密通道：厨房通书房，温室通客厅。">
 <rect x="2" y="2" width="396" height="396" rx="12" fill="#1f2540" stroke="#414a75" stroke-width="2"/>
-<g fill="#364071" stroke="#8d97c9" stroke-width="2"><rect x="14" y="40" width="108" height="100" rx="6"/><rect x="128" y="14" width="68" height="66" rx="6"/><rect x="202" y="14" width="74" height="96" rx="6"/><rect x="282" y="26" width="104" height="114" rx="6"/><rect x="14" y="150" width="108" height="106" rx="6"/><rect x="270" y="150" width="116" height="92" rx="6"/><rect x="14" y="266" width="108" height="118" rx="6"/><rect x="140" y="326" width="124" height="58" rx="6"/><rect x="282" y="252" width="104" height="132" rx="6"/></g>
-<rect x="152" y="182" width="96" height="62" rx="8" fill="#f3c14b"/>
-<g stroke="#f3c14b" stroke-width="4" stroke-dasharray="9 7" fill="none" stroke-linecap="round"><path d="M112 130L292 262"/><path d="M292 130L112 276" stroke="#6fdba0"/></g>
-<rect x="152" y="182" width="96" height="62" rx="8" fill="#f3c14b"/>
-<path d="M334 134v22" stroke="#7fc4ff" stroke-width="14"/>
-<text x="68" y="96">睡房</text><text x="162" y="53">浴室</text><text x="239" y="68">书房</text><text x="334" y="84">厨房</text><text x="68" y="209">游戏室</text><text x="330" y="202">饭厅</text><text x="68" y="331">车库</text><text x="202" y="361">庭院</text><text x="334" y="324">客厅</text><text x="200" y="208" style="fill:#1d1a10">中央</text><text x="200" y="231" style="fill:#1d1a10">指控</text>
-<g fill="#c8293a"><rect x="180" y="118" width="20" height="20" rx="4"/><rect x="136" y="150" width="20" height="20" rx="4"/><rect x="250" y="216" width="18" height="20" rx="4"/><rect x="180" y="262" width="20" height="20" rx="4"/><rect x="222" y="296" width="20" height="20" rx="4"/></g><g style="font-size:15px"><text x="190" y="134">?</text><text x="146" y="166">?</text><text x="259" y="232">?</text><text x="190" y="278">?</text><text x="232" y="312">?</text></g>
+<g fill="#364071" stroke="#8d97c9" stroke-width="2"><rect x="14" y="28" width="98" height="92" rx="6"/><rect x="142" y="36" width="124" height="92" rx="6"/><rect x="296" y="28" width="90" height="74" rx="6"/><rect x="14" y="146" width="124" height="104" rx="6"/><rect x="292" y="134" width="94" height="70" rx="6"/><rect x="280" y="218" width="106" height="72" rx="6"/><rect x="14" y="288" width="112" height="96" rx="6"/><rect x="156" y="274" width="96" height="110" rx="6"/><rect x="282" y="322" width="104" height="62" rx="6"/></g>
+<g stroke-width="4" stroke-dasharray="9 7" fill="none" stroke-linecap="round"><path d="M104 112L290 330" stroke="#f3c14b"/><path d="M302 96L118 296" stroke="#6fdba0"/></g>
+<rect x="164" y="156" width="82" height="90" rx="8" fill="#f3c14b"/>
+<text x="63" y="80">厨房</text><text x="204" y="88">舞厅</text><text x="341" y="71">温室</text><text x="72" y="204">饭厅</text><text x="341" y="175">台球室</text><text x="335" y="260">图书室</text><text x="66" y="342">客厅</text><text x="204" y="335">大厅</text><text x="336" y="359">书房</text><text x="205" y="196" style="fill:#1d1a10">中央</text><text x="205" y="220" style="fill:#1d1a10">信封</text>
+<g stroke="#f6f1e4" stroke-width="2"><circle cx="164" cy="20" r="10" fill="#fff" stroke="#8d97c9"/><circle cx="244" cy="20" r="10" fill="#2f9e5b"/><circle cx="378" cy="118" r="10" fill="#2f62d9"/><circle cx="378" cy="306" r="10" fill="#8a4bc4"/><circle cx="140" cy="376" r="10" fill="#d12a3a"/><circle cx="22" cy="269" r="10" fill="#e6b422"/></g>
 </svg>
-<div class="key"><span><i></i>秘密通道：睡房 ↔ 客厅</span><span><i style="border-color:#6fdba0"></i>秘密通道：厨房 ↔ 车库</span><span><i class="d"></i>相连的门：厨房 ↔ 饭厅</span><span><i class="b"></i>问号格：抽红色奖励卡（位置是大概）</span></div>
-<ul style="margin-top:14px"><li>人在有通道的房间里，回合开始时可以直接过去，<b>不用掷骰</b>。</li><li>到了新房间就停下提问，这回合不能再走。</li><li>这是示意图，门和格子以你手上的版图为准。</li></ul>
+<div class="key"><span><i></i>秘密通道：厨房 ↔ 书房</span><span><i style="border-color:#6fdba0"></i>秘密通道：温室 ↔ 客厅</span><span><i class="b" style="border-radius:50%"></i>圆点：各角色的起点（同颜色）</span></div>
+<ul style="margin-top:14px"><li>人在角落的房间里，轮到你时可以直接走通道，<b>不用掷骰</b>。这就是你这回合的移动。</li><li>到了对面的房间，马上可以提问。</li><li>中央只放信封，棋子不进去。</li><li>这是示意图，门和格子以你手上的版图为准。</li></ul>
 </section>
 
 <section id="eg"><h2>示范一回合</h2>
 <p>三个人玩，往左轮的顺序是：小明（黄上校）→ 阿美（红小姐）→ 阿强。</p>
-<ol style="margin-top:12px"><li>小明掷出 8，走进<b>车库</b>，停下。</li><li>他问：“是<b>红小姐</b>，用<b>绳索</b>，在<b>车库</b>吗？”，把红小姐的棋子和绳索搬进车库。</li><li>阿美先答。她三张都没有，说“我没有”。</li><li>轮到阿强。他有绳索，只给小明偷看这一张。</li><li>小明划掉绳索，回合结束。红小姐和绳索留在车库。</li><li>轮到阿美。她的棋子刚被搬进车库，所以可以不掷骰，留在车库直接提问。</li></ol>
-<div class="why"><h3 style="margin-top:0">大家还能听出什么</h3><ul><li>阿美没有红小姐、绳索、车库，这是公开的，每个人都可以记下来。</li><li>阿强至少有其中一张，但只有小明知道是哪张。</li><li>记录纸有好几栏：一栏记一个人，“没有”也值得记。</li></ul></div>
+<ol style="margin-top:12px"><li>小明掷出 8，从门走进<b>客厅</b>，停下。</li><li>他说：“我猜是<b>红小姐</b>，在<b>客厅</b>，用<b>绳索</b>。”然后把红小姐的棋子和绳索搬进客厅。</li><li>阿美先答。她三张都没有，说“我没有”。</li><li>轮到阿强。他有绳索，只给小明偷看这一张。</li><li>小明划掉绳索。他还不确定答案，不指控，回合结束。红小姐和绳索留在客厅。</li><li>轮到阿美。她的棋子已经在客厅，可以留下直接提问，也可以走秘密通道去温室提问，或掷骰离开。</li></ol>
+<div class="why"><h3 style="margin-top:0">大家还能听出什么</h3><ul><li>阿美没有红小姐、绳索、客厅，这是公开的，每个人都可以记下来。</li><li>阿强至少有其中一张，但只有小明知道是哪张。</li><li>记录时连“谁没有”也记，后面很有用。</li></ul></div>
 </section>
 
 <section id="faq"><h2>常见问题</h2>
-<p class="mut"><span class="src">说明书</span>有写明 <span class="src no">没写明</span>开局前先说好</p>
-<details><summary>下一回合可以留在同一个房间再问吗？</summary><p><span class="src">说明书</span>只有棋子是被别人搬进来的，才可以留下来问。自己走进来的，下回合要移动。旧版（1996）则可以一直留着。</p></details>
-<details><summary>走出去再走回同一个房间，算吗？</summary><p><span class="src no">没写明</span>说明书没有禁止，也没有说可以。建议开局前说好。</p></details>
-<details><summary>秘密通道可以来回走吗？</summary><p><span class="src">说明书</span>每个回合开始都可以走一次，没有次数限制。每次到了都要提问。</p></details>
-<details><summary>提问时，可以问自己手上的牌吗？</summary><p><span class="src">说明书</span>可以，这是用来误导别人的招数。</p></details>
-<details><summary>有两三张符合，要给看哪一张？</summary><p><span class="src">说明书</span>只能给看 1 张，不能多给。给哪张由回答的人决定。</p></details>
-<details><summary>进中央要刚好走完步数吗？</summary><p><span class="src no">没写明</span>说明书只说要先到中央。进房间不必刚好，中央可以照样算，开局前说好。</p></details>
-<details><summary>走廊上被别人的棋子挡住怎么办？</summary><p><span class="src no">没写明</span>这一版没有提到。旧版（1996）：不能停在同一格，也不能穿过别人的棋子；房间里可以站很多人。</p></details>
-<details><summary>有人漏给看牌怎么办？</summary><p><span class="src no">没写明</span>这一版没有提到。旧版（1996）：漏给的人不能再查案，但要继续回答别人。</p></details>
-<details><summary>出局的人可以离开吗？</summary><p><span class="src">说明书</span>不行，还要用手牌回答别人的提问。</p></details>
-<h3>你的是旧版吗？</h3>
-<table><thead><tr><th></th><th>这里讲的版本</th><th>旧版（1996）</th></tr></thead><tbody><tr><th>房间</th><td>有车库、浴室、庭院</td><td>有大厅、舞厅、温室</td></tr><tr><th>起点</th><td>全部在中央</td><td>各角色有自己的起点</td></tr><tr><th>多出的牌</th><td>翻开给大家看</td><td>照发，有人多一张</td></tr><tr><th>指控</th><td>要先走到中央</td><td>提问后同一回合就能指控</td></tr><tr><th>留在房间</th><td>被别人搬进来才行</td><td>可以一直留</td></tr><tr><th>通道</th><td>睡房↔客厅，厨房↔车库</td><td>客厅↔温室，厨房↔书房</td></tr></tbody></table>
+<p class="mut"><span class="src">规则</span>有写明 <span class="src no">没写明</span>开局前先说好</p>
+<details><summary>可以一直留在同一个房间提问吗？</summary><p><span class="src">规则</span>可以，想留几回合都行，直到查清楚这个房间。</p></details>
+<details><summary>我的棋子被别人搬走了，怎么办？</summary><p><span class="src">规则</span>不会放回原位。轮到你时，可以在那个房间直接提问，也可以照常移动。</p></details>
+<details><summary>秘密通道可以来回走吗？</summary><p><span class="src">规则</span>每回合可以走一次，算这回合的移动，没有写次数限制。</p></details>
+<details><summary>进房间要刚好走完步数吗？</summary><p><span class="src no">没写明</span>规则只写进了房间就停。一般玩法是步数够就能进，多出的作废，开局前说好。</p></details>
+<details><summary>指控的房间，一定要是我所在的房间吗？</summary><p><span class="src no">没写明</span>规则没有这样要求。一般玩法是可以指控任何房间；只有提问才限定你所在的房间。</p></details>
+<details><summary>有两三张符合，要给看哪一张？</summary><p><span class="src">规则</span>只给看 1 张。给哪张由回答的人决定。</p></details>
+<details><summary>问完一圈都没有人有，就一定是答案吗？</summary><p><span class="src">规则</span>不一定，提问的人可能问了自己手上的牌。只有他自己清楚。</p></details>
+<details><summary>有人漏给看牌怎么办？</summary><p><span class="src">规则</span>被发现后，漏给的人不能再查案，但要留下来继续回答别人。</p></details>
+<details><summary>指控错的人可以离开吗？</summary><p><span class="src">规则</span>不行，还要用手牌回答别人的提问。</p></details>
+<details><summary>两个人可以玩吗？</summary><p><span class="src no">没写明</span>1996 年规则没有两人玩法。可以借用 2011 年版的做法：先抽 4 张盖在旁边，其余每人 7 张；对方答不出来时，你偷看其中 1 张再放回原位。</p></details>
+<h3>你的版图有车库和浴室吗？</h3>
+<p>那是 2011 年的新版，规则有几处不同：</p>
+<table><thead><tr><th></th><th>1996（这里讲的）</th><th>2011 新版</th></tr></thead><tbody><tr><th>起点</th><td>各角色有自己的起点</td><td>全部在中央</td></tr><tr><th>凶器</th><td>放进指定房间</td><td>全部在中央</td></tr><tr><th>多出的牌</th><td>照发，有人多 1 张</td><td>翻开给大家看</td></tr><tr><th>留在房间</th><td>可以一直留</td><td>被别人搬进来才行</td></tr><tr><th>指控</th><td>提问后同一回合就能指控</td><td>要先走到中央</td></tr><tr><th>奖励卡</th><td>没有</td><td>停在问号格抽红色奖励卡</td></tr><tr><th>通道</th><td>厨房↔书房<br>温室↔客厅</td><td>厨房↔车库<br>睡房↔客厅</td></tr></tbody></table>
 </section>
 
-<footer><p>讲解影片：<a href="https://www.youtube.com/watch?v=SkPUPu16L9U" target="_blank" rel="noopener">勃根地桌游《妙探寻凶》教学</a>。规则按 Hasbro 2011 年说明书（38712）核对；旧版按 <a href="https://cluedofan.com/origrule.htm" target="_blank" rel="noopener">1996 年规则</a>。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+<footer><p>按 <a href="https://cluedofan.com/origrule.htm" target="_blank" rel="noopener">1996 年 Cluedo 规则</a>整理。新版的不同按 Hasbro 2011 年说明书（38712），讲解影片：<a href="https://www.youtube.com/watch?v=SkPUPu16L9U" target="_blank" rel="noopener">勃根地桌游《妙探寻凶》教学</a>（影片讲的是新版）。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
 </div></main>
 <dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><button class="btn" id="close">关闭</button></dialog>
 <div id="toast" role="status" hidden></div>

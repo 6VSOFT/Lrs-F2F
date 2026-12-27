@@ -11,7 +11,8 @@ const srv = await serve(), B = await browser(), {ev, size, cdp, errs, shot} = B,
 const wait = async x => { for (let i = 0; i < 150; i++) { try { if (await ev(x)) return true; } catch {} await sleep(100); } return false; }, READY = "typeof deal==='function'&&document.readyState==='complete'&&!!document.querySelector('#deal tr')";
 try {
   await size(375, 812); await cdp('Page.navigate', {url}); ok('打开', await wait(READY));
-  ok('发牌张数', JSON.stringify(await ev('[2,3,4,5,6].map(n=>{const d=deal(n);return[d.each,d.side]})')) === '[[7,4],[6,0],[4,2],[3,3],[3,0]]');
+  ok('发牌张数', JSON.stringify(await ev('[3,4,5,6].map(n=>{const d=deal(n);return[d.each,d.more]})')) === '[[6,0],[4,2],[3,3],[3,0]]'&&await ev('[3,4,5,6].every(n=>deal(n).each*n+deal(n).more===18)'));
+  ok('按 1996 年规则：没有新版的房间和做法', await ev("(()=>{const t=['flow','setup','map','eg'].map(i=>document.querySelector('#'+i).textContent).join('');return !/车库|浴室|庭院|睡房|游戏室|奖励卡|问号/.test(t)&&['厨房','舞厅','温室','台球室','图书室','书房','大厅','客厅','饭厅'].every(r=>document.querySelector('.map').textContent.includes(r))})()"));
   ok('目录都有对应段落，流程图互相链接都有效', await ev("[...document.querySelectorAll('a[href^=\"#\"]')].every(a=>document.querySelector(a.getAttribute('href')))"));
   for (const w of [320, 375, 1100]) { await size(w, 812); await sleep(150);
     const r = await ev("({w:document.documentElement.scrollWidth<=innerWidth,small:[...document.querySelectorAll('button,.nav a,summary')].filter(b=>b.offsetWidth&&(b.offsetHeight<44||b.scrollWidth>b.clientWidth+1)).map(b=>b.textContent),cut:[...document.querySelectorAll('.n,.q,.e,.opt div,td,th')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent.slice(0,20)),font:[...document.querySelectorAll('main *')].filter(e=>e.childElementCount===0&&e.textContent.trim()&&!e.closest('svg')&&parseFloat(getComputedStyle(e).fontSize)<14).length})"); ok('版面 ' + w, r.w && !r.small.length && !r.cut.length && !r.font, r); }

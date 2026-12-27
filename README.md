@@ -49,8 +49,8 @@
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/cluedo/>**
 
-- 规则按 Hasbro 2011 年说明书（38712，有车库和庭院的版本）和[勃根地桌游的教学影片](https://www.youtube.com/watch?v=SkPUPu16L9U)整理；1996 年旧版的不同另外列表
-- 说明书没写明的地方在“问答”里标出来；图是自己重画的
+- 讲的是 [1996 年经典版规则](https://cluedofan.com/origrule.htm)；2011 年新版（Hasbro 38712，有车库和庭院，[教学影片](https://www.youtube.com/watch?v=SkPUPu16L9U)）的不同另外列表
+- 规则没写明的地方在“问答”里标出来；图是自己重画的
 - 改了 `app/cluedo/` 要把 `cluedo.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/cluedo.mjs`
 
 ## 板子（12 人 36 个 + 6–10 人 20 个，共 56 个）

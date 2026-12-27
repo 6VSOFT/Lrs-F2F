@@ -1,8 +1,8 @@
-const VER='c1'; // 与 sw.js 的版本号一致
+const VER='c2'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s);
-// 21 张牌，信封 3 张，剩 18 张；2 人局先盖 4 张在旁边
-const deal=n=>{const side=n===2?4:18%n;return {each:(18-side)/n,side};};
-$('#deal').innerHTML=[2,3,4,5,6].map(n=>{const d=deal(n);return `<tr><td>${n} 人</td><td>${d.each} 张</td><td>${d.side?`${d.side} 张${n===2?'（盖着）':'（翻开）'}`:'没有'}</td></tr>`;}).join('');
+// 21 张牌，信封 3 张，剩 18 张全部发完：more 个人多 1 张
+const deal=n=>({each:Math.floor(18/n),more:18%n});
+$('#deal').innerHTML=[3,4,5,6].map(n=>{const d=deal(n);return `<tr><td>${n} 人</td><td>${d.more?`${d.more} 人拿 ${d.each+1} 张，${n-d.more} 人拿 ${d.each} 张`:`${d.each} 张`}</td></tr>`;}).join('');
 $('#ver').textContent=VER;
 // 目录：看到哪一段就亮哪一格
 const links=[...document.querySelectorAll('.nav a')],secs=links.map(a=>$(a.getAttribute('href')));
