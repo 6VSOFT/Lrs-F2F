@@ -72,7 +72,7 @@ const sh = () => document.querySelector('#sheet').innerText; const H = () => doc
  const badB = []; for (const k in BOARDS) { const im = new Image(); im.src = `img/bd/${k}.webp`; try { await im.decode(); if (im.naturalWidth !== 720 || im.naturalHeight !== 360) badB.push(k); } catch (e) { badB.push(k + ' 缺图'); } }
  ok('每个板子都有背景图', Object.keys(BOARDS).length === 56 && !badB.length, badB);
  // 身份速查放大
- openGuide('std'); const rows = [...document.querySelectorAll('.rg>div')]; rows[1].click(); const Z = () => document.querySelector('#zoom');
+ openGuide('std'); const rows = [...document.querySelectorAll('.rg>div')]; ok('身份速查列表不变浅', getComputedStyle(document.querySelector('#sheet .rg')).opacity === '1'); rows[1].click(); const Z = () => document.querySelector('#zoom');
  ok('放大女巫', Z() && Z().textContent.includes('女巫') && Z().textContent.includes(RI.witch) && Z().querySelector('img').offsetWidth >= 200, Z() && Z().querySelector('img').offsetWidth);
  Z().querySelectorAll('.zf .btn')[2].click(); ok('下一个角色', Z().textContent.includes('猎人')); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); ok('Esc 关闭，速查还在', !Z() && document.querySelector('#bg').classList.contains('show'));
 } catch (e) { T.push('EXC ' + e.message + ' ' + e.stack); }
