@@ -25,6 +25,7 @@ try {
   ok('每张卡、每块面板都有图', !(await ev("IDS.flatMap(h=>[...H[h].deck.map(c=>imgOf(h,c[0])||c[0]),...PANELS[h].map(p=>p[0])])")).some(i => !imgs.includes('f-' + i) || !imgs.includes('t-' + i)));
   ok('骰面有 6 个、组合用的字都有定义', await ev("IDS.every(h=>H[h].f.length===6&&[...H[h].f].every(c=>H[h].s[c])&&H[h].k.every(k=>[k[1],k[5]&&k[5][1]].every(c=>!c||c[0]==='='||(c.length<6&&[...c].every(f=>H[h].s[f])))))"));
   ok('每个技能都在一块面板上', await ev("IDS.every(h=>H[h].k.every(k=>PANELS[h].some(p=>p[2].includes(k[0]))))"));
+  ok('魔法施放后弃掉，只有法尔特之火回手牌', await ev("H.strange.deck.filter(c=>c[1]===3&&!c[4].includes('弃掉这张卡')).map(c=>c[0]).join()") === '法尔特之火');
   // 骰子查技能
   const S = async (h, d) => ev(`(()=>{const r=solve('${h}',[${d}]);return{ok:r.ok.map(o=>o.n+(o.now?'|'+o.now:'')),near:r.near.map(o=>o.n+'|'+o.need)}})()`);
   let r = await S('spider', '6,6,6,6,6'); ok('五个蜘蛛：终极在最前', r.ok[0] === '毒液冲击波' && r.ok.includes('毒刺') && r.ok.includes('组合拳'), r);
@@ -37,6 +38,7 @@ try {
   ok('防御和被动不列', await ev("IDS.every(h=>{for(let a=1;a<7;a++)for(let b=1;b<7;b++){const r=solve(h,[a,a,b,b,b]);if([...r.ok,...r.near].some(o=>o.k==='防御'||o.k==='被动'))return false}return true})"));
   ok('每个进攻技能都投得出来', await ev("(()=>{const m=[];for(const h of IDS){const got=new Set();for(let i=0;i<7776;i++){const d=[0,1,2,3,4].map(j=>Math.floor(i/6**j)%6+1);solve(h,d).ok.forEach(o=>got.add(o.n));}for(const k of H[h].k)if(!['防御','被动'].includes(k[6]))for(const n of [k[0],k[5]&&k[5][0]])if(n&&!got.has(n))m.push(n);}return m.join()})()") === '');
   await Promise.all([320, 375, 1100].map(screens));
+  await size(844, 390); await go('#/h/widow'); ok('手机横放：固定的部分不超过屏幕三分之一', await ev("(document.querySelector('.stick').offsetHeight+document.querySelector('.nav').offsetHeight)<=innerHeight/3&&document.documentElement.scrollWidth<=innerWidth"), await ev("document.querySelector('.stick').offsetHeight+'+'+document.querySelector('.nav').offsetHeight")); await ev('scrollTo(0,300)'); await sleep(200); if (shots) await shot('dice-land.png');
   await size(375, 812);
   // 操作
   await go('#/'); await click('.tile[data-h=witch]'); await sleep(150); ok('点英雄进技能页', await ev("location.hash==='#/h/witch'&&document.querySelectorAll('.list>.it').length===H.witch.k.length"));

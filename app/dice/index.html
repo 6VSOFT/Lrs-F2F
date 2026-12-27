@@ -27,7 +27,7 @@ h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:22px;line-height:
 .stick{position:sticky;top:0;z-index:4;background:var(--h);padding:max(8px,env(safe-area-inset-top)) 0 0;box-shadow:0 1px var(--line)}
 .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:520px}.face{text-align:center;font-size:14px;line-height:1.3}
 .d{position:relative;display:block;aspect-ratio:1;border-radius:20%;background:center/cover}.d i{position:absolute;left:-4px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#17171b;color:#fff;border:1px solid #fff;font:700 14px/20px system-ui,sans-serif;text-align:center}
-.stick .face .d{width:min(100%,46px);margin:0 auto 3px}
+.face{text-wrap:balance}.stick .face .d{width:min(100%,46px);margin:0 auto 3px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px}.tabs a{min-height:48px;display:grid;place-items:center;text-decoration:none;font-size:17px;border-bottom:4px solid transparent}.tabs [aria-current]{font-weight:800;border-color:#fff}
 .list{display:grid;gap:12px;margin-top:16px}@media(min-width:760px){.list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .it{background:var(--pan);border-radius:var(--r);padding:14px 16px}.it .hh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.it .hh>b{font-size:17px;color:var(--a);white-space:nowrap;padding-top:2px}.it p{margin-top:8px}.it.ult{box-shadow:inset 0 0 0 2px var(--a)}
@@ -50,6 +50,7 @@ dialog{border:0;color:var(--ink);background:var(--pan)}dialog::backdrop{backgrou
 #box{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:#0b0b0d}#box[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}#box .bar{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 16px 8px}#box .bar p{flex:1;line-height:1.35}#box .bar:last-child{justify-content:center;padding:8px 16px max(12px,env(safe-area-inset-bottom))}
 #pane{overflow:auto;text-align:center}#pane img{width:100%;height:100%;object-fit:contain;display:block}#pane.big img{width:200%;height:auto;max-width:none}#off{padding:4px 16px;text-align:center;color:#ffc65c}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:#17171b;text-align:center}
+/* 手机横放：骰面和分页排成一行，给内容留地方 */@media(max-height:480px) and (min-width:560px){.stick .w{display:flex;align-items:center;gap:20px}.stick .faces{flex:0 0 260px;gap:6px}.stick .face{font-size:0}.stick .face .d{width:36px;margin-bottom:6px}.stick .tabs{flex:1;margin:0}.nav a{min-height:48px;flex-direction:row;gap:6px}body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
 @media(max-width:350px){.flt{grid-template-columns:repeat(2,minmax(0,1fr))}.face,.pick button{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="app"></div><nav class="nav" aria-label="主导航"></nav>
