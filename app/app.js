@@ -1,4 +1,4 @@
-const VER='v143'; // 与 sw.js 的版本号一致
+const VER='v144'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -323,6 +323,8 @@ let ADV=350,advAt=-1e4; // 用单调时钟，系统时间回拨也不会卡住�
 function adv(fn){const t=performance.now();if(t-advAt<ADV)return;advAt=t;fn();}
 function close_(){cdOff();$('#bg').classList.remove('show');if(!guideDone)guideTry();}
 $('#bg').addEventListener('click',e=>{if(e.target.id==='bg')close_();});
+// 电脑键盘按 Esc 关弹窗，和点弹窗外面一样。上面还有倒数、放大图、新手引导时先关那一层（各自处理）；输入法选字时按 Esc 不算
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!e.defaultPrevented&&$('#bg').classList.contains('show')&&!$('#cd')&&!$('#zoom')&&!$('#guide'))close_();},true);
 const pristine=()=>S.day===1&&S.night&&!S.log.length&&!S.draw&&!S.seats.some(s=>s.role||s.dead||s.badge);
 
 /* ---------- 胜负：屠边 / 屠城 ---------- */
@@ -1765,9 +1767,9 @@ const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CL
 // 桌游规则辅助：每个是单独的页面，在 app/<k>/。新加的只要在这里加一行，就会出现在“更多桌游”里
 // k 目录，n 名字，s 说明，c 横幅样式（index.html 的 .kk.xx，不写用默认底色），home:1 首页也放横幅
 const GAMES=[
- {k:'kraken',n:'险恶疑航',s:'Feed the Kraken 规则助手 · 5–11 人',c:'fk',home:1},
+ {k:'kraken',n:'险恶疑航',s:'Feed the Kraken 规则助手 · 5–\u206011\u00a0人',c:'fk',home:1},
  {k:'dice',n:'Dice Throne',s:'英雄资料速查',c:'dt',home:1},
- {k:'cluedo',n:'妙探寻凶',s:'Cluedo 规则和流程图 · 3–6 人',c:'cl'},
+ {k:'cluedo',n:'妙探寻凶',s:'Cluedo 流程图 · 3–\u20606\u00a0人',c:'cl'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;

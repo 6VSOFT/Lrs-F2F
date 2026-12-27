@@ -81,6 +81,12 @@ try {
  const a = await drawInvite(_iv), b = await drawInvite({..._iv, bds: [], place: '', wx: '', host: '', memo: ''}); ok('通告图能画，空的也能画', a.width === 1080 && a.height > b.height && b.height > 800, [a.height, b.height]);
  _iv.date = '2020-01-01'; await makeInvite(); ok('过去的日期不生成', !!document.querySelector('#sheet .iv')); _iv.date = ivNext(); await makeInvite(); ok('生成后可以保存', !!document.querySelector('#sheet img.lp') && /^狼人杀通告-\d{8}\.png$/.test(lastImg.name));
  ki === null ? localStorage.removeItem('lrs-inv') : localStorage.setItem('lrs-inv', ki); close_();}
+ // ---------- v144：Esc 关弹窗 ----------
+ {const esc = o => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true, ...o})), op = () => document.querySelector('#bg').classList.contains('show');
+ startGame('std'); close_(); const u = undo.length; openMenu(); esc(); ok('Esc 关菜单', !op()); openGames(); esc(); ok('Esc 关更多桌游', !op()); esc(); ok('没有弹窗时 Esc 不改对局', !op() && undo.length === u && S.board === 'std');
+ openNames(); const f = document.querySelector('#sheet input'); f.focus(); esc({isComposing: true}); ok('输入法选字时 Esc 不关弹窗', op()); esc(); ok('在输入框里按 Esc 也能关', !op());
+ openGuide('std'); zoomRole('seer', 'std'); esc(); ok('Esc 先关放大图，速查还在', !document.querySelector('#zoom') && op()); esc(); ok('再按一次关速查', !op());
+ openMenu(); cdGo(); esc(); ok('Esc 先取消倒数，弹窗还在', !document.querySelector('#cd') && op()); esc(); ok('再按一次关弹窗', !op());}
  // ---------- v120：投票倒数 ----------
  {startGame('std'); deck.forEach((k, i) => { S.seats[i].role = k; }); S.n.knife = 0; settle(); confirmDawn(); close_(); S.electDone = true; openVote('exile'); const w = ms => new Promise(r => setTimeout(r, ms)), big = () => (document.querySelector('#cd b') || {}).textContent;
  ok('没记票时有倒数按钮', !!document.querySelector('#sheet .cdb')); document.querySelector('#sheet .cdb').click(); ok('从 3 开始', big() === '3'); await w(1150); ok('再到 2', big() === '2'); await w(2100); ok('最后是出手', big() === '出手' && document.querySelector('#cd').textContent.includes('开始记票'));
