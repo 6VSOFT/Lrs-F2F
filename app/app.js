@@ -1,4 +1,4 @@
-const VER='v134'; // 与 sw.js 的版本号一致
+const VER='v135'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1764,13 +1764,15 @@ const CLUB={name:'南马狼人杀',tag:'面杀',sub:'新山 · 周六周日开�
 const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CLUB.tag}</i></b><span>${CLUB.sub}</span></div><button class="btn ivo" onclick="openInvite()">${ic('pic')} 开局通告图</button><div class="cw">${CLUB.wx.map(([n,w])=>`<button class="wxr" title="点一下复制微信号" aria-label="${n}，复制微信号 ${w}" onclick="copyWx('${w}')"><i class="wxi">${ic('wx')}</i><span class="wxt"><small>${n}</small><b>${w}</b></span><em>${ic('copy')} 复制</em></button>`).join('')}</div></section>`;
 // 《险恶疑航》规则助手：单独的页面，在 app/kraken/
 const krakenHTML=()=>`<a class="kk" href="kraken/"><b>险恶疑航</b><span>Feed the Kraken 规则助手 · 5–11 人</span></a>`;
+// Dice Throne 英雄速查：单独的页面，在 app/dice/
+const diceHTML=()=>`<a class="kk dt" href="dice/"><b>Dice Throne</b><span>英雄速查 · 技能、状态、卡牌</span></a>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：这次进首页已检查过新版
 function homeHTML(){
  if(!wasHome){wasHome=true;setTimeout(checkNew,0);}
  const nm=S.names.slice(0,NS()).filter(x=>x).length,nt=[nm?`已录 ${nm}/${NS()}`:'',S.host?'主持人 '+S.host:''].filter(Boolean).join(' · ');
- return `<main class="home" id="top" tabindex="-1">${updBar()}${resumeBar()}${clubHTML()}${krakenHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}${instHTML()}
+ return `<main class="home" id="top" tabindex="-1">${updBar()}${resumeBar()}${clubHTML()}${krakenHTML()}${diceHTML()}<h2>选择板子</h2><p>选好后直接进入第 1 夜。</p>${boardsHTML()}${instHTML()}
   <div class="opts"><button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>${nt||'可不录'}</small></button><button class="btn" onclick="openRecords()">${ic('folder')} 记录与数据<small>历史 ${loadHist().length} 局、统计、备份</small></button><button class="btn" onclick="openGuide('hybrid')">${ic('book')} 身份速查<small>各板技能说明</small></button></div></main><footer class="cr">板子和人物版权归原作者拥有，本App仅为主持记录工具。</footer>`;
 }
 // 添加到主屏幕：没装过才提示；安卓 Chrome 能直接弹安装框，iPhone 给步骤
