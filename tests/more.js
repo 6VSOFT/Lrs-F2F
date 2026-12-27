@@ -49,8 +49,8 @@ try {
  ok('每个板子每个身份都有说明', !miss.length, miss);
  ok('西游平民说明唐僧', roleInfo('villager', 'xiyou').includes('唐僧') && !roleInfo('villager', 'std').includes('唐僧'));
  openMenu(); ok('菜单有身份速查', sh().includes('身份速查') && !sh().includes('大屏'));
- SB('身份速查').click(); ok('速查打开当前板子', sh().includes('预女猎白预女猎白 + 4民') && document.querySelectorAll('#sheet .rg>div').length === 6);
- SB('西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
+ SB('身份速查').click(); ok('速查打开当前板子', sh().includes('12人预女猎白预女猎白 + 4民') && document.querySelectorAll('#sheet .rg>div').length === 6);
+ ok('速查每个板子前面都写人数', [...document.querySelectorAll('#sheet .gb .btn')].every((b, i) => { const x = Object.values(BOARDS)[i]; return b.textContent.startsWith(Object.values(allCnt(x)).reduce((a, c) => a + c, 0) + '人') || x.fill || x.draw; }) && document.querySelectorAll('#sheet .gb .btn').length === Object.keys(BOARDS).length, [...document.querySelectorAll('#sheet .gb .btn')].filter((b, i) => !b.textContent.startsWith(Object.values(allCnt(Object.values(BOARDS)[i])).reduce((a, c) => a + c, 0) + '人')).map(b => b.textContent).join()); SB('12人西游杀').click(); ok('速查可换板子', document.querySelectorAll('#sheet .rg>div').length === 7 && sh().includes('二郎神') && sh().includes('天庭获胜'));
  tapSeat(0); ok('座位弹层有技能说明', sh().includes(RI.seer));
  home = true; render(); ok('首页底部有版权说明', document.querySelector('footer.cr')?.textContent === '板子和人物版权归原作者拥有，本App仅为主持记录工具。');
  ok('首页有身份速查和记录与数据', !!AB('身份速查') && !!AB('记录与数据'));

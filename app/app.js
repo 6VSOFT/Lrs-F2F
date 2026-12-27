@@ -1,4 +1,4 @@
-const VER='v137'; // 与 sw.js 的版本号一致
+const VER='v138'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -2505,9 +2505,11 @@ Object.assign(RI,{
  cfox:'第三方，不算神职、平民或狼人。狼刀对其无效；被预言家查验显示好人，但天亮出局；毒药、放逐、开枪都能让其出局。狼人或好人达成胜利条件时咒狐还在场，就由咒狐获胜；同一夜和某个阵营一起全部出局，也是咒狐获胜。'});
 const CAMP={god:'神职',villager:'平民阵营',wolf:'狼人阵营',third:'第三方阵营'};
 const roleInfo=(k,b=S.board)=>b==='xiyou'&&k==='villager'?RI.villagerXY:b==='worldcup'&&k==='villager'?RI.villagerWC:RI[k]||'';
+// 身份速查里的板子名：名字没写人数的，前面补上（如 12人预女猎白）
+const bdN=x=>/^\d+\s*人/.test(x.name)?x.name:`${x.np||12}人${x.name}`;
 function openGuide(b=S.board){const bd=BOARDS[b]||BD();
- sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${x.name}</button>`).join('')}</div>
-  <div class="lbl"><strong>${bd.name}</strong>${bd.desc}</div><button class="btn rst" onclick="makeRoster('${b}')">${ic('pic')} 存成身份一览图<small>开局前给玩家看本局有哪些角色，也可以发群里预告</small></button>
+ sheet(`<h2>${ic('book')} 身份速查</h2><div class="gb">${Object.entries(BOARDS).map(([k,x])=>`<button class="btn ${k===b?'act':''}" onclick="openGuide('${k}')">${bdN(x)}</button>`).join('')}</div>
+  <div class="lbl"><strong>${bdN(bd)}</strong>${bd.desc}</div><button class="btn rst" onclick="makeRoster('${b}')">${ic('pic')} 存成身份一览图<small>开局前给玩家看本局有哪些角色，也可以发群里预告</small></button>
   <div class="rg">${Object.keys(allCnt(bd)).map(k=>{const r=R[k];return `<div class="${r.c}" role="button" tabindex="0" aria-label="放大 ${r.n}" onclick="zoomRole('${k}','${b}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();zoomRole('${k}','${b}');}"><img src="${ip(pic(k,b))}" alt=""><div><b>${r.n}${bd.cnt[k]>1?` ×${bd.cnt[k]}`:''}<small>${CAMP[r.c]}</small></b><p>${roleInfo(k,b)}</p></div></div>`;}).join('')}</div>
   ${note(b==='xiyou'?'胜负（屠边）：孙悟空、紫霞仙子、关阴嬷、黑熊精全体出局，或平民（含唐僧）全体出局，天庭获胜；二郎神和天将全体出局，好人获胜。':(bd.city?`胜负（屠城）：神职${bd.cnt.villager?'和平民':''}全体出局，狼人获胜；狼人全体出局，好人获胜。`:'胜负（屠边）：神职全体出局或平民全体出局，狼人获胜；狼人全体出局，好人获胜。')+(bd.cnt.cfox?'两边任何一边达成条件时咒狐还在场，咒狐获胜。':'')+(bd.open?'本板明牌：玩家出局时翻开身份牌。':'')+(bd.sec?`每人发言限时 ${bd.sec} 秒。`:'')+(bd.noSh?'本板没有警长。':'')+(bd.self1?'女巫首夜可以自救。':'')+(bd.noK1?'首夜狼人只确认身份，不能刀人。':'')+(bd.draw?'五张神职里抽三张进牌堆，玩家不知道是哪三张；夜里五个神职都照念。':'')+(allMeet(bd)&&!bd.noPar?'所有狼人夜里见面：存活狼人数量大于或等于神职+平民数量时，狼人达成屠城条件获胜。':''))}`);}
 
