@@ -20,7 +20,7 @@ await part('静态检查', async () => {
   ok('app.js 与 sw.js 版本号一致', a && a === b, [a, b]);
   const imgs = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).map(f => f.replace('.png', '')), list = Object.keys(files()).filter(f => /^\.\/img\/[^/]+\.png$/.test(f)).map(f => f.slice(6, -4));
   ok('文件指纹是最新的（改了 app/ 要运行 node tests/stamp.mjs）', current() === block()); ok('index.html 里 app.js 的指纹是最新的', scriptOk());
-  ok('角色图总量不超过 5MB', imgs.reduce((a, k) => a + fs.statSync(path.join(APP, 'img', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'summer', k + '.png')).size, 0) < 5e6);
+  ok('角色图三套总量不超过 7.5MB', imgs.reduce((a, k) => a + fs.statSync(path.join(APP, 'img', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'summer', k + '.png')).size + fs.statSync(path.join(APP, 'img', 'motor', k + '.png')).size, 0) < 7.5e6);
   ok('离线清单包含全部角色图', imgs.length >= 31 && imgs.every(k => list.includes(k)) && list.length === imgs.length, imgs.filter(k => !list.includes(k)));
   ok('应用不含联机房间代码', !/firebase|EventSource|联机|roomDealt|lrs-room|lrs-player/i.test(app + fs.readFileSync(path.join(APP, 'index.html'), 'utf8')));
   JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8')); ok('manifest 可解析', true);
@@ -41,7 +41,7 @@ await part('首页选板子', async () => {
 });
 await part('安装与缓存', async () => {
   ok('SW 已启用', await ev("Promise.race([navigator.serviceWorker.ready.then(r=>r.active.state),new Promise(r=>setTimeout(()=>r('timeout'),5000))])") === 'activated');
-  const NL = Object.keys(files()).filter(f => !f.startsWith('./img/summer/')).length; ok('缓存全部文件（夏日派对图选了才下载）', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === NL + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 56 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 3 + 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  const NL = Object.keys(files()).filter(f => !/^\.\/img\/(summer|motor)\//.test(f)).length; ok('缓存全部文件（夏日派对、Motor 图选了才下载）', (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)")) === NL + 1); ok('断网要用的图都在缓存清单里', Object.keys(files()).filter(f => f.endsWith('.webp')).length === 56 && Object.keys(files()).filter(f => f.endsWith('.png')).length === 3 + 3 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   const e = (await cdp('Page.getInstallabilityErrors')).result?.installabilityErrors; ok('可安装', e && e.length === 0, e);
 });
 await part('12 板模拟与场景', async () => {
@@ -106,14 +106,19 @@ await part('离线下载失败会重试', async () => {
     await b.ev("startGame('std');close_();setArt('summer')"); const need = Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length;
     ok('夏日图有一张失败两次，整套仍存齐', await wait(async () => (await st()).n === need, 15000) && no['summer/butterfly'] >= 3, [no, await st()]);
   } finally { await b.close(); await s2.stop(); } });
-await reload(); await part('角色画风：经典 / 夏日派对', async () => {
+await reload(); await part('角色画风：经典 / 夏日派对 / Motor', async () => {
   const cl = fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).sort(), su = fs.readdirSync(path.join(APP, 'img', 'summer')).sort();
   ok('夏日派对图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(su), cl.filter(f => !su.includes(f)));
+  const mo = fs.readdirSync(path.join(APP, 'img', 'motor')).sort(), nIn = d => ev(`caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/${d}/')).length)`); ok('Motor 图与经典图一一对应', JSON.stringify(cl) === JSON.stringify(mo), cl.filter(f => !mo.includes(f)));
   ok('默认经典画风', await ev("(()=>{localStorage.removeItem('lrs-art');artSkin='classic';render();openSettings();const t=[...document.querySelectorAll('#sheet .sl button')].find(b=>b.textContent.startsWith('角色画风')).textContent;close_();return t.includes('经典')&&!document.querySelector('header select');})()"));
   await ev("(()=>{startGame('std');S.seats[0].role='seer';home=true;render();openSettings();[...document.querySelectorAll('#sheet .sl button')].find(b=>b.textContent.startsWith('角色画风')).click();close_();home=false;render();})()"); ok('对局中顶栏只有一行，画风主题在设置里', await ev("(()=>{const h=document.querySelector('header');const a=!h.querySelector('select')&&h.getBoundingClientRect().height<70;openSettings();const t=document.querySelector('#sheet').textContent;close_();return a&&t.includes('角色画风')&&t.includes('主题');})()"));
   ok('选了夏日派对就整套存进离线缓存', await wait(async () => (await ev("caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/summer/')).length)")) === Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length, 15000), await ev("(async()=>{const g=await navigator.serviceWorker.getRegistration(),o={active:!!(g&&g.active)};for(const k of await caches.keys())o[k]=(await (await caches.open(k)).keys()).length;return JSON.stringify(o)})()")); ok('切到夏日派对：座位用夏日图并保存', await ev("localStorage.getItem('lrs-art')==='summer'&&document.querySelector('.seat img').getAttribute('src')==='img/summer/seer.png'"));
   await reload(); await ev('home=true;render()'); ok('刷新后保持夏日派对', await ev("artSkin==='summer'"));
   ok('夏日图能加载', await ev("new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===320);i.onerror=()=>r(false);i.src='img/summer/wolf.png';})"));
+  const tapArt = () => ev("(()=>{home=false;S.seats[0].role='seer';openSettings();const q=()=>[...document.querySelectorAll('#sheet .sl button')].find(b=>b.textContent.startsWith('角色画风'));q().click();const t=q().textContent;close_();render();return t})()");
+  ok('没选 Motor 时不下载 Motor 图', await nIn('motor') === 0); ok('再点一次换成 Motor，设置里写明', (await tapArt()).includes('Motor')); ok('座位用 Motor 图并保存', await ev("localStorage.getItem('lrs-art')==='motor'&&document.querySelector('.seat img').getAttribute('src')==='img/motor/seer.png'"));
+  ok('选了 Motor 就整套存进离线缓存', await wait(async () => await nIn('motor') === mo.length, 15000), await nIn('motor')); await reload(); ok('刷新后保持 Motor', await ev("artSkin==='motor'")); ok('Motor 图缩小时平滑，经典保持像素', await ev("(()=>{home=false;S.seats[0].role='seer';render();const q=()=>getComputedStyle(document.querySelector('.seat img')).imageRendering,m=q();setArt('classic');S.seats[0].role='seer';render();const c=q();setArt('motor');return m==='auto'&&c==='pixelated'})()")); ok('Motor 之后回到经典', (await tapArt()).includes('经典'));
+  await ev("home=false;S.seats[0].role='seer';setArt('坏值')"); ok('认不得的画风当经典', await ev("artSkin==='classic'"));
   await ev("home=false;S.seats[0].role='seer';setArt('classic')"); ok('切回经典', await ev("localStorage.getItem('lrs-art')==='classic'&&document.querySelector('.seat img').getAttribute('src')==='img/seer.png'"));
   await ev("startGame('hybrid')");
 });
@@ -263,7 +268,7 @@ await part('旧存档与断网', async () => {
   await ev(`(()=>{const o=JSON.parse(localStorage.getItem(KEY));for(const k of ['id','out','v','elLater','board','police','names','lastGuard','lucky','mech','mechUsed','awakeDay','sealed','d','badgeDone','badgeLost'])delete o[k];o.n={step:5,knife:1,anti:false,poison:null,check:null};o.model=2;o.log=[];'hybrid,wolf,wolf,wolf,wolf,seer,hunter,idiot,witch,villager,villager,villager'.split(',').forEach((k,i)=>{o.seats[i].role=k;o.seats[i].dead=null;});o.day=2;o.night=false;o.seats[0].dead=o.seats[5].dead='night';addEventListener('beforeunload',()=>localStorage.setItem(KEY,JSON.stringify(o)));})()`);
   await reload(); ok('旧存档可读', await ev("S.board==='hybrid'&&S.day===2&&S.seats[0].role==='hybrid'&&[...document.querySelectorAll('.st b')].map(e=>e.textContent).join()==='4,3,3,10'"));
   await ev('doExile(2);close_()'); await srv.stop(); await reload(2500);
-  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false)).concat([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/summer/'+k+'.png').then(x=>x.ok,()=>false)))).then(a=>a.filter(Boolean).length)") === 2 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
+  ok('断网可打开', await ev("S.seats[1].dead==='exile'&&document.querySelectorAll('.seat').length===12")); ok('断网全部角色图', await ev("Promise.all([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].map(k=>fetch('img/'+k+'.png').then(x=>x.ok,()=>false)).concat([...ROLES.map(r=>r.k),'villager-xy','villager-wc','wolf-wc','villager-av','wolf-av'].flatMap(k=>['summer','motor'].map(d=>fetch('img/'+d+'/'+k+'.png').then(x=>x.ok,()=>false))))).then(a=>a.filter(Boolean).length)") === 3 * fs.readdirSync(path.join(APP, 'img')).filter(f => f.endsWith('.png')).length);
   await ev('nextNight()'); ok('断网可继续', await ev('S.day===3&&S.night'));
 });
 await srv.stop().catch(() => {});
@@ -278,7 +283,7 @@ await part('新版升级', async () => {
   ok('首次安装存齐', await wait(() => b.ev("caches.open('werewolf-judge-'+VER).then(c=>c.match('./__files')).then(r=>!!r)"), 30000));
   bump = 1; await b.ev('navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)'); ok('出现提示', await wait(bar)); ok('未点前不变', await b.ev('VER') === ver); await b.reload(); ok('刷新仍旧版并提示', await b.ev('VER') === ver && await wait(bar));
   const [x, y] = await b.ev(rect("document.querySelector('.upd')")); await b.mouse('mousePressed', x, y); await b.mouse('mouseReleased', x, y); ok('点击后更新', await wait(async () => (await b.ev('VER')) === 'v999')); await sleep(1200);
-  ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级只下载有变化的文件', [...new Set(got.filter(f => f !== 'sw.js'))].sort().join() === 'app.js,seer.png', got); ok('升级后缓存仍齐全', await b.ev('caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)') === Object.keys(files()).filter(f => !f.startsWith('./img/summer/')).length + 1); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+  ok('对局与撤销保留', await b.ev('JSON.stringify(S)') === before && await b.ev('undo.length>0')); ok('旧缓存已清', await b.ev('caches.keys().then(k=>k.join())') === 'werewolf-judge-v999' && !await bar()); ok('升级只下载有变化的文件', [...new Set(got.filter(f => f !== 'sw.js'))].sort().join() === 'app.js,seer.png', got); ok('升级后缓存仍齐全', await b.ev('caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)') === Object.keys(files()).filter(f => !/^\.\/img\/(summer|motor)\//.test(f)).length + 1); ok('升级无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
 await part('平板横放、总结卡、自定义板子', async () => {
   const s = await serve(), b = await browser(), D = "'seer witch hunter idiot villager villager villager villager wolf wolf wolf wolf'.split(' ').forEach((k,i)=>S.seats[i].role=k)";
@@ -297,9 +302,9 @@ await part('平板横放、总结卡、自定义板子', async () => {
 });
 await part('夏日派对用户升级', async () => {
   let bump = 0; const s = await serve((f, d) => bump && /(sw|app)\.js$/.test(f) ? Buffer.from(d.toString().replace(/(const VER='|werewolf-judge-)v\d+/g, '$1v999').replace(/("\.\/app\.js":")[0-9a-f]+/g, '$1ffffffff')) : d), b = await browser(), NS = Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length, cnt = () => b.ev("caches.keys().then(async k=>k.length===1?(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/summer/')).length:-1)");
-  await b.size(390, 844); await b.go(s.url, 3000); ok('经典画风不下载夏日图', await cnt() === 0); await b.ev("setArt('summer')"); ok('选了夏日派对就下载', await wait(async () => await cnt() === NS, 15000));
+  await b.size(390, 844); await b.go(s.url, 3000); ok('经典画风不下载夏日图', await cnt() === 0); await b.ev("setArt('summer')"); ok('选了夏日派对就下载', await wait(async () => await cnt() === NS, 15000)); const cm = () => b.ev("caches.keys().then(async k=>k.length===1?(await (await caches.open(k[0])).keys()).filter(r=>r.url.includes('/img/motor/')).length:-1)"); ok('只下载选中的那套', await cm() === 0);
   bump = 1; await b.ev('navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)'); await wait(() => b.ev("!!document.querySelector('.upd')")); await b.ev("document.querySelector('.upd').click()"); ok('升级到新版', await wait(async () => { try { return await b.ev('VER') === 'v999'; } catch { return false; } }, 15000));
-  ok('升级后夏日图仍全部离线可用', await wait(async () => await cnt() === NS, 8000), await cnt()); ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
+  ok('升级后夏日图仍全部离线可用', await wait(async () => await cnt() === NS, 8000), await cnt()); ok('升级也不会多下载 Motor', await cm() === 0); ok('无错误', !b.errs.length, b.errs); await b.close(); await s.stop();
 });
 await part('首页检查新版', async () => {
   { const o = await serve(), c = await browser(); await c.go(o.url + '?v=96&test=1', 2500); ok('旧链接的 ?v= 自动去掉，其他参数保留', await c.ev('location.search') === '?test=1'); await c.close(); await o.stop(); }

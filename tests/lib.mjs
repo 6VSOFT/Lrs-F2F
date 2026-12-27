@@ -52,13 +52,13 @@ export async function browser(args = []) {
   await cdp('Page.addScriptToEvaluateOnNewDocument', {source: "try{localStorage.getItem('lrs-guide')||localStorage.setItem('lrs-guide','1')}catch(e){}"}); // 测试默认跳过新手引导
   return {cdp, ev, errs,
     size: (w, h) => cdp('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}),
-    // 打开网页：先等 ms，再等到页面真正就绪（电脑忙时固定秒数不够），最多再等 15 秒
+    // 打开网页：先等 ms，再等到页面真正就绪（电脑忙时固定秒数不够），最多再等 45 秒
     go: async (url, ms = 2500) => { await ev('window.__old=1'); await cdp('Page.navigate', {url}); await sleep(ms);
-      for (let i = 0; i < 150; i++) { try { if (await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); } },
-    // 打上记号再刷新，等到新页面就绪
+      for (let i = 0; i < 450; i++) { try { if (await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&document.readyState==='complete'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); } await sleep(100); },
+    // 打上记号再刷新，等到新页面就绪。要等到 complete：浏览器在加载完成那一刻会恢复刷新前的滚动位置，早点按会点偏
     reload: async (ms = 600) => {
       await ev('window.__old=1'); await cdp('Page.reload');
-      for (let i = 0; i < 150; i++) { try { if (await ev("!window.__old&&typeof S==='object'&&typeof settle==='function'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); }
+      for (let i = 0; i < 450; i++) { try { if (await ev("!window.__old&&typeof S==='object'&&typeof settle==='function'&&document.readyState==='complete'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); }
       await sleep(ms);
     },
     shot: async n => { const r = await cdp('Page.captureScreenshot', {format: 'png'}); fs.writeFileSync(path.join(OUT, n), Buffer.from(r.result.data, 'base64')); },

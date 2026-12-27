@@ -24,7 +24,7 @@ for(const bd of BS){for(let run=0;run<6;run++){
   // invariants
   if(localStorage.getItem(KEY)!==JSON.stringify(S))note('not persisted',(e.textContent||'').trim().slice(0,30));
   const n=S.n,w=one('witch');
-  for(const r of ROLES){const u=used(r.k),enh=bd==='avengers'&&['gargoyle','wolfking','beauty'].includes(r.k)&&u<=1;if(u>cntOf(r.k)&&!enh&&!(r.k==='wolf'&&u<=packWant()))note('role over count '+bd,r.k+u);} // 复仇者联盟：被强化的黑法师各一人，计入黑法师名额
+  for(const r of ROLES){const u=used(r.k),enh=S.board==='avengers'&&['gargoyle','wolfking','beauty'].includes(r.k)&&u<=1;if(u>cntOf(r.k)&&!enh&&!(r.k==='wolf'&&u<=packWant()))note('role over count '+S.board,r.k+u+(S.board===bd?'':'（本轮从 '+bd+' 开始）'));} // 用当前板子判断：乱点“撤销”会退回上一局的板子。 // 复仇者联盟：被强化的黑法师各一人，计入黑法师名额
   if(S.seats.filter(s=>s.badge).length>1)note('two badges');
   if(S.night&&n.anti&&w&&w.n===n.knife&&!(BD().self1&&S.day===1))note('self save',S.board+' d'+S.day+' '+(e.textContent||'').trim().slice(0,20)); // 乱点会走到自定义板子：选了“女巫首夜可自救”时首夜合法
   if(S.night&&n.anti&&n.poison)note('both potions');

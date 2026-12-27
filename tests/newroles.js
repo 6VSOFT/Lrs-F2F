@@ -60,9 +60,9 @@ const sh = () => document.querySelector('#sheet').innerText; const H = () => doc
  openNames(); ok('9 人板也有主持人', document.querySelectorAll('.nms input').length === 9 && H().value === '天天'); H().value = '<b>小王'; saveNames(); ok('主持人只留安全字符', S.host === 'b小王' && S.names.length === 12, S.host);
  commit('x', () => {}); S.host = '阿明'; doUndo(); ok('撤销不丢主持人', S.host === '阿明'); ok('旧存档没有主持人也能打开', norm({board: 'std', seats: S.seats, log: []}).host === '');
  home = true; render(); ok('首页显示主持人', app().includes('主持人 阿明')); home = false; S.host = ''; saveHist(loadHist().filter(g => g.id !== hid));
- // 角色图：两套画风都要齐全、互不相同（防止拿错图），人物身高和脚底线一致
+ // 角色图：三套画风都要齐全、互不相同（防止拿错图），人物身高和脚底线一致
  const KS = [...ROLES.map(r => r.k), 'villager-xy', 'villager-wc', 'wolf-wc', 'villager-av', 'wolf-av'], seen = {}, badA = [];
- for (const dir of ['', 'summer/']) for (const k of KS) {
+ for (const dir of ['', 'summer/', 'motor/']) for (const k of KS) {
   const im = new Image(); im.src = `img/${dir}${k}.png`; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
   const d = x.getImageData(0, 0, c.width, c.height).data; let top = 1e9, bot = 0, h = 0; for (let i = 3; i < d.length; i += 4) { if (d[i] > 60) { const y = (i >> 2) / c.width | 0; top = Math.min(top, y); bot = y; } h = (h * 31 + d[i - 3] * 7 + d[i]) | 0; }
   if (seen[h]) badA.push(`${dir}${k} 与 ${seen[h]} 相同`); seen[h] = dir + k; const H = bot - top + 1;

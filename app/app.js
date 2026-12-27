@@ -1,4 +1,4 @@
-const VER='v138'; // 与 sw.js 的版本号一致
+const VER='v139'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -2035,7 +2035,7 @@ function openSettings(){
  const g=(t,...a)=>`<div class="lbl">${t}</div><div class="sl">${a.join('')}</div>`;
  sheet(`<h2 class="lh"><span>设置</span><span class="hb"><button class="btn" onclick="openMenu()">← 返回菜单</button></span></h2>
  ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn))}
- ${g('外观',li('theme','主题','togTheme(1)',THEMES[theme][0]),li('pic','角色画风',"setArt(artSkin==='summer'?'classic':'summer');openSettings()",artSkin==='summer'?'夏日派对':'经典'),sw('eye','大字模式','togBig()',bigOn))}
+ ${g('外观',li('theme','主题','togTheme(1)',THEMES[theme][0]),li('pic','角色画风',"setArt(nextArt());openSettings()",ARTS[artSkin]),sw('eye','大字模式','togBig()',bigOn))}
  ${g('语音',li('vol','语音播报','openVoice()',TTS?voiceOn?'已开启':'已关闭':'此浏览器不支持'))}
  ${g('帮助',li('redo','重看新手引导<small>首夜、首个白天各点 1 次</small>','guideAgain()'),li('warn','错误记录<small>出错时自动记下，可复制发出去</small>','openErrs()',errs().length?errs().length+' 条':'无'))}`);
 }
@@ -2318,12 +2318,13 @@ function voiceCheck(){if(voiceWarned||!voiceOn||!TTS)return;const vs=speechSynth
 const THEMES={blue:['蓝白','#eaf1fb'],green:['绿白','#e9f5ee'],classic:['经典','']};
 let theme='blue';try{const t=localStorage.getItem('lrs-theme');if(Object.keys(THEMES).includes(t))theme=t;}catch(e){}
 const paintTheme=()=>['blue','green'].forEach(k=>document.documentElement.classList.toggle(k,k===theme));paintTheme();
-// 角色画风：经典 / 夏日派对（图在 img/summer/，文件名与经典相同）
-let artSkin='classic';try{artSkin=localStorage.getItem('lrs-art')==='summer'?'summer':'classic';}catch(e){}
-const ip=k=>`img/${artSkin==='summer'?'summer/':''}${k}.png`;
-const getSummer=()=>{try{if(artSkin==='summer')navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('summer'));}catch(e){}}; // 选了夏日派对：整套图存进离线缓存
-getSummer();
-function setArt(v){artSkin=v==='summer'?'summer':'classic';try{localStorage.setItem('lrs-art',artSkin);}catch(e){}getSummer();render();toast(artSkin==='summer'?'已切换：夏日派对画风':'已切换：经典画风');}
+// 角色画风：经典 / 夏日派对 / Motor（图在 img/summer/、img/motor/，文件名与经典相同）
+const ARTS={classic:'经典',summer:'夏日派对',motor:'Motor'},artOk=v=>ARTS.hasOwnProperty(v)?v:'classic',nextArt=()=>{const k=Object.keys(ARTS);return k[(k.indexOf(artSkin)+1)%k.length];};
+let artSkin='classic';try{artSkin=artOk(localStorage.getItem('lrs-art'));}catch(e){}document.documentElement.dataset.art=artSkin;
+const ip=k=>`img/${artSkin==='classic'?'':artSkin+'/'}${k}.png`;
+const getArt=()=>{try{if(artSkin!=='classic')navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(artSkin));}catch(e){}}; // 选了经典以外的画风：整套图存进离线缓存
+getArt();
+function setArt(v){document.documentElement.dataset.art=artSkin=artOk(v);try{localStorage.setItem('lrs-art',artSkin);}catch(e){}getArt();render();toast(`已切换：${ARTS[artSkin]}画风`);}
 // 主题下拉：蓝白 / 绿白 / 经典
 function setTheme(v){if(!Object.keys(THEMES).includes(v)||v===theme)return;theme=v;try{localStorage.setItem('lrs-theme',v);}catch(e){}paintTheme();render();toast('已切换：'+THEMES[v][0]+'主题');}
 function togTheme(again){const k=Object.keys(THEMES);setTheme(k[(k.indexOf(theme)+1)%k.length]);if(again)openSettings();}
