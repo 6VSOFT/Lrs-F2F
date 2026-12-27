@@ -1,4 +1,4 @@
-const VER='v136'; // 与 sw.js 的版本号一致
+const VER='v137'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1765,7 +1765,7 @@ const clubHTML=()=>`<section class="club"><div class="ct"><b>${CLUB.name}<i>${CL
 // 《险恶疑航》规则助手：单独的页面，在 app/kraken/
 const krakenHTML=()=>`<a class="kk" href="kraken/"><b>险恶疑航</b><span>Feed the Kraken 规则助手 · 5–11 人</span></a>`;
 // Dice Throne 英雄速查：单独的页面，在 app/dice/
-const diceHTML=()=>`<a class="kk dt" href="dice/"><b>Dice Throne</b><span>英雄速查 · 技能、状态、卡牌</span></a>`;
+const diceHTML=()=>`<a class="kk dt" href="dice/"><b>Dice Throne</b><span>英雄资料速查</span></a>`;
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：这次进首页已检查过新版
