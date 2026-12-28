@@ -53,6 +53,16 @@
 - 规则没写明的地方在“问答”里标出来；图是自己重画的
 - 改了 `app/cluedo/` 要把 `cluedo.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/cluedo.mjs`
 
+## 翻转星途 FlipToons
+
+第二季规则图解（一轮四步、三张流程图、开局、算分示范、24 种明星牌和起始牌速查、问答），代码在 `app/fliptoons/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/fliptoons/>**
+
+- 流程按[第二季规则书](https://www.rulespal.com/fliptoons-season-2/rulebook)，中文牌名和效果按[中文版试玩影片](https://www.bilibili.com/video/BV1CymdziE9Q/)里的实体卡整理
+- 没查到的数字标“看实体卡”（在 `fliptoons.js` 的 `TOONS` 里是 `''`）；图是原创重画，不放官方美术
+- 改了 `app/fliptoons/` 要把 `fliptoons.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/fliptoons.mjs`
+
 ## 板子（12 人 36 个 + 6–10 人 20 个，共 56 个）
 
 | # | 板子 | 配置 |
