@@ -1,4 +1,4 @@
-// 三个应用互相跳转、回到首页：node tests/nav.mjs；加 --shots 会把截图存到 tests/out
+// 狼人杀和各款桌游互相跳转、回到首页：node tests/nav.mjs；加 --shots 会把截图存到 tests/out
 import {serve, browser, sleep} from './lib.mjs';
 let pass = 0; const fails = [], ok = (n, c, d) => { if (c) pass++; else { fails.push(n); console.log('✗ ' + n, d === undefined ? '' : JSON.stringify(d).slice(0, 400)); } };
 const srv = await serve(), B = await browser(), {ev, size, errs, shot} = B, shots = process.argv.includes('--shots');
@@ -26,6 +26,11 @@ try {
   ok('以后加的没有插图也看得清', await ev("(()=>{GAMES.push({k:'x',n:'测试桌游',s:'说明'});openGames();const a=[...document.querySelectorAll('#sheet a.kk')].pop(),r=a.offsetHeight>=96&&getComputedStyle(a).backgroundColor==='rgb(35, 48, 58)';GAMES.pop();const h=document.querySelectorAll('.home .kk').length;openGames();return r&&h===2})()"));
   await click('#sheet a[href="kraken/"]'); ok('更多桌游 → 险恶疑航', await wait(K)); await click('[data-do=apps]'); await click('.aps a[href="../"]'); ok('再回到狼人杀', await wait(W));
   await ev("startGame('std');close_();openMenu()"); await click('#sheet button[onclick="openGames()"]'); ok('对局中从菜单打开，提示本局保留', await ev("!home&&document.querySelector('#sheet').innerText.includes('本局保留')&&document.querySelectorAll('#sheet a.kk').length===GAMES.length"));
+  // 桌游两两互跳：GAMES 里每一款的切换菜单都列出狼人杀和其余全部，并真的点过去；以后加新桌游漏改就会在这里报错
+  await ev('goHome()'); const G = JSON.parse(await ev('JSON.stringify(GAMES.map(g=>g.k))')), at = k => wait(`location.pathname==='/${k}/'&&document.readyState==='complete'&&!!document.querySelector('.top .ib')`), OPEN = "[...document.querySelectorAll('.top .ib')].find(b=>b.matches('#sw,[data-do=apps]')).click()";
+  for (const [i, a] of G.entries()) for (const b of G.filter(x => x !== a)) { await ev('window.__old=1'); await B.cdp('Page.navigate', {url: srv.url + a + '/index.html'}); await wait(`!window.__old&&location.pathname==='/${a}/index.html'&&!!document.querySelector('.top .ib')`); await sleep(150); await ev(OPEN); await sleep(120);
+    const L = "[...document.querySelectorAll('.aps a,#apps[open] a')]", want = ['../', ...G.filter(x => x !== a).map(x => `../${x}/`)].sort().join(), got = await ev(L + ".map(a=>a.getAttribute('href')).sort().join()"); if (b === G.find(x => x !== a)) { ok('切换菜单列齐 ' + a, got === want, got); await size(320, 700); await sleep(100); ok('切换菜单 320 全部点得到 ' + a, await ev(L + ".every(e=>{e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.height>=44&&(p===e||e.contains(p))})")); if (shots) await shot(`nav-apps-${a}.png`); await size(375, 812); }
+    await ev(L + `.find(e=>e.getAttribute('href')==='../${b}/').click()`); ok(`${a} → ${b}`, await at(b)); }
   ok('没有脚本错误', !errs.length, errs);
 } catch (e) { ok('测试中断', false, e.stack); }
 await B.close(); await srv.stop(); console.log(fails.length ? `${fails.length} 项没通过，${pass} 项通过` : `全部通过：${pass} 项`); process.exit(fails.length ? 1 : 0);

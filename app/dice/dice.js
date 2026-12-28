@@ -1,4 +1,4 @@
-const VER='d3'; // 与 sw.js 的版本号一致
+const VER='d4'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IDS=Object.keys(H),TABS=[['skills','技能'],['states','状态'],['cards','卡牌'],['panels','面板图']];
 for(const h of IDS){const x=H[h];x.id=h;x.deck=[...x.k.filter(k=>k[4]).map(k=>[k[0]+' II',1,M,k[4][0],k[4][1]+(k[5]?`。新增「${k[5][0]}」：${k[5][2]}`:'')]),...x.c,...common];}

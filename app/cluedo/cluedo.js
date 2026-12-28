@@ -1,4 +1,4 @@
-const VER='c4'; // 与 sw.js 的版本号一致
+const VER='c5'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s);
 // 21 张牌，信封 3 张，剩 18 张全部发完：more 个人多 1 张
 const deal=n=>({each:Math.floor(18/n),more:18%n});
