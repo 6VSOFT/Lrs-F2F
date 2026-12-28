@@ -69,8 +69,8 @@ const sh = () => document.querySelector('#sheet').innerText; const H = () => doc
   if (c.width !== 320 || c.height !== 320 || H < (k === 'wildchild' ? 258 : 280) || H > 312 || bot < 306 || bot > 313) badA.push(`${dir}${k} 高 ${H} 脚底 ${bot}`);
  }
  ok('角色图不重复、比例一致', KS.length === 66 && !badA.length, badA);
- const badB = []; for (const k in BOARDS) { const im = new Image(); im.src = `img/bd/${k}.webp`; try { await im.decode(); if (im.naturalWidth !== 720 || im.naturalHeight !== 360) badB.push(k); } catch (e) { badB.push(k + ' 缺图'); } }
- ok('每个板子都有背景图', Object.keys(BOARDS).length === 56 && !badB.length, badB);
+ const badB = [], own = Object.keys(BOARDS).filter(k => !isCB(k)); for (const k of own) { const im = new Image(); im.src = `img/bd/${k}.webp`; try { await im.decode(); if (im.naturalWidth !== 720 || im.naturalHeight !== 360) badB.push(k); } catch (e) { badB.push(k + ' 缺图'); } }
+ ok('每个板子都有背景图', own.length === 56 && !badB.length, badB);
  // 身份速查放大
  openGuide('std'); const rows = [...document.querySelectorAll('.rg>div')]; ok('身份速查列表不变浅', getComputedStyle(document.querySelector('#sheet .rg')).opacity === '1'); rows[1].click(); const Z = () => document.querySelector('#zoom');
  ok('放大女巫', Z() && Z().textContent.includes('女巫') && Z().textContent.includes(RI.witch) && Z().querySelector('img').offsetWidth >= 200, Z() && Z().querySelector('img').offsetWidth);

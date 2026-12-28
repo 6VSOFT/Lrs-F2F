@@ -118,7 +118,7 @@ try {
   S.seats.forEach(x => { x.dead = [1, 6, 7, 8].includes(x.n) ? null : 'exile'; }); S.win = null; seat(1).dead = 'exile'; ok('屠城：神职全出局、还有平民，没分胜负', !judge(), judge());
   seat(6).dead = seat(7).dead = 'exile'; ok('屠城：神民都出局才算狼胜', !!judge() && judge().side === 'wolf', judge());
   startGame('std'); home = true; render(); ok('首页列出自定义板子', [...document.querySelectorAll('.bds .bd')].some(e => e.dataset.k === k));
-  openCB(k); ok('编辑已存板子', window._cb.k === k && !window._cb.isNew && !!B('删除')); cbDel(); cbDel2(); ok('删除', !BOARDS[k] && !cbList().length);
+  openCB(k); ok('编辑已存板子', window._cb.k === k && !window._cb.isNew && !!B('删除')); cbDel(); cbDel2(); ok('删除：列表里没有了，打过的局还认得出板子', !cbList().length && !boardsHTML().includes(`'${k}'`) && loadHist().some(g => g.board === k && bdName(g) === '周六局') && loadLt().some(g => g.board === k)); localStorage.removeItem('lrs-cb-old'); delete BOARDS[k];
   if (cb0) localStorage.setItem('lrs-cb', cb0); else localStorage.removeItem('lrs-cb'); home = h0; close_(); }
  // 本局总结卡：每夜每天的关键事件、亮点
  { setup({knife: 8, anti: true, check: 9}); S.names = '天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' ');
@@ -131,7 +131,7 @@ try {
   const st = sumStars(S); ok('亮点：预言家验出狼、女巫救人', st.some(x => x.s.n === 1 && /验出 1 狼/.test(x.t)) && st.some(x => x.s.n === 2 && /救人/.test(x.t)), st.map(x => x.t)); }
  // 精简：常用板子在前，其余收进“更多板子”
  home = true; render(); const vis = () => [...document.querySelectorAll('.home > .bds .bd')].filter(b => !b.hidden), cnt = t => { setBd(t); return vis().length; }, hb = (setBd('top'), vis().length), all = cnt('all'), cats = ['easy', 'mid', 'spec'].map(cnt); setBd('top');
- ok('首页常用板子固定 6 个；全部、入门、进阶、特殊分类不漏不重', hb === 6 && all === Object.keys(BOARDS).length && cats[0] + cats[1] + cats[2] === all && Math.min(...cats) > 0 && vis().map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, all, cats]);
+ ok('首页常用板子固定 6 个；全部、入门、进阶、特殊分类不漏不重', hb === 6 && all === Object.keys(BOARDS).filter(bdShow).length && cats[0] + cats[1] + cats[2] === all && Math.min(...cats) > 0 && vis().map(b => b.firstChild.textContent).join() === '预女猎白混,狼王守卫,机械狼通灵师,西游杀,世界杯,复仇者联盟', [hb, all, cats]);
  ok('首页记录类收成一个入口，没有联机房间', document.querySelector('.home').textContent.includes('记录与数据') && !document.querySelector('.home').textContent.includes('对局统计') && !document.querySelector('.home').textContent.includes('联机房间'));
  home = false; render();
  // 发言顺序：单死选死左/死右，双死选警左/警右

@@ -44,6 +44,25 @@ try {
  localStorage.setItem('lrs-backup-at', String(Date.now() - 8 * 864e5)); openHistory(); ok('超过 7 天再提醒', sh().includes('超过 7 天'));
  close_(); saveHist([]);
 
+ // ---------- 自定义板子随备份走、删板子不丢成绩、坏记录 ----------
+ { const kp = ['lrs-cb', 'lrs-cb-old', 'lrs-history', 'lrs-stats'].map(k => [k, localStorage.getItem(k)]), wipe = () => { kp.forEach(([k]) => localStorage.removeItem(k)); delete BOARDS.c_t1; delete BOARDS.c_t2; }; wipe();
+  const cb = {k: 'c_t1', name: '周<b>六局', cnt: {seer: 1, witch: 1, hunter: 1, villager: 4, wolf: 3}}, dk = 'seer witch hunter villager villager villager villager wolf wolf wolf'.split(' ');
+  localStorage.setItem('lrs-cb', JSON.stringify([cb])); regB(cb); ok('板子名去掉特殊符号', BOARDS.c_t1.name === '周b六局', BOARDS.c_t1.name);
+  const play = () => { startGame('c_t1'); S.names[0] = '小明'; dk.forEach((r, i) => S.seats[i].role = r); S.win = {side: 'good', why: 'x'}; S.log.push({t: '第1夜', x: '测试'}); save(); };
+  play(); startGame('c_t1'); S.log.push({t: '第1夜', x: '测试'}); const bk = JSON.stringify(bkData()), old = JSON.parse(bk); delete old.boards; delete old.boardsOld; delete old.game.cbd; old.game = {...JSON.parse(text).game, id: 'zz1'};
+  let sc = ''; const gf = giveFile; giveFile = async (n, x) => { sc = x; }; startGame('std'); exportScores(); giveFile = gf;
+  wipe(); S.log = []; askImport(bk); ok('换手机：当前对局是自定义板子也能导入', sh().includes('导入这份备份'), sh().slice(0, 40)); SB('确认导入').click();
+  ok('板子和成绩一起恢复', S.board === 'c_t1' && cbList().length === 1 && loadLt().some(g => g.board === 'c_t1') && bdShow('c_t1'));
+  startGame('std'); openCB('c_t1'); cbDel2(); ok('删板子：列表没有了，成绩还在', !bdShow('c_t1') && !boardsHTML().includes("'c_t1'") && loadLt().some(g => g.board === 'c_t1') && cbOld().length === 1);
+  goHome(); const hn = document.querySelector('header small').textContent; openGuide('std'); ok('删掉的板子不算进板子数、不在速查里', hn.includes(Object.keys(BOARDS).filter(bdShow).length + ' 个板子') && ![...document.querySelectorAll('#sheet .gb .btn')].some(e => e.textContent.includes('周b六局')), hn); home = false; close_();
+  wipe(); S.log = []; askImport(JSON.stringify(old)); SB('确认导入').click(); ok('旧备份没带板子：按座位身份补回', !!BOARDS.c_t1 && loadLt().some(g => g.board === 'c_t1') && !bdShow('c_t1'));
+  wipe(); S.log = []; startGame('std'); askMerge(sc); ok('合并成绩：对方的自定义板子也能并入', window._mg.add.some(g => g.board === 'c_t1') && window._mg.bad === 0, window._mg); doMerge(); ok('对方的板子不进我的列表', loadLt().some(g => g.board === 'c_t1') && !bdShow('c_t1') && !cbList().length);
+  wipe(); localStorage.setItem('lrs-history', JSON.stringify([{id: 'b1', end: 1e12, board: 'std', day: 1, win: null, names: Array(12).fill(''), seats: dk.concat('villager', 'wolf').map((r, i) => ({n: i + 1, role: r, dead: null, at: ''})), log: [{t: '第1夜'}, null, {t: '第1夜', x: '好的'}]}]));
+  let er = ''; try { openHist('b1'); openStats(); openHistory(); } catch (e) { er = String(e); } ok('坏记录不影响历史和统计', !er && loadHist()[0].log.length === 1, er);
+  localStorage.setItem('lrs-err', '[null]'); er = ''; try { openErrs(); } catch (e) { er = String(e); } ok('错误记录坏了也能打开', !er, er); localStorage.removeItem('lrs-err');
+  wipe(); kp.forEach(([k, v]) => v !== null && localStorage.setItem(k, v)); startGame('std'); close_(); }
+
+ { const de = document.documentElement, big = de.classList.contains('big'); de.classList.add('big'); for (const k of ['std', 'cfox']) { startGame(k); const e = document.querySelector('header .hc'); ok('大字：顶部人数不被截断 ' + k, e.scrollWidth <= e.clientWidth, [e.scrollWidth, e.clientWidth]); } de.classList.toggle('big', big); startGame('std'); close_(); }
  // ---------- 语音播报 ----------
  const said = []; const ss = window.speechSynthesis;
  ok('浏览器支持语音', TTS === !!ss);
