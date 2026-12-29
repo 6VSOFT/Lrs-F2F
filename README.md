@@ -63,6 +63,15 @@
 - 没查到的数字标“看实体卡”（在 `fliptoons.js` 的 `TOONS` 里是 `''`）；图是原创重画，不放官方美术
 - 改了 `app/fliptoons/` 要把 `fliptoons.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/fliptoons.mjs`
 
+## 三国杀 卡牌结构
+
+军争 161 张牌堆的卡牌结构（牌类、花色点数牌阵、每种牌的点数、摸牌和判定概率），代码在 `app/sgs/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/sgs/>**
+
+- 牌堆：标准版 104 + EX 4 + 军争 52 + 木牛流马 1；所有数字都从 `sgs.js` 的 `DATA` 算出来，图是代码画的，不放官方美术
+- 改了 `app/sgs/` 要把 `sgs.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/sgs.mjs`
+
 ## 板子（12 人 36 个 + 6–10 人 20 个，共 56 个）
 
 | # | 板子 | 配置 |

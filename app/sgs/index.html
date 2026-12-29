@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三国杀 · 卡牌结构</title>
+<meta name="description" content="三国杀军争 161 张牌堆的卡牌结构：牌类、花色点数牌阵、每种牌的花色点数、摸牌和判定概率，可离线使用">
+<meta name="theme-color" content="#fbf6ec">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fbf6ec;--pan:#fff;--pan2:#f3eadb;--line:#d9ccb8;--ink:#231a17;--mut:#665850;--red:#9c1c22;--c0:#7fb2f0;--c1:#f79a68;--c2:#5fcdb2;--r:12px;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul{margin:0;padding:0}button,select{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.25;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:44px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:30px 0 8px}
+:focus-visible{outline:3px solid #1d5fb4;outline-offset:2px}
+.w{max-width:760px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px;line-height:1.55}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--red);color:#fff;overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 20px}.hero p{margin-top:6px}.hero h1{word-break:keep-all}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan2);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--red);color:#fff;font-weight:700}
+/* 牌类三色：基本蓝、锦囊橙、装备青，全页通用 */
+.k0{--k:var(--c0)}.k1{--k:var(--c1)}.k2{--k:var(--c2)}
+.prop{display:flex;gap:3px;margin-top:14px}.prop div{background:var(--k);border-radius:8px;padding:8px 2px;text-align:center;font-size:15px;line-height:1.35;min-width:52px;white-space:nowrap}.prop b{display:block;font-size:24px;line-height:1.2}
+.tree{display:grid;gap:12px;margin-top:14px}.tree>div{background:var(--pan);border:1px solid var(--line);border-top:8px solid var(--k);border-radius:var(--r);padding:12px 14px 14px}.tree h3{margin:0;display:flex;justify-content:space-between;gap:10px}.tree h3+p{font-size:15px;color:var(--mut);line-height:1.5}
+.sub{margin-top:12px;font-size:15px;font-weight:700}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tags span{background:var(--pan2);border-radius:8px;padding:4px 10px;font-size:16px;line-height:1.5}.tags b{margin-left:6px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.four div{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);text-align:center;padding:8px 4px;font-size:15px;line-height:1.4}.four b{display:block;font-size:24px;line-height:1.25}.rd{color:#b3161e}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ch button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700;border-color:var(--ink)}
+.ch i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--k);margin-right:7px}
+/* 牌阵：手机上点数往下排、花色横排；宽屏反过来 */
+#out{position:sticky;top:calc(63px + env(safe-area-inset-top));z-index:4;background:var(--bg);padding:10px 0;margin-top:8px;min-height:72px;display:flex;align-items:center;font-size:16px;line-height:1.5}#out b{margin-right:8px}
+.map{display:grid;grid-auto-flow:column;grid-template-rows:auto repeat(13,auto);grid-template-columns:30px repeat(4,minmax(0,1fr));gap:4px}
+.map>b{display:grid;place-items:center;font-size:17px;min-height:30px}.cell{display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;min-height:58px;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:3px 0}.cell[aria-pressed=true]{outline:3px solid var(--red);outline-offset:-1px}
+.u{min-width:23px;height:24px;border-radius:4px;background:var(--k);font-size:14px;line-height:24px;text-align:center;color:#120d0b}.u.off{opacity:.16}
+@media(min-width:700px){.map{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:30px repeat(13,minmax(0,1fr))}.cell{min-height:86px}}
+.ls{display:grid;gap:8px;margin-top:14px}details{background:var(--pan);border:1px solid var(--line);border-left:8px solid var(--k);border-radius:var(--r)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,30px) 46px;align-items:center;gap:2px;min-height:52px;padding:6px 10px 6px 12px;cursor:pointer;list-style:none;font-size:15px;text-align:center}summary::-webkit-details-marker{display:none}summary>b{font-size:17px;text-align:left;line-height:1.35}summary>em{font-style:normal;font-size:18px;font-weight:700}.z{color:#8a7c72}
+details[open] summary{border-bottom:1px solid var(--line)}.fc{padding:10px 12px 12px;display:grid;gap:6px;font-size:16px;line-height:1.6}.fc>p{display:grid;grid-template-columns:26px minmax(0,1fr)}.hd{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,30px) 46px;gap:2px;padding:0 10px 0 20px;margin-top:14px;text-align:center;font-size:17px;font-weight:700}.hd span:first-child,.hd span:last-child{font-size:15px;color:var(--mut);font-weight:400}.hd span:first-child{text-align:left}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px}.box label{display:block;font-size:16px}select{display:block;width:100%;min-height:48px;margin:6px 0 16px;padding:0 12px;border:1px solid #8a7c72;border-radius:10px;background:var(--pan);font-size:17px}
+.stp{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:6px 0 16px;text-align:center;font-size:22px;font-weight:700}.stp button{min-height:52px;border:1px solid #8a7c72;border-radius:10px;background:var(--pan2);font-size:24px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}
+.big{text-align:center;border-top:1px solid var(--line);padding-top:12px}.big b{display:block;font-size:44px;line-height:1.2;color:var(--red)}
+.hb{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:10px;align-items:center;margin-top:12px;font-size:16px;line-height:1.35}.hb small{display:block;color:var(--mut);font-size:14px}.hb>div{background:var(--pan2);border-radius:0 6px 6px 0}.hb i{display:block;height:20px;border-radius:0 6px 6px 0;background:var(--red)}.hb i+i{margin-top:3px;background:#d98a8e}.hb>b{text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:15px}.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:center;line-height:1.4}th{color:var(--mut);font-size:15px;font-weight:600}th:first-child,td:first-child{text-align:left}td small{display:block;font-size:14px;color:var(--mut)}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}summary,.hd{grid-template-columns:minmax(0,1fr) repeat(4,24px) 34px}.hb{grid-template-columns:92px minmax(0,1fr) 58px;gap:8px}.ch{gap:6px}.ch button{padding:0 10px}table{font-size:15px}}
+@media(min-width:700px){.tree{grid-template-columns:repeat(3,minmax(0,1fr))}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>三国杀<small>军争牌堆 · 卡牌结构</small></b><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" width="720" height="400" alt="杀、闪、桃等手牌展开的插图"><div><h1>161 张牌，怎么组成？</h1><p>查每种牌有几张、什么花色点数，还有摸到的机会多大。</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#tree">结构</a><a href="#map">牌阵</a><a href="#names">牌名</a><a href="#draw">摸牌</a><a href="#play">对局</a></div></nav>
+<div class="w">
+<section id="tree"><h2>牌堆结构</h2><p>三大类，超过一半是基本牌。</p><div class="prop" id="prop"></div><div class="tree" id="tr"></div>
+<h3>四种花色</h3><div class="four" id="su"></div><p class="mut" id="rb" style="margin-top:8px"></p>
+<h3>牌从哪里来</h3><div class="four"><div><b>104</b>标准版</div><div><b>4</b>EX 补充</div><div><b>52</b>军争篇</div><div><b>1</b>木牛流马</div></div></section>
+<section id="map"><h2>花色点数牌阵</h2><p>每个小方块是一张牌。点一格，看里面是哪几张。</p><div class="ch" id="kd"></div><p id="out" aria-live="polite"></p><div class="map" id="mp"></div></section>
+<section id="names"><h2>每种牌的花色和点数</h2><p>点牌名，看每一张的点数。</p><div class="hd" aria-hidden="true"><span>牌名</span><span>♠</span><span class="rd">♥</span><span>♣</span><span class="rd">♦</span><span>张数</span></div><div class="ls" id="ls"></div></section>
+<section id="draw"><h2>摸到的机会</h2><p>按完整的 161 张牌堆计算。</p><div class="box"><label for="wh">想摸哪种牌</label><select id="wh"></select><p style="font-size:16px" id="cl">摸几张</p><div class="stp" role="group" aria-labelledby="cl"><button id="mi" aria-label="少摸一张">−</button><span id="dn"></span><button id="pl" aria-label="多摸一张">+</button></div><div class="big" aria-live="polite"><span id="bt"></span><b id="bv"></b><span class="mut" id="be"></span></div></div>
+<h3>常用牌一览</h3><p class="mut">至少摸到 1 张的机会。起手 4 张，每回合摸 2 张。</p><table id="pt"></table><p class="mut" style="margin-top:10px">拆牌：过河拆桥、顺手牵羊。群攻：南蛮入侵、万箭齐发。坐骑：+1 马、-1 马。</p></section>
+<section id="play"><h2>对局里的概率</h2><div class="two"><div><h3>起手 4 张</h3><div id="op"></div><p class="mut" id="tj" style="margin-top:12px"></p></div><div><h3>判定</h3><div id="jd"></div><p class="mut" style="margin-top:12px">只算一次判定，没算改判的技能。</p></div></div>
+<h3>一张杀打中的机会</h3><p class="lg"><span><i style="background:var(--red)"></i>没有防具</span><span><i style="background:#d98a8e"></i>有八卦阵</span></p><div id="ht"></div><p class="mut" style="margin-top:12px">假设对手的手牌是随机的，没算武将技能和特意留闪，只作参考。</p>
+<h3>不同人数</h3><table id="pn"></table><p class="mut" style="margin-top:10px">起手每人 4 张，每回合摸 2 张；没算阵亡、额外摸牌和判定用掉的牌。</p></section>
+<footer><p>牌堆：标准版 104 + EX 4 + 军争 52 + 木牛流马 1。其他版本的张数会不同，以你手上的牌为准。</p><p>文字和图是自己整理重画的，不是官方美术。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="sgs.js"></script></body></html>

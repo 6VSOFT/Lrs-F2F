@@ -1,4 +1,4 @@
-const VER='v148'; // 与 sw.js 的版本号一致
+const VER='v149'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1783,6 +1783,7 @@ const GAMES=[
  {k:'dice',n:'Dice Throne',s:'英雄资料速查',c:'dt',home:1},
  {k:'cluedo',n:'妙探寻凶',s:'Cluedo 流程图 · 3–\u20606\u00a0人',c:'cl'},
  {k:'fliptoons',n:'翻转星途',s:'FlipToons 图解 · 1–\u20604\u00a0人',c:'ft'},
+ {k:'sgs',n:'三国杀',s:'卡牌结构 · 161\u00a0张',c:'sg'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;
