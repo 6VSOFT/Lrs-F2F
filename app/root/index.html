@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>茂林源记 · 规则和流程图</title>
+<meta name="description" content="茂林源记（Root）规则和流程图讲解：基础流程、控制权、战斗计算，猫咪贵族、飞鹰王朝、森林联盟、神秘游侠、蜥蜴神教、河岸商会六个派系，可离线使用">
+<meta name="theme-color" content="#14231b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#14231b;--pan:#1f3529;--pan2:#2b4736;--line:#577a62;--ink:#fbf3e0;--mut:#c6d6c9;--y:#f5bd4a;--red:#b0432c;--g:#1f6b43;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:#1d1a10;font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:#3a3118;border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:#14231b;margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:#14231b;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:#14231b;text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.f{background-image:url(img/factions.webp)}.im.g{background-image:url(img/basics.webp)}.im.k{background-image:url(img/powers.webp)}.im.t{background-image:url(img/items.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}
+.ca{--f:#f29a55}.ea{--f:#8dbcf2}.al{--f:#8bd48f}.va{--f:#cdd3d8}.li{--f:#f1d95f}.ri{--f:#74d3d3}.yes{--f:#8fe0b4}.no{--f:#e9c9a0}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:#14231b;margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:#14231b;font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:#14231b;font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+.say{list-style:none;padding:0;margin-top:12px}.say li{background:var(--ink);color:#14231b;border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.5}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.who span{padding:4px 12px;border-radius:99px;background:var(--f);color:#14231b;font-weight:700;font-size:16px}.who span.no{opacity:.32;text-decoration:line-through}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 派系页 */
+.row p>b:not(:first-child){display:inline;font-size:inherit;color:inherit}table:not(.tight) td:first-child{white-space:nowrap}.tight{table-layout:fixed}.tight th:first-child{width:26%}
+h4{margin:22px 0 6px;font-size:17px}.pk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}.pk button{padding:6px 6px 8px;border:2px solid var(--line);border-radius:var(--r);background:var(--pan);font-size:16px;line-height:1.4;min-height:44px}.pk .im{margin-bottom:6px}.pk [aria-pressed=true]{border-color:var(--f);background:var(--f);color:#14231b;font-weight:700}
+.fh{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;background:var(--pan);border-radius:var(--r);border-left:8px solid var(--f);padding:12px}.fh h3{margin:0;font-size:24px;color:var(--f)}.fh p{margin-top:8px;line-height:1.55}
+.row .np{grid-template-columns:minmax(0,1fr);padding:12px 14px}.ph{display:grid;gap:10px;margin-top:12px}.ph>div{background:var(--pan);border-radius:var(--r);padding:12px 16px 14px}.ph .im{float:left;width:56px;margin-right:12px}.ph>div>b{display:block;font-size:20px;line-height:56px;color:var(--y)}.ph ol{clear:both;margin-top:10px}.ph li,.why li{line-height:1.55}.sub{list-style:none;padding-left:12px;border-left:3px solid var(--line)}
+.tight th,.tight td{padding:8px 3px;text-align:center;font-size:15px}.tight th:first-child,.tight td:first-child{text-align:left}.yt{display:block;color:var(--y);font-size:18px;margin-bottom:6px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}.it{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.it div{text-align:center;font-size:15px}.it .im{margin-bottom:4px}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 48px;gap:8px;align-items:center;margin-top:8px}.sp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:20px}.sp output{text-align:center;font-size:20px;font-weight:700}.sp span{border-left:5px solid var(--f,var(--line));padding-left:10px}
+details ol{padding:0 16px 14px 2.4em;font-size:16px}.br .br{gap:6px}.br .br .l{padding:1px 10px}
+@media(max-width:560px){.pk{grid-template-columns:repeat(3,minmax(0,1fr))}.fh{grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start}.four{gap:6px}.four div{padding:8px 4px}.four .im{width:100%}}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>茂林源记<small>规则和流程图</small></b><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>谁来统治这片森林？</h1><p>每个派系的玩法都不一样，但目标相同：比别人先拿到 30 分。</p><p class="mut">2–6 人 · 约 60–90 分钟 · 基本版 4 派系＋河岸扩充 2 派系</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#rule">规则</a><a href="#battle">战斗</a><a href="#fac">派系</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>先看懂三件事</h2>
+<div class="trio"><div><i class="im f" data-i="0"></i><b>抢 30 分</b>先到的人马上赢</div><div><i class="im g" data-i="3"></i><b>拆掉 +1</b>移除别人的建筑或指示物，每个 1 分</div><div><i class="im f" data-i="3"></i><b>玩法不同</b>得分方法看自己的玩家板</div></div>
+<p class="mut" style="margin-top:12px">打掉士兵通常没有分，只有游侠例外。</p>
+
+<h2 id="f1">流程图 1：一个回合</h2>
+<div class="fl"><div class="n"><b>清晨</b><span>准备：生产、下命令、恢复道具</span></div><i class="a"></i><div class="n"><b>白天</b><span>行动：锻造、移动、战斗、建造</span></div><i class="a"></i><div class="n"><b>夜晚</b><span>抽牌，手牌超过 5 张就弃到 5 张</span></div><i class="a"></i><div class="q"><b>有人到 30 分吗？</b><span>任何时候到了都算</span></div>
+<div class="br"><div><span class="l">有</span><i class="a"></i><div class="e ok"><b>马上获胜</b><span>不用等回合结束</span></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>换下一位</b><span>顺时针</span></div><p class="back">↑ 回到清晨</p></div></div></div>
+<p class="mut" style="margin-top:12px">每个阶段做什么，各派系不同。直接看<a href="#fac">派系</a>那一段。</p>
+
+<h2 id="set">开局准备</h2>
+<ol><li>每人选 1 个派系，拿玩家板和板子背面列出的配件。</li><li>随机决定谁先开始。</li><li>每人的分数标记放在 0 分。</li><li>洗牌，每人发 3 张。<b>两人局先拿掉 4 张特殊胜利牌</b>。</li><li>4 个写着 R 的格子各放 1 个遗迹。</li><li>道具放到地图上方的供应区。</li><li>照玩家板背面的字母 A、B、C 顺序，各自摆好派系。这个顺序和谁先玩无关。</li></ol>
+
+<h3 id="mix">这样搭配行不行？</h3>
+<p>点选这局要用的派系。分数是官方给的“影响力”，太低的组合会不好玩。</p>
+<div class="box"><div class="ch" id="mx" role="group" aria-label="这局的派系"></div><div id="mr" aria-live="polite"></div></div>
+</section>
+
+<section id="rule"><h2>地图和控制权</h2>
+<div class="row">
+<div><i class="im g" data-i="0"></i><p><b>领地</b>地图上 12 块空地，分狐狸、兔子、老鼠三种。有路连着的就是相邻。</p></div>
+<div><i class="im g" data-i="1"></i><p><b>控制权</b>数士兵加建筑，最多的人控制。指示物不算。</p></div>
+<div><i class="im g" data-i="2"></i><p><b>移动</b>出发地和目的地，至少控制其中一边。一次可以带走任意数量的士兵。</p></div>
+<div><i class="im g" data-i="5"></i><p><b>锻造</b>用自己的锻造配件把手牌做出来，拿道具和分数，或拿到长期能力。</p></div>
+</div>
+<div class="why"><ul><li><b>平手就没有人控制</b>。例外：飞鹰平手算飞鹰的；蜥蜴有庭院就一定是蜥蜴的。</li><li>建筑要放在方格里，格子满了就不能再盖。</li><li>道路和领地围起来的区块叫树林，只有游侠可以进去。</li><li>河流平时不是路，只有河岸商会和买了小舟的人可以走。</li></ul></div>
+
+<h3 id="who">算一下谁控制</h3>
+<p>填每个派系在这块领地的<b>士兵加建筑</b>。</p>
+<div class="box"><div id="rs"></div><div class="ch"><button id="gd" aria-pressed="false">这里有蜥蜴的庭院</button></div><div id="rr" aria-live="polite"></div></div>
+
+<h2 id="f2">流程图 2：可以移动吗？</h2>
+<div class="fl"><div class="q"><b>我控制出发地吗？</b></div>
+<div class="br"><div><span class="l">是</span><i class="a"></i><div class="e ok"><b>可以走</b></div></div><div><span class="l">不是</span><i class="a"></i><div class="q" style="padding:10px 8px"><b>我控制目的地吗？</b></div>
+<div class="br"><div><span class="l">是</span><i class="a"></i><div class="e ok"><b>可以走</b></div></div><div><span class="l">不是</span><i class="a"></i><div class="e"><b>不行</b></div></div></div></div></div></div>
+<p class="mut" style="margin-top:12px">游侠不用看控制权。带士兵走进有民意的领地，要交 1 张牌给森林联盟。</p>
+
+<h2 id="card">卡牌</h2>
+<div class="trio four"><div><i class="im f" data-i="6"></i><b>狐狸</b></div><div><i class="im f" data-i="7"></i><b>兔子</b></div><div><i class="im f" data-i="8"></i><b>老鼠</b></div><div><i class="im f" data-i="1"></i><b>飞鹰</b></div></div>
+<ul style="margin-top:14px"><li><b>飞鹰是万用牌</b>，可以当狐狸、兔子或老鼠。</li><li>反过来不行：指定要飞鹰牌时，只能用飞鹰。</li><li>自己的手牌保密，但张数要公开。</li><li>牌堆抽完，马上把弃牌洗回去。</li></ul>
+
+<h3>怎么锻造</h3>
+<ol><li>看牌左下角的图示，那是要用到的<b>领地类型</b>，不是牌的花色。</li><li>每个图示用掉 1 个在那种领地上的锻造配件。每个配件一回合只能用一次。</li><li>米色底：拿奖励，然后弃牌。灰色底：放在自己面前，一直有效，同名的不能有两张。</li></ol>
+<table><thead><tr><th>派系</th><th>锻造配件</th><th>什么时候</th></tr></thead><tbody><tr><td>猫咪</td><td>工坊</td><td>白天一开始</td></tr><tr><td>飞鹰</td><td>鸟巢</td><td>白天，执行法令之前</td></tr><tr><td>联盟</td><td>民意</td><td>白天随时</td></tr><tr><td>游侠</td><td>锤子（看所在领地）</td><td>白天随时</td></tr><tr><td>蜥蜴</td><td>遭弃类型的庭院</td><td>夜晚</td></tr><tr><td>河岸</td><td>资金放到贸易站空格</td><td>白天随时</td></tr></tbody></table>
+
+<h3 id="item">可以锻造的道具</h3>
+<p>地图上方有这么多，拿完就不能再锻造那种牌。</p>
+<div class="it" id="il"></div>
+<p class="mut" style="margin-top:10px">对游侠以外的人，道具只是分数和跟游侠交易的货物。</p>
+
+<h2 id="dom">特殊胜利牌</h2>
+<p>共 4 张。打出来以后，<b>不再算分</b>，改成完成牌上的条件就赢。</p>
+<div class="fl"><div class="n"><b>自己的白天，有 10 分以上</b><span>打出牌，拿走自己的分数标记</span></div><i class="a"></i><div class="n"><b>守住领地</b><span>别人还有一轮时间来打你</span></div><i class="a"></i><div class="q"><b>自己下次清晨开始时，达成了吗？</b></div>
+<div class="br"><div><span class="l">达成</span><i class="a"></i><div class="e ok"><b>获胜</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>继续玩</b><span>每个清晨都再看一次</span></div></div></div></div>
+<table><tbody><tr><td><b>狐狸、兔子、老鼠</b></td><td>控制 3 块那一种的领地</td></tr><tr><td><b>飞鹰</b></td><td>控制两块斜对角的角落领地</td></tr></tbody></table>
+<div class="why"><ul><li>打出来就不能收回。</li><li>也可以当普通牌用掉。用掉后放在地图旁边，不进弃牌堆。</li><li>自己的白天，弃 1 张同花色的牌，可以把地图旁的特殊胜利牌拿到手上。</li></ul></div>
+</section>
+
+<section id="battle"><h2>流程图 3：战斗</h2>
+<p>领地上有自己的士兵就可以打，<b>不用控制那里</b>。只能选一个对手。</p>
+<div class="fl" style="margin-top:16px"><div class="q"><b>防守方要打奇袭卡吗？</b><span>花色要和领地一样，飞鹰通用</span></div>
+<div class="br"><div><span class="l">打</span><i class="a"></i><div class="n"><b>攻击方先死 2 个</b><span>攻击方也打 1 张奇袭卡，就能抵消</span></div></div><div><span class="l">不打</span><i class="a"></i><div class="n"><b>直接掷骰</b></div></div></div><i class="a"></i><div class="n"><b>掷 2 颗骰子</b><span>攻击方拿大的，防守方拿小的</span></div><i class="a"></i><div class="n"><b>看士兵够不够</b><span>命中数不能超过自己在场的士兵数</span></div><i class="a"></i><div class="n"><b>加上额外命中</b><span>对方没有士兵，攻击方 +1。这个不受士兵数限制</span></div><i class="a"></i><div class="e"><b>双方同时扣</b><span>先扣士兵，扣完才轮到建筑和指示物</span></div></div>
+<div class="row"><div><i class="im g" data-i="4"></i><p><b>奇袭卡只有 5 张</b>三种领地各 1 张，飞鹰 2 张。攻击方被奇袭打光，战斗就结束，不用掷骰。</p></div></div>
+<div class="why"><ul><li><b>打森林联盟要反过来</b>：联盟防守时拿大的点数，攻击方拿小的。</li><li>移除 1 个建筑或指示物得 1 分，防守方也拿得到。</li><li>要扣哪一个建筑或指示物，由被打的人自己选。</li><li>游侠没有士兵，用没坏的剑来算上限，被打中就损坏道具。</li></ul></div>
+
+<h3 id="calc">战斗计算</h3>
+<div class="box" id="bt"><div id="bs"></div>
+<p class="lab">骰子大的</p><div class="ch" data-d="h" role="group" aria-label="大的点数"></div><p class="lab">骰子小的</p><div class="ch" data-d="l" role="group" aria-label="小的点数"></div>
+<p class="lab">特殊情况</p><div class="ch" id="bf" role="group" aria-label="特殊情况"></div><div id="br" aria-live="polite"></div></div>
+<p class="mut" style="margin-top:10px">打游侠或用游侠打时，“士兵”填没坏的剑的数量。</p>
+</section>
+
+<section id="fac"><h2>选你的派系</h2>
+<div class="pk" id="fp" role="group" aria-label="派系"></div>
+<div id="fd" aria-live="polite"></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>新手该选哪个派系？</summary><p>猫咪贵族最好懂，适合第一次玩。飞鹰王朝有固定步骤，也不难。森林联盟和神秘游侠的规则比较多，蜥蜴神教和河岸商会等大家都熟了再用。</p></details>
+<details><summary>指示物和建筑差在哪里？</summary><p>建筑是方形，要占格子，也算进控制权。指示物是圆形，不占格子，也不算控制权。两种被移除时，对方都得 1 分。</p></details>
+<details><summary>没有游侠，遗迹怎么办？</summary><p>照样放在地图上，里面没有道具。遗迹不会被移除，所以那 4 个格子整局都不能盖建筑。</p></details>
+<details><summary>可以谈条件、互相帮忙吗？</summary><p>可以随时谈，但说好的事不一定要做到。牌也不能随便送人，要有规则允许才行。</p></details>
+<details><summary>两个人同时到 30 分，谁赢？</summary><p>从正在进行回合的人开始，顺时针先数到的人赢。正在进行回合的人也算在内。</p></details>
+<details><summary>打仗时，我的士兵先被打掉，还算命中数吗？</summary><p>算。双方同时扣。只有奇袭是先扣，扣完才用剩下的士兵算上限。</p></details>
+<details><summary>花色是兔子的牌，一定要在兔子领地锻造吗？</summary><p>不一定。锻造只看左下角的图示，牌的花色没有关系。</p></details>
+<details><summary>冬季地图有什么不同？</summary><p>领地类型用标记随机决定，每局不一样。河流把树林隔成两边。其他和秋季地图一样。</p></details>
+<details><summary>游侠可以打特殊胜利牌吗？</summary><p>不能照牌上的条件赢。4 人以上时，10 分以后可以用它和<b>分数最低</b>的玩家同盟，那个人赢，游侠也赢。已经打出特殊胜利牌的人不能选。</p></details>
+<details><summary>同一场战斗能用两张奇袭卡吗？</summary><p>防守方只能打 1 张。攻击方可以打 1 张来抵消。</p></details>
+<details><summary>和我的说明书或影片不一样，听谁的？</summary><p>这里照 2026 年 10 月更新的官方规则。旧版印刷有几处不同，例如猎人以前可以修好全部道具，现在是 3 个，而且用完白天就结束。开局前先讲好用哪一版。</p></details>
+</section>
+
+<footer><p>按官方规则条文和中文教学影片整理，译名照中文版。</p><p>文字和图是自己整理重画的，以你手上的说明书和玩家板为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="root.js"></script></body></html>

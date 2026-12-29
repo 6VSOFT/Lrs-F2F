@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>白雪公主的最后晚餐 · 规则和流程图</title>
+<meta name="description" content="白雪公主的最后晚餐（白雪姫のアップルーレット）规则和流程图讲解：五种行动、开局配置、角色和故事牌速查，可离线使用">
+<meta name="theme-color" content="#1f1220">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#1f1220;--pan:#321d34;--pan2:#432846;--line:#745275;--ink:#fbf1df;--mut:#d5c2da;--y:#f6c445;--red:#bf3a2b;--g:#1f6b43;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:#1d1a10;font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:#3d2c17;border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:#1f1220;margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:#1f1220;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:#1f1220;text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.r{background-image:url(img/roles.webp)}.im.s{background-image:url(img/steps.webp)}.im.c{background-image:url(img/cards.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.sn{--f:#8ecbf0}.qu{--f:#e0705f}.th{--f:#f29ac4}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:#1f1220;margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:#1f1220;font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:#1f1220;font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+.say{list-style:none;padding:0;margin-top:12px}.say li{background:var(--ink);color:#1f1220;border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.5}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.who span{padding:4px 12px;border-radius:99px;background:var(--f);color:#1f1220;font-weight:700;font-size:16px}.who span.no{opacity:.32;text-decoration:line-through}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>白雪公主的最后晚餐<small>规则和流程图</small></b><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>谁会吃下毒苹果？</h1><p>隐藏身份，偷偷换苹果。最后大家一起吃，看白雪公主活不活得下来。</p><p class="mut">4–8 人 · 约 20 分钟 · 不用主持人</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#setup">开局</a><a href="#roles">角色</a><a href="#cards">故事牌</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>三个阵营，各有目标</h2>
+<div class="trio"><div class="sn"><i class="im r" data-i="0"></i><b>白雪公主</b>让白雪公主<br>活下来</div><div class="qu"><i class="im r" data-i="5"></i><b>女王</b>让白雪公主<br>死掉</div><div class="th"><i class="im r" data-i="8"></i><b>第三阵营</b>罗泽和白雪公主都活着，罗泽独赢</div></div>
+
+<h2 id="f1">流程图 1：整局怎么走</h2>
+<div class="fl"><div class="n"><b>发牌</b><span>每人 1 张角色、1 颗苹果、1 张故事牌</span></div><i class="a"></i><div class="n"><b>闭眼确认</b><span>有格林、布莱克或魔女时才做</span></div><i class="a"></i><div class="n"><b>轮流行动</b><span>顺时针，每次五选一</span></div><i class="a"></i><div class="q"><b>轮到你时，牌堆还有牌吗？</b></div>
+<div class="br"><div><span class="l">还有</span><i class="a"></i><div class="n"><b>做 1 个行动</b></div><p class="back">↑ 换下一位</p></div><div><span class="l">没了</span><i class="a"></i><div class="n"><b>最后回合</b><span>从你开始，每人再行动 1 次</span></div><i class="a"></i><div class="e"><b>一起吃苹果</b><span>吃到毒苹果的人死亡</span></div></div></div></div>
+
+<h2 id="f2">轮到你：五选一</h2>
+<div class="row">
+<div><i class="im s" data-i="2"></i><p><b>1 进行故事</b>先抽 1 张，手上有 2 张。选 1 张打出来用效果；不想用，也要正面丢掉 1 张。</p></div>
+<div><i class="im s" data-i="3"></i><p><b>2 换手牌</b>指定一个人，和对方交换故事牌。有一方没牌也可以换。</p></div>
+<div><i class="im s" data-i="4"></i><p><b>3 换苹果</b>指定一个人，和对方交换苹果。<strong>两个人都不能看</strong>。</p></div>
+<div><i class="im s" data-i="5"></i><p><b>4 看苹果</b>偷偷看自己现在的苹果有没有毒，再盖回去。</p></div>
+<div><i class="im s" data-i="6"></i><p><b>5 用角色能力</b>把角色牌翻成正面再用。基本版只有葛瑞和莱特用得到。</p></div>
+</div>
+<div class="why"><ul><li>自己的<b>角色和故事牌</b>随时可以看。</li><li>自己的<b>苹果</b>只有开局时，和选“看苹果”时才能看。</li><li>聊天可以说谎。被故事牌问到时<b>要说实话</b>，只有牌上写了例外的角色不用。</li></ul></div>
+
+<h2 id="f3">流程图 2：进行故事</h2>
+<div class="fl"><div class="q"><b>牌堆还有牌吗？</b></div>
+<div class="br"><div><span class="l">还有</span><i class="a"></i><div class="n"><b>抽 1 张</b><span>手上变 2 张</span></div></div><div><span class="l">没了</span><i class="a"></i><div class="n"><b>不用抽</b><span>只用手上那张</span></div></div></div><i class="a"></i><div class="q"><b>要用牌的效果吗？</b></div>
+<div class="br"><div><span class="l">要用</span><i class="a"></i><div class="n"><b>念牌名，照牌做</b><span>正面打出</span></div></div><div><span class="l">不用</span><i class="a"></i><div class="n"><b>选 1 张丢掉</b><span>也是正面，大家都看得到</span></div></div></div><i class="a"></i><div class="n"><b>换下一位</b></div></div>
+<div class="why"><ul><li>指定的人就算手上没有牌，也可以对那个人用。</li><li><b>诅咒戒指</b>不能这样丢，要靠换手牌送走。</li></ul></div>
+
+<h2 id="f4">流程图 3：结尾</h2>
+<p class="mut">顺序很重要，女王一个人先来</p>
+<div class="st" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><i class="im s" data-i="7"></i><p><b>先：女王</b>有毒苹果就塞给一个人</p></div><div><i class="im s" data-i="8"></i><p><b>后：所有人</b>一起吃自己的苹果</p></div></div>
+<div class="fl"><div class="n"><b>女王先翻开</b><span>翻角色，再翻自己的苹果</span></div><i class="a"></i><div class="q"><b>女王的苹果有毒吗？</b></div>
+<div class="br"><div><span class="l">有毒</span><i class="a"></i><div class="e"><b>指定一个人吃</b><span>把毒苹果交给那个人</span></div></div><div><span class="l">没毒</span><i class="a"></i><div class="n"><b>不能指定</b></div></div></div><i class="a"></i><div class="n"><b>其他人翻开角色</b></div><i class="a"></i><div class="e"><b>喊“开动”，一起翻苹果</b><span>有毒苹果的人死亡</span></div><i class="a"></i><div class="q"><b>白雪公主还活着吗？</b></div>
+<div class="br"><div><span class="l">活着</span><i class="a"></i><div class="e ok"><b>白雪公主阵营赢</b><span>罗泽也活着，就改成罗泽独赢</span></div></div><div><span class="l">死了</span><i class="a"></i><div class="e"><b>女王阵营赢</b><span>女王自己死了也算赢</span></div></div></div></div>
+<div class="box" id="win"><h3>算一下谁赢</h3><p class="lab">白雪公主</p><div class="ch" role="group" aria-label="白雪公主"><button data-s="1">活着</button><button data-s="0">死了</button></div><p class="lab">罗泽</p><div class="ch" role="group" aria-label="罗泽"><button data-z="n">这局没有</button><button data-z="1">活着</button><button data-z="0">死了</button></div><div id="wr" aria-live="polite"></div></div>
+</section>
+
+<section id="setup"><h2>开局准备</h2>
+<p>先选人数，照表拿牌。</p>
+<div class="ch" id="pn" role="group" aria-label="人数"></div>
+<dl class="kv" id="pc" aria-live="polite"></dl>
+<h3>摆法</h3>
+<div class="row"><div><i class="im s" data-i="0"></i><p><b>每人面前 3 样</b>角色、苹果、故事牌，全部盖着。看完自己的再盖回去。</p></div></div>
+<ol style="margin-top:14px"><li>照人数挑好角色，<b>白雪公主和女王一定要有</b>。</li><li>洗故事牌，先拿 1 张盖着放在旁边，<b>这张整局不用</b>。</li><li>每人发 1 颗苹果、1 张角色、1 张故事牌。</li><li>剩下的故事牌当牌堆，放中间。</li><li>最近吃过苹果的人先开始。</li></ol>
+<div class="why"><ul><li>新手局：把没用到的角色牌公开放在桌上，比较好猜。</li></ul></div>
+
+<h3 id="night">闭眼确认：照着念</h3>
+<div class="row"><div><i class="im s" data-i="1"></i><p>这局有哪个角色，就点亮哪个。都没有就跳过这一步。起始玩家来念，自己也要闭眼。</p></div></div>
+<div class="ch" id="nt" role="group" aria-label="这局有的角色"></div>
+<ol class="say" id="ns" aria-live="polite"></ol>
+<p class="mut" style="margin-top:10px">有人忘了竖拇指，就马上说出来，重新洗牌发角色。</p>
+
+<h3 id="npc">4 人局：多一个 NPC</h3>
+<ol><li>发角色之前，先把女王抽出来，从其他角色里抽 1 张给 NPC，盖着放在起始玩家右手边。</li><li>把女王放回去，再发给 4 位玩家。</li><li>NPC 也有 1 颗苹果和 1 张故事牌，可以和它交换，但它没有回合，也不能对它提问。</li><li>NPC 是白雪公主而且中途被杀时，游戏<b>继续</b>进行到结尾。</li></ol>
+</section>
+
+<section id="roles"><h2>角色速查</h2>
+<p>基本版 9 个角色。喜好是用来回答故事牌的问题。</p>
+<div class="ch" id="rf" role="group" aria-label="阵营"></div>
+<div class="row two" id="rl" aria-live="polite"></div>
+
+<h3 id="guess">推理小帮手</h3>
+<p>被问的人把问题牌<b>竖着放＝是，横着放＝不是</b>。点选你看到的答案，剩下的就是可能的角色。</p>
+<div class="box"><p class="lab">喜欢苹果吗？</p><div class="ch" data-q="a" role="group" aria-label="喜欢苹果吗"></div><p class="lab">喜欢蘑菇吗？</p><div class="ch" data-q="m" role="group" aria-label="喜欢蘑菇吗"></div><div class="who" id="who" aria-live="polite"></div><p class="mut" id="wn" style="margin-top:12px"></p></div>
+
+<h3 id="ex">扩充角色</h3>
+<p class="mut">第一次玩先不要加。</p>
+<table><tbody id="xl"></tbody></table>
+</section>
+
+<section id="cards"><h2>故事牌速查</h2>
+<p>基本版共 31 张。左下角有<b>弯刀图案</b>的是武器。</p>
+<div class="row two" id="cl"></div>
+<p class="mut" style="margin-top:12px">这里是查得到的牌，不是全部。效果是整理过的说明，以实体卡为准。图是重新画的，和卡上的图不同。</p>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>中途有人被牌杀死怎么办？</summary><p>死的是白雪公主：游戏结束，大家翻牌，女王阵营赢。不是白雪公主：只说“不是白雪公主”，那个人出局，牌全部移走，其他人继续。</p></details>
+<details><summary>可以和出局的人交换吗？</summary><p>不可以。出局的人已经不在游戏里。</p></details>
+<details><summary>诅咒戒指什么时候会杀人？</summary><p>最后回合里，轮到拿着它的人时，那个人就被杀。所以在轮到你之前被别人换走，死的就是换走它的人。用“交棒”让对方行动不算对方的回合，不会触发。</p></details>
+<details><summary>被诅咒戒指杀死，要翻开角色吗？</summary><p>影片的说法是不用，白雪公主也一样，因为有些扩充角色的胜利条件不只看白雪公主。只玩基本版时，规则书写白雪公主被牌杀死就马上翻牌结束。开局前先讲好用哪一种。</p></details>
+<details><summary>白雪公主有王子牌，就一定不会死吗？</summary><p>不一定。王子牌只能救被毒苹果害死的白雪公主，吃到 2 颗也救得回来。被毒梳子或诅咒戒指杀死就救不了，其他角色拿着也没用。</p></details>
+<details><summary>白雪公主死了，女王也死了，谁赢？</summary><p>女王阵营赢。只看白雪公主有没有死。</p></details>
+<details><summary>牌堆没了，还可以选“进行故事”吗？</summary><p>可以，只是不用抽牌，直接用手上那张。</p></details>
+<details><summary>牌堆没了，要把丢掉的牌洗回去吗？</summary><p>不用。牌堆空了，就进入最后回合。</p></details>
+<details><summary>不想用牌，可以盖着丢吗？</summary><p>不可以。丢掉的牌一定要正面朝上。</p></details>
+<details><summary>问题牌用完放哪里？</summary><p>放在被问的人的角色牌旁边，不放进弃牌堆，大家都可以一直看到答案。</p></details>
+<details><summary>NPC 最后拿着诅咒戒指，会死吗？</summary><p>会，NPC 也会被杀。</p></details>
+<details><summary>罗泽和白雪公主都活着，白雪公主阵营也算赢吗？</summary><p>不算，罗泽一个人赢。先看第三阵营有没有达成，没有才看另外两边。</p></details>
+</section>
+
+<footer><p>按日文版规则书、中文版实体卡和教学影片整理。</p><p>文字和图是自己整理重画的，以你手上的说明书和卡牌为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="snow.js"></script></body></html>

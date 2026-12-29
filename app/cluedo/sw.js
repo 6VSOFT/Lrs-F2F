@@ -1,4 +1,4 @@
-const V='cluedo-c7'; // 改了 cluedo/ 里的文件，这里和 cluedo.js 的 VER 一起加一
+const V='cluedo-c8'; // 改了 cluedo/ 里的文件，这里和 cluedo.js 的 VER 一起加一
 const FILES=['./','./index.html','./cluedo.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp','./img/people.webp','./img/weapons.webp','./img/rooms.webp','./img/s1.webp','./img/s2.webp','./img/s3.webp','./img/s4.webp','./img/s5.webp','./img/s6.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cluedo-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

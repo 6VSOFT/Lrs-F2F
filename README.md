@@ -72,6 +72,27 @@
 - 牌堆：标准版 104 + EX 4 + 军争 52 + 木牛流马 1；所有数字都从 `sgs.js` 的 `DATA` 算出来，插图是原创重画，不放官方美术
 - 改了 `app/sgs/` 要把 `sgs.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/sgs.mjs`
 
+## 白雪公主的最后晚餐 规则图解
+
+《白雪姫のアップルーレット》/《白雪公主的最後晚餐》的规则和流程图讲解（五种行动、开局配置、闭眼念词、角色和故事牌速查、推理小帮手），代码在 `app/snow/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/snow/>**
+
+- 来源：[规则书](https://www.rulespal.com/snow-white-apple-roulette/rulebook)、[教学影片](https://www.youtube.com/watch?v=n3-XJrdmmGw)（中文版实体卡）、[龐奇桌遊的规则介绍](https://punchboardgame.pixnet.net/blog/posts/9575514980)、[ボードゲーム家族](https://boadgamekazoku.com/shirayukihime_no_approulette/)、[ちょこボド](https://chokobodo.com/shirayukihime-no-approulette/)
+- 没查到的牌名和效果标“看实体卡”；插图是原创重画，不放官方美术
+- 改了 `app/snow/` 要把 `snow.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/snow.mjs`
+
+## 茂林源记 规则和流程图
+
+《Root》/《茂林源記》的规则和流程图讲解：基础流程、控制权和战斗计算、派系搭配，以及 6 个派系的回合步骤、玩家板数字和示范，代码在 `app/root/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/root/>**
+
+- 来源：[Law of Root（2026-10-19 版）](https://www.therootdatabase.com/law-of-root/en/)、[出版社规则页](https://ledergames.com/resources/)、[规则摘要](https://lehi-innovation.github.io/boardgame-rules/rules/root/)
+- 中文译名和示范参考教学影片：[基础流程](https://www.youtube.com/watch?v=RbaXhvAXgpA)、[猫咪贵族](https://www.youtube.com/watch?v=hFYlil0mqQQ)、[飞鹰王朝](https://www.youtube.com/watch?v=Rei3EhmM2j0)、[森林联盟](https://www.youtube.com/watch?v=37G1zbF7n4Q)、[神秘游侠](https://www.youtube.com/watch?v=Z-M5sGW6ONU)、[蜥蜴神教](https://www.youtube.com/watch?v=-mW-pHIcR0I)、[河岸商会](https://www.youtube.com/watch?v=_wZwhq7GKco)
+- 影片是旧版规则时，以最新官方条文为准；插图是原创重画，不放官方美术
+- 改了 `app/root/` 要把 `root.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/root.mjs`
+
 ## 板子（12 人 36 个 + 6–10 人 20 个，共 56 个）
 
 | # | 板子 | 配置 |
