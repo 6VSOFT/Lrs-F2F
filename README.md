@@ -122,6 +122,42 @@
 - 四人局的身份照规则书的表（四种各 1 人），影片口述不同
 - 改了 `app/rocket/` 要把 `rocket.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/rocket.mjs`
 
+## 瞎掰王
+
+《瞎掰王 / 9upper》的规则和流程图讲解：三种身份、一回合三步、公三小功能牌、计分表，代码在 `app/upper/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/upper/>**
+
+- 来源：[教学影片](https://www.youtube.com/watch?v=dOHL-QLW740)（计分和次数都照影片画面）
+- 改了 `app/upper/` 要把 `upper.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/upper.mjs`
+
+## 血契猎杀
+
+《血契獵殺 / Blood Bound》的规则和流程图讲解：攻击和干涉、9 个角色能力、调查官、身份推理和胜负判断，代码在 `app/blood/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/blood/>**
+
+- 来源：[教学影片](https://www.youtube.com/watch?v=uaCH923kH7k)、[英文规则](https://ultraboardgames.com/blood-bound/game-rules.php)
+- 改了 `app/blood/` 要把 `blood.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/blood.mjs`
+
+## 七大奇迹
+
+《七大奇蹟 / 7 Wonders》的规则和流程图讲解：一回合三步、和邻居买资源、七种颜色、七个奇迹、科技和武力计算、全桌计分表，代码在 `app/wonders/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/wonders/>**
+
+- 来源：[教学影片](https://www.youtube.com/watch?v=lyF_AYF4Z1I)、[英文规则](https://ultraboardgames.com/7wonders/game-rules.php)（第一版）
+- 改了 `app/wonders/` 要把 `wonders.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/wonders.mjs`
+
+## 富饶之城
+
+《富饒之城 / Citadels》的规则和流程图讲解：选角色、行动和建造、8 个角色和扩充角色、叫号助手、全桌计分表，代码在 `app/citadels/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/citadels/>**
+
+- 来源：[教学影片](https://www.youtube.com/watch?v=ICaRT2X4stk)、[英文规则](https://ultraboardgames.com/citadels/game-rules.php)
+- 改了 `app/citadels/` 要把 `citadels.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/citadels.mjs`
+
 ## 桌游共用小工具
 
 `tool.js` 每款各放一份，内容要完全一样（各款离线缓存分开），改了要全部一起换，并把各款版本加一：

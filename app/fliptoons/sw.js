@@ -1,4 +1,4 @@
-const V='fliptoons-c6'; // 改了 fliptoons/ 里的文件，这里和 fliptoons.js 的 VER 一起加一
+const V='fliptoons-c7'; // 改了 fliptoons/ 里的文件，这里和 fliptoons.js 的 VER 一起加一
 const FILES=['./','./index.html','./fliptoons.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp','./img/toons.webp','./img/s1.webp','./img/s2.webp','./img/s3.webp','./img/s4.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fliptoons-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

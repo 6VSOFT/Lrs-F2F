@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>血契猎杀 · 规则图解和身份推理</title>
+<meta name="description" content="血契猎杀（Blood Bound）规则和流程图讲解：攻击和干涉、9 个角色能力、调查官、按指示物推理身份，可离线使用">
+<meta name="theme-color" content="#1a1326">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#1a1326;--pan:#291f3b;--pan2:#382b50;--line:#6f5b93;--ink:#f8efe2;--mut:#cbbedd;--y:#e9bd62;--red:#a82a3a;--qb:#3a2a1f;--inv:#1a1326;--on:#1d1a10;--g:#1f6b43;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+.i0{--f:#9fb8ff}.i1{--f:#ff9d8a}.i2{--f:#e9bd62}
+.tk{display:inline-flex;gap:4px;margin:4px 0;vertical-align:middle}.tk i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;font-size:15px;line-height:1;color:#1d1a10}.t0{background:#c9c6cf}.t1{background:#e9bd62}
+.lst{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.lst span{padding:6px 14px;border-radius:99px;background:var(--y);color:#1d1a10;font-weight:700;font-size:16px}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>血契猎杀<small>规则图解和身份推理</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>刺中敌方的族长</h1><p>两个血族互相猜身份。刺到敌方族长就赢，刺错人就输。</p><p class="mut">6–12 人 · 又名 Blood Bound</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#role">角色</a><a href="#guess">推理</a><a href="#win">胜负</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>先知道这三件事</h2>
+<div class="trio"><div class="i0"><i class="im b_" data-i="6"></i><b>石像鬼</b>一个氏族</div><div class="i1"><i class="im b_" data-i="7"></i><b>凤凰</b>另一个氏族</div><div class="i2"><i class="im b_" data-i="8"></i><b>族长</b>氏族里数字最小的人</div></div>
+<div class="why"><ul><li>每个人有 <b>4 点血</b>。受一次伤，就要亮出一点自己的身份。</li><li>有人受到<b>第 4 点伤害</b>，游戏马上结束。</li></ul></div>
+<h2>流程图 1：拿到匕首的人</h2>
+<div class="fl"><div class="q"><b>要攻击，还是跳过？</b></div><div class="br"><div><span class="l">跳过</span><i class="a"></i><div class="n"><b>把匕首交给任何人</b></div></div><div><span class="l">攻击</span><i class="a"></i><div class="n"><b>指定一个人</b><span>那个人受 1 点伤害</span></div></div></div><i class="a"></i><div class="n"><b>拿到匕首的人行动</b><span>没有固定顺序</span></div><p class="back">↑ 一直轮下去</p></div>
+<h2>流程图 2：一次攻击</h2>
+<div class="fl"><div class="n"><b>宣布攻击谁</b></div><i class="a"></i><div class="q"><b>有人要干涉吗？</b></div><div class="br"><div><span class="l">没有人，或不接受</span><i class="a"></i><div class="n"><b>自己受伤</b><span>拿 1 个指示物</span></div></div><div><span class="l">接受一个人</span><i class="a"></i><div class="n"><b>干涉的人替你受伤</b><span>一定要拿等级指示物</span></div></div></div><i class="a"></i><div class="q"><b>这次亮出等级了吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>可以用角色能力</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>没有能力</b></div></div></div><i class="a"></i><div class="q"><b>这是第 4 点伤害吗？</b></div><div class="br"><div><span class="l">还不是</span><i class="a"></i><div class="n"><b>匕首交给受伤的人</b></div><p class="back">↑ 换那个人行动</p></div><div><span class="l">是</span><i class="a"></i><div class="e"><b>游戏结束，全部翻牌</b></div></div></div></div>
+<div class="row"><div><i class="im b_" data-i="0"></i><p><b>匕首跟着伤口走</b>谁受伤，匕首就给谁。有人干涉，就给干涉的人。</p></div><div><i class="im b_" data-i="3"></i><p><b>干涉</b>还没亮出等级的人都可以开口。几个人都要干涉时，由被攻击的人选一个，也可以全部拒绝。</p></div><div><i class="im b_" data-i="2"></i><p><b>受伤要拿什么</b>角色牌右上角有 3 个标志：1 个等级、2 个阵营。每受伤一次拿 1 个对应的指示物，拿过的不能再拿。</p></div></div>
+<div class="why"><ul><li><b>可以说谎</b>，但拿指示物不能骗人，一定要和自己的牌一样。</li><li>说话要让全桌听到，不能私下讲。</li></ul></div>
+<h2>开局摆法</h2>
+<div class="ch" id="pn" role="group" aria-label="人数"></div><dl class="kv" id="pc" aria-live="polite"></dl>
+<ol style="margin-top:14px"><li>等级指示物照数字排好，能力牌放在对应的数字旁边。阵营指示物分类放好。</li><li>两个氏族分开洗，照上面的人数各抽几张，<b>没用到的不要看</b>。</li><li>混在一起洗匀，每人发 1 张，自己偷偷看。</li><li>每人拿 1 张备忘卡，盖住角色牌，只露出右下角的线索。</li><li><b>把线索给左手边的人看</b>。</li><li>随便选一个人先拿匕首。</li></ol>
+<div class="row"><div><i class="im b_" data-i="1"></i><p><b>线索可能骗你</b>线索通常就是那个人的氏族。但<strong>弄臣的线索是敌方的</strong>，调查官也会露出其中一族。</p></div></div>
+</section>
+
+<section id="role"><h2>9 个角色</h2>
+<p>两个氏族都有同样的 9 种。<b>亮出等级的那一刻</b>才能用能力，也可以不用。</p>
+<div class="row two"><div><i class="im a_" data-i="0"></i><p><b>1 长老</b><span class="tk"><i class="t1">族</i><i class="t1">族</i></span><br>拿“鹅毛笔”牌。从现在起你不是族长，改由自己氏族里<strong>数字最大</strong>的人当族长。</p></div><div><i class="im a_" data-i="1"></i><p><b>2 刺客</b><span class="tk"><i class="t0">?</i><i class="t0">?</i></span><br>指定任何一个人，马上受 <strong>2 点伤害</strong>。匕首交给那个人。</p></div><div><i class="im a_" data-i="2"></i><p><b>3 弄臣</b><span class="tk"><i class="t0">?</i><i class="t0">?</i></span><br>偷看 <strong>2 个人</strong>的角色牌。可以说出来，也可以说谎。</p></div><div><i class="im a_" data-i="3"></i><p><b>4 炼金术士</b><span class="tk"><i class="t0">?</i><i class="t0">?</i></span><br><strong>只有干涉别人时</strong>才能用。让你救的那个人再受 1 点伤害，或治好 1 点，由你决定。</p></div><div><i class="im a_" data-i="4"></i><p><b>5 灵喻师</b><span class="tk"><i class="t1">族</i><i class="t1">族</i></span><br>指定任何一个人受 1 点伤害，而且<strong>一定要拿等级指示物</strong>。已经拿过就改拿阵营指示物。匕首交给那个人。</p></div><div><i class="im a_" data-i="5"></i><p><b>6 卫士</b><span class="tk"><i class="t1">族</i><i class="t1">族</i></span><br>给 1 个人“盾牌”，自己拿同颜色的“长剑”。有盾牌的人不能被攻击，也不会被能力伤到，但还可以去干涉。你受到第 3 点伤害时，两张都放回去。</p></div><div><i class="im a_" data-i="6"></i><p><b>7 狂战士</b><span class="tk"><i class="t1">族</i><i class="t0">?</i></span><br>刚刚攻击你的人，受 1 点伤害。</p></div><div><i class="im a_" data-i="7"></i><p><b>8 法师</b><span class="tk"><i class="t1">族</i><i class="t0">?</i></span><br>自己和另一个人各拿 1 张“法杖”。有法杖的人要拿阵营指示物时，<strong>只能拿“问号”</strong>。</p></div><div><i class="im a_" data-i="8"></i><p><b>9 舞妓</b><span class="tk"><i class="t1">族</i><i class="t0">?</i></span><br>给 1 个人“折扇”。那个人被攻击时，<strong>别人不能干涉</strong>。</p></div></div>
+<p class="mut" style="margin-top:12px"><span class="tk"><i class="t1">族</i></span> 自己氏族的指示物　<span class="tk"><i class="t0">?</i></span> 问号指示物</p>
+<div class="why"><ul><li>能力造成的伤害<b>不算攻击</b>，所以不能请人干涉。</li><li>炼金术士治好的人如果放回等级指示物，下次再亮出来，可以<b>再用一次能力</b>。</li></ul></div>
+<h2>调查官</h2>
+<div class="row"><div><i class="im b_" data-i="4"></i><p><b>单数人才有</b>不属于任何氏族，自己一个人赢。线索会露出石像鬼或凤凰，两种都是假的。</p></div><div><i class="im b_" data-i="5"></i><p><b>诅咒牌</b>亮出等级后，把诅咒牌盖着发给你选的人，每人最多 1 张。拿到的人不能看。里面只有 1 张是真诅咒。</p></div></div>
+<table class=""><thead><tr><th>人数</th><th>真诅咒</th><th>假诅咒</th></tr></thead><tbody><tr><td>7 人</td><td>1 张</td><td>1 张</td></tr><tr><td>9 人</td><td>1 张</td><td>2 张</td></tr><tr><td>11 人</td><td>1 张</td><td>3 张</td></tr></tbody></table>
+<h3>和别人不同</h3>
+<ul style="margin-top:8px"><li>不能攻击已经受 3 点伤害的人。</li><li>受伤时，阵营指示物可以随便拿哪一种。</li></ul>
+<h3>怎么赢</h3>
+<ul style="margin-top:8px"><li>自己受到第 4 点伤害，就赢。</li><li>或真诅咒在<b>赢的那一族的族长</b>手上，就把胜利抢走。</li></ul>
+</section>
+
+<section id="guess"><h2>身份推理</h2>
+<p>看对方拿了哪些阵营指示物，就知道可能是几号。</p>
+<div class="box" id="gs" data-nofind><h3>那个人面前有什么</h3><div id="gt"></div><div class="ch" id="go" role="group" aria-label="其他情况"></div><div id="gr" aria-live="polite"></div></div>
+<h3>对照表</h3>
+<table class=""><thead><tr><th>看到</th><th>可能是</th></tr></thead><tbody><tr><td>1 个氏族指示物</td><td>1、5、6、7、8、9</td></tr><tr><td>2 个氏族指示物</td><td>1、5、6</td></tr><tr><td>1 个问号</td><td>2、3、4、7、8、9</td></tr><tr><td>2 个问号</td><td>2、3、4</td></tr><tr><td>1 个氏族、1 个问号</td><td>7、8、9</td></tr><tr><td>石像鬼和凤凰都有</td><td>只有调查官</td></tr></tbody></table>
+<div class="why"><ul><li>有<b>法杖</b>的人只能拿问号，所以问号不能拿来推理。</li><li>刺客、弄臣、炼金术士永远不会拿出氏族指示物。只看到问号时，还不知道是哪一族。</li></ul></div>
+</section>
+
+<section id="win"><h2>流程图 3：谁赢</h2>
+<div class="fl"><div class="q"><b>受到第 4 点伤害的是谁？</b></div><div class="br"><div><span class="l">敌方族长</span><i class="a"></i><div class="e ok"><b>动手的那一族赢</b></div></div><div><span class="l">其他人</span><i class="a"></i><div class="e"><b>动手的那一族输</b><span>另一族赢</span></div></div></div><i class="a"></i><div class="q"><b>有调查官吗？</b></div><div class="br"><div><span class="l">没有</span><i class="a"></i><div class="n"><b>就这样结束</b></div></div><div><span class="l">有</span><i class="a"></i><div class="n"><b>翻开全部诅咒牌</b></div></div></div><i class="a"></i><div class="q"><b>赢的族长有真诅咒吗？</b></div><div class="br"><div><span class="l">没有</span><i class="a"></i><div class="n"><b>结果不变</b></div></div><div><span class="l">有</span><i class="a"></i><div class="e"><b>调查官一个人赢</b></div></div></div></div>
+<div class="why"><ul><li>刺倒的是<b>调查官</b>：调查官直接赢，两族都输。</li><li>刺倒自己人，也算刺错，自己这一族输。</li></ul></div>
+<div class="box" id="jd" data-nofind><h3>算一下谁赢</h3><p class="lab">被刺倒的是</p><div class="ch" id="jw" role="group" aria-label="被刺倒的是"></div><p class="lab">真诅咒在赢的族长手上吗</p><div class="ch" id="jc" role="group" aria-label="真诅咒"></div><div id="jr" aria-live="polite"></div></div>
+<div class="box" id="ld" data-nofind><h3>谁是族长</h3><p>点出那一族有哪些数字。</p><div class="ch" id="ln" role="group" aria-label="氏族里的数字"></div><div class="ch" id="lq"></div><div id="lr" aria-live="polite"></div></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>一定要攻击吗？</summary><p>不用。可以跳过，把匕首交给任何人。</p></details><details><summary>我可以干涉自己敌人的伤害吗？</summary><p>可以。只要还没亮出自己的等级，就能提出干涉。</p></details><details><summary>干涉的人可以选拿哪个指示物吗？</summary><p>不行，一定要拿等级。所以每个人最多只能干涉一次，除非等级被炼金术士治好放回去。</p></details><details><summary>亮出等级，大家就知道我是哪一族吗？</summary><p>不知道。两族的数字一样，要看阵营指示物。</p></details><details><summary>刺客的 2 点伤害可以请人干涉吗？</summary><p>不行。能力不是攻击。</p></details><details><summary>刺客用能力刺到第 4 点，算刺中吗？</summary><p>游戏一样马上结束。算谁动手，规则没有细讲，建议开局先说好：谁造成这点伤害，就算谁。</p></details><details><summary>炼金术士被攻击时可以用能力吗？</summary><p>不行，只有替别人受伤时才可以。</p></details><details><summary>炼金术士治疗时，拿掉哪个指示物？</summary><p>由被治好的人自己选。</p></details><details><summary>长老一定会用能力吗？</summary><p>不一定，自己决定。用了之后，自己不再是族长，换成同族数字最大的人。</p></details><details><summary>有盾牌还会受伤吗？</summary><p>被攻击和被能力指定都不会。但自己去干涉，就照样受伤。</p></details><details><summary>法师第二次用能力呢？</summary><p>再给一个人法杖就好，自己不用拿第二张。</p></details><details><summary>石像鬼、凤凰和玫瑰、野兽是什么关系？</summary><p>早期英文版叫野兽和玫瑰，新版叫石像鬼和凤凰，玩法一样。</p></details>
+</section>
+
+<footer><p>按教学影片（中文版）整理，并对照英文版规则和能力说明。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../wonders/">七大奇迹<small>规则和计分</small></a><a class="ap" href="../citadels/">富饶之城<small>规则和叫号</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="blood.js"></script><script src="tool.js"></script></body></html>

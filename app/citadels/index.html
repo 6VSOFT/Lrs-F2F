@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>富饶之城 · 规则图解和叫号</title>
+<meta name="description" content="富饶之城（Citadels）规则和流程图讲解：选角色、叫号、行动和建造、8 个角色能力，附叫号助手和计分表，可离线使用">
+<meta name="theme-color" content="#0f2630">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f2630;--pan:#183744;--pan2:#234a59;--line:#4f7f8f;--ink:#f6f0df;--mut:#bdd0d3;--y:#f0c35a;--red:#a63242;--qb:#33304a;--inv:#0f2630;--on:#1d1a10;--g:#1f6b43;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+#role td:first-child{white-space:nowrap}.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}
+.call{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}.call .im{width:96px;height:96px}.call b{display:block;font-size:24px;line-height:1.3;color:var(--y)}.call .wn{color:#ffb4a6;font-weight:700}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--k);margin-right:8px;vertical-align:-1px;border:1px solid #fff8}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>富饶之城<small>规则图解和叫号</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>先盖好 8 座建筑</h1><p>每一轮偷偷选一个角色，照号码轮流行动。猜对别人是谁，就能抢先一步。</p><p class="mut">4–8 人（2–3 人有特别规则）· 10 岁以上 · 又名 Citadels</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#role">角色</a><a href="#call">叫号</a><a href="#score">计分</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一轮四步</h2>
+<div class="row"><div><i class="im b_" data-i="0"></i><p><b>1 拿掉几张角色</b>盖住 1 张，再照人数翻开几张。这些角色这一轮都不用。</p></div><div><i class="im b_" data-i="0"></i><p><b>2 选角色</b>拿皇冠的人先选 1 张，剩下的传给左边。大家都偷偷选。</p></div><div><i class="im b_" data-i="1"></i><p><b>3 照号码行动</b>拿皇冠的人从 1 号叫到 8 号。叫到你，就翻开角色，做你的回合。</p></div><div><i class="im b_" data-i="8"></i><p><b>4 收回角色</b>洗匀，开始新的一轮。</p></div></div>
+<h2>流程图 1：选角色</h2>
+<div class="ch" id="pn" role="group" aria-label="人数"></div><div class="ch" id="pq"></div><dl class="kv" id="pc" aria-live="polite"></dl>
+<div class="fl"><div class="n"><b>洗匀角色牌，盖住 1 张</b><span>大家都不能看</span></div><i class="a"></i><div class="n"><b>照人数翻开几张</b></div><i class="a"></i><div class="q"><b>翻到国王吗？</b></div><div class="br"><div><span class="l">翻到</span><i class="a"></i><div class="n"><b>换 1 张</b><span>国王洗回去</span></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>继续</b></div></div></div><i class="a"></i><div class="n"><b>拿皇冠的人选 1 张</b></div><i class="a"></i><div class="n"><b>剩下的传给左边，轮流选</b></div><i class="a"></i><div class="e ok"><b>最后剩 1 张，盖在桌上</b></div></div>
+<div class="why"><ul><li><b>7 个人</b>时，最后一个人可以看一开始盖住的那张，两张选一张。</li></ul></div>
+<h2>流程图 2：你的回合</h2>
+<div class="fl"><div class="q"><b>先行动，要什么？</b></div><div class="br"><div><span class="l">要钱</span><i class="a"></i><div class="n"><b>拿 2 枚金币</b></div></div><div><span class="l">要牌</span><i class="a"></i><div class="n"><b>抽 2 张，留 1 张</b><span>另一张放牌库底</span></div></div></div><i class="a"></i><div class="q"><b>要盖建筑吗？</b></div><div class="br"><div><span class="l">要</span><i class="a"></i><div class="n"><b>付左上角的费用</b><span>平常只能盖 1 座</span></div></div><div><span class="l">不要</span><i class="a"></i><div class="n"><b>这回合不盖</b></div></div></div><i class="a"></i><div class="e ok"><b>换下一个号码</b></div></div>
+<div class="why"><ul><li><b>角色能力</b>一回合用一次，时间自己选。可以先盖一座黄色的，再用国王的能力多拿 1 枚。</li><li>自己的城市里<b>不能有两座一样的</b>建筑。</li></ul></div>
+<h2>五种建筑</h2>
+<div class="row two"><div><i class="im b_" data-i="3"></i><p><b>黄色 · 贵族</b>国王收钱。</p></div><div><i class="im b_" data-i="4"></i><p><b>蓝色 · 宗教</b>主教收钱。</p></div><div><i class="im b_" data-i="5"></i><p><b>绿色 · 商业</b>商人收钱。</p></div><div><i class="im b_" data-i="6"></i><p><b>红色 · 军事</b>军阀收钱。</p></div><div><i class="im b_" data-i="7"></i><p><b>紫色 · 特别</b>每张都有自己的能力，照牌上写的做。</p></div></div>
+<h2>开局摆法</h2>
+<ol style="margin-top:10px"><li>第一次玩，先拿掉有<b>白色星星</b>的扩充牌。</li><li>角色牌和地区牌分开洗。</li><li>每人发 4 张地区牌、2 枚金币。</li><li>年纪最大的人先拿皇冠。</li></ol>
+</section>
+
+<section id="role"><h2>8 个角色</h2>
+<div class="row two"><div><i class="im a_" data-i="0"></i><p><b>1 刺客</b>说出一个号码。那个人这一轮不能行动，要保持沉默。</p></div><div><i class="im a_" data-i="1"></i><p><b>2 盗贼</b>说出一个号码。叫到那个人时，先拿走全部金币。不能偷刺客，也不能偷被暗杀的人。</p></div><div><i class="im a_" data-i="2"></i><p><b>3 魔术师</b>二选一：和一个人<strong>交换全部手牌</strong>；或把几张手牌放到牌库底，抽一样多张。</p></div><div><i class="im a_" data-i="3"></i><p><b>4 国王</b>马上拿皇冠，接着由你叫号，下一轮你先选角色。每座<strong>黄色</strong>建筑拿 1 枚金币。</p></div><div><i class="im a_" data-i="4"></i><p><b>5 主教</b>每座<strong>蓝色</strong>建筑拿 1 枚金币。你的建筑不能被军阀摧毁。</p></div><div><i class="im a_" data-i="5"></i><p><b>6 商人</b>每座<strong>绿色</strong>建筑拿 1 枚金币。行动后再多拿 1 枚。</p></div><div><i class="im a_" data-i="6"></i><p><b>7 建筑师</b>行动后多抽 2 张地区牌。这回合最多可以盖 3 座。</p></div><div><i class="im a_" data-i="7"></i><p><b>8 军阀</b>每座<strong>红色</strong>建筑拿 1 枚金币。回合最后可以摧毁 1 座建筑，付“费用减 1”。</p></div></div>
+<h3>国王被暗杀了</h3>
+<p>国王的回合跳过。等这一轮全部叫完，才翻开角色拿皇冠。这一轮没人当国王，皇冠就不动。</p>
+<h3>军阀摧毁要付多少</h3>
+<table class=""><thead><tr><th>建筑费用</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>要付</td><td>免费</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></tbody></table>
+<div class="why"><ul><li>不能摧毁<b>主教</b>的建筑。主教被暗杀了，就没有保护。</li><li>不能摧毁已经有 <b>8 座</b>的城市。</li><li>可以摧毁自己的。</li></ul></div>
+<h2>扩充角色</h2>
+<p>有白色星星的角色。开局前大家说好，换掉 1–2 个<b>同号码</b>的基本角色。中文名字可能和你手上的不同。</p>
+<table class=""><thead><tr><th>角色</th><th>能力</th></tr></thead><tbody><tr><td>1 女巫</td><td>行动后说出一个角色，马上停下。叫到那个人时，那个人只能做行动，剩下的回合由你用那个能力继续。</td></tr><tr><td>2 税务官</td><td>别人盖了建筑，回合结束要给你 1 枚金币。</td></tr><tr><td>3 巫师</td><td>看一个人的手牌，拿 1 张。可以马上付钱盖，不算进这回合的 1 座。</td></tr><tr><td>4 皇帝</td><td>黄色收钱。把皇冠交给另一个人，那个人给你 1 枚金币或 1 张手牌。</td></tr><tr><td>5 修道院长</td><td>蓝色收钱。金币最多的人给你 1 枚。</td></tr><tr><td>6 炼金术士</td><td>回合结束，拿回这回合盖建筑花的金币。</td></tr><tr><td>7 航海家</td><td>行动后再拿 4 枚金币或 4 张牌。这回合不能盖。</td></tr><tr><td>8 外交官</td><td>红色收钱。用自己的 1 座换别人的 1 座，换来的比较贵就补差价。</td></tr><tr><td>9 艺术家</td><td>在自己最多 2 座建筑上各放 1 枚金币，那座多值 1 分。</td></tr><tr><td>9 皇后</td><td>坐在国王旁边，拿 3 枚金币。至少 5 个人才用。</td></tr></tbody></table>
+</section>
+
+<section id="call"><h2>叫号助手</h2>
+<p>给拿皇冠的人用。照着念，不会漏掉号码。只用基本的 8 个角色。</p>
+<div class="box" data-nofind><div id="cl" aria-live="polite"></div><p class="lab" id="cq"></p><div class="ch" id="ck" role="group" aria-labelledby="cq"></div><div class="two2"><button class="lnk" id="cb">上一个</button><button class="lnk" id="cn">下一个</button></div></div>
+<div class="fl"><div class="n"><b>叫一个号码</b></div><i class="a"></i><div class="q"><b>有人回答吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>翻开角色，做回合</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>不用问原因</b><span>没人选，或被暗杀了</span></div></div></div><i class="a"></i><div class="q"><b>叫完 8 号了吗？</b></div><div class="br"><div><span class="l">还没</span><i class="a"></i><div class="n"><b>叫下一个号码</b></div><p class="back">↑ 重来</p></div><div><span class="l">叫完了</span><i class="a"></i><div class="e ok"><b>这一轮结束</b></div></div></div></div>
+</section>
+
+<section id="score"><h2>什么时候结束</h2>
+<div class="fl"><div class="q"><b>有人盖好第 8 座了吗？</b></div><div class="br"><div><span class="l">还没</span><i class="a"></i><div class="n"><b>打下一轮</b></div></div><div><span class="l">有</span><i class="a"></i><div class="n"><b>这一轮打完</b><span>其他人还可以盖</span></div></div></div><i class="a"></i><div class="e ok"><b>算分，最高分赢</b></div></div>
+<h3>怎么算分</h3>
+<table class=""><thead><tr><th>项目</th><th>分数</th></tr></thead><tbody><tr><td>全部建筑的费用</td><td>加起来就是分数</td></tr><tr><td>五种颜色都有</td><td>+3</td></tr><tr><td>第一个盖好 8 座</td><td>+4</td></tr><tr><td>其他盖好 8 座的人</td><td>+2</td></tr><tr><td>紫色建筑</td><td>照牌上写的另外加</td></tr></tbody></table>
+<div class="why"><ul><li>例：紫色的龙门花 6 枚盖，算分时值 8 分，所以<b>另外加 2 分</b>。</li><li>同分：先比建筑费用的总和，再比谁的金币多。</li></ul></div>
+<h3>全桌计分表</h3>
+<div data-nofind><div class="ch" id="sn" role="group" aria-label="人数"></div><div class="box"><p class="lab">点一个玩家，填分数</p><div class="ch" id="sp" role="group" aria-label="玩家"></div><h3 id="sh"></h3><div id="sf"></div></div><div id="st" aria-live="polite"></div><button class="lnk" id="sx">开新的一局</button></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>被暗杀的人要说出来吗？</summary><p>不用，也不能说。叫到号码时保持沉默。</p></details><details><summary>盗贼什么时候拿钱？</summary><p>叫到那个人、翻开角色的时候，先把金币全部给盗贼，再做自己的回合。</p></details><details><summary>没人选盗贼说的那个号码怎么办？</summary><p>什么都拿不到。</p></details><details><summary>抽牌的行动，两张都不想要可以吗？</summary><p>一定要留 1 张。另一张放到牌库底，不给别人看。</p></details><details><summary>可以不盖建筑吗？</summary><p>可以。</p></details><details><summary>可以盖超过 8 座吗？</summary><p>可以，只要你有办法盖。</p></details><details><summary>手上没有牌，魔术师可以换吗？</summary><p>可以。直接拿走对方全部的牌。</p></details><details><summary>商人的 1 枚金币，拿牌也有吗？</summary><p>有。不管行动选什么，做完都多拿 1 枚。</p></details><details><summary>有人盖好第 8 座，游戏马上停吗？</summary><p>不会。那一轮要叫完。</p></details><details><summary>2 个人怎么玩？</summary><p>每人用 2 个角色，一轮有 2 个回合，钱和城市共用。先盖住 1 张。甲选 1 张；乙选 1 张，再盖掉 1 张；甲选 1 张，再盖掉 1 张；乙选 1 张，最后 1 张盖掉。</p></details><details><summary>3 个人怎么玩？</summary><p>每人用 2 个角色。先盖住 1 张，轮流选两圈，最后 1 张盖掉。</p></details><details><summary>8 个人怎么玩？</summary><p>要加一张 9 号角色。最后一个人和 7 人时一样，可以看盖住的那张，两张选一张。</p></details><details><summary>扩充的紫色建筑怎么加？</summary><p>直接多加 2–3 张。想加更多，每多 1 张就拿掉 1 张原本的紫色建筑。</p></details>
+</section>
+
+<footer><p>按教学影片整理，并对照英文版规则和角色说明。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../blood/">血契猎杀<small>规则和推理</small></a><a class="ap" href="../wonders/">七大奇迹<small>规则和计分</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="citadels.js"></script><script src="tool.js"></script></body></html>

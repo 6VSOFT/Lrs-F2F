@@ -33,7 +33,7 @@ jobs:
           if [ "${{ github.event_name }}" = push ]; then
             base=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" --jq '[.workflow_runs[]|select(.event!="pull_request")][0].head_sha // ""' || true)
             if [ -n "$base" ] && files=$(git diff --name-only --no-renames "$base" HEAD -- app tests .github); then
-              echo "$files" | grep -vE '^(app/(kraken|dice|cluedo|fliptoons|sgs|snow|root|mino|collect|rocket)/.*|tests/(kraken|dice|cluedo|fliptoons|sgs|snow|root|mino|collect|rocket|rule|nav|tools)\.mjs)?$' || wolf=false
+              echo "$files" | grep -vE '^(app/(kraken|dice|cluedo|fliptoons|sgs|snow|root|mino|collect|rocket|upper|blood|wonders|citadels)/.*|tests/(kraken|dice|cluedo|fliptoons|sgs|snow|root|mino|collect|rocket|upper|blood|wonders|citadels|rule|nav|tools)\.mjs)?$' || wolf=false
             fi
           fi
           echo "wolf=$wolf" | tee -a "$GITHUB_OUTPUT"
@@ -65,6 +65,10 @@ jobs:
       - run: node tests/mino.mjs
       - run: node tests/collect.mjs
       - run: node tests/rocket.mjs
+      - run: node tests/upper.mjs
+      - run: node tests/blood.mjs
+      - run: node tests/wonders.mjs
+      - run: node tests/citadels.mjs
       - run: node tests/tools.mjs
       - run: node tests/nav.mjs
   test:

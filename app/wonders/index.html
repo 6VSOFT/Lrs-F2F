@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七大奇迹 · 规则图解和计分</title>
+<meta name="description" content="七大奇迹（7 Wonders）规则和流程图讲解：选牌三种用法、和邻居买资源、军事和科技计分、七个奇迹，附全桌计分表，可离线使用">
+<meta name="theme-color" content="#f3efe2">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3efe2;--pan:#ffffff;--pan2:#dcefee;--line:#7fa9a6;--ink:#17303a;--mut:#4e646b;--y:#0d626c;--red:#ab3f22;--qb:#fdf0d2;--inv:#ffffff;--on:#ffffff;--g:#1f6b43;--r:12px;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+#won td:first-child,#won td:nth-child(2){white-space:nowrap}.cd{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cd li{border-left:12px solid var(--k);border-radius:8px;background:var(--pan);padding:10px 14px}.cd b{display:block}
+.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}.i0{--f:#ab3f22}.i1{--f:#0d626c}.i2{--f:#6d4a94}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>七大奇迹<small>规则图解和计分</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>盖出最强的城市</h1><p>一共三个时代。每次选一张牌，剩下的传给邻居。只和左右两家做买卖、比武力。</p><p class="mut">3–7 人 · 8 岁以上 · 又名 7 Wonders</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#buy">买资源</a><a href="#card">卡牌</a><a href="#score">计分</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一回合三步，大家同时做</h2>
+<div class="row"><div><i class="im a_" data-i="3"></i><p><b>1 选牌</b>从手牌选 1 张，盖在面前。</p></div><div><i class="im a_" data-i="8"></i><p><b>2 行动</b>大家一起翻开，三种用法选一种。</p></div><div><i class="im a_" data-i="7"></i><p><b>3 传牌</b>剩下的手牌整叠传给旁边的人。</p></div></div>
+<h2>流程图 1：一个时代</h2>
+<div class="fl"><div class="n"><b>每人发 7 张这个时代的牌</b></div><i class="a"></i><div class="n"><b>选 1 张，盖着</b></div><i class="a"></i><div class="q"><b>这张牌怎么用？</b></div><i class="a"></i><div class="n"><b>三选一</b><span>盖出来 · 换 3 元 · 当奇迹的基石</span></div><i class="a"></i><div class="q"><b>手上还有几张？</b></div><div class="br"><div><span class="l">2 张或更多</span><i class="a"></i><div class="n"><b>整叠传给邻居</b></div><p class="back">↑ 再选 1 张</p></div><div><span class="l">只剩 1 张</span><i class="a"></i><div class="n"><b>弃掉，不能换钱</b></div></div></div><i class="a"></i><div class="n"><b>和左右两家比武力</b></div><i class="a"></i><div class="q"><b>第三时代打完了吗？</b></div><div class="br"><div><span class="l">还没</span><i class="a"></i><div class="n"><b>发下一个时代的牌</b></div><p class="back">↑ 重来</p></div><div><span class="l">打完了</span><i class="a"></i><div class="e ok"><b>算分，最高分赢</b></div></div></div></div>
+<table class=""><thead><tr><th>时代</th><th>手牌传给</th><th>武力赢了</th><th>武力输了</th></tr></thead><tbody><tr><td>第一</td><td>左边</td><td>+1 分</td><td>−1 分</td></tr><tr><td>第二</td><td><strong>右边</strong></td><td>+3 分</td><td>−1 分</td></tr><tr><td>第三</td><td>左边</td><td>+5 分</td><td>−1 分</td></tr></tbody></table>
+<h2>流程图 2：选出来的牌怎么用</h2>
+<div class="fl"><div class="q"><b>想盖这张牌吗？</b></div><div class="br"><div><span class="l">想</span><i class="a"></i><div class="q"><b>盖过它的前导建筑吗？</b></div><i class="a"></i><div class="n"><b>盖过：免费</b><span>没盖过：付资源</span></div></div><div><span class="l">不想</span><i class="a"></i><div class="q"><b>要盖奇迹吗？</b></div><i class="a"></i><div class="n"><b>要：付奇迹的资源</b><span>不要：弃掉，拿 3 元</span></div></div></div><i class="a"></i><div class="n"><b>资源不够</b><span>可以花钱跟左右邻居买</span></div><i class="a"></i><div class="n"><b>还是付不起</b><span>一定要弃掉这张，拿 3 元</span></div></div>
+<div class="why"><ul><li>当<b>奇迹基石</b>时，看的是奇迹板上的条件，不是牌上的条件。那张牌盖着塞进板子下面，内容不算。</li><li>奇迹要<b>从左到右</b>盖，每一段只能盖一次。不盖也可以赢。</li><li>同样名字的建筑，自己的城市只能有一座。</li></ul></div>
+<h2>开局摆法</h2>
+<div class="ch" id="pn" role="group" aria-label="人数"></div><dl class="kv" id="pc" aria-live="polite"></dl>
+<ol style="margin-top:14px"><li>照人数拿掉用不到的牌，三个时代分开洗。</li><li>紫色行会牌随机留下需要的张数，<b>不要看</b>，洗进第三时代。</li><li>每人抽 1 块奇迹板，第一次玩用 A 面。</li><li>每人拿 3 元。</li><li>发第一时代的牌，每人 7 张。</li></ol>
+</section>
+
+<section id="buy"><h2>跟邻居买资源</h2>
+<p>除了钱，资源没有实物。看你的城市能生产什么，每回合都可以用，不会用掉。</p>
+<div class="fl"><div class="q"><b>左边或右边的邻居有生产吗？</b></div><div class="br"><div><span class="l">没有</span><i class="a"></i><div class="e"><b>买不到</b></div></div><div><span class="l">有</span><i class="a"></i><div class="n"><b>一个付 2 元</b><span>邻居不能拒绝</span></div></div></div><i class="a"></i><div class="q"><b>还缺吗？</b></div><div class="br"><div><span class="l">缺</span><i class="a"></i><div class="n"><b>继续买</b><span>不能超过邻居的产量</span></div><p class="back">↑ 两边都可以买</p></div><div><span class="l">够了</span><i class="a"></i><div class="e ok"><b>马上盖</b></div></div></div></div>
+<div class="why"><ul><li>买的资源<b>这回合用完</b>，不能留。邻居自己还是可以照样用。</li><li>可以买：奇迹板左上角的资源、棕色牌、灰色牌。</li><li>不能买：黄色牌和奇迹能力生产的资源。</li><li>这回合才收到的钱，<b>下回合才能用</b>。</li><li>牌上有斜线“/”，是二选一，一次只能选一种。</li></ul></div>
+</section>
+
+<section id="card"><h2>七种颜色</h2>
+<ul class="cd"><li style="--k:#8a5a3c"><b>棕色 · 原料</b>生产木头、石头、砖块、矿石。第三时代没有。</li><li style="--k:#8d9096"><b>灰色 · 加工品</b>生产玻璃、布匹、羊皮纸。第三时代没有。</li><li style="--k:#2b6cb0"><b>蓝色 · 市政</b>牌上写几分就是几分。</li><li style="--k:#2f7d4f"><b>绿色 · 科技</b>收集尺规、石板、齿轮来算分。</li><li style="--k:#d99a1c"><b>黄色 · 商业</b>拿钱、买资源变便宜、生产资源，有些会加分。</li><li style="--k:#b8322f"><b>红色 · 军事</b>增加武力，每个时代结束时和邻居比。</li><li style="--k:#6d4a94"><b>紫色 · 行会</b>看自己或邻居盖了什么来加分。只有第三时代有。</li></ul>
+<h3>牌上的标记</h3>
+<table class=""><thead><tr><th>看到</th><th>意思</th></tr></thead><tbody><tr><td>左上角的资源</td><td>盖这张要付的东西。空白就是免费。</td></tr><tr><td>右下角的名字</td><td>盖了这张，以后那些建筑可以免费盖。</td></tr><tr><td>左右箭头</td><td>看左右两家，或对左右两家有效。</td></tr><tr><td>向下箭头</td><td>也看自己。</td></tr><tr><td>钱的标记</td><td>盖出来马上拿。</td></tr><tr><td>桂冠数字</td><td>游戏结束时加分。</td></tr></tbody></table>
+</section>
+
+<section id="won"><h2>七个奇迹</h2>
+<p>这是第一版 A 面。第一段都是 3 分，第三段都是 7 分，不同的是第二段。</p>
+<table class=""><thead><tr><th>奇迹</th><th>起始资源</th><th>第二段</th></tr></thead><tbody><tr><td>罗德岛巨像</td><td>矿石</td><td>2 点武力</td></tr><tr><td>亚历山大灯塔</td><td>玻璃</td><td>每回合多 1 个原料，任选一种</td></tr><tr><td>以弗所神庙</td><td>羊皮纸</td><td>马上拿 9 元</td></tr><tr><td>巴比伦花园</td><td>砖块</td><td>计分时多 1 个科技标记，任选一种</td></tr><tr><td>奥林匹亚神像</td><td>木头</td><td>每个时代可以免费盖 1 座建筑</td></tr><tr><td>哈利卡纳苏斯陵墓</td><td>布匹</td><td>从弃牌堆挑 1 张，免费盖</td></tr><tr><td>吉萨金字塔</td><td>石头</td><td>5 分</td></tr></tbody></table>
+<h3>B 面要解释的能力</h3>
+<div class="why"><ul><li>巴比伦：每个时代最后剩下的那 1 张不用弃，可以多做一次行动。</li><li>奥林匹亚：计分时，复制一位邻居的 1 张紫色行会牌。</li><li>免费盖建筑的能力，时代过了没用就没有了。</li></ul></div>
+</section>
+
+<section id="score"><h2>分数从哪里来</h2>
+<div class="trio"><div class="i0"><i class="im a_" data-i="5"></i><b>军事</b>胜负标记<br>加起来</div><div class="i1"><i class="im a_" data-i="2"></i><b>桂冠</b>奇迹和<br>蓝色牌</div><div class="i2"><i class="im a_" data-i="3"></i><b>科技</b>平方，再加<br>整套的分</div></div>
+<table class=""><thead><tr><th>项目</th><th>怎么算</th></tr></thead><tbody><tr><td>军事</td><td>胜利和失败标记加起来，可以是负分</td></tr><tr><td>钱</td><td>每 3 元 1 分，零头不算</td></tr><tr><td>奇迹</td><td>盖好的那几段</td></tr><tr><td>蓝色</td><td>牌上的分数加起来</td></tr><tr><td>科技</td><td>看下面</td></tr><tr><td>黄色、紫色</td><td>照牌上的说明</td></tr></tbody></table>
+<h3>科技分</h3>
+<div class="why"><ul><li>同一种标记有几个，就是<b>几乘几</b>：1 个 1 分，2 个 4 分，3 个 9 分，4 个 16 分。</li><li>三种各 1 个算一套，<b>每套再加 7 分</b>。</li><li>例：3 个尺规、2 个石板、1 个齿轮，9 + 4 + 1 + 7 = 21 分。</li></ul></div>
+<div class="box" id="sc" data-nofind><h3>算科技分</h3><div id="sg"></div><div id="sr" aria-live="polite"></div></div>
+<div class="box" id="ml" data-nofind><h3>比武力</h3><div class="ch" id="ma" role="group" aria-label="时代"></div><div id="mg"></div><div id="mr" aria-live="polite"></div></div>
+<h3>全桌计分表</h3>
+<div data-nofind><div class="ch" id="sn" role="group" aria-label="人数"></div><div class="box"><p class="lab">点一个玩家，填分数</p><div class="ch" id="sp" role="group" aria-label="玩家"></div><h3 id="sh"></h3><div id="sf"></div></div><div id="st" aria-live="polite"></div><button class="lnk" id="sx">开新的一局</button></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>可以跟对面的人买资源吗？</summary><p>不行。只能跟坐在左右两边的人买。</p></details><details><summary>邻居只生产 1 个木头，我可以付 4 元买 2 个吗？</summary><p>不行。一回合最多买到邻居的产量。</p></details><details><summary>两边都有卖，要跟谁买？</summary><p>自己选。</p></details><details><summary>免费盖的前导建筑，要在哪个时代盖？</summary><p>前面的时代已经盖好就可以。</p></details><details><summary>一个时代可以盖几段奇迹？</summary><p>没有限制，付得起就行。每段用 1 张牌。</p></details><details><summary>奇迹没有盖完会扣分吗？</summary><p>不会，只是拿不到那几段的好处。</p></details><details><summary>最后 1 张牌可以换钱吗？</summary><p>不行，直接弃掉。只有巴比伦 B 面的能力可以用。</p></details><details><summary>武力一样怎么办？</summary><p>平手，两边都不拿标记。</p></details><details><summary>比完武力，红色牌要弃掉吗？</summary><p>不用。武力一直留着，下个时代继续算。</p></details><details><summary>只和邻居比武力吗？</summary><p>对。所以每个时代最多赢 2 次，最多输 2 次。</p></details><details><summary>同分怎么办？</summary><p>比谁的钱多。还是一样就一起赢。</p></details><details><summary>2 个人可以玩吗？</summary><p>说明书有另外的双人玩法，这里没有写。</p></details><details><summary>新版和旧版一样吗？</summary><p>流程一样。新版改了部分卡牌和奇迹板，那些内容以你手上的为准。</p></details>
+</section>
+
+<footer><p>按教学影片（第一版）整理，并对照英文版规则。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../blood/">血契猎杀<small>规则和推理</small></a><a class="ap" href="../citadels/">富饶之城<small>规则和叫号</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="wonders.js"></script><script src="tool.js"></script></body></html>
