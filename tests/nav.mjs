@@ -31,6 +31,11 @@ try {
   for (const [i, a] of G.entries()) for (const b of G.filter(x => x !== a)) { await ev('window.__old=1'); await B.cdp('Page.navigate', {url: srv.url + a + '/index.html'}); await wait(`!window.__old&&location.pathname==='/${a}/index.html'&&!!document.querySelector('.top .ib')`); await sleep(150); await ev(OPEN); await sleep(120);
     const L = "[...document.querySelectorAll('.aps a,#apps[open] a')]", want = ['../', ...G.filter(x => x !== a).map(x => `../${x}/`)].sort().join(), got = await ev(L + ".map(a=>a.getAttribute('href')).sort().join()"); if (b === G.find(x => x !== a)) { ok('切换菜单列齐 ' + a, got === want, got); await size(320, 700); await sleep(100); ok('切换菜单 320 全部点得到 ' + a, await ev(L + ".every(e=>{e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),p=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.height>=44&&(p===e||e.contains(p))})")); if (shots) await shot(`nav-apps-${a}.png`); await size(375, 812); }
     await ev(L + `.find(e=>e.getAttribute('href')==='../${b}/').click()`); ok(`${a} → ${b}`, await at(b)); }
+  // 断网：没打开过的一款要有说明和返回按钮，不能停在浏览器的错误页；用另一个干净的浏览器，只打开过狼人杀
+  const s2 = await serve(), C = await browser(), w2 = async x => { for (let i = 0; i < 300; i++) { try { if (await C.ev(x)) return true; } catch {} await sleep(100); } return false; };
+  await C.size(320, 700); await C.go(s2.url, 500); ok('狼人杀离线缓存装好', await w2("caches.open('werewolf-judge-'+VER).then(c=>c.match('./__files')).then(r=>!!r&&!!navigator.serviceWorker.controller)")); await s2.stop();
+  await C.ev("goHome();openGames();document.querySelector('#sheet a.kk.cl').click()"); ok('断网点没打开过的桌游：有说明和返回', await w2("location.pathname==='/cluedo/'&&document.body.innerText.includes('没有网络')&&[...document.querySelectorAll('a,button')].filter(b=>b.offsetHeight>=44).length===2&&document.documentElement.scrollWidth<=innerWidth"));
+  if (shots) await C.shot('nav-offline.png'); await C.ev("document.querySelector('a').click()"); ok('断网：从说明页回到狼人杀', await w2(W)); await C.close();
   ok('没有脚本错误', !errs.length, errs);
 } catch (e) { ok('测试中断', false, e.stack); }
 await B.close(); await srv.stop(); console.log(fails.length ? `${fails.length} 项没通过，${pass} 项通过` : `全部通过：${pass} 项`); process.exit(fails.length ? 1 : 0);
