@@ -1,4 +1,4 @@
-const VER='c1'; // 与 sw.js 的版本一起加一
+const VER='c2'; // 与 sw.js 的版本一起加一
 const $=s=>document.querySelector(s);
 // 牌名|牌阵里的简称|牌类（0 基本 1 锦囊 2 装备）|花色点数（S♠ H♥ C♣ D♦）|装备逐张的名字
 const DATA=`杀|杀|0|S7 8 8 9 9 10 10,H10 10 J,C2 3 4 5 6 7 8 8 9 9 10 10 J J,D6 7 8 9 10 K
