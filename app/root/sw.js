@@ -1,5 +1,5 @@
-const V='root-r2'; // 改了 root/ 里的文件，这里和 root.js 的 VER 一起加一
-const FILES=['./','./index.html','./root.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp','./img/factions.webp','./img/basics.webp','./img/powers.webp','./img/items.webp'];
+const V='root-r3'; // 改了 root/ 里的文件，这里和 root.js 的 VER 一起加一
+const FILES=['./','./index.html','./root.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp','./img/factions.webp','./img/basics.webp','./img/powers.webp','./img/items.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('root-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // 先用网上最新的，3 秒没回应或断网就用缓存

@@ -50,7 +50,7 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 @media(min-width:700px){.tree{grid-template-columns:repeat(3,minmax(0,1fr))}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>三国杀<small>军争牌堆 · 卡牌结构</small></b><button class="ib" id="sw">切换</button></header>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>三国杀<small>军争牌堆 · 卡牌结构</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
 <main>
 <div class="w"><div class="hero"><img src="img/hero.webp" width="900" height="500" alt="披红袍的武将展开酒、闪、桃、杀、决五张手牌"><div><h1>161 张牌，怎么组成？</h1><p>查每种牌有几张、什么花色点数，还有摸到的机会多大。</p></div></div></div>
 <nav class="nav" aria-label="目录"><div class="w"><a href="#tree">结构</a><a href="#map">牌阵</a><a href="#names">牌名</a><a href="#draw">摸牌</a><a href="#play">对局</a></div></nav>
@@ -69,4 +69,4 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 </div></main>
 <dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><button class="btn" id="close">关闭</button></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="sgs.js"></script></body></html>
+<script src="sgs.js"></script><script src="tool.js"></script></body></html>

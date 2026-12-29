@@ -1,4 +1,4 @@
-const VER='r2'; // 与 sw.js 的版本号一致
+const VER='r3'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // 每个派系一份资料。i：img/factions.webp 第几格；reach：官方影响力；ab：[图，名字，说明]；t：玩家板数字
 const FAC=[
@@ -17,7 +17,7 @@ const FAC=[
  day:['用鸟巢锻造。','由左到右执行法令。每张牌做一次，地点要符合牌的花色，飞鹰牌哪里都可以：','-<b>招募</b>：在有鸟巢的领地放 1 个士兵。','-<b>移动</b>：从那种领地出发，至少带 1 个士兵。','-<b>战斗</b>：在那种领地打一场。','-<b>建造</b>：在自己控制、还没有鸟巢的领地盖 1 个鸟巢。'],
  night:['照场上的鸟巢数得分。','抽 1 张，每露出 1 个抽牌图示多抽 1 张。','弃到 5 张。'],
  t:['场上鸟巢',['1','2','3','4','5','6','7'],['每晚得分','0','1','2＋','3','4','4＋','5']],tn:'＋ 是多抽 1 张，露出来以后一直有效。',
- x:'<h4>动乱的 4 步</h4><ol><li>法令里每张飞鹰牌扣 1 分，两张大臣也算。</li><li>丢掉法令里所有的牌，只留大臣。</li><li>现在的领袖盖起来，换一位还没盖的。大臣移到新领袖写的栏位。4 位都盖住了，就全部翻回来再选。</li><li>白天马上结束，进入夜晚。夜晚照常得分、抽牌。</li></ol><h4>4 位领袖</h4><table><thead><tr><th>领袖</th><th>大臣放在</th><th>能力</th></tr></thead><tbody><tr><td>建设者</td><td>招募、移动</td><td>锻造时照牌上的分数拿</td></tr><tr><td>号召者</td><td>招募、战斗</td><td>每次招募放 2 个士兵</td></tr><tr><td>指挥者</td><td>移动、战斗</td><td>当攻击方时，多 1 点命中</td></tr><tr><td>制裁者</td><td>移动、建造</td><td>战斗中有拆到建筑或指示物，多得 1 分</td></tr></tbody></table>',
+ x:'<h4>动乱的 4 步</h4><ol><li>法令里每张飞鹰牌扣 1 分，两张大臣也算。</li><li>丢掉法令里所有的牌，只留大臣。</li><li>现在的领袖盖起来，换一位还没盖的。大臣移到新领袖写的栏位。4 位都盖住了，就全部翻回来再选。</li><li>白天马上结束，进入夜晚。夜晚照常得分、抽牌。</li></ol><div class="dc" data-nofind></div><h4>4 位领袖</h4><table><thead><tr><th>领袖</th><th>大臣放在</th><th>能力</th></tr></thead><tbody><tr><td>建设者</td><td>招募、移动</td><td>锻造时照牌上的分数拿</td></tr><tr><td>号召者</td><td>招募、战斗</td><td>每次招募放 2 个士兵</td></tr><tr><td>指挥者</td><td>移动、战斗</td><td>当攻击方时，多 1 点命中</td></tr><tr><td>制裁者</td><td>移动、建造</td><td>战斗中有拆到建筑或指示物，多得 1 分</td></tr></tbody></table>',
  set:['在角落领地放 1 个鸟巢和 6 个士兵。尽量选别人起始角落的斜对角。','选 1 位领袖。','两张大臣牌塞进领袖写的两个栏位。'],
  demo:['清晨：把 2 张手牌加进法令。','白天：做完两次招募、三次移动、一场战斗。领袖是号召者，每次招募放 2 个士兵。','建造要做两次：兔子领地盖好了，老鼠领地却没有可以盖的地方。','<b>动乱</b>：法令里有 3 张飞鹰，扣 3 分。其他牌丢掉，换一位领袖。','夜晚：照鸟巢数拿 3 分，多 1 个抽牌图示，所以抽 2 张。'],
  tip:['加牌之前先想：下一回合、再下一回合还做得到吗？','移动那栏的花色看<b>出发地</b>，不是目的地。','号召者只剩 1 个士兵可以放时，放了还是会动乱。']},
@@ -92,14 +92,54 @@ $$('[data-d]').forEach(e=>pick(e,v=>{const k=e.dataset.d;bs[k]=+v;if(bs.h<bs.l)b
 // 派系页。- 开头的是子项，缩进显示，不编号
 const list=l=>{let o='',n=0;for(const t of l)o+=t[0]==='-'?`<li class="sub">${t.slice(1)}</li>`:`<li value="${++n}">${t}</li>`;return `<ol>${o}</ol>`;};
 const tab=([a,h,...r])=>`<table class="${h.length>3?'tight':''}"><thead><tr><th>${a}</th>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const show=k=>{const f=F(k);$('#fp').innerHTML=FAC.map(x=>`<button class="${x.k}" data-v="${x.k}" aria-pressed="${x.k===k}"><i class="im f" data-i="${x.i}"></i>${short[x.k]}</button>`).join('');
- $('#fd').innerHTML=`<div class="fh ${k}"><i class="im f" data-i="${f.i}"></i><div><h3>${f.n}</h3><span class="tag">${f.tag}</span><span class="tag o">${f.men?f.men+' 个士兵':'没有士兵'}</span><p>${f.goal}</p></div></div>
+// 一个派系的整页；搜索也用它找还没点开的派系
+const page=k=>{const f=F(k);return `<div class="fh ${k}"><i class="im f" data-i="${f.i}"></i><div><h3>${f.n}</h3><span class="tag">${f.tag}</span><span class="tag o">${f.men?f.men+' 个士兵':'没有士兵'}</span><p>${f.goal}</p></div></div>
+<button class="go ${k}" data-turn="${k}"></button>
 <h3>特色</h3><div class="row">${f.ab.map(([i,n,t])=>`<div${i===''?' class="np"':''}>${i===''?'':`<i class="im k" data-i="${i}"></i>`}<p><b>${n}</b>${t}</p></div>`).join('')}</div>
-<h3>一个回合</h3><div class="ph">${[['清晨',6,f.dawn],['白天',7,f.day],['夜晚',8,f.night]].map(([n,i,l])=>`<div><i class="im g" data-i="${i}"></i><b>${n}</b>${list(l)}</div>`).join('')}</div>
-<h3>${k==='ri'?'三种服务':k==='va'?'协助换来的分数':'玩家板上的数字'}</h3>${tab(f.t)}<p class="mut" style="margin-top:8px">${f.tn}</p>${f.x||''}
+<h3>一个回合</h3><div class="ph">${PH.map(([n,i,l])=>`<div><i class="im g" data-i="${i}"></i><b>${n}</b>${list(f[l])}</div>`).join('')}</div>
+<h3>${k==='ri'?'三种服务':k==='va'?'协助换来的分数':'玩家板上的数字'}</h3>${tab(f.t)}<p class="mut" style="margin-top:8px">${f.tn}</p>${(f.x||'').replace('<div class="row two" id="vi"></div>',`<div class="row two" id="vi">${USE.map(([i,n,t])=>`<div><i class="im ${i==='k6'?'k':'t'}" data-i="${i==='k6'?6:i}"></i><p><b>${n}</b>${t}</p></div>`).join('')}</div>`)}
 <div class="why"><b class="yt">容易忘</b><ul>${f.tip.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-<details><summary>开局摆法</summary><ol>${f.set.map(t=>`<li>${t}</li>`).join('')}</ol></details><details><summary>示范一个回合</summary><ol>${f.demo.map(t=>`<li>${t}</li>`).join('')}</ol></details>`;
- if($('#vi'))$('#vi').innerHTML=USE.map(([i,n,t])=>`<div><i class="im ${i==='k6'?'k':'t'}" data-i="${i==='k6'?6:i}"></i><p><b>${n}</b>${t}</p></div>`).join('');paint();};
+<details><summary>开局摆法</summary><ol>${f.set.map(t=>`<li>${t}</li>`).join('')}</ol></details><details><summary>示范一个回合</summary><ol>${f.demo.map(t=>`<li>${t}</li>`).join('')}</ol></details>`;};
+const PH=[['清晨',6,'dawn'],['白天',7,'day'],['夜晚',8,'night']];
+const show=k=>{$('#fp').innerHTML=FAC.map(x=>`<button class="${x.k}" data-v="${x.k}" aria-pressed="${x.k===k}"><i class="im f" data-i="${x.i}"></i>${short[x.k]}</button>`).join('');$('#fd').innerHTML=page(k);paint();goBtn();drawDecree();};
+const PAGES={el:'#fd',list:FAC.map(f=>({name:f.n,html:()=>page(f.k),open:()=>show(f.k)}))};
+// 我的回合：每个大步骤一个勾，- 开头的子项列在下面当提示；关掉再开还在，全部勾完后下次打开自动清空
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const steps=k=>PH.flatMap(([n,i,l])=>{const o=[];F(k)[l].forEach(t=>t[0]==='-'?o[o.length-1].sub.push(t.slice(1)):o.push({p:n,i,t,sub:[]}));return o;}).map((s,i)=>({...s,id:i}));
+let turn=load('root-turn',{k:'',d:[]});if(!F(turn.k)||!Array.isArray(turn.d))turn={k:'',d:[]};
+const left=()=>turn.k?steps(turn.k).length-turn.d.length:0;
+const goBtn=()=>{const b=$('#fd .go');if(!b)return;const n=turn.k===b.dataset.turn?turn.d.length:0,all=steps(b.dataset.turn).length;b.innerHTML=n&&n<all?`继续我的回合<small>做到第 ${n} 步，共 ${all} 步</small>`:`开始我的回合<small>${all} 个步骤，做完一步勾一步</small>`;};
+const drawTurn=()=>{const f=F(turn.k),l=steps(turn.k),nx=l.find(s=>!turn.d.includes(s.id));$('#tn').textContent=f.n+'的回合';$('#tc').textContent=nx?`${turn.d.length}／${l.length}`:'完成';
+ $('#tl').innerHTML=PH.map(([n,i])=>`<div class="tp"><i class="im g" data-i="${i}"></i><b>${n}</b></div>${l.filter(s=>s.p===n).map(s=>`<button class="ts${s===nx?' nx':''}" data-s="${s.id}" role="checkbox" aria-checked="${turn.d.includes(s.id)}"><i>${turn.d.includes(s.id)?'✓':''}</i><span>${s.t}</span></button>${s.sub.length?`<ul class="tu">${s.sub.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${turn.k==='ea'&&s.t.startsWith('由左到右')?'<div class="dc" data-nofind></div>':''}`).join('')}`).join('');
+ $('#te').innerHTML=nx?'<button class="btn2" data-t="clear">从头再来</button>':'<div class="res yes"><b>回合结束</b>换下一位</div><button class="btn" data-t="next">我的下一回合</button>';paint();drawDecree();goBtn();};
+const startTurn=k=>{if(turn.k!==k||!left()){turn={k,d:[]};save('root-turn',turn);}drawTurn();$('#turn').showModal();$('#turn').scrollTop=0;};
+$('#fd').addEventListener('click',e=>{const b=e.target.closest('[data-turn]');if(b)startTurn(b.dataset.turn);});
+$('#turn').addEventListener('click',e=>{if(e.target===$('#turn'))return $('#turn').close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t==='close')$('#turn').close();else if(d.t){turn.d=[];save('root-turn',turn);if(d.t==='next'&&turn.k==='ea')nextDecree();drawTurn();$('#turn').scrollTop=0;}
+ else if(d.s){const i=+d.s;turn.d=turn.d.includes(i)?turn.d.filter(x=>x!==i):[...turn.d,i];save('root-turn',turn);drawTurn();$(`#turn [data-s="${i}"]`).focus({preventScroll:true});}});
+// 飞鹰法令：c 是四栏的牌（f 狐 r 兔 m 鼠 b 鹰），v 是两张大臣；add 是这回合加的，done 是执行完的
+const COL=['招募','移动','战斗','建造'],SU={f:'狐',r:'兔',m:'鼠',b:'鹰'},LEAD={jian:['建设者',[0,1]],hao:['号召者',[0,2]],zhi:['指挥者',[1,2]],cai:['制裁者',[1,3]]};
+const newDecree=()=>({l:'',used:[],c:[[],[],[],[]],add:[],done:[],run:0,mess:0});
+let dec=load('root-decree',newDecree());if(!Array.isArray(dec.c)||dec.c.length!==4||dec.l&&!LEAD[dec.l])dec=newDecree();
+const cards=(d,i)=>[...(d.l&&LEAD[d.l][1].includes(i)?[{id:'v'+i,s:'b',v:1}]:[]),...d.c[i]],allCards=d=>COL.flatMap((_,i)=>cards(d,i)),birds=d=>allCards(d).filter(x=>x.s==='b').length;
+const freeLead=d=>{const l=Object.keys(LEAD).filter(k=>!d.used.includes(k));return l.length?l:Object.keys(LEAD);};
+const addMsg=d=>{const n=d.add.length,b=d.add.filter(id=>d.c.flat().find(x=>x.id===id)?.s==='b').length;return b>1?['no','这回合最多加 1 张飞鹰']:n>2?['no',`加了 ${n} 张，最多 2 张`]:n?['yes',`这回合加了 ${n} 张，可以执行`]:['no','每回合要加 1 或 2 张'];};
+const decree=()=>{if(!dec.l)return `<h4>法令检查</h4><p>选现在的领袖，两张大臣会自动放好。</p><div class="ch">${Object.entries(LEAD).map(([k,[n,c]])=>`<button data-l="${k}">${n}</button>`).join('')}</div>`;
+ if(dec.mess){const n=birds(dec);return `<h4>动乱</h4><div class="res no"><b>扣 ${n} 分</b>法令里有 ${n} 张飞鹰，包括 2 张大臣</div><p style="margin-top:12px">丢掉其他牌，选一位新领袖：</p><div class="ch">${freeLead(dec).filter(k=>k!==dec.l||freeLead(dec).length===1).map(k=>`<button data-nl="${k}">${LEAD[k][0]}</button>`).join('')}</div><button class="btn2" data-d="undo">按错了，回去</button>`;}
+ const cur=COL.findIndex((_,i)=>cards(dec,i).some(x=>!dec.done.includes(x.id))),[c,m]=addMsg(dec);
+ return `<h4>法令检查 · ${LEAD[dec.l][0]}</h4><p class="mut">${dec.run?'由左到右，做完一张点一张。':'点 ＋ 加牌，点牌可以拿掉。'}</p>${COL.map((n,i)=>`<div class="dr${dec.run&&i===cur?' on':''}"><b>${n}</b><div class="dk">${cards(dec,i).map(x=>{const ok=dec.done.includes(x.id);return `<button class="s${x.s}${ok?' ok':''}" data-c="${x.id}" data-i="${i}"${dec.run?(i!==cur&&!ok?' disabled':''):x.v?' disabled':''} aria-label="${n}：${x.v?'大臣，飞鹰':SU[x.s]}${ok?'，做完了':''}">${ok?'✓':''}${x.v?'臣':SU[x.s]}</button>`;}).join('')||'<span class="mut">没有牌</span>'}</div>${dec.run?'':`<div class="dp">${Object.entries(SU).map(([k,t])=>`<button data-a="${k}" data-i="${i}" aria-label="${n}加${t}">＋${t}</button>`).join('')}</div>`}</div>`).join('')}
+${dec.run?cur<0?'<div class="res yes"><b>法令全部完成</b>可以进入夜晚</div><button class="btn2" data-d="next">下一回合，再加牌</button>':'<button class="btn2 bad" data-d="mess">有一张做不到</button><button class="btn2" data-d="edit">回去改牌</button>':`<div class="res ${c}">${m}</div><button class="btn" data-d="run">开始执行</button><button class="btn2" data-d="reset">重新开局</button>`}`;};
+const drawDecree=()=>{save('root-decree',dec);$$('.dc').forEach(e=>e.innerHTML=decree());};
+const nextDecree=()=>{dec={...dec,add:[],done:[],run:0,mess:0};};
+document.addEventListener('click',e=>{const b=e.target.closest('.dc button');if(!b)return;const d=b.dataset,i=+d.i;
+ if(d.l)dec={...newDecree(),l:d.l,used:[d.l]};
+ else if(d.nl){const u=dec.used.length>=4?[]:dec.used;dec={...newDecree(),l:d.nl,used:[...u,d.nl]};}
+ else if(d.a){const id='c'+Date.now()+Math.random().toString(36).slice(2,6);dec.c[i]=[...dec.c[i],{id,s:d.a}];dec.add=[...dec.add,id];}
+ else if(d.c&&dec.run)dec.done=dec.done.includes(d.c)?dec.done.filter(x=>x!==d.c):[...dec.done,d.c];
+ else if(d.c){dec.c[i]=dec.c[i].filter(x=>x.id!==d.c);dec.add=dec.add.filter(x=>x!==d.c);}
+ else if(d.d==='run')dec.run=1;else if(d.d==='edit'){dec.run=0;dec.done=[];}else if(d.d==='mess')dec.mess=1;else if(d.d==='undo')dec.mess=0;else if(d.d==='next')nextDecree();
+ else if(d.d==='reset'){if(!allCards(dec).some(x=>!x.v)||b.dataset.ok)dec=newDecree();else{b.dataset.ok=1;b.textContent='再点一次，清掉全部法令';return;}}
+ const q=['l','nl','a','c','d'].filter(k=>d[k]).map(k=>`[data-${k}="${d[k]}"]`).join('')+(d.i?`[data-i="${d.i}"]`:''),w=b.closest('.dc');drawDecree();(w.querySelector(q)||w.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});});
 $('#fp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);$(`#fp [data-v=${b.dataset.v}]`).focus({preventScroll:true});});
 $('#il').innerHTML=ITEMS.map(([n,c],i)=>`<div><i class="im t" data-i="${i}"></i>${n} ${c}</div>`).join('');
 mix();who();calc();show('ca');

@@ -1,4 +1,4 @@
-const VER='k24'; // 与 sw.js 的版本号一致
+const VER='k25'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -368,6 +368,8 @@ document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDef
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.op;if(k)OP[k]=e.target.open;},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake();});
 if(sy)sy.getVoices();
+// 记下最近玩过，“更多桌游”会排到前面
+try{const a=JSON.parse(localStorage.getItem('bg-recent'));localStorage.setItem('bg-recent',JSON.stringify(['kraken',...(Array.isArray(a)?a:[]).filter(x=>x!=='kraken')].slice(0,20)));}catch(e){try{localStorage.setItem('bg-recent','["kraken"]');}catch(x){}}
 // 点 LOGO 刷新回来：回到原来的画面，告诉用户有没有更新
 {let f=null;try{f=JSON.parse(sessionStorage.getItem('kraken-fresh'));sessionStorage.removeItem('kraken-fresh');}catch(e){}if(f&&(f.scr!=='game'||S))scr=f.scr;draw();if(f)toast(f.n!==VER?L('新版还在下载，过一会儿再点一次 LOGO。','The new version is still downloading. Tap the logo again in a moment.'):f.v===VER?L(`已经是最新版（${VER}）`,`You have the latest version (${VER})`):L(`已更新到最新版（${VER}）`,`Updated to the latest version (${VER})`));}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

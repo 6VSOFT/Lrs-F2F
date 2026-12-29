@@ -33,7 +33,7 @@ jobs:
           if [ "${{ github.event_name }}" = push ]; then
             base=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" --jq '[.workflow_runs[]|select(.event!="pull_request")][0].head_sha // ""' || true)
             if [ -n "$base" ] && files=$(git diff --name-only --no-renames "$base" HEAD -- app tests .github); then
-              echo "$files" | grep -vE '^(app/(kraken|dice|cluedo|fliptoons|sgs|snow|root)/.*|tests/(kraken|dice|cluedo|fliptoons|sgs|snow|root|nav)\.mjs)?$' || wolf=false
+              echo "$files" | grep -vE '^(app/(kraken|dice|cluedo|fliptoons|sgs|snow|root)/.*|tests/(kraken|dice|cluedo|fliptoons|sgs|snow|root|nav|tools)\.mjs)?$' || wolf=false
             fi
           fi
           echo "wolf=$wolf" | tee -a "$GITHUB_OUTPUT"
@@ -62,6 +62,7 @@ jobs:
       - run: node tests/sgs.mjs
       - run: node tests/snow.mjs
       - run: node tests/root.mjs
+      - run: node tests/tools.mjs
       - run: node tests/nav.mjs
   test:
     needs: [changes, fonts]

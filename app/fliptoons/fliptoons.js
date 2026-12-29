@@ -1,4 +1,4 @@
-const VER='c4'; // 与 sw.js 的版本号一致
+const VER='c5'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s);
 // img/toons.webp 是 6 列 5 排的动物图，照这个顺序排
 const ART='mosquito spider grasshopper ladybug firefly salamander groundhog rat goldfish mole hen raccoon panther opossum mongoose capybara crow coyote clownfish fox crab gorilla vulture zebra shark rhino hippo starfish swordfish'.split(' ');
@@ -41,6 +41,7 @@ const show=k=>{$('.ch').innerHTML=KIND.map(([v,n])=>`<button data-k="${v}" aria-
  $('#cd').innerHTML=TOONS.filter(t=>t[5].includes(k)).map(([r,n,a,f,e])=>`<div class="k"><i class="t" data-t="${a}"></i>${r===''?'':`<em>${r}</em>`}<p><b>${n}</b>${f===''?'<u class="w">名气看实体卡</u>':`<u>名气 ${f}</u>`}${r===''?' <u class="w">等级看实体卡</u>':''}<br>${e}</p></div>`).join('');paint($('#cd'));};
 $('.ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.k);$(`.ch [data-k="${b.dataset.k}"]`).focus();};
 paint(document);show('');
+const FULL=()=>show(''); // 搜索前先列出全部
 $('#ver').textContent=VER;
 // 目录：看到哪一段就亮哪一格
 const links=[...document.querySelectorAll('.nav a')],secs=links.map(a=>$(a.getAttribute('href')));

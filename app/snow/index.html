@@ -57,11 +57,12 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 .kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
 .res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:#1f1220;font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
 .say{list-style:none;padding:0;margin-top:12px}.say li{background:var(--ink);color:#1f1220;border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.5}
-.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.who span{padding:4px 12px;border-radius:99px;background:var(--f);color:#1f1220;font-weight:700;font-size:16px}.who span.no{opacity:.32;text-decoration:line-through}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.who button{min-height:44px;padding:4px 14px;border:0;border-radius:99px;background:var(--f);color:#1f1220;font-weight:700;font-size:16px}.who .no{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line);text-decoration:line-through;font-weight:400}
+.rd{display:block;width:100%;min-height:60px;margin-top:14px;border:0;border-radius:var(--r);background:var(--y);color:#1f1220;font-size:19px;font-weight:700;line-height:1.35}.rd small{display:block;font-size:15px;font-weight:400}.say button{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left}.say .now{box-shadow:0 0 0 4px var(--y)}
 @media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
 @media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
-<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>白雪公主的最后晚餐<small>规则和流程图</small></b><button class="ib" id="sw">切换</button></header>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>白雪公主的最后晚餐<small>规则和流程图</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
 <main>
 <div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>谁会吃下毒苹果？</h1><p>隐藏身份，偷偷换苹果。最后大家一起吃，看白雪公主活不活得下来。</p><p class="mut">4–8 人 · 约 20 分钟 · 不用主持人</p></div></div></div>
 <nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#setup">开局</a><a href="#roles">角色</a><a href="#cards">故事牌</a><a href="#faq">问答</a></div></nav>
@@ -108,10 +109,12 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 <ol style="margin-top:14px"><li>照人数挑好角色，<b>白雪公主和女王一定要有</b>。</li><li>洗故事牌，先拿 1 张盖着放在旁边，<b>这张整局不用</b>。</li><li>每人发 1 颗苹果、1 张角色、1 张故事牌。</li><li>剩下的故事牌当牌堆，放中间。</li><li>最近吃过苹果的人先开始。</li></ol>
 <div class="why"><ul><li>新手局：把没用到的角色牌公开放在桌上，比较好猜。</li></ul></div>
 
-<h3 id="night">闭眼确认：照着念</h3>
-<div class="row"><div><i class="im s" data-i="1"></i><p>这局有哪个角色，就点亮哪个。都没有就跳过这一步。起始玩家来念，自己也要闭眼。</p></div></div>
+<h3 id="night">闭眼确认</h3>
+<div class="row"><div><i class="im s" data-i="1"></i><p>这局有哪个角色，就点亮哪个。都没有就跳过这一步。可以让手机读，或由起始玩家照着念。</p></div></div>
 <div class="ch" id="nt" role="group" aria-label="这局有的角色"></div>
-<ol class="say" id="ns" aria-live="polite"></ol>
+<button class="rd" id="rd"></button>
+<ol class="say" id="ns"></ol>
+<p class="mut" style="margin-top:10px">点一句，只读那一句。倒数时不出声，安静 5 秒。</p>
 <p class="mut" style="margin-top:10px">有人忘了竖拇指，就马上说出来，重新洗牌发角色。</p>
 
 <h3 id="npc">4 人局：多一个 NPC</h3>
@@ -123,9 +126,11 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 <div class="ch" id="rf" role="group" aria-label="阵营"></div>
 <div class="row two" id="rl" aria-live="polite"></div>
 
-<h3 id="guess">推理小帮手</h3>
-<p>被问的人把问题牌<b>竖着放＝是，横着放＝不是</b>。点选你看到的答案，剩下的就是可能的角色。</p>
-<div class="box"><p class="lab">喜欢苹果吗？</p><div class="ch" data-q="a" role="group" aria-label="喜欢苹果吗"></div><p class="lab">喜欢蘑菇吗？</p><div class="ch" data-q="m" role="group" aria-label="喜欢蘑菇吗"></div><div class="who" id="who" aria-live="polite"></div><p class="mut" id="wn" style="margin-top:12px"></p></div>
+<h3 id="guess">推理笔记</h3>
+<p>被问的人把问题牌<b>竖着放＝是，横着放＝不是</b>。选玩家，记下答案，不可能的角色会划掉。人数跟着<a href="#setup">开局准备</a>。</p>
+<div class="box" data-nofind><div class="ch" id="np" role="group" aria-label="玩家"></div><div id="nq"><p class="lab">喜欢苹果吗？</p><div class="ch" data-q="a" role="group" aria-label="喜欢苹果吗"></div><p class="lab">喜欢蘑菇吗？</p><div class="ch" data-q="m" role="group" aria-label="喜欢蘑菇吗"></div></div><p class="lab" id="nh"></p><div class="who" id="who"></div><p class="mut" id="wn" aria-live="polite" style="margin-top:12px"></p>
+<dl class="kv" id="nl"></dl><button class="ib" id="nc" style="width:100%;margin-top:14px;background:var(--pan2)">清空笔记</button></div>
+<p class="mut" style="margin-top:10px">有人用了交换角色的牌，那两个人的笔记就要重新看。笔记只存在这台手机。</p>
 
 <h3 id="ex">扩充角色</h3>
 <p class="mut">第一次玩先不要加。</p>
@@ -157,4 +162,4 @@ dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max
 </div></main>
 <dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><button class="btn" id="close">关闭</button></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="snow.js"></script></body></html>
+<script src="snow.js"></script><script src="tool.js"></script></body></html>

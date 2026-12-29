@@ -1,4 +1,4 @@
-const VER='v150'; // 与 sw.js 的版本号一致
+const VER='v151'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1789,7 +1789,9 @@ const GAMES=[
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;
-function openGames(){sheet(`<h2>${ic('dice')} 更多桌游</h2><p class="gmp">桌游规则辅助，点一下打开。${home?'':'本局保留，回来可继续。'}</p>${GAMES.map(gameHTML).join('')}${note('之后新加的桌游会放在这里')}`);}
+// 最近打开过的桌游排前面（各款打开时自己记）；没玩过的照原来的顺序
+const byRecent=()=>{let r=[];try{r=JSON.parse(localStorage.getItem('bg-recent'));}catch(e){}if(!Array.isArray(r))r=[];const at=g=>{const i=r.indexOf(g.k);return i<0?99:i;};return GAMES.map((g,i)=>({...g,i,at:at(g)})).sort((a,b)=>a.at-b.at||a.i-b.i);};
+function openGames(){const l=byRecent(),n=l.filter(g=>g.at<99).length;sheet(`<h2>${ic('dice')} 更多桌游</h2><p class="gmp">桌游规则辅助，点一下打开。${n?'最近玩过的排在前面。':''}${home?'':'本局保留，回来可继续。'}</p>${l.map(gameHTML).join('')}${note('之后新加的桌游会放在这里')}`);}
 async function copyWx(w){try{await navigator.clipboard.writeText(w);toast('已复制微信号 '+w);}catch(e){toast('微信号：'+w);}}
 // 首页选板子：没有进行中的对局时打开就是它
 let home=false,wasHome=false; // wasHome：这次进首页已检查过新版

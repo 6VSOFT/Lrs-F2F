@@ -1,4 +1,4 @@
-const VER='s2'; // 与 sw.js 的版本号一致
+const VER='s3'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const FAC={sn:'白雪公主阵营',qu:'女王阵营',th:'第三阵营'};
 // 名字、阵营、喜欢苹果、喜欢蘑菇、能力；顺序和 img/roles.webp 的九格一样
@@ -52,10 +52,21 @@ const setup=n=>{const s=plan(n);btns($('#pn'),[4,5,6,7,8].map(v=>[v,v+' 人']),v
  ['苹果',`毒苹果 <b>${s.p}</b>、好苹果 <b>${s.good}</b>`],
  ['故事牌',s.use===STORY?`31 张全部用`:`拿掉“喜欢苹果” ${s.x[0]} 张、“喜欢蘑菇” ${s.x[1]} 张${s.x[2]?'、“魔镜啊魔镜”':''}，剩 <b>${s.use}</b> 张`],
  ['牌堆',`发完后有 <b>${s.pile}</b> 张可以抽`]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');};
-pick($('#pn'),v=>setup(+v));
+pick($('#pn'),v=>{nt.n=+v;if(nt.at>nt.n)nt.at=1;setup(+v);guess();});
 // 闭眼确认的念词
 const NIGHT=[['g','格林',['白雪公主，竖起大拇指。','格林，睁开眼睛，看谁是白雪公主。','五、四、三、二、一。','格林闭眼，白雪公主收回拇指。']],['w','魔女（扩充）',['女王，竖起大拇指。','魔女，睁开眼睛，看谁是女王。','五、四、三、二、一。','魔女闭眼，女王收回拇指。']],['b','布莱克',['拿着毒苹果的人，竖起大拇指。','布莱克，睁开眼睛，看毒苹果在哪里。','五、四、三、二、一。','布莱克闭眼，其他人收回拇指。']]];
-let on=new Set(['g','b']);const night=()=>{btns($('#nt'),NIGHT.map(x=>[x[0],x[1]]),v=>on.has(v));const l=NIGHT.filter(x=>on.has(x[0]));$('#ns').innerHTML=(l.length?['所有人闭上眼睛，伸出一只手，握拳。',...l.flatMap(x=>x[2]),'所有人睁开眼睛，游戏开始。']:['不用闭眼，直接开始。']).map(t=>`<li>${t}</li>`).join('');};
+const COUNT='五、四、三、二、一。';
+let on=new Set(['g','b']);const script=()=>{const l=NIGHT.filter(x=>on.has(x[0]));return l.length?['所有人闭上眼睛，伸出一只手，握拳。',...l.flatMap(x=>x[2]),'所有人睁开眼睛，游戏开始。']:[];};
+const night=()=>{hush();btns($('#nt'),NIGHT.map(x=>[x[0],x[1]]),v=>on.has(v));const l=script();$('#rd').hidden=!l.length;$('#ns').innerHTML=l.length?l.map((t,i)=>t===COUNT?`<li>${t}</li>`:`<li><button data-r="${i}">${t}</button></li>`).join(''):'<li>不用闭眼，直接开始。</li>';};
+// 朗读：点大按钮从头读到尾（起始玩家也能闭眼），点一句只读那一句。倒数不出声，安静 5 秒
+const SP=window.speechSynthesis&&window.SpeechSynthesisUtterance?speechSynthesis:null,GAP={count:5000,line:1800};let run=0,wait=0;
+const lit=i=>{$$('#ns li').forEach((e,j)=>e.classList.toggle('now',j===i));$('#rd').innerHTML=run&&run.all?'停止<small>正在读，大家闭着眼睛</small>':'从头读到尾<small>按一下就闭眼，会自动读完</small>';if(run&&run.all&&i>=0)$$('#ns li')[i].scrollIntoView({block:'nearest'});};
+const hush=()=>{const was=run;run=0;clearTimeout(wait);if(was&&SP)SP.cancel();lit(-1);};
+const speak=(t,done)=>{const r=run;let end=0;const fin=()=>{if(end||run!==r)return;end=1;clearTimeout(wait);done();};const v=SP.getVoices(),z=v.find(x=>/^zh[-_](CN|Hans)/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang)),u=new SpeechSynthesisUtterance(t);r.u=u;u.lang=z?z.lang:'zh-CN';if(z)u.voice=z;u.rate=.9;u.onend=u.onerror=fin;SP.speak(u);wait=setTimeout(fin,6000+t.length*400);};
+const read=(i,all)=>{if(!SP)return toast('这个浏览器不能朗读，请照着念。');const v=SP.getVoices();if(v.length&&!v.some(x=>/^zh/i.test(x.lang)))return toast('手机没有中文语音，请照着念。');hush();const r=run={all},l=script();
+ const go=n=>{if(run!==r)return;if(n>=l.length)return hush();lit(n);if(l[n]===COUNT){wait=setTimeout(()=>go(n+1),GAP.count);return;}speak(l[n],()=>all?wait=setTimeout(()=>go(n+1),GAP.line):hush());};go(i);};
+$('#rd').onclick=()=>run&&run.all?hush():read(0,1);$('#ns').onclick=e=>{const b=e.target.closest('[data-r]');if(b)read(+b.dataset.r,0);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)hush();});
 pick($('#nt'),v=>{on.has(v)?on.delete(v):on.add(v);night();});
 // 谁赢
 let sw=1,rz='n';const winner=(s,z)=>s?(z==='1'?'th':'sn'):'qu';
@@ -66,12 +77,24 @@ const like=(a,m)=>a&&m?'苹果和蘑菇都喜欢':a?'喜欢苹果':m?'喜欢蘑�
 const roles=k=>{btns($('#rf'),[['','全部'],['sn','白雪公主'],['qu','女王'],['th','第三']],v=>v===k);$('#rl').innerHTML=ROLES.map((r,i)=>[r,i]).filter(([r])=>!k||r[1]===k).map(([[n,f,a,m,t],i])=>`<div class="${f}"><i class="im r" data-i="${i}"></i><p><b>${n}</b><span class="tag">${FAC[f]}</span><span class="tag o">${like(a,m)}</span><br>${t}</p></div>`).join('');paint();};
 pick($('#rf'),roles);
 $('#xl').innerHTML=XROLES.map(([n,f,l,t])=>`<tr class="${f}"><td><b>${n}</b><br><span class="tag">${FAC[f]}</span><span class="tag o">${l}</span><br>${t}</td></tr>`).join('')+'<tr><td class="mut">扩充还有 1 位喜欢蘑菇的小矮人，属于白雪公主阵营，没有能力，名字看实体卡。</td></tr>';
-// 推理：奈维可以说谎，所以怎样都有可能
-const ans={a:'',m:''},maybe=(r,a)=>r[0]==='奈维'||(a.a===''||+a.a===r[2])&&(a.m===''||+a.m===r[3]);
-const guess=()=>{$$('[data-q]').forEach(e=>btns(e,[['','没问'],['1','竖着'],['0','横着']],v=>v===ans[e.dataset.q]));$('#who').innerHTML=ROLES.map(r=>`<span class="${r[1]}${maybe(r,ans)?'':' no'}">${r[0]}</span>`).join('');const n=ROLES.filter(r=>maybe(r,ans)).length;$('#wn').textContent=n===9?'还没有线索，九个都有可能。':`还有 ${n} 个可能。奈维会说谎，所以一直留着；这局没用到的角色自己排除。`;};
-$$('[data-q]').forEach(e=>pick(e,v=>{ans[e.dataset.q]=v;guess();}));
+// 推理笔记：每位玩家一份答案和手动划掉的角色；out 是这局没用到的角色。奈维可以说谎，所以答案排除不了
+const maybe=(r,a)=>r[0]==='奈维'||(a.a===''||+a.a===r[2])&&(a.m===''||+a.m===r[3]);
+const blank=()=>({n:6,at:1,out:[],p:{}});let nt=blank();try{const o=JSON.parse(localStorage.getItem('snow-note'));if(o&&o.p&&Array.isArray(o.out)&&o.n>=4&&o.n<=8)nt=o;}catch(e){}
+const of=i=>nt.p[i]||{a:'',m:'',x:[]},can=i=>ROLES.filter(r=>!nt.out.includes(r[0])&&!of(i).x.includes(r[0])&&maybe(r,of(i))).map(r=>r[0]);
+const guess=()=>{try{localStorage.setItem('snow-note',JSON.stringify(nt));}catch(e){}const i=nt.at,q=of(i),l=can(i);
+ btns($('#np'),[...Array(nt.n)].map((_,j)=>[j+1,(j+1)+' 号']).concat([['0','没用到']]),v=>+v===i);$('#nq').hidden=!i;$('#nh').textContent=i?`${i} 号可能是（点一下划掉或恢复）`:'这局没用到的角色（点一下划掉，每个人都会排除）';
+ $$('[data-q]').forEach(e=>btns(e,[['','没问'],['1','竖着'],['0','横着']],v=>v===q[e.dataset.q]));
+ $('#who').innerHTML=ROLES.map(r=>{const no=i?!l.includes(r[0]):nt.out.includes(r[0]),fix=i&&(nt.out.includes(r[0])||!maybe(r,q));return `<button class="${r[1]}${no?' no':''}" data-w="${r[0]}" aria-pressed="${!no}"${fix?' disabled':''}>${r[0]}</button>`;}).join('');
+ $('#wn').textContent=!i?'':!l.length?'全部排除了，检查一下答案。':l.length===9?'还没有线索，九个都有可能。':`还有 ${l.length} 个可能。奈维会说谎，要自己划掉。`;
+ $('#nl').innerHTML=[...Array(nt.n)].map((_,j)=>{const c=can(j+1),d=c.length===9-nt.out.length;return `<div><dt>${j+1} 号</dt><dd>${d?'<span class="mut">没有线索</span>':c.length===1?`<b>${c[0]}</b>`:c.join('、')||'全部排除了'}</dd></div>`;}).join('');};
+const setQ=(i,o)=>{nt.p[i]={...of(i),...o};guess();};
+$$('[data-q]').forEach(e=>pick(e,v=>setQ(nt.at,{[e.dataset.q]:v})));pick($('#np'),v=>{nt.at=+v;guess();});
+$('#who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w,t=l=>l.includes(w)?l.filter(x=>x!==w):[...l,w];if(nt.at)setQ(nt.at,{x:t(of(nt.at).x)});else{nt.out=t(nt.out);guess();}$(`#who [data-w="${w}"]`).focus({preventScroll:true});};
+$('#nc').onclick=()=>{nt={...blank(),n:nt.n};guess();toast('推理笔记清空了');};
 $('#cl').innerHTML=CARDS.map(([n,i,g,t])=>`<div${i===''?' style="grid-template-columns:minmax(0,1fr);padding-left:16px"':''}>${i===''?'':`<i class="im c" data-i="${i}"></i>`}<p><b>${n}</b>${g.map(x=>`<span class="tag o">${x}</span>`).join('')}${g.length?'<br>':''}${t}</p></div>`).join('');
-setup(6);night();win();guess();roles('');
+setup(nt.n);night();win();guess();roles('');
+const FULL=()=>roles(''); // 搜索前先列出全部
+if(SP)SP.getVoices();
 $('#ver').textContent=VER;
 // 目录：看到哪一段就亮哪一格
 const links=[...document.querySelectorAll('.nav a')],secs=links.map(a=>$(a.getAttribute('href')));
