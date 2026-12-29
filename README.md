@@ -45,12 +45,12 @@
 
 ## 妙探寻凶 Cluedo
 
-规则和流程图讲解（回合、提问、指控三张流程图，开局、版图、示范、问答），代码在 `app/cluedo/`，入口在“更多桌游”。
+规则图解（六步图、回合、提问、指控三张流程图，开局、版图、示范、问答，人物凶器房间都有插图），代码在 `app/cluedo/`，入口在“更多桌游”。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/cluedo/>**
 
 - 讲的是 [1996 年经典版规则](https://cluedofan.com/origrule.htm)；2011 年新版（Hasbro 38712，有车库和庭院，[教学影片](https://www.youtube.com/watch?v=SkPUPu16L9U)）的不同另外列表
-- 规则没写明的地方在“问答”里标出来；图是自己重画的
+- 规则没写明的地方在“问答”里标出来；图是原创重画，不放官方美术
 - 改了 `app/cluedo/` 要把 `cluedo.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/cluedo.mjs`
 
 ## 翻转星途 FlipToons
