@@ -1,6 +1,6 @@
 // 富饶之城规则页的测试：node tests/citadels.mjs；加 --shots 会把截图存到 tests/out
-import {rule} from './rule.mjs';
-await rule('citadels', async ({ok, ev, J, T, click, reload, shot, shots}) => {
+import {rule, seats} from './rule.mjs';
+await rule('citadels', async c => { const {ok, ev, J, T, click, reload, shot, shots} = c;
   for (const [n, q, up, peek] of [[2, 0, 0, 0], [3, 0, 0, 0], [4, 0, 2, 0], [5, 0, 1, 0], [6, 0, 0, 0], [7, 0, 0, 1], [4, 1, 3, 0], [5, 1, 2, 0], [6, 1, 1, 0], [7, 1, 0, 0], [8, 0, 0, 1]]) { const x = await J(`setup(${n},${q})`), left = (x.q ? 9 : 8) - 1 - x.up - n; ok(`人数 ${n} 九号 ${q}`, x.up === up && x.peek === !!peek && (n < 4 || left === (peek ? 0 : 1)), x); }
   for (const [o, v] of [[{co: 27, f: 1, e: 1}, 34], [{co: 30, e: 2}, 32], [{co: 19, f: 1}, 22], [{co: 20, x: 2}, 22]]) ok('总分 ' + JSON.stringify(o), await ev(`total(${JSON.stringify({co: 0, f: 0, e: 0, x: 0, g: 0, ...o})})`) === v);
   const nx = () => click('#cn'); ok('从 1 号开始', (await T('#cl')).includes('1 号，刺客') && await ev("document.querySelector('#cb').disabled")); await click('#ck [data-v="4"]'); await nx(); ok('盗贼不能偷刺客和被暗杀的人', await ev("[...document.querySelectorAll('#ck button')].map(b=>b.dataset.v).join()") === '3,5,6,7,8'); await click('#ck [data-v="6"]'); await nx(); ok('3 号没有选项', await ev("document.querySelectorAll('#ck button').length") === 0);
@@ -9,4 +9,5 @@ await rule('citadels', async ({ok, ev, J, T, click, reload, shot, shots}) => {
   const num = (k, v) => ev(`(()=>{const e=document.querySelector('#sf [data-n=${k}]');e.value='${v}';e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
   await num('co', '20'); await click('#sf [role=group] [data-v="1"]'); ok('第一个 8 座', (await T('#st')).includes('1 号领先24 分'), await T('#st')); await click('#sp [data-v="1"]'); await num('co', '18'); await click('#sf [role=group] [data-v="1"]'); ok('只能有一个第一', await ev('sb.p[0].e===0&&sb.p[1].e===1')); await click('#sf .ch:not([role]) [data-v="1"]'); ok('五种颜色', (await T('#st')).includes('2 号领先25 分'), await T('#st'));
   await click('#sp [data-v="0"]'); await num('co', '25'); ok('同分先比费用', (await T('#st')).includes('1 号领先25 分，同分先比建筑费用'), await T('#st')); ok('没分数的玩家可以减掉', await ev("(document.querySelector('#sn [data-v=\"2\"]').click(),sb.n)") === 2 && await ev('sb.p.length') === 2); ok('刷新后还在', await reload() && await ev('sb.p[1].co') === 18); await click('#sx'); await click('#sx'); ok('清掉了', await ev('sb.p[1].co') === 0);
+  await click('#sn [data-v="5"]'); await seats(c, 'citadels', 'sb.n', '#sp');
 });

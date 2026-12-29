@@ -1,6 +1,6 @@
 // 神骰鬼脸规则页的测试：node tests/mino.mjs；加 --shots 会把截图存到 tests/out
-import {rule} from './rule.mjs';
-await rule('mino', async ({ok, ev, J, T, click, reload, size, shot, shots}) => {
+import {rule, seats} from './rule.mjs';
+await rule('mino', async c => { const {ok, ev, J, T, click, reload, size, shot, shots} = c;
   // 谁赢：照官方规则书的条文和例子
   for (const [l, i, x] of [['6 7 2 7 5', 3], ['旗 旗 旗', 0], ['旗 1 旗', 1], ['3 3 2', 1], ['7 狮 7', 1, 0], ['狮 鱼 狮', 2, 0], ['牛 狮 狮 5', 0, 60], ['鱼 牛 7', 0, 50], ['牛 鱼 鱼', 2, 50], ['狮 鱼 牛 7', 1, 50], ['鱼 7 鱼', 2, 0], ['牛 旗 7', 0, 0]]) { const r = await J(`winner(${JSON.stringify(l.split(' '))})`); ok('谁赢 ' + l, r.i === i && (x === undefined || r.x === x), r); }
   // 计分：轮、注、赢、狮鹫、牛头怪
@@ -14,4 +14,5 @@ await rule('mino', async ({ok, ev, J, T, click, reload, size, shot, shots}) => {
   ok('总分', await J("[...document.querySelectorAll('#tt tbody tr')].map(r=>r.textContent)").then(a => a.join() === '1 号 · 领先50,2 号−10,3 号−20'), await T('#tt')); if (shots) { await ev("document.querySelector('#board').scrollIntoView()"); await shot('mino-board.png'); }
   await click('#ez'); ok('新手玩法', (await T('#tt tbody')).includes('1 号 · 领先20') && !(await T('#tt tbody')).includes('−')); await click('#ez'); ok('刷新后还在', await reload() && (await T('#tt')).includes('领先50')); await ev("localStorage.setItem('mino-score','{\"n\":9}')"); ok('存坏了也打得开', await reload() && (await T('#tt')).includes('算了 0 轮'));
   await add(0, 'w'); await click('#nw'); ok('清分要点两次', (await T('#nw')).includes('再点一次') && await ev('at(1,0).w') === 1); await click('#nw'); ok('清掉了', await ev('at(1,0).w') === 0);
+  await seats(c, 'mino', 'bd.n', '#ps');
 });

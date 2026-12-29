@@ -6,7 +6,7 @@ export const GAMES = ['kraken', 'dice', 'cluedo', 'fliptoons', 'sgs', 'snow', 'r
 export async function rule(g, body) {
   let pass = 0; const fails = [], ok = (n, c, d) => { if (c) pass++; else { fails.push(n); console.log('✗ ' + n, d === undefined ? '' : JSON.stringify(d).slice(0, 500)); } };
   const D = path.join(APP, g), rd = f => fs.readFileSync(path.join(D, f), 'utf8'), sw = rd('sw.js'), shots = process.argv.includes('--shots'), VER = rd(g + '.js').match(/VER='(\w+)'/)[1];
-  ok('版本号一致', sw.includes(`V='${g}-${VER}'`)); const list = sw.match(/FILES=\[([^\]]+)\]/)[1].match(/'[^']+'/g).map(x => x.slice(3, -1));
+  ok('版本号一致', sw.includes(`V='${g}-${VER}'`)); const list = sw.match(/FILES=\[([^\]]+)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1).replace(/^\.\//, ''));
   ok('离线清单里的文件都在', list.filter(Boolean).every(f => fs.existsSync(path.join(D, f))), list);
   const srv = await serve(), B = await browser(), {ev, size, cdp, errs, shot} = B, url = srv.url + g + '/index.html';
   const wait = async x => { for (let i = 0; i < 150; i++) { try { if (await ev(x)) return true; } catch {} await sleep(100); } return false; }, READY = `document.readyState==='complete'&&document.querySelector('#ver').textContent==='${VER}'`;
@@ -29,4 +29,18 @@ export async function rule(g, body) {
     ok('没有脚本错误', !errs.length, errs);
   } catch (e) { ok('测试中断', false, e.stack); }
   await B.close(); await srv.stop(); console.log(fails.length ? `${fails.length} 项没通过，${pass} 项通过` : `全部通过：${pass} 项`); process.exit(fails.length ? 1 : 0);
+}
+
+// 计分表里选玩家名字：四款共用 seat.js。n 现在几个人，show 哪一格会显示名字
+export async function seats({ok, ev, T, J, reload, sleep, size, shot, shots}, g, n, show) {
+  const D = s => ev(`document.querySelector('#seats ${s}').click()`), seat = () => J("[...document.querySelectorAll('#seats [data-seat]')].map(b=>b.firstChild.textContent)"), nm = x => D(`[data-nm="${x}"]`);
+  await ev("localStorage.removeItem('bg-seats');localStorage.setItem('lrs-names','[]')"); await reload(); ok('没选名字就用号码', (await T(show)).includes('1 号'));
+  await ev("document.querySelector('#nmb').click()"); ok('打开选名字', await ev("document.querySelector('#seats').open") && (await seat()).length === await ev(n) && await ev("[...document.querySelectorAll('#seats [data-nm]')].map(b=>b.dataset.nm).join()===NMG.join()"));
+  await nm('天天'); await nm('新人1号'); ok('依次坐下，坐过的不能再选', (await seat()).slice(0, 3).join() === '天天,新人1号,未选' && await ev(`document.querySelector('#seats [data-nm="天天"]').disabled`), await seat());
+  const add = v => ev(`(()=>{const f=document.querySelector('#seats form');f.querySelector('input').value=${JSON.stringify(v)};f.requestSubmit();return document.querySelector('#seats .sm').textContent})()`);
+  ok('新增玩家存本机', (await add('小<b>明')).includes('已新增') && await ev("localStorage.getItem('lrs-names')") === '["小b明"]' && (await seat())[2] === '小b明'); ok('空的、重复的不加', (await add(' ')).includes('先填') && (await add('小B明')).includes('已经坐好') && (await add('天天')).includes('已经坐好') && await ev("localStorage.getItem('lrs-names')") === '["小b明"]');
+  for (const w of [320, 768, 375]) { await size(w, 812); await sleep(120); ok('名单不超出 ' + w, await ev("(()=>{const d=document.querySelector('#seats');return d.scrollWidth<=d.clientWidth&&[...d.querySelectorAll('button')].every(b=>b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)})()")); }
+  if (shots) await shot(g + '-seats.png'); await D('[data-a=ok]'); const t = await T(show); ok('计分表显示名字', !await ev("document.querySelector('#seats').open") && t.includes('天天') && t.includes('小b明'), t);
+  ok('刷新后名字还在', await reload() && (await T(show)).includes('天天')); if (shots) { await ev("document.documentElement.style.scrollBehavior='auto';document.querySelector('#nmb').scrollIntoView()"); await shot(g + '-named.png'); }
+  await ev("document.querySelector('#nmb').click()"); await D('[data-seat="0"]'); await D('[data-seat="0"]'); ok('再点一次清掉', (await seat())[0] === '未选', await seat()); await D('[data-a=clr]'); await D('[data-a=ok]'); ok('全部用号码', !/天天|小b明/.test(await T(show)) && (await T('#nmb')).includes('可不选'));
 }

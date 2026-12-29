@@ -1,6 +1,6 @@
 // 七大奇迹规则页的测试：node tests/wonders.mjs；加 --shots 会把截图存到 tests/out
-import {rule} from './rule.mjs';
-await rule('wonders', async ({ok, ev, J, T, click, reload, shot, shots}) => {
+import {rule, seats} from './rule.mjs';
+await rule('wonders', async c => { const {ok, ev, J, T, click, reload, shot, shots} = c;
   for (const [n, g, off] of [[3, 5, '4,5,6,7'], [4, 6, '5,6,7'], [5, 7, '6,7'], [6, 8, '7'], [7, 9, '']]) { const x = await J(`setup(${n})`); ok('人数 ' + n, x.g === g && x.off.join() === off, x); }
   for (const [a, v] of [['3,2,1', 21], ['3,2,2', 31], ['0,0,0', 0], ['4,0,0', 16], ['1,1,0,1', 10], ['2,0,0,1', 9], ['3,3,2,1', 48], ['5,0,0,1', 36]]) ok('科技 ' + a, await ev(`sci(${a})`) === v, await ev(`sci(${a})`));
   for (const [a, v] of [['2,1,0', 1], ['2,1,1', 3], ['2,1,2', 5], ['0,1,2', -1], ['1,1,2', 0]]) ok('武力 ' + a, await ev(`mil(${a})`) === v);
@@ -12,4 +12,5 @@ await rule('wonders', async ({ok, ev, J, T, click, reload, shot, shots}) => {
   await click('#sp [data-v="1"]'); await num('bl', '22'); ok('同分比钱', (await T('#st')).includes('1 号领先22 分，同分比谁的钱多'), await T('#st')); await num('co', '2'); await click('#sp [data-v="0"]'); await num('co', '2'); ok('换人后数字还在', await ev("document.querySelector('#sf [data-n=bl]').value") === '13');
   ok('刷新后还在', await reload() && await ev('sb.p[1].bl') === 22); await click('#sx'); ok('清分要点两次', await ev('sb.p[1].bl') === 22); await click('#sx'); ok('清掉了', await ev('sb.p[1].bl') === 0 && await ev('sb.n') === 3);
   await ev("localStorage.setItem('wonders-score','{\"n\":3,\"p\":[{},{},{}]}')"); ok('存坏了也打得开', await reload() && await ev('sb.n') === 4);
+  await seats(c, 'wonders', 'sb.n', '#sp');
 });

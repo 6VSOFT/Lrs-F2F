@@ -1,4 +1,4 @@
-const VER='v153'; // 与 sw.js 的版本号一致
+const VER='v154'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1903,22 +1903,26 @@ function doRevive(i){close_();if(S.d&&S.d.n===i+1)return revokeExile();commit(`$
  revive(s);});}
 /* ---------- 玩家名字 ---------- */
 // 名字模板：选了模板后，每个号码除了手填，还能从下拉名单里选
-const NMT={nm:'南马群',other:'其他','':'不用模板'}; // 名单在 names.js
+const NMT={nm:'南马群',other:'本机玩家','':'不用模板'}; // 名单在 names.js
 let nmT='nm'; // 每次打开都从南马群开始；换模板只在这次有效
-// 法官手填过的名字（不在模板里的）归到“其他”，只存本机；第一次用时把已有的名字带进来
+// 法官手填过的名字（不在模板里的）归到“本机玩家”，只存本机；第一次用时把已有的名字带进来
 function nmOwn(){let a=null;try{a=JSON.parse(localStorage.getItem(NMK));}catch(e){}
  if(!Array.isArray(a))a=[...S.names,...loadHist().flatMap(g=>g.names||[])];
  return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);}
 const nmKeep=a=>{try{localStorage.setItem(NMK,JSON.stringify(a));}catch(e){}};
-const nmList=()=>nmT==='nm'?NMG:nmT==='other'?[...NMO,...nmOwn()]:[];
-// 打开下拉时才列名单：别的号码已用的名字不能重复选（帅哥、美女除外）
-function nmFill(e){const me=e.previousElementSibling.value,used=[...document.querySelectorAll('.nms input')].map(x=>x.value).filter(x=>x&&x!==me);
- e.innerHTML='<option value="" selected disabled hidden></option>'+nmList().map(x=>{const u=used.includes(x)&&!NMO.includes(x);return `<option value="${x}" ${u?'disabled':''}>${x}${u?'（已选）':''}</option>`;}).join('');}
+// 打开下拉时才列名单：别的号码已用的名字不能重复选
+function nmFill(e){const me=e.previousElementSibling.value,used=[...document.querySelectorAll('.nms input')].map(x=>x.value).filter(x=>x&&x!==me),own=nmT?nmOwn():[],
+  op=a=>a.map(x=>{const u=used.includes(x);return `<option value="${x}" ${u?'disabled':''}>${x}${u?'（已选）':''}</option>`;}).join('');
+ e.innerHTML='<option value="" selected disabled hidden></option>'+(nmT==='nm'?op(NMG):'')+(own.length?(nmT==='nm'?`<optgroup label="本机玩家">${op(own)}</optgroup>`:op(own)):'');}
 function nmPick(e){e.previousElementSibling.value=e.value;nmFill(e);}
 function nmSet(v){nmT=NMT[v]?v:'nm';nmDraw();}
-function nmDraw(){const x=$('#nmx');if(!x)return;const own=nmT==='other'?nmOwn():[];
+function nmDraw(msg=''){const x=$('#nmx');if(!x)return;const own=nmOwn(),op=!!x.querySelector('details[open]')||nmT==='other'||!!msg;
  document.querySelector('.nms').classList.toggle('tpl',!!nmT);document.querySelectorAll('.nms select').forEach(nmFill);
- x.innerHTML=nmT==='other'?note('手填的名字保存后会自动加到这里'+(own.length?'；点下面的名字可以从名单里删掉。':'。'))+(own.length?`<div class="nmo">${own.map(n=>`<button class="btn" onclick="nmDel('${n}')" aria-label="从名单删除 ${n}">${n} ×</button>`).join('')}</div>`:''):nmT?note('点号码右边的箭头选名字，也可以照常手填。'):'';}
+ x.innerHTML=(nmT?note('点号码右边的箭头选名字，也可以照常手填。'):'')+`<div class="lbl"><strong>新增玩家</strong>名字只存在这台手机</div><div class="nma"><input id="nmn" maxlength="8" placeholder="新玩家的名字" aria-label="新玩家的名字" enterkeyhint="done" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)nmAdd()"><button class="btn" onclick="nmAdd()">新增</button></div><p class="nmg" role="status">${msg}</p>`+(own.length?`<details class="nmy" ${op?'open':''}><summary>本机玩家 ${own.length} 位</summary>${note('点名字可以从名单里删掉，已录的对局不受影响。')}<div class="nmo">${own.map(n=>`<button class="btn" onclick="nmDel('${n}')" aria-label="从名单删除 ${n}">${n} ×</button>`).join('')}</div></details>`:'');}
+// 新增玩家：不用先坐下，直接存进本机名单，狼人杀和险恶疑航的下拉名单里都有
+function nmAdd(){const e=$('#nmn'),n=cleanName(e.value),own=nmOwn(),same=x=>x.toLowerCase()===n.toLowerCase(),say=t=>{$('.nmg').textContent=t;e.focus();};
+ if(!n)return say('先填名字。');if(nmKnown(n)||own.some(same))return say(`“${n}”已经在名单里。`);if(own.length>=60)return say('本机最多存 60 位，先删掉不用的。');
+ nmKeep([...own,n]);if(!nmOwn().includes(n))return say('这台手机存不了，可能是无痕模式。');nmDraw(`已新增“${n}”，点号码右边的箭头就能选。`);$('#nmn').focus();}
 function nmDel(n){nmKeep(nmOwn().filter(x=>x!==n));nmDraw();}
 // 主持人：换新局、撤销都保留，随对局存进历史、长图和导出
 function hostOf(g){return typeof g.host==='string'?cleanName(g.host):'';}
@@ -2276,7 +2280,7 @@ function mergeRead(t){let d;try{d=JSON.parse(t);}catch(e){return null;}
  const lt=new Map(loadLt().map(g=>[g.id,g])),own=new Set([S.id,...loadHist().map(g=>g.id)]),seen=new Set(),r={cb,at:+d.at||0,add:[],upd:[],dup:0,bad:0};
  raw.forEach(g=>{if(!g||typeof g.id!=='string'||seen.has(g.id))return;seen.add(g.id);const o=ltOk(g);if(!o){r.bad++;return;}
   if(own.has(o.id))r.dup++;else if(!lt.has(o.id))r.add.push(o);else if(!lt.get(o.id).win&&o.win)r.upd.push(o);else r.dup++;});
- const know=new Set([...NMG,...NMO,...nmOwn(),...statGames().flatMap(g=>g.names.map(n=>cleanName(String(n||''))))]);
+ const know=new Set([...NMG,...NMX,...nmOwn(),...statGames().flatMap(g=>g.names.map(n=>cleanName(String(n||''))))]);
  r.names=[...new Set(r.add.flatMap(g=>g.s.map(x=>x[0])).filter(n=>n&&!know.has(n)))];return r;}
 function askMerge(t){const r=mergeRead(t);
  if(!r)return sheet(`<h2>无法合并</h2>${note('这不是本应用导出的成绩或备份文件，或者文件已损坏。')}<div class="pkf"><button class="btn" onclick="openBackup()">返回</button></div>`);
@@ -2622,9 +2626,9 @@ function skillOf(g,P){
  const L=Math.max(1,...g.log.map(l=>phaseKey(l.t)));
  g.seats.forEach(s=>{const q=s.role&&sideOf(s)==='wolf'&&who(s.n);if(!q)return;const d=s.dead&&phaseKey(s.at);q.sl=(q.sl||0)+L;q.sr=(q.sr||0)+(d?Math.min(L,d-1):L);});
  Object.entries(ex).forEach(([p,n])=>{const t=st(n);if(t&&t.role)wolvesAt(+p).filter(s=>s.n!==n).forEach(s=>{const q=who(s.n);if(q){q.xn++;if(sideOf(t)==='good')q.xg++;}});});}
-// 搭档：同一局、同阵营的两个人一起赢了几局（“帅哥”“美女”是好几个人共用的，不算）；座位：每个号码的胜负。只算已分胜负的局
+// 搭档：同一局、同阵营的两个人一起赢了几局（NMX 里的名字不是固定的人，不算）；座位：每个号码的胜负。只算已分胜负的局
 function pairsOf(gs){const P={};gs.filter(g=>g.win&&g.win.side).forEach(g=>{
-  const a=g.seats.filter(s=>s.role).map(s=>({n:cleanName(String(g.names[s.n-1]||'')),d:sideOf(s)})).filter(x=>x.n&&!NMO.includes(x.n)),seen=new Set();
+  const a=g.seats.filter(s=>s.role).map(s=>({n:cleanName(String(g.names[s.n-1]||'')),d:sideOf(s)})).filter(x=>x.n&&!NMX.includes(x.n)),seen=new Set();
   a.forEach((x,i)=>a.slice(i+1).forEach(y=>{if(x.d!==y.d||x.n===y.n)return;const ab=[x.n,y.n].sort(),k=ab.join('\n');if(seen.has(k))return;seen.add(k);
    const p=P[k]=P[k]||{ab,n:0,w:0,wolf:0};p.n++;if(x.d===g.win.side)p.w++;if(x.d==='wolf')p.wolf++;}));});
  return Object.values(P).sort((a,b)=>wsc(b)-wsc(a)||b.n-a.n);}
@@ -2635,9 +2639,9 @@ function pairHTML(gs){const all=pairsOf(gs),a=all.filter(p=>p.n>=PMIN),li=(p,i)=
  return `<div class="lbl"><strong>最佳搭档</strong>同阵营时一起赢的比例</div>${a.length?`<ol class="pa">${a.slice(0,5).map(li).join('')}</ol>${a.length>5?`<details class="pam"><summary>再看 ${Math.min(a.length,30)-5} 对</summary><ol class="pa">${a.slice(5,30).map((p,i)=>li(p,i+5)).join('')}</ol></details>`:''}`:note(`还没有同阵营满 ${PMIN} 局的两个人。录了玩家名字的对局才算。`)}`;}
 function seatWinHTML(gs){const a=seatWin(gs).filter(x=>x.n),e=a.filter(x=>x.n>=PMIN),m=Math.max(0,...e.map(x=>x.w/x.n));if(!a.length)return '';
  return `<div class="lbl"><strong>座位胜率</strong>${e.length&&m?`${e.filter(x=>x.w/x.n===m).map(x=>x.s+'号').join('、')} 赢得最多`:'每个号码赢了几成'}</div><div class="sg12">${a.map(x=>`<span class="${x.n>=PMIN&&m&&x.w/x.n===m?'top':''}"><i>${x.s}号</i><b>${pct(x.w,x.n)}</b><small>${x.w}/${x.n}</small><small>狼 ${x.wolf} 局</small></span>`).join('')}</div>`;}
-// 每位玩家：按开局先后的胜负、各板子胜负、对立阵营时对每个人的胜负。“帅哥”“美女”是好几个人共用的，不算
+// 每位玩家：按开局先后的胜负、各板子胜负、对立阵营时对每个人的胜负。NMX 里的名字不是固定的人，不算
 function profOf(gs){const P=Object.create(null);[...gs].filter(g=>g.win&&g.win.side).sort((a,b)=>startAt(a)-startAt(b)).forEach(g=>{const a=[],seen=new Set();
-  g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role||NMO.includes(n)||seen.has(n))return;seen.add(n);a.push({n,s,d:sideOf(s)});});
+  g.seats.forEach(s=>{const n=cleanName(String(g.names[s.n-1]||''));if(!n||!s.role||NMX.includes(n)||seen.has(n))return;seen.add(n);a.push({n,s,d:sideOf(s)});});
   a.forEach(x=>{const p=P[x.n]=P[x.n]||{seq:[],bd:Object.create(null),vs:Object.create(null)},w=x.d===g.win.side,add=(o,k)=>{const q=o[k]=o[k]||{n:0,w:0};q.n++;if(w)q.w++;};
    p.seq.push({w,wolf:x.d==='wolf',fox:x.d==='fox',role:x.s.role,no:x.s.n,board:g.board,at:startAt(g)});add(p.bd,g.board);a.forEach(y=>{if(y.d!==x.d)add(p.vs,y.n);});});});return P;}
 const wsc=q=>(q.w+1)/(q.n+2); // 排名用：局数多的更可信，3 胜 3 局不会压过 9 胜 10 局；显示的仍是真实胜率
@@ -2908,7 +2912,7 @@ async function saveImage(){const m=lastImg;if(!m)return;
  const a=document.createElement('a');a.href=m.url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();toast('已保存：'+m.name);}
 
 /* ---------- 积分榜 ---------- */
-// 像足球联赛的积分表：赢 3 分、输 0 分。按积分排时同分看胜率；按胜率排时不满 5 局的不排名。“帅哥”“美女”不是固定的人，不算
+// 像足球联赛的积分表：赢 3 分、输 0 分。按积分排时同分看胜率；按胜率排时不满 5 局的不排名。NMX 里的名字不是固定的人，不算
 const LGM=5,LGS={'':'总榜',good:'好人榜',wolf:'狼人榜'};let lg={sd:'',by:'pt'},plFrom='';
 function lgRank(gs,sd,by){const P=profOf(gs),all=Object.keys(P).map(n=>{const s=P[n].seq.filter(x=>!sd||(sd==='wolf'?x.wolf:!x.wolf&&!x.fox)),w=s.filter(x=>x.w).length;return {n,s,m:s.length,w,l:s.length-w,pt:w*3};}).filter(p=>p.m);
  const rt=(x,y)=>y.w*x.m-x.w*y.m,c=by==='rate'?(x,y)=>rt(x,y)||y.m-x.m:(x,y)=>y.pt-x.pt||rt(x,y),low=p=>by==='rate'&&p.m<LGM;
@@ -2926,7 +2930,7 @@ function openLeague(){const t=lgOf(rangeGames(),lg.sd,lg.by),pt=lg.by!=='rate',b
  sheet(`<h2 class="lh"><span>${ic('cup')} 积分榜</span>${t.main.length?`<button class="btn pri" onclick="makeLeague()">${ic('pic')} 生成榜单图</button>`:''}</h2><button class="btn pk1" onclick="makeWeek()">${ic('pic')} 每周战报：MVP、积分前 5</button>
   <div class="gb str">${Object.entries(STR).map(([k,n])=>b('r',k,k===stR,n)).join('')}</div><div class="gb str t3">${Object.entries(LGS).map(([k,n])=>b('sd',k,k===lg.sd,n)).join('')}</div><div class="lsr"><span>排名按</span>${b('by','pt',pt,'积分')}${b('by','rate',!pt,'胜率')}</div>
   ${has?`<div class="ltw"><table class="ltb"><thead><tr><th class="rk" aria-label="名次">#</th><th class="ln">玩家</th><th class="lm">局</th><th>胜</th><th>负</th><th>胜率</th><th>积分</th><th class="lf">近 5 局</th></tr></thead><tbody>${t.main.map(p=>tr(p)).join('')}${t.few.length?`<tr class="fh"><td colspan="8">不满 ${LGM} 局，不排名</td></tr>${t.few.map(p=>tr(p,1)).join('')}`:''}</tbody></table></div>
-  <div class="ltk">${z?'<span><i class="u"></i>前四名</span><span><i class="d"></i>最后三名</span>':''}<span>▲▼ 和最近一次开局前比</span><span>赢 3 分，输 0 分；${pt?'同分看胜率':'胜率相同看局数'}</span></div>${note(`只算已分胜负、录了名字的对局，共 ${t.fin.length} 局${lg.sd?`；这里只算当${lg.sd==='wolf'?'狼人':'好人'}的局`:''}。点名字看个人页。`)}`:note(`${stR==='all'?'':STR[stR]}还没有可以排名的对局。录了玩家名字、又分出胜负的对局才算。`)}
+  <div class="ltk">${z?'<span><i class="u"></i>前四名</span><span><i class="d"></i>最后三名</span>':''}<span>▲▼ 和最近一次开局前比</span><span>赢 3 分，输 0 分；${pt?'同分看胜率':'胜率相同看局数'}</span></div>${note(`只算已分胜负、录了名字的对局，新人1–6号不算，共 ${t.fin.length} 局${lg.sd?`；这里只算当${lg.sd==='wolf'?'狼人':'好人'}的局`:''}。点名字看个人页。`)}`:note(`${stR==='all'?'':STR[stR]}还没有可以排名的对局。录了玩家名字、又分出胜负的对局才算。`)}
   <div class="pkf"><button class="btn" onclick="openStats()">← 对局统计</button></div>`);}
 // 发群里的榜单图：固定浅色，和 App 当前的主题无关
 async function drawLeague(t){const W=1080,P=48,RH=80,HH=196,TH=70,F=getComputedStyle(document.body).fontFamily,f=(s,b)=>`${b?700:400} ${s}px ${F}`,cv=document.createElement('canvas'),c=cv.getContext('2d'),C={bg:'#eaf1fb',ink:'#13243d',mu:'#55677f',ln:'#cfdbec',up:'#1d5fc4',dn:'#c23a22',y:'#2f7d3b',n:'#b3261e'};

@@ -1,8 +1,8 @@
-const V='upper-u1'; // 改了 upper/ 里的文件，这里和 upper.js 的 VER 一起加一
-const FILES=['./','./index.html','./upper.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
+const V='upper-u2'; // 改了 upper/ 里的文件，这里和 upper.js 的 VER 一起加一
+const FILES=['./','./index.html','./upper.js','./tool.js','./seat.js','../names.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('upper-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // 先用网上最新的，3 秒没回应或断网就用缓存
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||/\/sw\.js(\?|$)/.test(e.request.url)||!e.request.url.startsWith(self.registration.scope))return;
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||/\/sw\.js(\?|$)/.test(e.request.url)||!(e.request.url.startsWith(self.registration.scope)||new URL('../names.js',self.registration.scope).href===e.request.url))return;
  e.respondWith((async()=>{const c=await caches.open(V),hit=await c.match(e.request,{ignoreSearch:true}),net=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok)c.put(e.request,r.clone()).catch(()=>{});return r;});
   if(!hit)return net;net.catch(()=>{});return Promise.race([net.catch(()=>hit),new Promise(r=>setTimeout(()=>r(hit),3000))]);})());});

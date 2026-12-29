@@ -39,12 +39,13 @@ try {
  S.badgeLost = true; next(); S.n.knife = 4; settle(); dawn(); ok('尾巴掉光随之出局', seat(1).dead === 'fox', foxTails()); ok('面板公布九尾狐出局', app().includes('1号玩家随之出局'));
  // 名字模板
  S.names = Array(12).fill(''); localStorage.setItem(NMK, '[]'); openNames(); const sel = () => [...document.querySelectorAll('.nms select')], list = i => [...sel()[i].options].slice(1);
- ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 18); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); close_(); openNames(); ok('换过模板，再打开仍默认南马群', nmT === 'nm' && document.querySelector('.nmt select').value === 'nm' && getComputedStyle(sel()[0]).display !== 'none');
- nmSet('nm'); ok('南马群 18 人', list(0).length === 18 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && list(0)[17].value === 'EMELY' && getComputedStyle(sel()[0]).display !== 'none');
+ ok('默认南马群', document.querySelector('.nmt select').value === 'nm' && list(0).length === 24); nmSet(''); ok('不用模板时没有下拉', getComputedStyle(sel()[0]).display === 'none'); close_(); openNames(); ok('换过模板，再打开仍默认南马群', nmT === 'nm' && document.querySelector('.nmt select').value === 'nm' && getComputedStyle(sel()[0]).display !== 'none');
+ nmSet('nm'); ok('南马群 24 人', list(0).length === 24 && list(0)[0].value === '天天' && list(0)[16].value === 'Rulin' && list(0)[17].value === 'EMELY' && list(0)[23].value === '新人6号' && getComputedStyle(sel()[0]).display !== 'none');
  sel()[0].value = '杰'; nmPick(sel()[0]); nmFill(sel()[1]); const I = document.querySelectorAll('.nms input');
  ok('下拉填入名字，不能重复选', I[0].value === '杰' && list(1).find(o => o.value === '杰').disabled);
  I[1].value = '阿强'; I[2].value = 'willis'; I[3].value = '帅哥'; saveNames(); ok('保存；大小写按模板统一', S.names.slice(0, 4).join() === '杰,阿强,WILLIS,帅哥', S.names);
- openNames(); nmSet('other'); ok('手填的归到其他', list(5).map(o => o.value).join() === '帅哥,美女,阿强'); ok('帅哥可以重复选', !list(5)[0].disabled);
+ openNames(); nmSet('other'); ok('手填的归到本机玩家', list(5).map(o => o.value).join() === '阿强'); ok('帅哥、美女不在名单里', !NMG.includes('帅哥') && !list(5).some(o => /帅哥|美女/.test(o.value)));
+ { nmSet('nm'); const n0 = list(5).length, add = v => { document.querySelector('#nmn').value = v; document.querySelector('.nma button').click(); return document.querySelector('.nmg').textContent; }; I.length; document.querySelectorAll('.nms input')[6].value = '没存的'; const m = add(' 小<b>明 '); ok('新增玩家：马上存本机、能选，号码栏里没存的不丢', m.includes('已新增') && nmOwn().join() === '阿强,小b明' && list(5).length === n0 + 1 && list(5).at(-1).value === '小b明' && document.querySelectorAll('.nms input')[6].value === '没存的', [m, nmOwn()]); ok('新增玩家：空的、重复的、名单里有的不加', add('  ').includes('先填') && add('小B明').includes('已经在') && add('willis').includes('已经在') && nmOwn().length === 2); nmDel('小b明'); ok('新增的可以删', nmOwn().join() === '阿强'); nmSet('other'); }
  ok('备份含名单', bkData().names.join() === '阿强'); nmDel('阿强'); ok('可从名单删除', nmOwn().length === 0 && S.names[1] === '阿强');
  localStorage.setItem(NMK, '["<img src=x>","甲"]'); ok('名单只留安全字符', !/[<>]/.test(nmOwn().join()));
  // 打中恶灵骑士后又改他的身份：这一枪作废，不留悬空记录

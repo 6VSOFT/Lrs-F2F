@@ -1,4 +1,4 @@
-const VER='k27'; // 与 sw.js 的版本号一致
+const VER='k28'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),mem=(k,d)=>{try{const v=localStorage.getItem('kraken-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem('kraken-'+k,JSON.stringify(v));}catch(e){}};
 let lang=mem('lang','zh'),voice=mem('voice',true),setup={n:8,map:'long',ch:true,tr:true,gun:false,...mem('setup',{})},rate=mem('rate','fast'),seats=mem('seats',[]),act=0,S=mem('game',null),H=mem('hist',[]),scr='home',rulesOpen=false,q='',tv=mem('tv',false),bell=mem('bell',true),games=mem('games',[]),tab='pl',play=null,pos=-1,back=null;
 if(S&&!S.pos){S=null;H=[];} // 旧版存的对局没有船的位置，接不上
@@ -191,11 +191,11 @@ function home(){const {n}=setup,ms=MAPS(n);if(!ms.includes(setup.map))setup.map=
 function ownNames(){const rd=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};let a=rd(NMK);if(!Array.isArray(a)){const g=rd('lrs-werewolf-v2'),h=rd('lrs-history');a=[...(g&&Array.isArray(g.names)?g.names:[]),...(Array.isArray(h)?h:[]).flatMap(x=>x&&Array.isArray(x.names)?x.names:[])];}
  return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);}
 function sit(v){const n=setup.n;seats[act]=v;for(let k=1;k<=n;k++){const i=(act+k)%n;if(!seats[i]){act=i;break;}}put('seats',seats);}
-function seatHTML(){const n=setup.n,used=seats.slice(0,n),chips=a=>`<div class="chips">${a.map(x=>`<button data-nm="${x}" ${used.includes(x)&&!NMO.includes(x)?'disabled':''}>${x}</button>`).join('')}</div>`;
+function seatHTML(){const n=setup.n,used=seats.slice(0,n),chips=a=>`<div class="chips">${a.map(x=>`<button data-nm="${x}" ${used.includes(x)?'disabled':''}>${x}</button>`).join('')}</div>`;
  return `<div class="w step"><div class="top"><button class="ib" data-do="home">${L('返回','Back')}</button><b id="tt" tabindex="-1">${L('按座位顺序点名字','Tap names in seat order')}<small>${L('顺时针，已选','Clockwise,')} ${used.filter(Boolean).length} / ${n}</small></b></div>
  <main><div class="pl" style="margin-top:12px">${Array.from({length:n},(_,i)=>`<button data-seat="${i}" class="${i===act?'sel':used[i]?'cap':'no'}" aria-pressed="${i===act}">${used[i]||L('空位','Empty')}<small>${L(`${i+1} 号`,`No. ${i+1}`)}</small></button>`).join('')}</div><p class="hint">${L('点已坐好的人可以清掉。空位会用号码代替。','Tap a seated player to clear the seat. Empty seats use their number.')}</p>
- <h2 class="lb">${L('南马群','Club')}</h2>${chips(NMG)}<h2 class="lb">${L('其他','Others')}</h2>${chips([...NMO,...ownNames()])}
- <form id="nf"><input maxlength="8" id="ni" aria-label="${L('手填名字','Type a name')}" placeholder="${L('手填名字','Type a name')}" enterkeyhint="done" autocomplete="off"><button class="btn">${L('入座','Add')}</button></form></main></div>
+ <h2 class="lb">${L('南马群','Club')}</h2>${chips(NMG)}${ownNames().length?`<h2 class="lb">${L('本机玩家','Added on this device')}</h2>${chips(ownNames())}`:''}
+ <form id="nf"><input maxlength="8" id="ni" aria-label="${L('新玩家的名字','New player name')}" placeholder="${L('新玩家的名字','New player name')}" enterkeyhint="done" autocomplete="off"><button class="btn">${L('新增入座','Add')}</button></form></main></div>
  <div class="bar"><div class="w"><div class="row"><button class="btn" data-do="clear">${L('清空','Clear')}</button><button class="btn pri" data-do="begin">${L('开始新局','New game')}</button></div></div></div>`;}
 // “本局”面板：玩家、每轮记录、领航牌
 function gameHTML(){const t=[...(S.P?[['pl',L('玩家','Players')]]:[]),['log',L('每轮记录','Rounds')],['cd',L('领航牌','Cards')]];if(!t.some(x=>x[0]===tab))tab=t[0][0];
@@ -364,7 +364,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 const cell=e=>{const g=e.target.closest&&e.target.closest('[data-cell]');if(!g||!S||S.st!=='move')return;const c=g.dataset.cell;if(c===S.pos.join())return;keep(()=>{S.to=c.split(',').map(Number);save();},`[data-cell="${c}"]`);};
 document.addEventListener('click',cell);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-cell]')){e.preventDefault();cell(e);}});
 // 手填名字入座，并记进两边共用的名单
-document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=cleanName($('#ni').value),v=NMG.find(x=>x.toLowerCase()===n.toLowerCase())||n;if(!v||seats.slice(0,setup.n).includes(v)&&!NMO.includes(v))return;if(!nmKnown(v))try{localStorage.setItem(NMK,JSON.stringify([...new Set([...ownNames(),v])].slice(-60)));}catch(x){}keep(()=>sit(v),'#ni');});
+document.addEventListener('submit',e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=cleanName($('#ni').value),v=NMG.find(x=>x.toLowerCase()===n.toLowerCase())||n;if(!v||seats.slice(0,setup.n).includes(v))return;if(!nmKnown(v))try{localStorage.setItem(NMK,JSON.stringify([...new Set([...ownNames(),v])].slice(-60)));}catch(x){}keep(()=>sit(v),'#ni');});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.op;if(k)OP[k]=e.target.open;},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake();});
 if(sy)sy.getVoices();
