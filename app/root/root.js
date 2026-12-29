@@ -1,4 +1,4 @@
-const VER='r3'; // 与 sw.js 的版本号一致
+const VER='r4'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // 每个派系一份资料。i：img/factions.webp 第几格；reach：官方影响力；ab：[图，名字，说明]；t：玩家板数字
 const FAC=[

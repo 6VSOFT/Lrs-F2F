@@ -4,7 +4,7 @@ import path from 'node:path';
 import {APP, serve, browser, sleep} from './lib.mjs';
 let pass = 0; const fails = [], ok = (n, c, d) => { if (c) pass++; else { fails.push(n); console.log('✗ ' + n, d === undefined ? '' : JSON.stringify(d).slice(0, 500)); } };
 // 每款：要搜的词、结果里该有的字、（可选）点下去之后该成立的条件
-const FIND = {cluedo: [['信封', '信封']], fliptoons: [['名气', '名气']], sgs: [['判定', '判定']], snow: [['戒指 交棒', '交棒'], ['罗泽', '罗泽']], root: [['奇袭 5', '奇袭卡只有 5 张'], ['动乱 大臣', '大臣', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='ea'"], ['佣兵 平分', '平分', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='ri'"], ['清晨 茶壶', '茶壶', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='va'"]]};
+const FIND = {mino: [['灰骰 白旗', '灰骰'], ['后掷', '后掷']], collect: [['寄居蟹', '寄居蟹'], ['牌堆 底部', '底部']], rocket: [['急冻鸟', '急冻鸟'], ['中毒 状态', '中毒']], cluedo: [['信封', '信封']], fliptoons: [['名气', '名气']], sgs: [['判定', '判定']], snow: [['戒指 交棒', '交棒'], ['罗泽', '罗泽']], root: [['奇袭 5', '奇袭卡只有 5 张'], ['动乱 大臣', '大臣', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='ea'"], ['佣兵 平分', '平分', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='ri'"], ['清晨 茶壶', '茶壶', "document.querySelector('#fp [aria-pressed=true]').dataset.v==='va'"]]};
 const ALL = [...Object.keys(FIND), 'dice'], src = ALL.map(g => fs.readFileSync(path.join(APP, g, 'tool.js'), 'utf8'));
 ok('各款的 tool.js 内容一样', src.every(s => s === src[0])); ok('离线清单都有 tool.js', ALL.every(g => fs.readFileSync(path.join(APP, g, 'sw.js'), 'utf8').includes("'./tool.js'")));
 const srv = await serve(), B = await browser(), {ev, size, cdp, errs, shot} = B, shots = process.argv.includes('--shots');

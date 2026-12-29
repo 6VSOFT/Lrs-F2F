@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>神骰鬼脸 · 规则、流程图和计分</title>
+<meta name="description" content="神骰鬼脸（Mythical Dice）规则和流程图讲解：骰子牌面、跟色规则、判断谁赢、下注计分表，可离线使用">
+<meta name="theme-color" content="#12262b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#12262b;--pan:#1d3a40;--pan2:#28494f;--line:#5b868c;--ink:#fdf1dd;--mut:#c0d6d7;--y:#ffb454;--red:#b23a2c;--qb:#3b2d1a;--inv:#12262b;--on:#1d1a10;--g:#1f6b43;--r:12px;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.ds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.d{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 5px;border-radius:7px;font-style:normal;font-weight:800;font-size:16px;line-height:1}
+.dk{display:grid;gap:8px;margin-top:14px}.dk>div{background:var(--pan);border-radius:var(--r);padding:10px 14px}.dk b{font-size:18px;color:var(--y)}.dk .mut{margin-left:8px}
+.kb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.kb button{min-height:50px;border:0;border-radius:10px;font-weight:800;font-size:16px}.kb button:disabled{opacity:.35}
+.ln{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;align-items:center;margin-top:12px}.ln .d{height:44px;min-width:44px;font-size:17px}.ln .w1{outline:3px solid var(--y);outline-offset:2px}
+.pl{margin-top:10px;padding:10px 14px 14px;border-radius:var(--r);background:var(--bg)}.pl>b{display:flex;justify-content:space-between;font-size:18px}.pl>b span{color:var(--y)}
+.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}
+</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>神骰鬼脸<small>规则、流程图和计分</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="720" height="400"><div><h1>猜中自己赢几墩</h1><p>看完自己的骰子，先猜这一轮会赢几墩。猜得刚刚好才有分。</p><p class="mut">3–6 人 · 约 30 分钟 · 8 岁以上 · 又名 Mythical Dice</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#dice">骰子</a><a href="#win">谁赢</a><a href="#score">计分</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一轮四步</h2>
+<div class="row"><div><i class="im a_" data-i="4"></i><p><b>1 抽骰子</b>第几轮就抽几颗，偷偷放在自己的屏风后面。</p></div><div><i class="im a_" data-i="5"></i><p><b>2 一起下注</b>大家伸出拳头，喊“牛头怪”，最后一个字同时用手指比出会赢几墩。比拳头就是 0。</p></div><div><i class="im a_" data-i="6"></i><p><b>3 轮流掷 1 颗</b>起始玩家先掷，顺时针轮流，每人每次掷 1 颗。</p></div><div><i class="im a_" data-i="7"></i><p><b>4 赢的人收骰子</b>最大的人赢下这一墩，拿走这些骰子，接着先掷下一颗。</p></div></div>
+<h2>流程图 1：整局怎么走</h2>
+<div class="fl"><div class="n"><b>抽骰子</b><span>第 1 轮 1 颗，第 2 轮 2 颗……</span></div><i class="a"></i><div class="n"><b>看自己的骰子，一起下注</b></div><i class="a"></i><div class="n"><b>每人掷 1 颗，比大小</b><span>赢的人得 1 墩</span></div><i class="a"></i><div class="q"><b>手上还有骰子吗？</b></div><div class="br"><div><span class="l">还有</span><i class="a"></i><div class="n"><b>赢的人先掷</b></div><p class="back">↑ 再比一墩</p></div><div><span class="l">没了</span><i class="a"></i><div class="n"><b>算这一轮的分</b><span>骰子全部放回袋子</span></div></div></div><i class="a"></i><div class="q"><b>打完最后一轮了吗？</b></div><div class="br"><div><span class="l">还没</span><i class="a"></i><div class="n"><b>多抽 1 颗</b><span>最后一墩的赢家先掷</span></div><p class="back">↑ 下一轮</p></div><div><span class="l">打完</span><i class="a"></i><div class="e ok"><b>分数最高的人赢</b><span>同分就一起赢</span></div></div></div></div>
+<table class=""><thead><tr><th>人数</th><th>打几轮</th></tr></thead><tbody><tr><td>3–4 人</td><td>8 轮</td></tr><tr><td>5 人</td><td>7 轮</td></tr><tr><td>6 人</td><td>6 轮</td></tr></tbody></table>
+<h2>开局摆法</h2>
+<ol style="margin-top:10px"><li>每人拿 1 个屏风，立在自己面前。</li><li>36 颗骰子全部放进袋子摇匀。</li><li>选一个人记分，或用下面的<a href="#score">计分表</a>。</li><li>随便选一个人当起始玩家，袋子放在那个人旁边。</li></ol>
+</section>
+
+<section id="dice"><h2>7 种骰子</h2>
+<p>同一种颜色，六个面都一样。</p>
+<div class="dk"><div class="k"><b>牛头怪</b><span class="mut">1 颗</span><span class="ds"><i class="d" style="background:#6b3f33;color:#fff">牛</i><i class="d" style="background:#6b3f33;color:#fff">牛</i><i class="d" style="background:#6b3f33;color:#fff">牛</i><i class="d" style="background:#6b3f33;color:#fff">牛</i><i class="d" style="background:#6b3f33;color:#fff">旗</i><i class="d" style="background:#6b3f33;color:#fff">旗</i></span></div><div class="k"><b>狮鹫</b><span class="mut">3 颗</span><span class="ds"><i class="d" style="background:#23764d;color:#fff">狮</i><i class="d" style="background:#23764d;color:#fff">狮</i><i class="d" style="background:#23764d;color:#fff">狮</i><i class="d" style="background:#23764d;color:#fff">狮</i><i class="d" style="background:#23764d;color:#fff">旗</i><i class="d" style="background:#23764d;color:#fff">旗</i></span></div><div class="k"><b>美人鱼</b><span class="mut">2 颗</span><span class="ds"><i class="d" style="background:#2670ad;color:#fff">鱼</i><i class="d" style="background:#2670ad;color:#fff">鱼</i><i class="d" style="background:#2670ad;color:#fff">鱼</i><i class="d" style="background:#2670ad;color:#fff">鱼</i><i class="d" style="background:#2670ad;color:#fff">旗</i><i class="d" style="background:#2670ad;color:#fff">旗</i></span></div><div class="k"><b>红骰</b><span class="mut">7 颗</span><span class="ds"><i class="d" style="background:#c92f4d;color:#fff">7</i><i class="d" style="background:#c92f4d;color:#fff">7</i><i class="d" style="background:#c92f4d;color:#fff">6</i><i class="d" style="background:#c92f4d;color:#fff">6</i><i class="d" style="background:#c92f4d;color:#fff">5</i><i class="d" style="background:#c92f4d;color:#fff">5</i></span></div><div class="k"><b>黄骰</b><span class="mut">7 颗</span><span class="ds"><i class="d" style="background:#f5bd4a;color:#1d1a10">5</i><i class="d" style="background:#f5bd4a;color:#1d1a10">5</i><i class="d" style="background:#f5bd4a;color:#1d1a10">4</i><i class="d" style="background:#f5bd4a;color:#1d1a10">4</i><i class="d" style="background:#f5bd4a;color:#1d1a10">3</i><i class="d" style="background:#f5bd4a;color:#1d1a10">3</i></span></div><div class="k"><b>紫骰</b><span class="mut">8 颗</span><span class="ds"><i class="d" style="background:#8a4bb0;color:#fff">3</i><i class="d" style="background:#8a4bb0;color:#fff">3</i><i class="d" style="background:#8a4bb0;color:#fff">2</i><i class="d" style="background:#8a4bb0;color:#fff">2</i><i class="d" style="background:#8a4bb0;color:#fff">1</i><i class="d" style="background:#8a4bb0;color:#fff">1</i></span></div><div class="k"><b>灰骰</b><span class="mut">8 颗</span><span class="ds"><i class="d" style="background:#a9adb3;color:#1d1a10">7</i><i class="d" style="background:#a9adb3;color:#1d1a10">1</i><i class="d" style="background:#a9adb3;color:#1d1a10">1</i><i class="d" style="background:#a9adb3;color:#1d1a10">旗</i><i class="d" style="background:#a9adb3;color:#1d1a10">旗</i><i class="d" style="background:#a9adb3;color:#1d1a10">旗</i></span></div></div>
+<div class="why"><ul><li>前三种是<b>特殊骰</b>，每颗有 4 面图案、2 面白旗。</li><li><b>白旗</b>等于 0，不管在哪种骰子上都是最小。</li><li>灰骰有一半是白旗，但也藏着一面 7。</li></ul></div>
+<h2>流程图 2：可以掷哪一颗？</h2>
+<div class="fl"><div class="q"><b>第一个人掷的是数字骰吗？</b></div><div class="br"><div><span class="l">是</span><i class="a"></i><div class="n"><b>颜色定了</b><span>整墩都要跟这个颜色</span></div></div><div><span class="l">特殊骰</span><i class="a"></i><div class="n"><b>还没有颜色</b><span>之后第一颗数字骰的颜色，才是要跟的颜色</span></div></div></div><i class="a"></i><div class="q"><b>你有那个颜色的骰子吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>掷同一个颜色</b><span>或改掷特殊骰</span></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>随便掷 1 颗</b></div></div></div></div>
+<div class="why"><ul><li><b>特殊骰随时可以掷</b>，有同色的骰子也一样。</li><li>跟颜色只是限制你掷哪一颗。比大小时<b>不看颜色</b>，只看掷出来的点数。</li></ul></div>
+</section>
+
+<section id="win"><h2>谁赢这一墩</h2>
+<div class="row"><div><i class="im a_" data-i="0"></i><p><b>牛头怪</b>赢所有数字，也赢狮鹫。输给美人鱼。</p></div><div><i class="im a_" data-i="1"></i><p><b>狮鹫</b>赢所有数字，也赢美人鱼。输给牛头怪。</p></div><div><i class="im a_" data-i="2"></i><p><b>美人鱼</b>赢所有数字，也赢牛头怪。输给狮鹫。</p></div></div>
+<h2>流程图 3：比大小</h2>
+<div class="fl"><div class="q"><b>有人掷出图案吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>图案最大</b><span>数字和白旗都输</span></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>点数最大的赢</b><span>不看颜色</span></div></div></div><i class="a"></i><div class="q"><b>三种图案都出现了？</b></div><div class="br"><div><span class="l">是</span><i class="a"></i><div class="e ok"><b>美人鱼赢</b><span>最后掷出的那颗</span></div></div><div><span class="l">只有一两种</span><i class="a"></i><div class="n"><b>照克制关系</b><span>牛头怪 → 狮鹫 → 美人鱼 → 牛头怪</span></div></div></div><i class="a"></i><div class="n"><b>一样大</b><span>后掷的人赢</span></div><i class="a"></i><div class="n"><b>全部是白旗</b><span>先掷的人赢</span></div></div>
+<div class="box" id="judge" data-nofind><h3>帮我判断</h3><p>照掷骰子的顺序点下来。</p><div class="kb" id="kb"></div><div class="ln" id="ln" aria-live="polite"></div><div id="jr" aria-live="polite"></div><button class="lnk" id="jb">拿掉最后一颗</button><button class="lnk" id="jc">清空，比下一墩</button></div>
+</section>
+
+<section id="score"><h2>怎么算分</h2>
+<table class=""><thead><tr><th>下注</th><th>猜中</th><th>猜错</th></tr></thead><tbody><tr><td>1 墩以上</td><td>每墩 +20</td><td>差 1 墩 −10</td></tr><tr><td>0 墩</td><td>轮数 × 10</td><td>扣 轮数 × 10</td></tr></tbody></table>
+<h3>额外加分</h3>
+<p>这一轮<b>猜中了</b>才拿得到：</p>
+<table class=""><thead><tr><th>你怎么赢的</th><th>加分</th></tr></thead><tbody><tr><td>用牛头怪打败狮鹫</td><td>每只狮鹫 +30</td></tr><tr><td>用美人鱼打败牛头怪</td><td>+50</td></tr></tbody></table>
+<div class="why"><ul><li>被打败的那颗要掷出<b>图案</b>才算。掷出白旗，就没有加分。</li><li>例：第 4 轮下注 0 墩，真的没赢，得 40 分；赢了 1 墩，扣 40 分。</li></ul></div>
+<h3 id="board">计分表</h3>
+<div data-nofind><p class="mut">先选人数，再选第几轮。每轮赢的墩数加起来，要刚好等于轮数。</p><div class="ch" id="pn" role="group" aria-label="人数"></div><div class="ch" id="rn" role="group" aria-label="第几轮"></div><div id="ps"></div><div id="ck" aria-live="polite"></div><div id="tt"></div><div class="ch"><button id="ez" aria-pressed="false">新手玩法：不扣分、不加分</button></div><button class="lnk" id="nw">开新的一局</button></div>
+</section>
+
+<section id="faq"><h2>常见问题</h2>
+<details><summary>掷出白旗的特殊骰，还算特殊吗？</summary><p>不算大，白旗就是 0。但掷它的时候，还是可以不跟颜色。</p></details><details><summary>第一个人掷特殊骰，我要跟什么颜色？</summary><p>不用跟。等有人掷出第一颗数字骰，后面的人才要跟那个颜色。</p></details><details><summary>两个人都掷出狮鹫，谁赢？</summary><p>后掷的人赢。两条美人鱼也一样。牛头怪只有 1 颗，不会重复。</p></details><details><summary>灰骰掷出 7，和红骰的 7 一样大吗？</summary><p>一样大，后掷的人赢。</p></details><details><summary>可以改下注吗？</summary><p>不可以。大家同时比出来，记下来就不能改。</p></details><details><summary>第 6 轮以后，一只手不够比怎么办？</summary><p>第 6 轮起用两只手比。</p></details><details><summary>同时打败两只狮鹫，加多少？</summary><p>每只 30 分，两只就是 60 分。</p></details><details><summary>三种图案同时出现，美人鱼也有 50 分吗？</summary><p>有。美人鱼赢了，牛头怪也在里面被打败；猜中下注就加 50 分。</p></details><details><summary>下一轮谁先掷？</summary><p>上一轮最后一墩的赢家。</p></details><details><summary>可以让新手玩简单一点吗？</summary><p>可以。猜错不扣分，也没有额外加分，其他规则一样。</p></details>
+</section>
+
+<footer><p>按官方英文规则书和教学影片整理。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="mino.js"></script><script src="tool.js"></script></body></html>

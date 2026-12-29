@@ -93,6 +93,35 @@
 - 影片是旧版规则时，以最新官方条文为准；插图是原创重画，不放官方美术
 - 改了 `app/root/` 要把 `root.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/root.mjs`
 
+## 神骰鬼脸
+
+《Mythical Dice》的规则和流程图讲解：7 种骰子的牌面、跟色规则、判断谁赢、计分表，代码在 `app/mino/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/mino/>**
+
+- 来源：IELLO 英文规则书、[教学影片](https://www.bilibili.com/video/BV1pv6bBWEKW/)
+- 改了 `app/mino/` 要把 `mino.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/mino.mjs`
+
+## 小动物大眼萌
+
+《Collect!》的规则和流程图讲解：一回合四步、8 种动物的效果、三种赢法和牌列检查，代码在 `app/collect/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/collect/>**
+
+- 来源：[教学影片](https://www.bilibili.com/video/BV1XZZ7BSEtT/)、[Board Game Arena 说明](https://en.doc.boardgamearena.com/Gamehelpcollect)
+- 影片和评测对“不喜欢的牌放回哪里”说法不同，页面两种都写了
+- 改了 `app/collect/` 要把 `collect.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/collect.mjs`
+
+## 谁是火箭队
+
+《宝可梦：谁是火箭队？》的规则和流程图讲解：四种身份、回合流程、异常状态、卡牌速查和伤害计算，代码在 `app/rocket/`，入口在“更多桌游”。插图是原创的，没有宝可梦角色。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/rocket/>**
+
+- 来源：[规则讲解](https://www.bilibili.com/video/BV1Fagk6mE7a/)、[和三国杀的对比](https://www.bilibili.com/video/BV1seUvz2EbP/)，以及影片里拍到的规则书和卡牌
+- 四人局的身份照规则书的表（四种各 1 人），影片口述不同
+- 改了 `app/rocket/` 要把 `rocket.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/rocket.mjs`
+
 ## 桌游共用小工具
 
 `tool.js` 每款各放一份，内容要完全一样（各款离线缓存分开），改了要全部一起换，并把各款版本加一：

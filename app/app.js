@@ -1,4 +1,4 @@
-const VER='v151'; // 与 sw.js 的版本号一致
+const VER='v152'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1786,6 +1786,9 @@ const GAMES=[
  {k:'sgs',n:'三国杀',s:'卡牌结构 · 161\u00a0张',c:'sg'},
  {k:'snow',n:'白雪公主的最后晚餐',s:'规则图解 · 4–8\u00a0人',c:'sn'},
  {k:'root',n:'茂林源记',s:'规则图解 · 2–6\u00a0人',c:'rt'},
+ {k:'mino',n:'神骰鬼脸',s:'规则和计分 · 3–6\u00a0人',c:'mi'},
+ {k:'collect',n:'小动物大眼萌',s:'规则图解 · 2–5\u00a0人',c:'co'},
+ {k:'rocket',n:'谁是火箭队',s:'规则和卡牌 · 3–6\u00a0人',c:'ro'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;
