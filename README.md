@@ -97,9 +97,9 @@
 
 神骰鬼脸、瞎掰王、七大奇迹、富饶之城的计分表可以按“选玩家名字”，从南马群名单和本机玩家里选，也可以当场新增；不选就用“1 号、2 号”。名字存在本机，四款共用同一桌座位，开新的一局会保留。代码是各款的 `seat.js`（内容要完全一样），名单在 `app/names.js`；改名单要把狼人杀、险恶疑航和这四款的版本号都加一。
 
-## 神骰鬼脸
+## 神骰鬼脸 Mino Dice
 
-《Mythical Dice》的规则和流程图讲解：7 种骰子的牌面、跟色规则、判断谁赢、计分表，代码在 `app/mino/`，入口在“更多桌游”。
+《神骰鬼脸 Mino Dice》的规则和流程图讲解：7 种骰子的牌面、跟色规则、判断谁赢、计分表，代码在 `app/mino/`，入口在“更多桌游”。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/mino/>**
 
@@ -144,18 +144,18 @@
 - 来源：[教学影片](https://www.youtube.com/watch?v=uaCH923kH7k)、[英文规则](https://ultraboardgames.com/blood-bound/game-rules.php)
 - 改了 `app/blood/` 要把 `blood.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/blood.mjs`
 
-## 七大奇迹
+## 七大奇迹 7 Wonders
 
-《七大奇蹟 / 7 Wonders》的规则和流程图讲解：一回合三步、和邻居买资源、七种颜色、七个奇迹、科技和武力计算、全桌计分表，代码在 `app/wonders/`，入口在“更多桌游”。
+《七大奇迹 7 Wonders》的规则和流程图讲解：一回合三步、和邻居买资源、七种颜色、七个奇迹、科技和武力计算、全桌计分表，代码在 `app/wonders/`，入口在“更多桌游”。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/wonders/>**
 
 - 来源：[教学影片](https://www.youtube.com/watch?v=lyF_AYF4Z1I)、[英文规则](https://ultraboardgames.com/7wonders/game-rules.php)（第一版）
 - 改了 `app/wonders/` 要把 `wonders.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/wonders.mjs`
 
-## 富饶之城
+## 富饶之城 Citadels
 
-《富饒之城 / Citadels》的规则和流程图讲解：选角色、行动和建造、8 个角色和扩充角色、叫号助手、全桌计分表，代码在 `app/citadels/`，入口在“更多桌游”。
+《富饶之城 Citadels》的规则和流程图讲解：选角色、行动和建造、8 个角色和扩充角色、叫号助手、全桌计分表，代码在 `app/citadels/`，入口在“更多桌游”。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/citadels/>**
 
