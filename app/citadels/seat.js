@@ -3,7 +3,7 @@
 const read=()=>{const a=rd(K);return Array.from({length:12},(_,i)=>Array.isArray(a)&&typeof a[i]==='string'?cleanName(a[i]):'');};let nm=read(),act=0,num=()=>0,redo=()=>{};
 // 第 i 个玩家怎么称呼：选了名字就用名字，没选就用号码
 window.SP=i=>nm[i]||(i+1)+' 号';
-const own=()=>{let a=rd(NMK);if(!Array.isArray(a)){const g=rd('lrs-werewolf-v2'),h=rd('lrs-history');a=[...(g&&Array.isArray(g.names)?g.names:[]),...(Array.isArray(h)?h:[]).flatMap(x=>x&&Array.isArray(x.names)?x.names:[])];}return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);};
+const own=()=>{let a=rd(NMK);const old=!Array.isArray(a);if(old){const g=rd('lrs-werewolf-v2'),h=rd('lrs-history');a=[...(g&&Array.isArray(g.names)?g.names:[]),...(Array.isArray(h)?h:[]).flatMap(x=>x&&Array.isArray(x.names)?x.names:[])];}return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!(old?nmKnown:nmIn)(x)))].slice(0,60);};
 document.head.insertAdjacentHTML('beforeend',`<style>#seats{max-height:92dvh;overflow:auto;padding-bottom:0}#seats h3{margin:0}#seats .lab{margin:14px 0 0;font-size:15px;color:var(--mut)}#seats .so button{min-width:72px;padding:4px 12px;line-height:1.25;border-radius:12px}#seats .so small{display:block;font-size:12px;font-weight:400}
 #seats form{display:flex;gap:8px;margin-top:14px}#seats input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}#seats form button{min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-weight:700;white-space:nowrap}
 #seats .sm{min-height:1.5em;margin:6px 0 0;font-size:14px;color:var(--mut)}#seats .sb{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:var(--pan)}#seats .sb .btn{margin:0}#seats .sb .btn:first-child{background:none;color:var(--ink);border:1px solid var(--line)}
@@ -24,5 +24,5 @@ D.addEventListener('click',e=>{if(e.target===D)return D.close();const b=e.target
  else if(x){say('');sit(x);D.querySelector(`[data-seat="${act}"]`).focus({preventScroll:true});}
  else if(a==='clr'){nm=nm.map(()=>'');act=0;done();}else if(a==='ok')D.close();});
 D.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const f=D.querySelector('input'),n=cleanName(f.value),l=own(),v=[...NMG,...l].find(x=>x.toLowerCase()===n.toLowerCase());
- if(!n)return say('先填名字。');if(nm.slice(0,num()).includes(v||n))return say(`“${v||n}”已经坐好了。`);if(!v&&!nmKnown(n)){if(l.length>=60)return say('本机最多存 60 位，先到狼人杀的“玩家名字”删掉不用的。');put(NMK,[...l,n]);}f.value='';say(v?'':`已新增“${n}”，存在这台手机。`);sit(v||n);});
+ if(!n)return say('先填名字。');if(nm.slice(0,num()).includes(v||n))return say(`“${v||n}”已经坐好了。`);let kept=true;if(!v){if(l.length>=60)return say('本机最多存 60 位，先到狼人杀的“玩家名字”删掉不用的。');put(NMK,[...l,n]);kept=own().includes(n);}f.value='';say(v?'':kept?`已新增“${n}”，存在这台手机。`:`“${n}”这局可以用，但这台手机存不了名单。`);sit(v||n);});
 })();

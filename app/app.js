@@ -1,4 +1,4 @@
-const VER='v154'; // 与 sw.js 的版本号一致
+const VER='v155'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1907,8 +1907,8 @@ const NMT={nm:'南马群',other:'本机玩家','':'不用模板'}; // 名单在 
 let nmT='nm'; // 每次打开都从南马群开始；换模板只在这次有效
 // 法官手填过的名字（不在模板里的）归到“本机玩家”，只存本机；第一次用时把已有的名字带进来
 function nmOwn(){let a=null;try{a=JSON.parse(localStorage.getItem(NMK));}catch(e){}
- if(!Array.isArray(a))a=[...S.names,...loadHist().flatMap(g=>g.names||[])];
- return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!nmKnown(x)))].slice(0,60);}
+ const old=!Array.isArray(a);if(old)a=[...S.names,...loadHist().flatMap(g=>g.names||[])];
+ return [...new Set(a.map(x=>typeof x==='string'?cleanName(x):'').filter(x=>x&&!(old?nmKnown:nmIn)(x)))].slice(0,60);}
 const nmKeep=a=>{try{localStorage.setItem(NMK,JSON.stringify(a));}catch(e){}};
 // 打开下拉时才列名单：别的号码已用的名字不能重复选
 function nmFill(e){const me=e.previousElementSibling.value,used=[...document.querySelectorAll('.nms input')].map(x=>x.value).filter(x=>x&&x!==me),own=nmT?nmOwn():[],
@@ -1921,7 +1921,7 @@ function nmDraw(msg=''){const x=$('#nmx');if(!x)return;const own=nmOwn(),op=!!x.
  x.innerHTML=(nmT?note('点号码右边的箭头选名字，也可以照常手填。'):'')+`<div class="lbl"><strong>新增玩家</strong>名字只存在这台手机</div><div class="nma"><input id="nmn" maxlength="8" placeholder="新玩家的名字" aria-label="新玩家的名字" enterkeyhint="done" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229)nmAdd()"><button class="btn" onclick="nmAdd()">新增</button></div><p class="nmg" role="status">${msg}</p>`+(own.length?`<details class="nmy" ${op?'open':''}><summary>本机玩家 ${own.length} 位</summary>${note('点名字可以从名单里删掉，已录的对局不受影响。')}<div class="nmo">${own.map(n=>`<button class="btn" onclick="nmDel('${n}')" aria-label="从名单删除 ${n}">${n} ×</button>`).join('')}</div></details>`:'');}
 // 新增玩家：不用先坐下，直接存进本机名单，狼人杀和险恶疑航的下拉名单里都有
 function nmAdd(){const e=$('#nmn'),n=cleanName(e.value),own=nmOwn(),same=x=>x.toLowerCase()===n.toLowerCase(),say=t=>{$('.nmg').textContent=t;e.focus();};
- if(!n)return say('先填名字。');if(nmKnown(n)||own.some(same))return say(`“${n}”已经在名单里。`);if(own.length>=60)return say('本机最多存 60 位，先删掉不用的。');
+ if(!n)return say('先填名字。');if(nmIn(n)||own.some(same))return say(`“${n}”已经在名单里。`);if(own.length>=60)return say('本机最多存 60 位，先删掉不用的。');
  nmKeep([...own,n]);if(!nmOwn().includes(n))return say('这台手机存不了，可能是无痕模式。');nmDraw(`已新增“${n}”，点号码右边的箭头就能选。`);$('#nmn').focus();}
 function nmDel(n){nmKeep(nmOwn().filter(x=>x!==n));nmDraw();}
 // 主持人：换新局、撤销都保留，随对局存进历史、长图和导出
