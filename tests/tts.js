@@ -1,6 +1,6 @@
 // 朗读不泄露信息：17 个板子随机打局，同一夜同一步的朗读内容必须一样（不随刀口、药、技能用没用、谁出局而变），且不念任何号码；天亮那步要不要竞选警长全场都知道，不算
-(() => {
-const _adv=ADV;ADV=0;
+(async () => {
+const _adv=ADV;ADV=0;const _f=window.fetch;window.fetch=()=>new Promise(()=>{});
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const BS=window.__boards||Object.keys(BOARDS),full=BS.length/Object.keys(BOARDS).length;const texts={},norm=t=>t.replace(/\s+/g,'');
 const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
@@ -16,8 +16,9 @@ for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);save();render();
   if(!els.length){if(open)close_();else break;continue;}
   if(open&&Math.random()<.06){close_();continue;}
   try{pick(els).click();}catch(x){}
-  if(S.win&&Math.random()<.3)break;}}}
-ADV=_adv;save();render();
+  if(S.win&&Math.random()<.3)break;}
+ await new Promise(r=>setTimeout(r,0));}} // 每局让浏览器歇一下，才会清掉用过的画面；不歇会吃到十几 GB
+ADV=_adv;window.fetch=_f;save();render();
 let pass=0;const fails=[],ok=(n,c,d)=>{if(c)pass++;else fails.push(n+(d===undefined?'':' '+JSON.stringify(d).slice(0,400)));};
 const ids=Object.keys(texts);
 ok('朗读内容和屏幕口令不同时才另外列出',shown>1000*full&&!miss.length,[shown,miss.slice(0,5)]);ok('收集到足够多的步骤',ids.length>=300*full*.6,ids.length);

@@ -1,4 +1,4 @@
-const VER='s7'; // 与 sw.js 的版本号一致
+const VER='s8'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const FAC={sn:'白雪公主阵营',qu:'女王阵营',th:'第三阵营'};
 // 名字、阵营、喜欢苹果、喜欢蘑菇、能力；顺序和 img/roles.webp 的九格一样

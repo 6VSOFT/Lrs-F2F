@@ -17,7 +17,7 @@ const screens = async w => { const b = await browser(), {ev, size, cdp, shot, er
   await size(w, 812); await cdp('Page.navigate', {url}); await wait(READY);
   const check = async n => { const r = await ev(`(()=>{const t=document.querySelector('#app').innerText,vis=[...document.querySelectorAll('#app button:not(.tm):not(.tray button),#app a,.nav a')].filter(b=>b.offsetWidth);return{w:document.documentElement.scrollWidth<=innerWidth,b:vis.filter(b=>b.offsetHeight<44).map(b=>b.className+b.innerText).slice(0,4),t:(t.match(/undefined|NaN|null|\\[object/)||[])[0]||'',s:[...document.querySelectorAll('.th img,.tile img')].filter(i=>i.complete&&i.naturalWidth&&Math.abs(i.clientWidth/i.clientHeight-(i.closest('.tile')?1.25:i.naturalWidth/i.naturalHeight))>.03).length,c:[...document.querySelectorAll('.nav a,.tabs a,.face,.chip,.ib,.pick button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.innerText).slice(0,4)}})()`); ok('版面 ' + n, r.w && !r.b.length && !r.t && !r.c.length && !r.s, r); if (shots) { await sleep(400); await shot(`dice-${n.replace(/[\s/#]+/g, '-')}.png`); } };
   const ids = await ev('IDS'); await ev("match=['spider','strange'];dh='spider';dice=[1,2,3,4,6];q='连击'");
-  for (const h of ['#/', '#/match', '#/dice', '#/search', '#/cmp', ...ids.flatMap(i => ['skills', 'states', 'cards', 'panels'].map(t => `#/h/${i}/${t}`))]) { await ev(`location.hash='${h}'`); await sleep(120); await wait("[...document.querySelectorAll('.tile img')].every(i=>i.complete)"); await check(`${w} ${h}`); }
+  for (const h of ['#/', '#/match', '#/dice', '#/search', '#/cmp', '#/start', ...ids.flatMap(i => ['skills', 'states', 'cards', 'panels'].map(t => `#/h/${i}/${t}`))]) { await ev(`location.hash='${h}'`); await sleep(120); await wait("[...document.querySelectorAll('.tile img')].every(i=>i.complete)"); await check(`${w} ${h}`); }
   ok('没有脚本错误 ' + w, !errs.length, errs); } finally { await b.close(); } };
 try {
   await size(375, 812); await cdp('Page.navigate', {url}); await wait(READY);
@@ -40,6 +40,11 @@ try {
   await Promise.all([320, 375, 1100].map(screens));
   await size(844, 390); await go('#/h/widow'); ok('手机横放：固定的部分不超过屏幕三分之一', await ev("(document.querySelector('.stick').offsetHeight+document.querySelector('.nav').offsetHeight)<=innerHeight/3&&document.documentElement.scrollWidth<=innerWidth"), await ev("document.querySelector('.stick').offsetHeight+'+'+document.querySelector('.nav').offsetHeight")); await ev('scrollTo(0,300)'); await sleep(200); if (shots) await shot('dice-land.png');
   await size(375, 812);
+  // 快速入门
+  await go('#/'); await click('.qs'); await sleep(150); ok('首页点进快速入门', await ev("location.hash==='#/start'&&document.querySelectorAll('.list .si').length===10&&document.querySelectorAll('.tb').length===3"));
+  await click('[data-do=proll]'); ok('练习：投 5 颗', await ev("pr.n===1&&pr.d.length===5&&pr.d.every(v=>v>0&&v<7)")); await click('[data-lock="0"]'); await click('[data-lock="3"]'); const kept = await ev('[pr.d[0],pr.d[3]].join()'); await click('[data-do=proll]'); ok('练习：留下的不变', await ev('[pr.d[0],pr.d[3]].join()') === kept && await ev('pr.n') === 2); await click('[data-lock="3"]'); ok('练习：再点就不留', await ev('pr.k.join()') === '0');
+  await click('[data-do=proll]'); ok('练习：最多 3 次', await ev("pr.n===3&&document.querySelector('[data-do=proll]').disabled&&document.querySelector('[data-lock]').disabled")); ok('练习：列的技能和查骰子一样', await ev("(()=>{const r=solve(pr.h,pr.d);return r.ok.every(o=>document.querySelector('#app').innerText.includes(o.n))})()")); await click('[data-do=pnew]'); ok('练习：重新来', await ev('pr.n===0&&!pr.d.length')); await click('[data-ph=widow]'); ok('练习：换英雄', await ev("pr.h==='widow'"));
+  await click('main .go'); await sleep(150); ok('回到选英雄', await ev("!!document.querySelector('.tile')"));
   // 操作
   await go('#/'); await click('.tile[data-h=witch]'); await sleep(150); ok('点英雄进技能页', await ev("location.hash==='#/h/witch'&&document.querySelectorAll('.list>.it').length===H.witch.k.length"));
   await click('.tabs a:nth-child(3)'); ok('切到卡牌', await ev("document.querySelectorAll('.cd').length") === 32);

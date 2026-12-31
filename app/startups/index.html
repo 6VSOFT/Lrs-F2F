@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>初创公司 Startups · 规则和计分</title>
+<meta name="description" content="初创公司 Startups 规则和流程图讲解：抽牌付钱、市场、反垄断标记、看例子算钱，附全桌计分表和四盘赛，可离线使用">
+<meta name="theme-color" content="#f5efdf">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5efdf;--pan:#ffffff;--pan2:#dfeceb;--line:#7fa3a3;--ink:#16243d;--mut:#4b596b;--y:#17606b;--red:#b23a2c;--qb:#fdeec2;--inv:#ffffff;--on:#ffffff;--g:#1f6b53;--r:12px;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+#won td:first-child,#won td:nth-child(2){white-space:nowrap}.cd{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cd li{border-left:12px solid var(--k);border-radius:8px;background:var(--pan);padding:10px 14px}.cd b{display:block}
+.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}.i0{--f:#ab3f22}.i1{--f:#0d626c}.i2{--f:#6d4a94}
+.wn{color:var(--red);font-weight:700;margin-top:8px}</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>初创公司<small>规则和计分</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="1080" height="600"><div><h1>当最大的股东</h1><p>六家公司，一人出 10 枚硬币。每家公司只有股票最多的人能收钱，其他有股票的人都要付给他。</p><p class="mut">3–7 人 · 10 岁以上 · 约 20 分钟</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#set">开局</a><a href="#anti">反垄断</a><a href="#score">算钱</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一回合两步：拿 1 张，出 1 张</h2>
+<div class="row"><div><i class="im a_" data-i="0"></i><p><b>从牌堆抽</b>市场上每张牌，都要先放 1 枚硬币上去。</p></div><div><i class="im a_" data-i="2"></i><p><b>或从市场拿</b>牌上的硬币也归你，不用付钱。</p></div><div><i class="im a_" data-i="3"></i><p><b>出在面前</b>当成你的股票，之后不能收回。</p></div><div><i class="im a_" data-i="4"></i><p><b>或丢到市场</b>别人可以拿走。</p></div></div>
+<h2>流程图 1：先拿 1 张</h2>
+<div class="fl"><div class="q"><b>市场上有牌吗？</b></div><div class="br"><div><span class="l">没有</span><i class="a"></i><div class="n"><b>抽牌堆</b><span>不用付钱</span></div></div><div><span class="l">有</span><i class="a"></i><div class="n"><b>二选一</b></div></div></div><i class="a"></i><div class="q"><b>要抽牌堆，还是拿市场的？</b></div><div class="br"><div><span class="l">抽牌堆</span><i class="a"></i><div class="n"><b>每张市场牌放 1 枚</b><span>有反垄断标记的那家不用放</span></div><i class="a"></i><div class="n"><b>再抽 1 张</b></div></div><div><span class="l">拿市场</span><i class="a"></i><div class="n"><b>拿 1 张和上面的钱</b><span>有反垄断标记的那家不能拿</span></div></div></div><i class="a"></i><div class="n"><b>手上变成 4 张</b></div></div>
+<div class="why"><ul><li>钱不够放满每一张，就<b>不能抽牌堆</b>，只能从市场拿。</li><li>硬币是放在牌上，不是给别人。谁拿那张牌，谁就拿到钱。</li></ul></div>
+<h2>流程图 2：再出 1 张</h2>
+<div class="fl"><div class="q"><b>这张要当股票吗？</b></div><div class="br"><div><span class="l">要</span><i class="a"></i><div class="e ok"><b>放在自己面前</b><span>正面朝上</span></div></div><div><span class="l">不要</span><i class="a"></i><div class="n"><b>想丢到市场</b></div></div></div><i class="a"></i><div class="q"><b>这回合刚从市场拿过同一家的牌吗？</b></div><div class="br"><div><span class="l">拿过</span><i class="a"></i><div class="e"><b>不能丢这家</b><span>换另一张</span></div></div><div><span class="l">没有</span><i class="a"></i><div class="e ok"><b>丢到市场</b></div></div></div><i class="a"></i><div class="n"><b>换左边的人</b></div></div>
+<div class="why"><ul><li>手牌永远回到 3 张。</li><li>从市场拿了河马，就不能把河马丢回市场，换一张旧的也不行。</li><li>从市场拿的牌，可以马上放在自己面前。</li></ul></div>
+</section>
+
+<section id="set"><h2>开局准备</h2>
+<ol style="margin-top:14px"><li>每人拿 10 枚硬币，「1」那面朝上。</li><li>45 张牌洗匀，<b>抽掉 5 张，不能看</b>，放回盒里。</li><li>每人发 3 张，自己看就好。</li><li>剩下的当牌堆，牌堆四周就是市场。一开始市场没有牌。</li><li>年纪最小的人先开始，照顺时针轮流。</li></ol>
+<h3>六家公司</h3>
+<p>牌上的数字，就是这家公司一共有几张。</p>
+<table class="num"><thead><tr><th>数字</th><th>公司</th><th>一共</th></tr></thead><tbody><tr><td>5</td><td>长颈鹿啤酒</td><td>5 张</td></tr><tr><td>6</td><td>汪汪游戏</td><td>6 张</td></tr><tr><td>7</td><td>火烈鸟软件</td><td>7 张</td></tr><tr><td>8</td><td>章鱼咖啡</td><td>8 张</td></tr><tr><td>9</td><td>河马电力</td><td>9 张</td></tr><tr><td>10</td><td>大象火星旅行</td><td>10 张</td></tr></tbody></table>
+<p class="mut" style="margin-top:8px">中文名照英文版翻译，和你手上的可能不同，看数字就对得上。</p>
+</section>
+
+<section id="anti"><h2>反垄断标记</h2>
+<p>面前股票最多的人，拿那家公司的标记。每家只有 1 个。</p>
+<div class="row"><div><i class="im a_" data-i="5"></i><p><b>拿到标记以后</b>不能再从市场拿这家的牌。好处是抽牌时，也不用为这家付钱。</p></div></div>
+<h2>流程图 3：标记给谁</h2>
+<div class="fl"><div class="n"><b>有人把股票放在面前</b></div><i class="a"></i><div class="q"><b>这家的标记有人拿了吗？</b></div><div class="br"><div><span class="l">还没有</span><i class="a"></i><div class="e ok"><b>他拿标记</b><span>只有 1 张也可以</span></div></div><div><span class="l">有人拿了</span><i class="a"></i><div class="n"><b>比一比</b></div></div></div><i class="a"></i><div class="q"><b>他面前的张数，比那个人多吗？</b></div><div class="br"><div><span class="l">一样或更少</span><i class="a"></i><div class="n"><b>标记不动</b></div></div><div><span class="l">比较多</span><i class="a"></i><div class="e ok"><b>标记换到他面前</b><span>马上换</span></div></div></div></div>
+<div class="why"><ul><li>只比<b>面前</b>的牌，手牌不算。</li><li>平手不换人。</li><li>有标记也可以继续把手上的那家牌放到面前。</li></ul></div>
+</section>
+
+<section id="score"><h2>游戏结束和算钱</h2>
+<p>有人抽走牌堆最后 1 张，他再出 1 张牌，马上结束。</p>
+<ol style="margin-top:14px"><li>市场上的牌拿走，不算。</li><li>每人把最后 3 张手牌也放到面前。</li><li>一家一家公司算：谁最多？</li><li>不是最多的人，每有 1 张，就付 1 枚硬币给他。</li><li>收到的硬币<b>翻到「3」那面</b>，变成 3 元。</li></ol>
+<div class="row"><div><i class="im a_" data-i="6"></i><p><b>付钱</b>用「1」那面的硬币付。</p></div><div><i class="im a_" data-i="7"></i><p><b>翻面</b>收钱的人翻面，1 元变 3 元。</p></div><div><i class="im a_" data-i="8"></i><p><b>最多的人平手</b>这家公司没人付，也没人收。</p></div></div>
+<h3>看例子：章鱼咖啡</h3>
+<table class=""><thead><tr><th>玩家</th><th>有几张</th><th>结果</th></tr></thead><tbody><tr><td>1 号</td><td>4 张</td><td>收 3 枚，变成 9 元</td></tr><tr><td>2 号</td><td>2 张</td><td>付 2 元</td></tr><tr><td>3 号</td><td>1 张</td><td>付 1 元</td></tr><tr><td>4 号</td><td>0 张</td><td>不用付</td></tr></tbody></table>
+<p class="mut" style="margin-top:8px">如果 2 号也有 4 张，就是平手，大家都不用付。</p>
+<div class="why"><ul><li>最后钱最多的人赢。</li><li>同分，比谁的 3 元硬币多。再一样，后轮到的人赢。</li><li>收来的 3 元不能拿去付别家。1 元不够付，直接用加减算。</li></ul></div>
+<h3>全桌计分表</h3>
+<p>先算好每人剩几枚 1 元，再填每家有几张。谁付给谁会自动算。</p>
+<p class="lab">谁先开始（同分时要用）</p><div class="ch" id="st1" role="group" aria-label="谁先开始" data-nofind></div>
+<div data-nofind><div class="ch" id="sn" role="group" aria-label="人数"></div><div class="box"><p class="lab">点一个玩家，填分数</p><div class="ch" id="sp" role="group" aria-label="玩家"></div><h3 id="sh"></h3><div id="sf"></div></div><div id="st" aria-live="polite"></div><button class="lnk" id="sx">开新的一局</button></div><div id="co" aria-live="polite" data-nofind></div>
+<h3>四盘赛</h3>
+<p>想玩久一点，可以连玩四盘。每盘第一名 +2，第二名 +1，最后一名 −1。</p>
+<div data-nofind><div id="se" aria-live="polite"></div><button class="lnk" id="sadd">把这一盘记进四盘赛</button><button class="lnk" id="sdel">撤回上一盘</button></div>
+</section>
+
+<section id="faq"><h2>新手小贴士</h2>
+<div class="why"><ul><li>别每家都买一两张，最后会一直付钱。</li><li>数字小的公司，3 张就可能是第一名。</li><li>市场上的牌堆满硬币时，就算不想要那家，拿了也赚钱。</li><li>留意谁手上藏着牌。最后 3 张手牌常常会翻盘。</li></ul></div>
+<h2>常见问题</h2>
+<details><summary>我有反垄断标记，抽牌堆抽到同一家怎么办？</summary><p>可以。照样能放在面前，也能丢到市场。标记只管从市场拿牌。</p></details><details><summary>可以把刚抽到的牌丢到市场吗？</summary><p>从牌堆抽的可以。从市场拿的就不行，同一家的都不行。</p></details><details><summary>没有硬币了怎么办？</summary><p>只能从市场拿牌，拿到有硬币的牌就有钱了。如果市场的每一家你都有标记，就不用付钱，可以抽牌堆。</p></details><details><summary>标记在我这里，别人和我一样多，要给他吗？</summary><p>不用。要比你多才换。</p></details><details><summary>最后收到的 3 元，可以付给下一家吗？</summary><p>不行。付钱只能用原本的 1 元。</p></details><details><summary>最后一个人抽完牌堆，还要出牌吗？</summary><p>要。他出完 1 张，游戏才结束。</p></details>
+</section>
+
+<footer><p>按中文教学影片整理，并对照英文和德文规则。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸 Mino Dice<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../blood/">血契猎杀<small>规则和推理</small></a><a class="ap" href="../wonders/">七大奇迹 7 Wonders<small>规则和计分</small></a><a class="ap" href="../citadels/">富饶之城 Citadels<small>规则和叫号</small></a><a class="ap" href="../harmonies/">和谐 HARMONIES<small>规则和计分</small></a><a class="ap" href="../grove/">竹林之中 In a Grove<small>规则和找凶手</small></a><a class="ap" href="../kingfate/">翻转命运：王权之路<small>规则和计数</small></a><a class="ap" href="../rose/">血与刃的白蔷薇<small>规则和结算</small></a><a class="ap" href="../middle/">魔戒：中洲对决<small>规则和胜负</small></a><a class="ap" href="../duel/">七大奇迹：对决<small>规则和计分</small></a><a class="ap" href="../puerto/">波多黎各<small>规则和计分</small></a><a class="ap" href="../sheriff/">诺丁汉警长<small>规则和计分</small></a><a class="ap" href="../letter/">情书 Love Letter<small>规则和记牌</small></a><a class="ap" href="../deadman/">亡者神抽<small>规则和计分</small></a><a class="ap" href="../modern/">现代艺术<small>规则和画价</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../names.js"></script><script src="seat.js"></script><script src="startups.js"></script><script src="tool.js"></script></body></html>

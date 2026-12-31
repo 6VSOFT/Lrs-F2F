@@ -1,5 +1,6 @@
-(() => {
+(async () => {
 const _adv=ADV;ADV=0;
+const _f=window.fetch;window.fetch=()=>new Promise(()=>{}); // 乱点会点到“检查新版”，下载不返回就不会中途刷新
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const bad={};const note=(k,d)=>{(bad[k]=bad[k]||{n:0,eg:d}).n++;};
 const onerr=e=>note('exception',e.message+' '+(e.filename||'')+':'+(e.lineno||''));addEventListener('error',onerr);
@@ -61,8 +62,9 @@ for(const bd of BS){for(let run=0;run<6;run++){
  }
  days+=S.day;
  // undo everything
+ await new Promise(r=>setTimeout(r,0)); // 每局停一下，让浏览器清掉旧画面。一直不停会吃到 19 GB，GitHub 的机器会整台卡死
  let g=0;while(undo.length&&g++<400){doUndo();if(/undefined|NaN/.test(document.querySelector('#app').textContent))note('undo bad text');}
 }}
 removeEventListener('error',onerr);
-ADV=_adv;return JSON.stringify({clicks,days,wins:wins>0,bad});
+ADV=_adv;window.fetch=_f;return JSON.stringify({clicks,days,wins:wins>0,bad});
 })()

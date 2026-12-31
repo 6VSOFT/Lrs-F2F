@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>翻转命运：王权之路 · 规则和计数</title>
+<meta name="description" content="翻转命运：王权之路 规则和流程图讲解：怎么读故事卡、翻面和放回、三个计数，附计数器和 12 个结局打勾，不透露剧情，可离线使用">
+<meta name="theme-color" content="#f7f0e2">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f0e2;--pan:#ffffff;--pan2:#ece2f3;--line:#a58cb8;--ink:#2a1a38;--mut:#5d4c69;--y:#6a2f86;--red:#a92f3a;--qb:#fbeec8;--inv:#ffffff;--on:#ffffff;--g:#256b4c;--r:12px;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+#won td:first-child,#won td:nth-child(2){white-space:nowrap}.cd{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cd li{border-left:12px solid var(--k);border-radius:8px;background:var(--pan);padding:10px 14px}.cd b{display:block}
+.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}.i0{--f:#ab3f22}.i1{--f:#0d626c}.i2{--f:#6d4a94}
+#cf .nf input{font-size:16px}#ce{margin-top:12px}</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>翻转命运：王权之路<small>规则和计数</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="1080" height="600"><div><h1>你是下一任国王</h1><p>读故事、做选择、翻转卡牌。每个决定都会改变后面的路，一共有 12 个结局。</p><p class="mut">1 人以上，合作玩 · 约 35 分钟 · 这页不透露剧情</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#icon">图标</a><a href="#count">计数</a><a href="#end">结局</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>一张卡怎么玩</h2>
+<div class="row"><div><i class="im a_" data-i="0"></i><p><b>只读上半部</b>下半部先不要看。</p></div><div><i class="im a_" data-i="1"></i><p><b>选一个</b>几个选项里挑一个。</p></div><div><i class="im a_" data-i="2"></i><p><b>移动夹子</b>照选项写的，加或减数值。</p></div><div><i class="im a_" data-i="3"></i><p><b>翻或放回</b>照图标处理这张卡。</p></div></div>
+<h2>流程图 1：读故事</h2>
+<div class="fl"><div class="n"><b>看牌堆最上面的卡</b><span>只读上半部</span></div><i class="a"></i><div class="q"><b>选项有条件吗？</b><span>例如要先有某个关键词</span></div><div class="br"><div><span class="l">没有，或我达到</span><i class="a"></i><div class="n"><b>可以选</b></div></div><div><span class="l">我没达到</span><i class="a"></i><div class="n"><b>不能选这个</b></div></div></div><i class="a"></i><div class="n"><b>选一个，移动夹子</b></div><i class="a"></i><div class="n"><b>照图标处理这张卡</b></div><i class="a"></i><div class="q"><b>有数值到顶或归零吗？</b></div><div class="br"><div><span class="l">没有</span><i class="a"></i><div class="n"><b>继续</b></div></div><div><span class="l">有</span><i class="a"></i><div class="n"><b>照计数卡做</b><span>做完才能读下一张</span></div></div></div><i class="a"></i><div class="q"><b>读到结局了吗？</b></div><div class="br"><div><span class="l">还没</span><i class="a"></i><div class="n"><b>读下一张</b></div><p class="back">↑ 重来</p></div><div><span class="l">到了</span><i class="a"></i><div class="e ok"><b>这一次玩完了</b></div></div></div></div>
+<div class="why"><ul><li>不要偷看后面的卡，也不要看卡的背面。</li><li>每张卡有两面，每面上下各一段，一共 <b>4 段故事</b>。现在读到哪一段，看你之前怎么翻。</li><li>几个人一起玩，就一起讨论，选一个大家同意的。</li></ul></div>
+<h2>开局准备</h2>
+<ol style="margin-top:14px"><li>照右上角的编号，把卡从小到大排好。<b>不要洗牌</b>。</li><li>读 1 号卡，再照它说的做。</li><li>20 号以前的卡先放旁边，剧情叫你拿才拿。</li><li>照 20 号卡，把三个夹子夹到计数卡上。</li><li>从第 1 章开始读。卡上会写要拿哪几张组成牌堆。</li></ol>
+<p class="mut" style="margin-top:8px">20 号卡边上有红色和黄色三角形。黄色是简单模式，红色是一般模式。没有黄色的那一边，就夹红色。</p>
+</section>
+
+<section id="icon"><h2>图标是什么意思</h2>
+<p>选好以后，看选项旁边的图标，照着翻。</p>
+<div class="row"><div><i class="im a_" data-i="3"></i><p><b>从下往上翻</b>捏住卡的下边，往上翻到背面。</p></div><div><i class="im a_" data-i="4"></i><p><b>横着翻</b>像翻书一样，左右翻到背面。</p></div><div><i class="im a_" data-i="5"></i><p><b>放到牌堆底</b>翻好以后放到最下面。之后会再遇到，后果到时才知道。</p></div></div>
+<table class=""><thead><tr><th>看到</th><th>怎么做</th></tr></thead><tbody><tr><td>卡片加感叹号</td><td>翻好以后，<b>马上读</b>。</td></tr><tr><td>卡片放到一叠下面</td><td>翻好以后，放到牌堆最底下。</td></tr><tr><td>打叉的一叠卡</td><td>丢掉现在的牌堆。</td></tr><tr><td>卡片加编号</td><td>拿那个编号的卡。这种不用随机。</td></tr><tr><td>书本、马车等图案</td><td>从有这个图案的卡里，随机拿 1 张放进牌堆。</td></tr><tr><td>羽毛、太阳、皇冠</td><td>学识、欢愉、君威这三个计数。</td></tr></tbody></table>
+<h2>流程图 2：选完怎么处理卡</h2>
+<div class="fl"><div class="q"><b>要翻面吗？</b></div><div class="br"><div><span class="l">要</span><i class="a"></i><div class="n"><b>照箭头翻</b><span>从下往上，或左右翻</span></div></div><div><span class="l">不用</span><i class="a"></i><div class="n"><b>不翻</b></div></div></div><i class="a"></i><div class="q"><b>要马上读吗？</b></div><div class="br"><div><span class="l">有感叹号</span><i class="a"></i><div class="e ok"><b>马上读上半部</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="e ok"><b>照图标放好</b><span>牌堆最下面，或留在面前</span></div></div></div></div>
+<div class="why"><ul><li>上下翻和左右翻，读到的故事不一样，不要翻错。</li><li>拿到关键词或物品的卡，放在面前。有些选项要有它才能选。</li></ul></div>
+</section>
+
+<section id="count"><h2>第 1 章的三个计数</h2>
+<div class="row"><div><i class="im a_" data-i="6"></i><p><b>学识（羽毛）</b>0 到 5。到 5，就拿 1 张书本卡放进牌堆，学识改回 1。</p></div><div><i class="im a_" data-i="7"></i><p><b>欢愉（太阳）</b>0 到 7。归零，丢掉牌堆，拿 2 号卡。</p></div><div><i class="im a_" data-i="8"></i><p><b>君威（皇冠）</b>0 到 7。归零，丢掉牌堆，拿 33 号卡。</p></div></div>
+<div class="why"><ul><li>不能超过最高，也不能低于 0。多出来的点数就不算。</li><li>先做完这张卡上的全部图标，再照计数卡做。</li><li>欢愉归零，故事很可能就提早结束。快没有的时候要小心。</li></ul></div>
+<h3>计数器</h3>
+<p>没有夹子，或怕碰掉，就用这个。</p>
+<div class="box" id="ct" data-nofind><div class="ch" id="ch" role="group" aria-label="第几章"></div><div id="cs"></div><div id="cr" aria-live="polite"></div><details id="ce" hidden><summary>照新的计数卡，改名字和最高</summary><div id="cf"></div></details><button class="lnk" id="cx">从第 1 章重新开始</button></div>
+<p class="mut" style="margin-top:8px">一开始是学识 2、欢愉 4、君威 4，这是影片里简单模式的数字。如果你的 20 号卡不一样，照卡上的改。</p>
+</section>
+
+<section id="end"><h2>12 个结局</h2>
+<p>三章可以一次玩完，也可以分开玩。找到一个结局，就点一格。</p>
+<div class="box" data-nofind><div class="ch" id="es" role="group" aria-label="找到的结局"></div><div id="er" aria-live="polite"></div><button class="lnk" id="ex">清掉结局记录</button></div>
+<h3>再玩一次</h3>
+<ol style="margin-top:14px"><li>照编号把全部卡排回去，每张都翻回正面。</li><li>从 1 号卡开始。</li><li>第 1 章开头那几张，第一次照顺序读。<b>第二次起可以先洗匀</b>。</li></ol>
+</section>
+
+<section id="faq"><h2>新手小贴士</h2>
+<div class="why"><ul><li>不要让一个数值一直掉。三个都留一点比较安全。</li><li>学识到 5 会多一张新故事，值得试一次。</li><li>第二次玩，故意选不一样的，才找得到新结局。</li></ul></div>
+<h2>常见问题</h2>
+<details><summary>可以几个人一起玩？</summary><p>1 个人就能玩。人多就轮流念故事，一起决定。没有谁赢谁输。</p></details><details><summary>要先玩过第一款《翻转命运》吗？</summary><p>不用。玩法差不多，故事是分开的。</p></details><details><summary>不小心洗乱了怎么办？</summary><p>照右上角的编号，从小到大排回去就好。</p></details><details><summary>数值已经是 0，还要再减呢？</summary><p>不用再减，多的点数不算。</p></details><details><summary>同一张卡让两个数值都到底，先做哪个？</summary><p>试玩影片没有遇到。请看说明书的常见问题那一页。</p></details><details><summary>第 2、3 章也是这三个计数吗？</summary><p>每一章看那一章的计数卡。计数器可以改名字和最高。</p></details><details><summary>这页会不会透露剧情？</summary><p>不会。只有规则和计数卡上写的字。</p></details>
+</section>
+
+<footer><p>按中文试玩影片和出版社的介绍整理。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸 Mino Dice<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../blood/">血契猎杀<small>规则和推理</small></a><a class="ap" href="../wonders/">七大奇迹 7 Wonders<small>规则和计分</small></a><a class="ap" href="../citadels/">富饶之城 Citadels<small>规则和叫号</small></a><a class="ap" href="../harmonies/">和谐 HARMONIES<small>规则和计分</small></a><a class="ap" href="../startups/">初创公司 Startups<small>规则和计分</small></a><a class="ap" href="../grove/">竹林之中 In a Grove<small>规则和找凶手</small></a><a class="ap" href="../rose/">血与刃的白蔷薇<small>规则和结算</small></a><a class="ap" href="../middle/">魔戒：中洲对决<small>规则和胜负</small></a><a class="ap" href="../duel/">七大奇迹：对决<small>规则和计分</small></a><a class="ap" href="../puerto/">波多黎各<small>规则和计分</small></a><a class="ap" href="../sheriff/">诺丁汉警长<small>规则和计分</small></a><a class="ap" href="../letter/">情书 Love Letter<small>规则和记牌</small></a><a class="ap" href="../deadman/">亡者神抽<small>规则和计分</small></a><a class="ap" href="../modern/">现代艺术<small>规则和画价</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="kingfate.js"></script><script src="tool.js"></script></body></html>

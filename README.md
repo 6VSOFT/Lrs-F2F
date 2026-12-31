@@ -31,7 +31,7 @@
 
 ## Dice Throne 英雄速查
 
-查 Dice Throne 英雄的技能、状态和卡牌，代码在 `app/dice/`，和狼人杀互不影响。目前有蜘蛛侠（迈尔斯）、绯红女巫、奇异博士、黑寡妇。
+快速入门（一回合 8 步、进攻流程图、练习投骰，按[中文教学影片](https://www.bilibili.com/video/BV1sL411H7Vb/)和英文规则整理），再查 Dice Throne 英雄的技能、状态和卡牌，代码在 `app/dice/`，和狼人杀互不影响。目前有蜘蛛侠（迈尔斯）、绯红女巫、奇异博士、黑寡妇。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/dice/>**（狼人杀首页也有入口）
 
@@ -95,7 +95,7 @@
 
 ## 桌游计分表选玩家名字
 
-神骰鬼脸、瞎掰王、七大奇迹、富饶之城、和谐的计分表可以按“选玩家名字”，从南马群名单和本机玩家里选，也可以当场新增；不选就用“1 号、2 号”。名字存在本机，五款共用同一桌座位，开新的一局会保留。代码是各款的 `seat.js`（内容要完全一样），名单在 `app/names.js`；改名单要把狼人杀、险恶疑航和这五款的版本号都加一。
+神骰鬼脸、瞎掰王、七大奇迹、富饶之城、和谐、初创公司、七大奇迹：对决、波多黎各、诺丁汉警长、情书、亡者神抽的计分表，还有竹林之中的标记记录可以按“选玩家名字”，从南马群名单和本机玩家里选，也可以当场新增；不选就用“1 号、2 号”。名字存在本机，十二款共用同一桌座位，开新的一局会保留。代码是各款的 `seat.js`（内容要完全一样），名单在 `app/names.js`；改名单要把狼人杀、险恶疑航和这十二款的版本号都加一。
 
 ## 神骰鬼脸 Mino Dice
 
@@ -170,6 +170,105 @@
 
 - 来源：[中文教学页](https://6vsoft.github.io/BgRules/#/g/harmonies)、[英文规则摘要](https://lehi-innovation.github.io/boardgame-rules/rules/harmonies/)；图片取自中文教学页里的说明书原图，版权归原作者
 - 改了 `app/harmonies/` 要把 `harmonies.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/harmonies.mjs`
+
+## 初创公司 Startups
+
+《初创公司 Startups》的规则和流程图讲解：拿牌付钱、反垄断标记、算钱例子、全桌计分表、四盘赛，代码在 `app/startups/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/startups/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1TQSyBcEy4/)、[出版社介绍](https://oinkgames.com/en/games/analog/startups)、[英文评测](https://opinionatedgamers.com/2017/07/06/startups-review-by-jeff-lingwall/)；插图是原创重画
+- 改了 `app/startups/` 要把 `startups.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/startups.mjs`
+
+## 竹林之中 In a Grove
+
+《竹林之中 In a Grove》的规则和流程图讲解：看牌、找凶手、糊涂标记、新旧版差别、找凶手小工具、标记记录，代码在 `app/grove/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/grove/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1oU411o7qM/)、出版社介绍和旧版英文说明书；插图是原创重画
+- 改了 `app/grove/` 要把 `grove.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/grove.mjs`
+
+## 翻转命运：王权之路
+
+《翻转命运：王权之路 FateFlip: By Royal Decree》的规则和流程图讲解：读卡、翻面、图标、三个计数、计数器、12 个结局打勾，不透露剧情，代码在 `app/kingfate/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/kingfate/>**
+
+- 来源：[中文试玩影片](https://www.bilibili.com/video/BV13P9qB9EwP/)、[出版社介绍](https://www.alleycatgames.com/byroyaldecree)；插图是原创重画
+- 改了 `app/kingfate/` 要把 `kingfate.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/kingfate.mjs`
+
+## 血与刃的白蔷薇
+
+《血与刃的白蔷薇》的规则和流程图讲解：身份、夜晚、出牌结算、魔法之书 12 条、结算小工具，代码在 `app/rose/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/rose/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1oxyTzCEAd/)和几篇中文介绍；插图是原创重画
+- 改了 `app/rose/` 要把 `rose.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/rose.mjs`
+
+## 魔戒：中洲对决
+
+《魔戒：中洲对决》的规则和流程图讲解：拿牌、六种颜色、种族奖励、地图、三种马上赢、胜负小工具，代码在 `app/middle/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/middle/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1iEjNzYEcm/)、英文规则；插图是原创重画
+- 改了 `app/middle/` 要把 `middle.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/middle.mjs`
+
+## 七大奇迹：对决
+
+《七大奇迹：对决》的规则和流程图讲解：拿牌、买资源、军事、科技、奇迹、进步标记、买资源小工具、计分表，代码在 `app/duel/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/duel/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV18U4y1m7R7/)、英文规则；插图是原创重画
+- 改了 `app/duel/` 要把 `duel.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/duel.mjs`
+
+## 波多黎各
+
+《波多黎各》的规则和流程图讲解：七个角色、卖货装船、全部建筑、盖建筑价钱、全桌计分表，代码在 `app/puerto/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/puerto/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1SL4y1c753/)、英文规则；插图是原创重画
+- 改了 `app/puerto/` 要把 `puerto.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/puerto.mjs`
+
+## 诺丁汉警长
+
+《诺丁汉警长》的规则和流程图讲解：装袋、申报、检查谁付钱、检查小工具、全桌计分表，代码在 `app/sheriff/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/sheriff/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV12E411M72H/)、英文规则；插图是原创重画
+- 改了 `app/sheriff/` 要把 `sheriff.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/sheriff.mjs`
+
+## 情书 Love Letter
+
+《情书 Love Letter》的规则和流程图讲解：新版 21 张和旧版 16 张的效果、记牌器、标记计数，代码在 `app/letter/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/letter/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1yJ411N79i/)、英文规则；插图是原创重画
+- 改了 `app/letter/` 要把 `letter.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/letter.mjs`
+
+## 亡者神抽
+
+《亡者神抽》的规则和流程图讲解：抽牌、爆掉、十种花色、全桌计分表，代码在 `app/deadman/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/deadman/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1Ex411R7JW/)、英文规则；插图是原创重画
+- 改了 `app/deadman/` 要把 `deadman.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/deadman.mjs`
+
+## 现代艺术
+
+《现代艺术》的规则和流程图讲解：五种拍卖、画价怎么涨、画价小工具，代码在 `app/modern/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/modern/>**
+
+- 来源：[中文教学影片](https://www.bilibili.com/video/BV1m42FBoEwP/)、英文规则；插图是原创重画
+- 改了 `app/modern/` 要把 `modern.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/modern.mjs`
 
 ## 桌游共用小工具
 

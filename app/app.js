@@ -1,4 +1,4 @@
-const VER='v158'; // 与 sw.js 的版本号一致
+const VER='v159'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1794,6 +1794,17 @@ const GAMES=[
  {k:'wonders',n:'七大奇迹 7 Wonders',s:'规则和计分 · 3–7\u00a0人',c:'wd'},
  {k:'citadels',n:'富饶之城 Citadels',s:'规则和叫号 · 2–8\u00a0人',c:'ci'},
  {k:'harmonies',n:'和谐 HARMONIES',s:'规则和计分 · 1–4\u00a0人',c:'hm'},
+ {k:'startups',n:'初创公司 Startups',s:'规则和计分 · 3–7\u00a0人',c:'su'},
+ {k:'grove',n:'竹林之中 In a Grove',s:'规则和找凶手 · 2–5\u00a0人',c:'gv'},
+ {k:'kingfate',n:'翻转命运：王权之路',s:'规则和计数 · 1\u00a0人以上',c:'kf'},
+ {k:'rose',n:'血与刃的白蔷薇',s:'规则和结算 · 5–10\u00a0人',c:'g-rose'},
+ {k:'middle',n:'魔戒：中洲对决',s:'规则和胜负 · 2\u00a0人',c:'g-middle'},
+ {k:'duel',n:'七大奇迹：对决',s:'规则和计分 · 2\u00a0人',c:'g-duel'},
+ {k:'puerto',n:'波多黎各',s:'规则和计分 · 2–5\u00a0人',c:'g-puerto'},
+ {k:'sheriff',n:'诺丁汉警长',s:'规则和计分 · 3–5\u00a0人',c:'g-sheriff'},
+ {k:'letter',n:'情书 Love Letter',s:'规则和记牌 · 2–6\u00a0人',c:'g-letter'},
+ {k:'deadman',n:'亡者神抽',s:'规则和计分 · 2–4\u00a0人',c:'g-deadman'},
+ {k:'modern',n:'现代艺术',s:'规则和画价 · 3–5\u00a0人',c:'g-modern'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;

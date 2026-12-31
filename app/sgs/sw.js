@@ -1,4 +1,4 @@
-const V='sgs-c8'; // 改了 sgs/ 里的文件，这里和 sgs.js 的 VER 一起加一
+const V='sgs-c9'; // 改了 sgs/ 里的文件，这里和 sgs.js 的 VER 一起加一
 const FILES=['./','./index.html','./sgs.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sgs-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

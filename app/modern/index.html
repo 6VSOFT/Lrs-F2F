@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>现代艺术 · 规则和画价</title>
+<meta name="description" content="现代艺术 Modern Art 规则和流程图讲解：五种拍卖、画价怎么涨、四季结算，附画价小工具，可离线使用">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f5f0;--pan:#ffffff;--pan2:#ebe7dc;--line:#99927f;--ink:#1b1b1f;--mut:#56545c;--y:#1d3f9a;--red:#b3261e;--qb:#ffe9a8;--inv:#ffffff;--on:#ffffff;--g:#1f6a49;--r:12px;color-scheme:light}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:calc(72px + env(safe-area-inset-top));scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1{font-size:30px;line-height:1.2;font-weight:800}h2{font-size:24px;line-height:1.3;font-weight:800;margin:40px 0 6px}h3{font-size:19px;line-height:1.4;font-weight:700;margin:26px 0 8px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:720px;margin:0 auto;padding:0 16px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;min-height:60px;padding-top:max(8px,env(safe-area-inset-top))}.top b{flex:1;font-size:18px;line-height:1.25}.top small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.ib{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:15px;white-space:nowrap}
+.logo{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;overflow:hidden;flex:none}.logo img{width:100%;height:100%;display:block}.spin img{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.hero{margin-top:8px;border-radius:var(--r);background:var(--pan);border:1px solid var(--line);overflow:hidden}.hero img{display:block;width:100%;height:auto}.hero>div{padding:16px 18px 18px}.hero p{margin-top:8px}@media(min-width:600px){.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:12px;padding:max(8px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav a{display:grid;place-items:center;min-height:46px;border-radius:10px;background:var(--pan);text-decoration:none;font-size:15px;white-space:nowrap}.nav a[aria-current]{background:var(--y);color:var(--on);font-weight:700}
+ol,ul{padding-left:1.4em}li+li{margin-top:6px}li::marker{color:var(--y);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.trio div{background:var(--pan);border-radius:var(--r);padding:12px 10px;text-align:center;font-size:15px;line-height:1.45}.trio b{display:block;font-size:19px;color:var(--y)}
+/* 流程图：方框、判断（黄框）、两条分支并排 */
+.fl{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.n,.q,.e{width:100%;max-width:460px;border-radius:var(--r);padding:12px 14px;text-align:center;line-height:1.5}
+.n{background:var(--pan2);border:1px solid var(--line)}.n b,.q b,.e b{display:block;font-size:18px;line-height:1.4}.n span,.q span,.e span{display:block;font-size:15px;color:var(--mut)}
+.q{border:2px solid var(--y);background:var(--qb);border-radius:26px}.q b{color:var(--y)}
+.e{background:var(--red);border:1px solid #ff9aa5}.e span{color:#fff}.e.ok{background:#1f6b43;border-color:#8fe0b4}
+.a{width:2px;height:26px;background:var(--mut);position:relative;flex:none}.a::after{content:"";position:absolute;left:-5px;bottom:0;border:6px solid transparent;border-top:9px solid var(--mut);border-bottom:0}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.br>div{display:flex;flex-direction:column;align-items:center}
+.br .n,.br .e{flex:none;padding:10px 8px}.br b{font-size:16px}.br span{font-size:14px;line-height:1.5}
+.l{font-weight:800;font-size:15px;padding:1px 14px;border-radius:99px;background:var(--ink);color:var(--inv);margin-top:10px}.l+.a{height:20px}
+.back{margin-top:10px;font-size:15px;color:var(--y);text-align:center;line-height:1.5}
+.opt{display:grid;gap:8px;width:100%;max-width:460px}.opt div{background:var(--pan2);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.opt b{color:var(--y)}
+.why{margin-top:18px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.why li{font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:16px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}th{color:var(--mut);font-size:15px;font-weight:600}.num td:not(:last-child),.num th:not(:last-child){white-space:nowrap}
+details{background:var(--pan);border-radius:var(--r);margin-top:10px}summary{min-height:52px;padding:13px 16px;font-weight:700;cursor:pointer;line-height:1.5}details p{padding:0 16px 14px}
+.src{color:var(--ink);display:inline-block;font-size:14px;line-height:1.5;padding:0 8px;border-radius:6px;background:#1f6b43;margin-right:6px;font-weight:600}.src.no{background:#6d5310}
+footer{margin:44px 0 16px;color:var(--mut);font-size:14px}footer p+p{margin-top:6px}
+dialog{border:0;color:var(--ink);background:var(--pan);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000000b3}
+.ap{display:block;width:100%;min-height:60px;margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;text-decoration:none;font-size:18px;font-weight:700;line-height:1.4}.ap small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.btn{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--ink);color:var(--inv);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;max-width:480px;margin:auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--inv);text-align:center}[hidden]{display:none!important}
+@media(max-width:350px){.nav a{font-size:14px}.nav .w{gap:4px;padding:0 10px}.trio{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+
+.st{display:grid;gap:10px;margin-top:14px}.st>div{background:var(--pan);border-radius:var(--r);overflow:hidden}.st p{padding:10px 12px 12px;font-size:16px;line-height:1.5}.st b{display:block;font-size:19px;line-height:1.35;color:var(--y)}
+/* 图：每张大图都是 3 列 3 排，用 data-i 选第几格 */
+.im{display:block;width:100%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;border-radius:10px}.im.a_{background-image:url(img/a.webp)}.im.b_{background-image:url(img/b.webp)}
+.row{display:grid;gap:10px;margin-top:14px}.row>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border-radius:var(--r);padding:10px 12px 10px 10px}.row p{font-size:16px;line-height:1.55}.row p>b{display:block;font-size:19px;line-height:1.4;color:var(--y)}
+.trio .im{width:76px;margin:0 auto 8px}.trio div{border-top:5px solid var(--f,var(--line))}
+.tag{display:inline-block;padding:0 10px;border-radius:99px;font-size:14px;line-height:1.7;font-weight:700;background:var(--f,var(--ink));color:var(--inv);margin:3px 6px 3px 0}.tag.o{background:none;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch button{min-height:46px;min-width:46px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--pan);font-size:16px}.ch button[aria-pressed=true]{background:var(--y);color:var(--on);font-weight:700;border-color:var(--y)}
+.box{margin-top:14px;background:var(--pan);border-radius:var(--r);padding:14px 16px}.box h3:first-child{margin-top:0}.box p+p{margin-top:8px}.lab{font-size:15px;color:var(--mut);margin-top:12px}.lab+.ch{margin-top:6px}
+.kv{display:grid;gap:8px;margin-top:14px}.kv div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}.kv dt{color:var(--mut)}.kv b{color:var(--y);font-size:18px}
+.res{margin-top:14px;border-radius:var(--r);padding:12px 14px;text-align:center;background:var(--f);color:var(--inv);font-size:16px;line-height:1.5}.res b{display:block;font-size:21px}
+@media(max-width:350px){.row>div{grid-template-columns:88px minmax(0,1fr);gap:10px}.kv div{grid-template-columns:78px minmax(0,1fr)}.trio .im{width:62px}}
+@media(min-width:700px){.row.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e{color:#fff}.src{color:#fff}.res{color:#1d1a10}.tag{color:#1d1a10}.tag.o{color:var(--ink)}
+.stp{display:grid;grid-template-columns:minmax(0,1fr) 46px 40px 46px;gap:6px;align-items:center;margin-top:8px;font-size:16px}.stp button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:22px;line-height:1}.stp output{text-align:center;font-weight:800;font-size:20px}.stp button:disabled{opacity:.35}
+.lnk{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);font-size:16px}.ch button:disabled{opacity:.35}
+.nf{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px;font-size:16px}.nf input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+#won td:first-child,#won td:nth-child(2){white-space:nowrap}.cd{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.cd li{border-left:12px solid var(--k);border-radius:8px;background:var(--pan);padding:10px 14px}.cd b{display:block}
+.tot td:last-child,.tot th:last-child{text-align:right}.tot td:last-child{font-weight:800;font-size:18px}.i0{--f:#ab3f22}.i1{--f:#0d626c}.i2{--f:#6d4a94}
+#ar td:last-child,#ar th:last-child{text-align:right}.ic{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:url(icon-512.png) center/cover}.e:not(.ok){background:#a33d2c}td:first-child:not(:last-child),th:first-child{white-space:nowrap}</style></head><body>
+<header class="w top"><button class="logo" id="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>现代艺术<small>规则和画价</small></b><button class="ib fi" id="fi" aria-label="搜索规则" title="搜索规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ib" id="sw">切换</button></header>
+<main>
+<div class="w"><div class="hero"><img src="img/hero.webp" alt="" width="1080" height="600"><div><h1>这幅画，值多少？</h1><p>轮流拿画出来拍卖。大家越爱买谁的画，谁的画就越贵。四季后，钱最多的人赢。</p><p class="mut">3–5 人 · 约 45 分钟</p></div></div></div>
+<nav class="nav" aria-label="目录"><div class="w"><a href="#flow">流程</a><a href="#bid">拍卖</a><a href="#set">开局</a><a href="#price">画价</a><a href="#faq">问答</a></div></nav>
+<div class="w">
+
+<section id="flow"><h2>流程图：一季</h2>
+<div class="fl"><div class="n"><b>轮到的人，出 1 张手牌</b></div><i class="a"></i><div class="q"><b>这位画家，这一季第 5 张了吗？</b></div><div class="br"><div><span class="l">是</span><i class="a"></i><div class="e"><b>这一季马上结束</b><span>这张不拍卖，但要算张数</span></div></div><div><span class="l">不是</span><i class="a"></i><div class="n"><b>照牌上的图案拍卖</b></div></div></div><i class="a"></i><div class="q"><b>谁买到？</b></div><div class="br"><div><span class="l">别人</span><i class="a"></i><div class="n"><b>钱付给拍卖的人</b></div></div><div><span class="l">自己</span><i class="a"></i><div class="n"><b>钱付给银行</b></div></div></div><i class="a"></i><div class="e ok"><b>换左边的人出牌</b></div></div>
+<h2>流程图：一季结束</h2>
+<div class="fl"><div class="n"><b>数每位画家出了几张</b></div><i class="a"></i><div class="n"><b>最多的三位，放上 30、20、10 万</b></div><i class="a"></i><div class="q"><b>这位画家今季有前三吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>一幅画的价 = 前面几季 + 今季</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="n"><b>今季卖 0 元</b></div></div></div><i class="a"></i><div class="e ok"><b>大家把买到的画卖给银行</b><span>卖掉的画丢掉</span></div></div>
+<div class="row"><div><i class="im a_" data-i="6"></i><p><b>第 5 张</b>一出现就结束这一季，不用拍卖。</p></div><div><i class="im a_" data-i="7"></i><p><b>前三名</b>张数最多的三位画家才值钱。</p></div><div><i class="im a_" data-i="8"></i><p><b>卖画</b>买的画都卖给银行，拿钱。</p></div></div>
+</section>
+
+<section id="bid"><h2>五种拍卖</h2>
+<div class="row"><div><i class="im a_" data-i="0"></i><p><b>公开拍卖</b>大家随时喊价，越喊越高。没人再加，最高的人买。</p></div><div><i class="im a_" data-i="1"></i><p><b>轮流一次</b>从左边开始，每人只能喊一次。拍卖的人最后喊。</p></div><div><i class="im a_" data-i="2"></i><p><b>暗标</b>大家把钱藏在手里，一起打开。最多的人买。</p></div><div><i class="im a_" data-i="3"></i><p><b>定价</b>拍卖的人先说价钱。从左边开始，谁要就买。没人要，自己买。</p></div><div><i class="im a_" data-i="4"></i><p><b>双拍</b>再加 1 张同一位画家的画，两张一起卖。</p></div></div>
+<h3>平手和细节</h3>
+<div class="why"><ul><li>暗标一样多：拍卖的人自己有份，就归他。没有，就归从他左边数起最近的人。</li><li>定价不能超过自己有的钱，因为没人要就要自己买。</li><li>都没有人出价，拍卖的人免费拿走。</li></ul></div>
+<h3>流程图：双拍</h3>
+<div class="fl"><div class="n"><b>出 1 张双拍的画</b></div><i class="a"></i><div class="q"><b>自己要加第 2 张吗？</b></div><div class="br"><div><span class="l">要</span><i class="a"></i><div class="n"><b>照第 2 张的图案拍卖</b></div></div><div><span class="l">不要</span><i class="a"></i><div class="n"><b>左边的人可以加，轮一圈</b></div></div></div><i class="a"></i><div class="q"><b>有别人加吗？</b></div><div class="br"><div><span class="l">有</span><i class="a"></i><div class="n"><b>换他当拍卖的人，钱归他</b></div></div><div><span class="l">没有</span><i class="a"></i><div class="e ok"><b>自己免费拿走那张</b></div></div></div></div>
+<p style="margin-top:10px">第 2 张要同一位画家，而且不能也是双拍。</p>
+</section>
+
+<section id="set"><h2>开局准备</h2>
+<ol style="margin-top:14px"><li>每人拿 100 万，藏在挡板后面。</li><li>洗匀 70 张画，照下面发牌。</li><li>决定谁先。</li></ol>
+<h3>每一季发几张</h3>
+<table class="num"><thead><tr><th>人数</th><th>第一季</th><th>第二季</th><th>第三季</th><th>第四季</th></tr></thead><tbody><tr><td>3 人</td><td>10</td><td>6</td><td>6</td><td>不发</td></tr><tr><td>4 人</td><td>9</td><td>4</td><td>4</td><td>不发</td></tr><tr><td>5 人</td><td>8</td><td>3</td><td>3</td><td>不发</td></tr></tbody></table>
+<h3>五位画家</h3>
+<table class="num"><thead><tr><th>画家</th><th>张数</th></tr></thead><tbody><tr><td>Manuel Carvalho</td><td>12</td></tr><tr><td>Sigrid Thaler</td><td>13</td></tr><tr><td>Daniel Melim</td><td>14</td></tr><tr><td>Ramon Martins</td><td>15</td></tr><tr><td>Rafael Silveira</td><td>16</td></tr></tbody></table>
+<p class="mut" style="margin-top:8px">这是影片里的版本。不同版本的画家名字不一样，张数排法一样。</p>
+</section>
+
+<section id="price"><h2>画价小工具</h2>
+<div class="row"><div><i class="im a_" data-i="5"></i><p><b>每季填一次</b>填每位画家出了几张，就知道一幅画卖多少。</p></div></div>
+<div class="why"><ul><li>张数一样，版图上比较左边的画家排前面。下面的表，就是从左到右。</li><li>没有出现的画家，不会有名次。</li></ul></div>
+<div data-nofind><div class="ch" id="as" role="group" aria-label="第几季"></div><div class="box"><h3 id="at"></h3><div id="ac"></div></div><div id="ar" aria-live="polite"></div><button class="lnk" id="ax">开新的一局</button></div>
+<h2>最后谁赢</h2>
+<p>第四季卖完画，看谁的钱最多。手上没出的画不值钱。</p>
+</section>
+
+<section id="faq"><h2>新手小贴士</h2>
+<div class="why"><ul><li>买画前先想：这位画家这一季进得了前三吗？</li><li>自己手上很多的画家，可以早点出，让他排前面。</li><li>卖画给别人，也是赚钱的好办法。</li></ul></div>
+<h2>常见问题</h2>
+<details><summary>钱要给别人看吗？</summary><p>不用，可以保密。</p></details><details><summary>第 5 张是双拍时，跟着的那张怎么办？</summary><p>双拍加的第 2 张，刚好是第 5 张，两张都不拍卖，这一季结束。</p></details><details><summary>有人没有手牌了？</summary><p>跳过他，但他还可以买画。</p></details><details><summary>全部人都没有手牌了呢？</summary><p>这一季就结束。</p></details><details><summary>上一季的 30 万，这一季没进前三，还算吗？</summary><p>今季不算，卖 0 元。以后再进前三，就连以前的一起加。</p></details><details><summary>可以借钱吗？</summary><p>不可以。喊的价不能超过自己有的钱。</p></details><details><summary>没出的手牌要丢掉吗？</summary><p>不用，留到下一季用。</p></details>
+</section>
+
+<footer><p>按中文教学影片整理，并对照英文规则。</p><p>文字和图是自己整理重画的，以你手上的说明书为准。研究学习用途，版权归原作者，非官方工具。</p><p>版本 <span id="ver"></span></p></footer>
+</div></main>
+<dialog id="apps" aria-labelledby="apn"><h2 id="apn" style="margin:0 0 14px;font-size:22px">切换应用</h2><a class="ap" href="../">狼人杀<small>法官记录</small></a><a class="ap" href="../kraken/">险恶疑航<small>规则助手</small></a><a class="ap" href="../dice/">Dice Throne<small>英雄速查</small></a><a class="ap" href="../cluedo/">妙探寻凶<small>规则和流程图</small></a><a class="ap" href="../fliptoons/">翻转星途<small>规则图解</small></a><a class="ap" href="../sgs/">三国杀<small>卡牌结构</small></a><a class="ap" href="../snow/">白雪公主的最后晚餐<small>规则图解</small></a><a class="ap" href="../root/">茂林源记<small>规则和流程图</small></a><a class="ap" href="../mino/">神骰鬼脸 Mino Dice<small>规则和计分</small></a><a class="ap" href="../collect/">小动物大眼萌<small>规则图解</small></a><a class="ap" href="../rocket/">谁是火箭队<small>规则和卡牌</small></a><a class="ap" href="../upper/">瞎掰王<small>规则和计分</small></a><a class="ap" href="../blood/">血契猎杀<small>规则和推理</small></a><a class="ap" href="../wonders/">七大奇迹 7 Wonders<small>规则和计分</small></a><a class="ap" href="../citadels/">富饶之城 Citadels<small>规则和叫号</small></a><a class="ap" href="../harmonies/">和谐 HARMONIES<small>规则和计分</small></a><a class="ap" href="../startups/">初创公司 Startups<small>规则和计分</small></a><a class="ap" href="../grove/">竹林之中 In a Grove<small>规则和找凶手</small></a><a class="ap" href="../kingfate/">翻转命运：王权之路<small>规则和计数</small></a><a class="ap" href="../rose/">血与刃的白蔷薇<small>规则和结算</small></a><a class="ap" href="../middle/">魔戒：中洲对决<small>规则和胜负</small></a><a class="ap" href="../duel/">七大奇迹：对决<small>规则和计分</small></a><a class="ap" href="../puerto/">波多黎各<small>规则和计分</small></a><a class="ap" href="../sheriff/">诺丁汉警长<small>规则和计分</small></a><a class="ap" href="../letter/">情书 Love Letter<small>规则和记牌</small></a><a class="ap" href="../deadman/">亡者神抽<small>规则和计分</small></a><button class="btn" id="close">关闭</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="modern.js"></script><script src="tool.js"></script></body></html>

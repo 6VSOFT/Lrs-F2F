@@ -1,4 +1,4 @@
-const VER='d11'; // 与 sw.js 的版本号一致
+const VER='d12'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IDS=Object.keys(H),TABS=[['skills','技能'],['states','状态'],['cards','卡牌'],['panels','面板图']];
 for(const h of IDS){const x=H[h];x.id=h;x.deck=[...x.k.filter(k=>k[4]).map(k=>[k[0]+' II',1,M,k[4][0],k[4][1]+(k[5]?`。新增「${k[5][0]}」：${k[5][2]}`:'')]),...x.c,...common];}
@@ -20,9 +20,28 @@ const card=(h,c,who)=>`<li class="it cd"${who?` data-h="${h}"`:''}>${thumb(h,img
 const top_=(t,s)=>`<div class="w top"><button class="logo" data-do="fresh" aria-label="检查最新版本并刷新" title="检查最新版本并刷新"><img src="icon-192.png" alt="" width="44" height="44"></button><b>${t}${s?`<small>${s}</small>`:''}</b><button class="ib" data-do="apps">切换</button></div>`;
 const ord=()=>match.length>1?match:IDS;
 // —— 每一页 ——
+// 快速入门的练习：h 英雄，d 五颗点数，k 留下第几颗，n 投了几次
+let pr={h:IDS[0],d:[],k:[],n:0};
 const V={
- home:()=>`${top_('Dice Throne','英雄速查')}<main class="w" id="m" tabindex="-1"><h1 style="margin:12px 0 16px">选英雄</h1><div class="heroes">${IDS.map(h=>`<a class="tile" data-h="${h}" href="#/h/${h}"><img src="img/h-${h}.webp" alt="" width="640" height="512"><span><b>${H[h].n}</b>${H[h].t}</span></a>`).join('')}</div>
-<footer><p>按实拍卡牌整理，效果是概括，不是卡面原文；有出入时以实体卡为准。插图是原创重绘，不是官方美术。</p><p>蜘蛛侠只收录到 31 张卡，可能还缺 1 张。起始生命和 CP 没有记录。</p><p>申明：研究学习用途，版权归原作者。非官方工具。</p><p>版本 ${VER}</p></footer></main>`,
+ start(){const im=i=>`<span class="si" style="background-position:${i%3*50}% ${Math.floor(i/3)*50}%" aria-hidden="true"></span>`,st=(i,n,t)=>`<li class="it cd">${im(i)}<div><h3>${n}</h3><p>${t}</p></div></li>`,tb=(hd,rows)=>`<table class="tb"><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`,ul=l=>`<ul class="bl">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`,bx=(t,k='')=>`<div class="fb ${k}">${t}</div>`,ar='<div class="fa" aria-hidden="true">↓</div>',two=(a,x,b,y)=>`<div class="f2"><div><b>${a}</b>${x}</div><div><b>${b}</b>${y}</div></div>`;
+  return `${top_('快速入门','第一次玩，看这一页就能开始')}<main class="w" id="m" tabindex="-1"><img src="img/s-hero.webp" alt="" width="1080" height="540" style="width:100%;display:block;border-radius:12px"><h1 style="margin:18px 0 8px">投骰子，把对手打到 0</h1><p>每人一位英雄，50 点生命。轮流投 5 颗骰子，用投出的图案发动技能。对手的生命先到 0，你就赢。两个人同时到 0，算平手。</p>
+<h2>开局准备</h2>${ul(['每人选一位英雄，拿他的面板、卡牌、骰子和标记。','生命调到 <b>50</b>，CP 调到 <b>2</b>。CP 是用来出牌的点数，最多 15。','洗匀卡牌，每人抽 <b>4 张</b>。','各投 1 颗骰子，最大的人先开始。'])}
+<h2>一回合 8 步</h2><ul class="list" style="margin-top:0">${st(0,'1 维持','有些状态在这时发生，例如扣血。照状态上的字做。')}${st(1,'2 收入','拿 1 CP，抽 1 张牌。先开始的人，第一回合跳过这一步。')}${st(2,'3 主要阶段','可以出主要阶段卡、升级技能，或卖牌。卖 1 张拿 1 CP。')}${st(3,'4 进攻投掷','投 5 颗骰子，最多投 3 次。每次可以留下喜欢的，重投其他的。')}${st(4,'5 选对手','两个人玩就跳过。多人玩才要决定打谁。')}${st(5,'6 防御投掷','被打的人投防御骰，只投 1 次，不能重投。然后算伤害。')}${st(2,'7 主要阶段','和第 3 步一样，再来一次。')}${st(6,'8 弃牌','手牌超过 6 张，就卖到剩 6 张。每张拿 1 CP。')}</ul>
+<h2>流程图：进攻</h2><div class="fl">${bx('投 5 颗骰子')}${ar}${bx('满意了吗？','q')}${ar}${two('还没','留下喜欢的，重投其他的。一共最多投 3 次','满意了','停下来')}${ar}${bx('有技能的图案对得上吗？','q')}${ar}${two('没有','这回合没有进攻，去第 7 步','有','选 1 个技能发动')}${ar}${bx('是普通伤害吗？','q')}${ar}${two('是','对手投防御骰，再扣血','不是','照下面的表，对手可能不能防御')}</div>
+<p style="margin-top:12px">不知道投出什么？点 5 颗骰子，就列出能发动的技能。</p><div class="chips"><a class="chip" href="#/dice">打开骰子查技能</a></div>
+<h2>练习投一次</h2><p>点骰子留下它，再重投其他的。</p><div class="chips">${IDS.map(h=>`<button class="chip" data-ph="${h}" aria-pressed="${h===pr.h}">${H[h].n}</button>`).join('')}</div>
+<div class="tray" data-h="${pr.h}" style="margin-top:16px">${[0,1,2,3,4].map(i=>pr.d[i]?`<button data-lock="${i}" aria-pressed="${pr.k.includes(i)}" ${pr.n>2?'disabled':''} aria-label="${H[pr.h].s[H[pr.h].f[pr.d[i]-1]][0]}，${pr.d[i]} 点${pr.k.includes(i)?'，留下':''}">${die(pr.h,H[pr.h].f[pr.d[i]-1],pr.d[i])}</button>`:'<span class="em"></span>').join('')}</div>
+<p style="margin-top:12px;font-weight:700" role="status">${!pr.n?'还没投':pr.n<3?`投了 ${pr.n} 次，留下 ${pr.k.length} 颗`:'投了 3 次，不能再投'}</p><div class="chips"><button class="btn" data-do="proll" ${pr.n>2||pr.k.length>4?'disabled':''}>${pr.n?'重投其他的':'投 5 颗'}</button>${pr.n?'<button class="chip" data-do="pnew">重新练习</button>':''}</div>
+${pr.n?(r=>`<div class="it" style="margin-top:14px"><h3>现在能发动</h3><p>${r.ok.length?r.ok.map(o=>o.n+(o.up?'（要先升级）':'')).join('、'):'没有'}</p>${r.near.length&&pr.n<3?`<h3 style="margin-top:12px">还差 1 颗</h3>${r.near.map(o=>`<p>${o.n}：${o.need}</p>`).join('')}`:''}</div>`)(solve(pr.h,pr.d)):''}
+<h2>卡牌什么时候能出</h2>${tb(['卡牌','什么时候'],[['主要阶段','自己的第 3 步和第 7 步'],['投掷阶段','有人投骰子的时候，别人的回合也可以'],['瞬时','任何时候'],['英雄升级','自己的第 3 步和第 7 步']])}
+<h2>升级技能</h2><ul class="list" style="margin-top:0">${st(7,'把升级卡盖在技能上','可以跳过 II，直接升到 III，要付 III 的全部费用。')}</ul><p style="margin-top:12px"><b style="color:var(--a)">例子：</b>II 要 1 CP，III 要 2 CP。已经升到 II，再升到 III，只付相差的 1 CP。</p>
+<h2>五种伤害</h2>${tb(['伤害','能投防御骰吗','能用效果避免吗','能加伤害吗'],[['普通','可以','可以','可以'],['不可防御','不行','可以','可以'],['真实','不行','可以','不行'],['附属','不行','可以','不行'],['终极','不行','不行','可以']])}
+<h2>回血</h2><ul class="list" style="margin-top:0">${st(8,'最多比开局多 10 点','开局 50，最多回到 60。')}</ul>
+<h2>三个人、四个人玩</h2>${ul(['<b>三个人：</b>每人 35 点生命。选谁打都可以，打生命最高的人，可以抽 1 张牌。','<b>两队，四个人：</b>队友共用 50 点生命。第 5 步投 1 颗骰子决定打谁。'])}${tb(['投出','打谁'],[['1、2','左边的对手'],['3、4','右边的对手'],['5','对手那队决定'],['6','自己选']])}
+<h2>常见错误</h2>${ul(['忘记拿收入。每回合开始先拿 1 CP、抽 1 张牌。','防御投了好几次。防御只能投 1 次。','一次发动两个技能。每回合进攻只能选 1 个。','把终极技能拿去防御。终极不能防御。','手牌太多不卖。第 8 步要卖到 6 张。'])}
+<p style="margin-top:20px"><a class="btn go" href="#/">选英雄</a></p></main>`;},
+ home:()=>`${top_('Dice Throne','英雄速查')}<main class="w" id="m" tabindex="-1"><a class="qs" href="#/start"><b>快速入门</b><span>第一次玩？<br>一回合 8 步，边看边玩</span></a><h1 style="margin:20px 0 16px">选英雄</h1><div class="heroes">${IDS.map(h=>`<a class="tile" data-h="${h}" href="#/h/${h}"><img src="img/h-${h}.webp" alt="" width="640" height="512"><span><b>${H[h].n}</b>${H[h].t}</span></a>`).join('')}</div>
+<footer><p>按实拍卡牌整理，效果是概括，不是卡面原文；有出入时以实体卡为准。插图是原创重绘，不是官方美术。</p><p>蜘蛛侠只收录到 31 张卡，可能还缺 1 张。快速入门按中文教学影片和英文规则整理。</p><p>申明：研究学习用途，版权归原作者。非官方工具。</p><p>版本 ${VER}</p></footer></main>`,
  hero(h,t){const x=H[h];return `<div data-h="${h}"><div class="hd"><div class="w"><div class="top"><a class="ib" href="#/" style="background:none;border-color:#ffffff73">首页</a><nav class="sw" style="flex:1" aria-label="切换英雄">${ord().concat(ord().includes(h)?[]:[h]).map(i=>`<a href="#/h/${i}/${t}" data-rep ${i===h?'aria-current="page"':''}>${H[i].n}</a>`).join('')}</nav></div><div class="intro"><h1>${x.full}</h1><p>${x.t}</p><p class="mut">${x.m}</p></div></div></div>
 <div class="stick"><div class="w">${faces(h)}<nav class="tabs" aria-label="资料分页">${TABS.map(([k,n])=>`<a href="#/h/${h}/${k}" data-rep data-keep ${k===t?'aria-current="page"':''}>${n}</a>`).join('')}</nav></div></div>
 <main class="w" id="m" tabindex="-1">${this[t](h)}</main></div>`;},
@@ -74,11 +93,11 @@ function results(){const s=q.trim().toLowerCase();
  return n?`<p class="mut" style="margin-top:12px" role="status">找到 ${n} 条</p>`+[['状态',o.st],['技能',o.k],['卡牌',o.c]].filter(x=>x[1].length).map(([t,a])=>`<h2>${t}（${a.length}）</h2><ul class="list" style="margin-top:0">${best(a)}</ul>`).join(''):'<p class="none" role="status">没有找到。换个短一点的词，例如“连击”“防止”“抽”。</p>';}
 function hilite(){const s=q.trim().toLowerCase(),r=$('#res');if(!s||!r)return;const w=document.createTreeWalker(r,4),a=[];while(w.nextNode())if(!w.currentNode.parentNode.closest('h2,.tag,.meta,[role=status]'))a.push(w.currentNode);
  for(const t of a){let n=t,i;while((i=n.data.toLowerCase().indexOf(s))>=0){const m=n.splitText(i);n=m.splitText(s.length);const k=document.createElement('mark');m.replaceWith(k);k.append(m);}}}
-// —— 路由：#/ 英雄　#/h/英雄/分页　#/match　#/dice　#/search　#/cmp ——
+// —— 路由：#/ 英雄　#/h/英雄/分页　#/match　#/dice　#/search　#/cmp　#/start ——
 const NAV=[['','英雄','<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6"/>'],['match','本局','<path d="M4 4l12 12M20 4L8 16M5 15l4 4M3 21l3-3M19 15l-4 4M21 21l-3-3"/>'],['dice','骰子','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>'],['search','搜索','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'],['cmp','对比','<path d="M5 20v-8M12 20V4M19 20v-12"/>']];
 let pos={},cur='',linked=false;
-const parse=()=>{const [a,b,c]=location.hash.replace(/^#\/?/,'').split('/');return a==='h'&&H[b]?['hero',b,TABS.some(t=>t[0]===c)?c:'skills']:['match','dice','search','cmp'].includes(a)?[a]:['home'];};
-function draw(){const [p,...a]=parse();$('#app').innerHTML=V[p](...a);const on=p==='home'||p==='hero'?'':p;
+const parse=()=>{const [a,b,c]=location.hash.replace(/^#\/?/,'').split('/');return a==='h'&&H[b]?['hero',b,TABS.some(t=>t[0]===c)?c:'skills']:['match','dice','search','cmp','start'].includes(a)?[a]:['home'];};
+function draw(){const [p,...a]=parse();$('#app').innerHTML=V[p](...a);const on=['home','hero','start'].includes(p)?'':p;
  $('.nav').innerHTML=`<div>${NAV.map(([k,n,d])=>`<a href="#/${k}" ${k===on?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${n}</a>`).join('')}</div>`;
  document.title=(p==='hero'?H[a[0]].n+' · ':'')+'Dice Throne · 英雄速查';if(p==='search')hilite();const s=$('.sw [aria-current]');if(s)s.parentNode.scrollLeft=s.offsetLeft-s.parentNode.offsetLeft-60;}
 function route(){const k=location.hash;draw();scrollTo(0,linked?0:pos[k]||0);if(linked)$('#m').focus({preventScroll:true});linked=false;cur=k;}
@@ -101,7 +120,7 @@ async function refresh(){if(fresh)return;fresh=true;$('.logo')?.classList.add('s
   if(g){await g.update();const w=g.installing||g.waiting;if(w&&w.state!=='activated')await new Promise(ok=>{const e=setTimeout(ok,15000);w.addEventListener('statechange',()=>{if(w.state==='activated'||w.state==='redundant'){clearTimeout(e);ok();}});});}
   location.reload();
  }catch(e){fresh=false;$('.logo')?.classList.remove('spin');toast('连不上网，没有更新。现有资料可以继续查。');}}
-const DO={apps(){$('#ahome').hidden=parse()[0]==='home';openDlg($('#apps'));},tohome(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.replaceState(null,'','#/');route();$('#m').focus({preventScroll:true});},fresh:refresh,close:shutDlg,zoom:()=>zoom(),prev:()=>pic(at-1),next:()=>pic(at+1),mclear(){match=[];store('dice-match',match);draw();},dclear(){dice=[];draw();}};
+const DO={apps(){$('#ahome').hidden=parse()[0]==='home';openDlg($('#apps'));},tohome(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.replaceState(null,'','#/');route();$('#m').focus({preventScroll:true});},fresh:refresh,close:shutDlg,zoom:()=>zoom(),prev:()=>pic(at-1),next:()=>pic(at+1),mclear(){match=[];store('dice-match',match);draw();},dclear(){dice=[];draw();},proll(){if(pr.n>2)return;pr.d=[0,1,2,3,4].map(i=>pr.k.includes(i)?pr.d[i]:1+Math.floor(Math.random()*6));pr.n++;draw();($('[data-do=proll]:not(:disabled)')||$('[data-do=pnew]')).focus({preventScroll:true});},pnew(){pr={h:pr.h,d:[],k:[],n:0};redraw('[data-do=proll]');}};
 // 重画后把焦点放回同一个按钮
 const redraw=s=>{draw();$(s)?.focus({preventScroll:true});};
 document.addEventListener('click',e=>{
@@ -110,6 +129,8 @@ document.addEventListener('click',e=>{
  if(d.do)DO[d.do]();else if(d.tip)tip(...d.tip.split(':'));else if(d.pic)openPic(...d.pic.split(':'));
  else if(d.m){match=IDS.filter(h=>h===d.m?!match.includes(h):match.includes(h));store('dice-match',match);redraw(`[data-m=${d.m}]`);}
  else if(d.dh){if(dh!==d.dh){dh=d.dh;}redraw(`[data-dh=${d.dh}]`);}
+ else if(d.ph){if(pr.h!==d.ph)pr={h:d.ph,d:[],k:[],n:0};redraw(`[data-ph=${d.ph}]`);}
+ else if(d.lock){const i=+d.lock;pr.k=pr.k.includes(i)?pr.k.filter(x=>x!==i):[...pr.k,i];redraw(`[data-lock="${i}"]`);}
  else if(d.add){if(dice.length<5)dice=[...dice,+d.add].sort();redraw(`[data-add="${d.add}"]`);}
  else if(d.del){dice.splice(+d.del,1);redraw('.pick button');}
  else if(d.q){q=d.q;draw();scrollTo(0,0);}
