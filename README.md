@@ -95,7 +95,7 @@
 
 ## 桌游计分表选玩家名字
 
-神骰鬼脸、瞎掰王、七大奇迹、富饶之城的计分表可以按“选玩家名字”，从南马群名单和本机玩家里选，也可以当场新增；不选就用“1 号、2 号”。名字存在本机，四款共用同一桌座位，开新的一局会保留。代码是各款的 `seat.js`（内容要完全一样），名单在 `app/names.js`；改名单要把狼人杀、险恶疑航和这四款的版本号都加一。
+神骰鬼脸、瞎掰王、七大奇迹、富饶之城、和谐的计分表可以按“选玩家名字”，从南马群名单和本机玩家里选，也可以当场新增；不选就用“1 号、2 号”。名字存在本机，五款共用同一桌座位，开新的一局会保留。代码是各款的 `seat.js`（内容要完全一样），名单在 `app/names.js`；改名单要把狼人杀、险恶疑航和这五款的版本号都加一。
 
 ## 神骰鬼脸 Mino Dice
 
@@ -161,6 +161,15 @@
 
 - 来源：[教学影片](https://www.youtube.com/watch?v=ICaRT2X4stk)、[英文规则](https://ultraboardgames.com/citadels/game-rules.php)
 - 改了 `app/citadels/` 要把 `citadels.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/citadels.mjs`
+
+## 和谐 HARMONIES
+
+《和谐 HARMONIES》的规则和流程图讲解：一回合三件事、板块叠放、动物卡、地形看图算分、自然之灵、单人玩法、全桌计分表，代码在 `app/harmonies/`，入口在“更多桌游”。
+
+**在线使用：<https://6vsoft.github.io/Lrs-F2F/harmonies/>**
+
+- 来源：[中文教学页](https://6vsoft.github.io/BgRules/#/g/harmonies)、[英文规则摘要](https://lehi-innovation.github.io/boardgame-rules/rules/harmonies/)；插图是原创重画
+- 改了 `app/harmonies/` 要把 `harmonies.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/harmonies.mjs`
 
 ## 桌游共用小工具
 

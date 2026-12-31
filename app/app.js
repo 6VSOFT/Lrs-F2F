@@ -1,4 +1,4 @@
-const VER='v156'; // 与 sw.js 的版本号一致
+const VER='v157'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1793,6 +1793,7 @@ const GAMES=[
  {k:'blood',n:'血契猎杀',s:'规则和推理 · 6–12\u00a0人',c:'bb'},
  {k:'wonders',n:'七大奇迹 7 Wonders',s:'规则和计分 · 3–7\u00a0人',c:'wd'},
  {k:'citadels',n:'富饶之城 Citadels',s:'规则和叫号 · 2–8\u00a0人',c:'ci'},
+ {k:'harmonies',n:'和谐 HARMONIES',s:'规则和计分 · 1–4\u00a0人',c:'hm'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;

@@ -1,4 +1,4 @@
-const V='snow-s6'; // 改了 snow/ 里的文件，这里和 snow.js 的 VER 一起加一
+const V='snow-s7'; // 改了 snow/ 里的文件，这里和 snow.js 的 VER 一起加一
 const FILES=['./','./index.html','./snow.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/banner.webp','./img/hero.webp','./img/roles.webp','./img/steps.webp','./img/cards.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('snow-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
