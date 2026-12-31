@@ -1,4 +1,4 @@
-const VER='h1'; // 与 sw.js 的版本号一致
+const VER='h2'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paint=()=>$$('.im').forEach(e=>{const i=+e.dataset.i;e.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;});
 const btns=(e,l,on)=>{e.innerHTML=l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${!!on(String(v))}">${t}</button>`).join('');};
@@ -19,6 +19,9 @@ let sb;const board=(key,lo,hi,def,F,calc,tie,tt)=>{
  $('#sf').addEventListener('input',e=>{const k=e.target.dataset.n;if(!k)return;e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);sb.p[c][k]=+e.target.value||0;tally();});
  pick($('#sn'),v=>{if(+v===sb.n)return;const n=+v;if(n<sb.n&&sb.p.slice(n).some(p=>fs.some(f=>p[f[1]]))){toast('后面的玩家已经有分数，先开新的一局');return;}sb.p=Array.from({length:n},(_,i)=>sb.p[i]||mk());sb.n=n;c=Math.min(c,n-1);draw();});pick($('#sp'),v=>{c=+v;draw();});
  $('#sx').onclick=()=>{if(used()&&!sure){sure=1;$('#sx').textContent='再点一次，清掉全部分数';setTimeout(()=>{sure=0;$('#sx').textContent='开新的一局';},4000);return;}sure=0;sb=fresh(sb.n);c=0;$('#sx').textContent='开新的一局';draw();toast('新的一局');};draw();seatNames('#sn',()=>sb.n,draw);};
+// ---- 点图放大：图放宽，可以左右拖着看
+const zm=document.createElement('dialog');zm.id='zm';zm.setAttribute('aria-label','放大图片');zm.innerHTML='<div tabindex="0"></div><button class="btn">关闭</button>';document.body.append(zm);zm.querySelector('.btn').onclick=()=>zm.close();
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const i=b.querySelector('img'),d=zm.firstChild;d.innerHTML=`<img src="${i.getAttribute('src')}" alt="${i.alt}">`;zm.showModal();d.scrollTo(0,0);});
 // ---- 可以放吗：每种板块能放在什么上面，放了会变成什么
 const C=[['绿','绿色'],['棕','棕色'],['灰','灰色'],['红','红色'],['蓝','蓝色'],['黄','黄色']],ON=[['','空格'],['棕','1 个棕'],['棕棕','2 个棕'],['灰','1 个灰'],['灰灰','2 个灰'],['灰灰灰','3 个灰'],['红','1 个红'],['树','树'],['屋','建筑'],['蓝','水'],['黄','田'],['兽','有动物方块']];
 const MAKE={绿:{'':'1 层的树','棕':'2 层的树','棕棕':'3 层的树'},棕:{'':'树干，还不是树','棕':'2 层树干，还不是树'},灰:{'':'1 层的山','灰':'2 层的山','灰灰':'3 层的山'},红:{'':'地基，还不是建筑','棕':'建筑','灰':'建筑','红':'建筑'},蓝:{'':'水'},黄:{'':'田'}};

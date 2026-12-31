@@ -16,5 +16,7 @@ await rule('harmonies', async c => { const {ok, ev, J, T, click, reload, shot, s
   ok('刷新后还在', await reload() && await ev('sb.p[1].an') === 25 && await ev('side') === 'b'); await click('#sx'); ok('清分要点两次', await ev('sb.p[1].an') === 25); await click('#sx'); ok('清掉了', await ev('sb.p[1].an') === 0 && await ev('sb.n') === 2);
   await ev("localStorage.setItem('harmonies-score','{\"n\":3,\"p\":[{},{},{}]}');localStorage.setItem('harmonies-side','7')"); ok('存坏了也打得开', await reload() && await ev('sb.n') === 4 && await ev('side') === 'a');
   await ev("(()=>{const e=document.querySelector('#ss');e.value='130';e.dispatchEvent(new Event('input',{bubbles:true}))})()"); ok('点出来：太阳', (await T('#su')).includes('8 个太阳'), await T('#su'));
+  const im = JSON.parse(await ev("Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode().then(()=>[i.getAttribute('src'),i.naturalWidth,+i.getAttribute('width'),i.naturalHeight,+i.getAttribute('height')],()=>[i.getAttribute('src'),0])})).then(JSON.stringify)")); const wrong = im.filter(x => !x[1] || x[0].startsWith('img/') && (x[1] !== x[2] || x[3] !== x[4])); ok('原图都打得开，尺寸对', im.length > 15 && !wrong.length, wrong);
+  await click('[data-z]'); ok('点图放大', await ev("document.querySelector('#zm').open&&document.querySelector('#zm img').getBoundingClientRect().width>=1000&&document.documentElement.scrollWidth<=innerWidth")); await click('#zm .btn'); ok('放大后关得掉', !await ev("document.querySelector('#zm').open"));
   await seats(c, 'harmonies', 'sb.n', '#sp');
 });

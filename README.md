@@ -168,7 +168,7 @@
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/harmonies/>**
 
-- 来源：[中文教学页](https://6vsoft.github.io/BgRules/#/g/harmonies)、[英文规则摘要](https://lehi-innovation.github.io/boardgame-rules/rules/harmonies/)；插图是原创重画
+- 来源：[中文教学页](https://6vsoft.github.io/BgRules/#/g/harmonies)、[英文规则摘要](https://lehi-innovation.github.io/boardgame-rules/rules/harmonies/)；图片取自中文教学页里的说明书原图，版权归原作者
 - 改了 `app/harmonies/` 要把 `harmonies.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/harmonies.mjs`
 
 ## 桌游共用小工具
