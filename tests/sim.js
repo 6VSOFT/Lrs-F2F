@@ -205,7 +205,7 @@ day('bros',BRS,{trade:{n:9,skill:'gun'}});doExile(0);nextNight();end({knife:0,gu
 day('bros',BRS,{trade:{n:9,skill:'gun'}});shotAt(7);doExile(0);nextNight();end({knife:9,guard:0});ok('用过枪夜死不提示',!SD().includes('开枪'));confirmDawn();ok('用过枪夜死白天无枪',!SD().includes('开枪'));
 day('bros',BRS,{trade:{n:9,skill:'check'}});ok('查验幸运儿无枪',!rb('开枪'));
 
-openSettings();ok('设置只有 7 项（含错误记录）',document.querySelectorAll('#sheet .sl button').length===7&&!/屏幕常亮|口令大字/.test(SH()));close_();}
+openSettings();ok('设置只有 8 项（含自定义板子、错误记录）',document.querySelectorAll('#sheet .sl button').length===8&&!/屏幕常亮|口令大字/.test(SH()));close_();}
 // ---- v23
 {const SD=()=>document.querySelector('.side').textContent,SH=()=>document.querySelector('#sheet').textContent,sh=()=>document.querySelector('#sheet');
 const day=(bd,dk,o={})=>{close_();setup(bd,dk);end({knife:0,guard:0,...o});confirmDawn();close_();};

@@ -58,8 +58,12 @@ export async function browser(args = []) {
   return {cdp, ev, errs,
     size: (w, h) => cdp('Emulation.setDeviceMetricsOverride', {width: w, height: h, deviceScaleFactor: 1, mobile: w < 700}),
     // 打开网页：先等 ms，再等到页面真正就绪（电脑忙时固定秒数不够），最多再等 45 秒
-    go: async (url, ms = 2500) => { await ev('window.__old=1'); await cdp('Page.navigate', {url}); await sleep(ms);
-      for (let i = 0; i < 450; i++) { try { if (await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&document.readyState==='complete'&&!!document.querySelector('#app header')")) break; } catch {} await sleep(100); } await sleep(100); },
+    go: async (url, ms = 2500) => {
+      for (let t = 0; t < 2; t++) {
+        await ev('window.__old=1'); await cdp('Page.navigate', {url}); await sleep(ms);
+        for (let i = 0; i < 450; i++) { try { if (await ev("!window.__old&&typeof booted!=='undefined'&&booted&&typeof settle==='function'&&document.readyState==='complete'&&!!document.querySelector('#app header')")) return sleep(100); } catch {} await sleep(100); }
+        console.log(t ? '  重开后还是没有就绪' : '  网页 45 秒还没就绪，重开一次'); // 浏览器偶尔会卡在载入：写明，只重开一次
+      } },
     // 打上记号再刷新，等到新页面就绪。要等到 complete：浏览器在加载完成那一刻会恢复刷新前的滚动位置，早点按会点偏
     reload: async (ms = 600) => {
       await ev('window.__old=1'); await cdp('Page.reload');

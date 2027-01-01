@@ -1,4 +1,4 @@
-const V='middle-m1'; // 改了 middle/ 里的文件，这里和 middle.js 的 VER 一起加一
+const V='middle-m2'; // 改了 middle/ 里的文件，这里和 middle.js 的 VER 一起加一
 const FILES=['./','./index.html','./middle.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('middle-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

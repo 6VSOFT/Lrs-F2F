@@ -1,8 +1,8 @@
-// 规则页共用的检查（神骰鬼脸、小动物大眼萌、谁是火箭队、瞎掰王、血契猎杀、七大奇迹、富饶之城、和谐、初创公司、竹林之中、王权之路、白蔷薇、中洲对决、七大奇迹：对决、波多黎各、诺丁汉警长、情书、亡者神抽、现代艺术）：版本、离线、版面、目录、切换；各款自己的规则检查用 body 传进来
+// 规则页共用的检查（神骰鬼脸、小动物大眼萌、谁是火箭队、瞎掰王、血契猎杀、七大奇迹、富饶之城、和谐、初创公司、竹林之中、王权之路、白蔷薇、中洲对决、七大奇迹：对决、波多黎各、诺丁汉警长、情书、亡者神抽、现代艺术、机密代号）：版本、离线、版面、目录、切换；各款自己的规则检查用 body 传进来
 import fs from 'node:fs';
 import path from 'node:path';
 import {APP, serve, browser, sleep} from './lib.mjs';
-export const GAMES = ['kraken', 'dice', 'cluedo', 'fliptoons', 'sgs', 'snow', 'root', 'mino', 'collect', 'rocket', 'upper', 'blood', 'wonders', 'citadels', 'harmonies', 'startups', 'grove', 'kingfate', 'rose', 'middle', 'duel', 'puerto', 'sheriff', 'letter', 'deadman', 'modern'];
+export const GAMES = ['kraken', 'dice', 'cluedo', 'fliptoons', 'sgs', 'snow', 'root', 'mino', 'collect', 'rocket', 'upper', 'blood', 'wonders', 'citadels', 'harmonies', 'startups', 'grove', 'kingfate', 'rose', 'middle', 'duel', 'puerto', 'sheriff', 'letter', 'deadman', 'modern', 'codenames'];
 export async function rule(g, body) {
   let pass = 0; const fails = [], ok = (n, c, d) => { if (c) pass++; else { fails.push(n); console.log('✗ ' + n, d === undefined ? '' : JSON.stringify(d).slice(0, 500)); } };
   const D = path.join(APP, g), rd = f => fs.readFileSync(path.join(D, f), 'utf8'), sw = rd('sw.js'), shots = process.argv.includes('--shots'), VER = rd(g + '.js').match(/VER='(\w+)'/)[1];

@@ -1,4 +1,4 @@
-const VER='v159'; // 与 sw.js 的版本号一致
+const VER='v160'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1805,6 +1805,7 @@ const GAMES=[
  {k:'letter',n:'情书 Love Letter',s:'规则和记牌 · 2–6\u00a0人',c:'g-letter'},
  {k:'deadman',n:'亡者神抽',s:'规则和计分 · 2–4\u00a0人',c:'g-deadman'},
  {k:'modern',n:'现代艺术',s:'规则和画价 · 3–5\u00a0人',c:'g-modern'},
+ {k:'codenames',n:'机密代号 Codenames',s:'规则和发词 · 2\u00a0人以上',c:'g-codenames'},
 ];
 const gameHTML=g=>`<a class="kk ${g.c||''}" href="${g.k}/"><b>${g.n}</b><span>${g.s}</span></a>`;
 const gamesHTML=()=>GAMES.filter(g=>g.home).map(gameHTML).join('')+`<button class="btn gm" onclick="openGames()">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button>`;
@@ -2074,7 +2075,7 @@ function openMenu(){
   <button class="btn" onclick="openLog()">${ic('log')} 对局记录</button>
   <button class="btn" onclick="openNames()">${ic('tag')} 玩家名字<small>已录 ${S.names.slice(0,NS()).filter(x=>x).length}/${NS()}</small></button>
   <button class="btn" onclick="openGuide()">${ic('book')} 身份速查<small>本板技能说明</small></button>
-  <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>记票、主题、画风、语音</small></button>
+  <button class="btn" onclick="openSettings()">${ic('more')} 设置<small>自定义板子、主题、画风、语音</small></button>
   ${home?'':`<button class="btn" onclick="goHome()">${ic('home')} 回首页<small>本局保留，可继续</small></button>`}
   <button class="btn danger" onclick="newGame()" style="grid-column:1/-1">${ic('redo')} 新开一局 / 换板子</button></div><div class="lbl"><strong>切换应用</strong>${home?'':'本局保留，回来可继续'}</div><div class="opts"><a class="btn" href="kraken/">险恶疑航<small>规则助手</small></a><a class="btn" href="dice/">Dice Throne<small>英雄速查</small></a><button class="btn" onclick="openGames()" style="grid-column:1/-1">${ic('dice')} 更多桌游<small>规则辅助 · ${GAMES.length} 款</small></button></div>${note('版本 '+VER)}`);
 }
@@ -2084,7 +2085,7 @@ const li=(i,t,fn,v,dis)=>`<button ${dis?'disabled':''} onclick="${fn}">${ic(i)}<
 function openSettings(){
  const g=(t,...a)=>`<div class="lbl">${t}</div><div class="sl">${a.join('')}</div>`;
  sheet(`<h2 class="lh"><span>设置</span><span class="hb"><button class="btn" onclick="openMenu()">← 返回菜单</button></span></h2>
- ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn))}
+ ${g('主持',sw('vote','逐人记票<small>记录谁投谁，自动算票</small>','togTally()',tallyOn),li('edit','自定义板子<small>自选角色和人数，保存后在“全部”里</small>','openCB()',cbList().length?`已存 ${cbList().length} 个`:'新建'))}
  ${g('外观',li('theme','主题','togTheme(1)',THEMES[theme][0]),li('pic','角色画风',"setArt(nextArt());openSettings()",ARTS[artSkin]),sw('eye','大字模式','togBig()',bigOn))}
  ${g('语音',li('vol','语音播报','openVoice()',TTS?voiceOn?'已开启':'已关闭':'此浏览器不支持'))}
  ${g('帮助',li('redo','重看新手引导<small>首夜、首个白天各点 1 次</small>','guideAgain()'),li('warn','错误记录<small>出错时自动记下，可复制发出去</small>','openErrs()',errs().length?errs().length+' 条':'无'))}`);
@@ -2117,7 +2118,7 @@ const BDT={top:'常用',all:'全部',easy:'入门',mid:'进阶',spec:'特殊'};
 let bdTab='top';
 const bdIn=(k,t=bdTab)=>t==='all'||(isCB(k)?t==='top'&&topBoards().includes(k):false)||!isCB(k)&&((t==='top'?topBoards().includes(k):t==='mid'?!BDC.easy.includes(k)&&!BDC.spec.includes(k):BDC[t].includes(k)));
 const boardsHTML=()=>{const t=topBoards(),ks=[...t,...Object.keys(BOARDS).filter(k=>!t.includes(k))];
- return `<div class="chips" role="group" aria-label="板子分类">${Object.entries(BDT).map(([k,n])=>`<button data-t="${k}" class="${k===bdTab?'on':''}" aria-pressed="${k===bdTab}" onclick="setBd('${k}')">${n}${k==='top'?'':' '+ks.filter(x=>bdIn(x,k)).length}</button>`).join('')}</div><div class="bds">${ks.filter(k=>bdShow(k)||(!home&&S.board===k)).map(k=>{const d=isCB(k)&&cbList().find(x=>x.k===k);return bdBtn([k,d?cbBoard(d):BOARDS[k]]).replace('<button ',`<button data-k="${k}" ${bdIn(k)?'':'hidden'} `);}).join('')}</div><button class="btn cbn" onclick="openCB()">${ic('edit')} 自定义板子${cbList().length?`<small>已存 ${cbList().length} 个，可编辑</small>`:'<small>自选角色和人数</small>'}</button>`;};
+ return `<div class="chips" role="group" aria-label="板子分类">${Object.entries(BDT).map(([k,n])=>`<button data-t="${k}" class="${k===bdTab?'on':''}" aria-pressed="${k===bdTab}" onclick="setBd('${k}')">${n}${k==='top'?'':' '+ks.filter(x=>bdIn(x,k)).length}</button>`).join('')}</div><div class="bds">${ks.filter(k=>bdShow(k)||(!home&&S.board===k)).map(k=>{const d=isCB(k)&&cbList().find(x=>x.k===k);return bdBtn([k,d?cbBoard(d):BOARDS[k]]).replace('<button ',`<button data-k="${k}" ${bdIn(k)?'':'hidden'} `);}).join('')}</div>`;};
 // 自定义板子编辑器：window._cb 是正在编辑的板子
 function openCB(k){const d=k&&cbList().find(x=>x.k===k);
  window._cb=d?JSON.parse(JSON.stringify(d)):{k:'c_'+Date.now().toString(36),name:'我的板子 '+(cbList().length+1),cnt:{seer:1,witch:1,hunter:1,guard:1,villager:4,wolf:3,wolfking:1},city:false,noSh:false,self1:false,isNew:true};drawCB();}
@@ -2125,7 +2126,7 @@ function drawCB(keep){const d=window._cb,why=cbWhy(d),b=cbBoard(d),my=cbList();
  const seg=(f,a,bb)=>`<div class="seg"><button class="btn ${d[f]?'':'on'}" aria-pressed="${!d[f]}" onclick="cbSet('${f}',false)">${a}</button><button class="btn ${d[f]?'on':''}" aria-pressed="${!!d[f]}" onclick="cbSet('${f}',true)">${bb}</button></div>`;
  const chip=k=>{const n=d.cnt[k]||0;return `<div class="cb ${n?'on':''}"><img src="${ip(k)}" alt=""><b>${R[k].n}</b><span class="st"><button class="btn" aria-label="${R[k].n}减一" ${n?'':'disabled'} onclick="cbAdd('${k}',-1)">−</button><i>${n}</i><button class="btn" aria-label="${R[k].n}加一" ${n>=8||(k!=='villager'&&k!=='wolf'&&n>=1)?'disabled':''} onclick="cbAdd('${k}',1)">+</button></span></div>`;};
  const g=cbCamp(d,'god'),v=cbCamp(d,'villager'),w=cbCamp(d,'wolf');
- sheet(`<h2>${ic('edit')} 自定义板子</h2>${my.length?`<div class="cbm">${my.map(x=>`<button class="btn ${x.k===d.k?'on':''}" onclick="openCB('${x.k}')">${xesc(x.name)}</button>`).join('')}<button class="btn ${d.isNew?'on':''}" onclick="openCB()">＋ 新建</button></div>`:''}
+ sheet(`<h2 class="lh"><span>${ic('edit')} 自定义板子</span><span class="hb"><button class="btn" onclick="openSettings()">← 返回设置</button></span></h2>${my.length?`<div class="cbm">${my.map(x=>`<button class="btn ${x.k===d.k?'on':''}" onclick="openCB('${x.k}')">${xesc(x.name)}</button>`).join('')}<button class="btn ${d.isNew?'on':''}" onclick="openCB()">＋ 新建</button></div>`:''}
   <label class="fld"><span>名字</span><input id="cbn" maxlength="16" placeholder="例如：周六 12 人局" value="${xesc(d.name)}" oninput="window._cb.name=this.value;cbFoot()"></label>
   <div class="rl"><span>胜负</span>${seg('city','屠边','屠城')}<span>警长</span>${seg('noSh','有警长','无警长')}<span>女巫首夜</span>${seg('self1','不可自救','可自救')}</div>
   ${[['god','神职'],['villager','平民'],['wolf','狼人']].map(([c,t])=>`<h3 class="ch ${c}">${t}</h3><div class="cbs">${CBR[c].map(chip).join('')}</div>`).join('')}

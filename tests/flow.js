@@ -98,7 +98,7 @@ try {
   tallyOn = t0; }
  // 自定义板子：编辑器、校验、叫醒顺序、存本机、分类、规则（屠城 / 无警长 / 女巫首夜自救）、删除
  { const cb0 = localStorage.getItem('lrs-cb'), h0 = home; localStorage.removeItem('lrs-cb');
-  home = true; render(); ok('首页有自定义板子入口', !!B('自定义板子'));
+  home = true; render(); ok('首页不再有自定义板子按钮', !B('自定义板子')); openSettings(); const SE = () => [...document.querySelectorAll('#sheet .sl button')].find(b => b.textContent.includes('自定义板子')); ok('自定义板子在设置里', !!SE() && SE().textContent.includes('新建')); SE().click(); ok('从设置打开编辑器', !!document.querySelector('#cbf')); [...document.querySelectorAll('#sheet button')].find(b => b.textContent.includes('返回设置')).click(); ok('编辑器能回设置', !!SE());
   openCB(); ok('编辑器：默认 12 人可开局', !cbWhy(window._cb) && document.querySelector('#cbf .ok') && !document.querySelector('#cbf .pri').disabled);
   cbAdd('wolf', 3); ok('超过 12 人不能开局', /要 9–12 人/.test(cbWhy(window._cb)) && document.querySelector('#cbf .pri').disabled);
   cbAdd('wolf', -3); ok('没有平民不能开局', cbWhy({name: 'x', cnt: {seer: 1, witch: 1, hunter: 1, guard: 1, idiot: 1, knight: 1, wolf: 3}}) === '至少要 1 个平民'); ok('神职每种最多 1 个', [...document.querySelectorAll('.cb')].find(c => c.textContent.includes('预言家')).querySelectorAll('.st .btn')[1].disabled);
@@ -118,7 +118,7 @@ try {
   S.seats.forEach(x => { x.dead = [1, 6, 7, 8].includes(x.n) ? null : 'exile'; }); S.win = null; seat(1).dead = 'exile'; ok('屠城：神职全出局、还有平民，没分胜负', !judge(), judge());
   seat(6).dead = seat(7).dead = 'exile'; ok('屠城：神民都出局才算狼胜', !!judge() && judge().side === 'wolf', judge());
   startGame('std'); home = true; render(); ok('首页列出自定义板子', [...document.querySelectorAll('.bds .bd')].some(e => e.dataset.k === k));
-  openCB(k); ok('编辑已存板子', window._cb.k === k && !window._cb.isNew && !!B('删除')); cbDel(); cbDel2(); ok('删除：列表里没有了，打过的局还认得出板子', !cbList().length && !boardsHTML().includes(`'${k}'`) && loadHist().some(g => g.board === k && bdName(g) === '周六局') && loadLt().some(g => g.board === k)); localStorage.removeItem('lrs-cb-old'); delete BOARDS[k];
+  openCB(k); ok('设置里写已存几个', (openSettings(), SE().textContent.includes('已存 1 个'))); openCB(k); ok('编辑已存板子', window._cb.k === k && !window._cb.isNew && !!B('删除')); cbDel(); cbDel2(); ok('删除：列表里没有了，打过的局还认得出板子', !cbList().length && !boardsHTML().includes(`'${k}'`) && loadHist().some(g => g.board === k && bdName(g) === '周六局') && loadLt().some(g => g.board === k)); localStorage.removeItem('lrs-cb-old'); delete BOARDS[k];
   if (cb0) localStorage.setItem('lrs-cb', cb0); else localStorage.removeItem('lrs-cb'); home = h0; close_(); }
  // 本局总结卡：每夜每天的关键事件、亮点
  { setup({knife: 8, anti: true, check: 9}); S.names = '天天 阿杰 Cindy Nugget 小明 阿强 美玲 老王 小李 Amy 大飞 阿珍'.split(' ');
