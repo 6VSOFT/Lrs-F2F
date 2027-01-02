@@ -1,4 +1,4 @@
-const V='modern-a3'; // 改了 modern/ 里的文件，这里和 modern.js 的 VER 一起加一
+const V='modern-a4'; // 改了 modern/ 里的文件，这里和 modern.js 的 VER 一起加一
 const FILES=['./','./index.html','./modern.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('modern-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
