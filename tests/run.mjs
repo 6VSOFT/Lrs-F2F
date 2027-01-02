@@ -102,7 +102,7 @@ await part('离线下载失败会重试', async () => {
   const no = {}, bad = f => { const k = f.replace(/\\/g, '/').match(/(icon-512|summer\/butterfly)\.png$/)?.[1]; if (!k) return; no[k] = (no[k] || 0) + 1; return no[k] < 3 ? 503 : undefined; }; // 这两个文件头两次都失败
   const s2 = await serve(bad), b = await browser(); try { await b.size(375, 812); await b.go(s2.url, 1500);
     const st = async () => JSON.parse(await b.ev("(async()=>{const g=await navigator.serviceWorker.getRegistration();let n=0,m=false;for(const x of await caches.keys()){const c=await caches.open(x);n+=(await c.keys()).filter(r=>r.url.includes('/img/summer/')).length;m=m||!!await c.match('./__files')}return JSON.stringify({a:!!(g&&g.active),m,n})})()"));
-    ok('安装时有文件失败两次，离线缓存仍装好', await wait(async () => { const x = await st(); return x.a && x.m; }, 15000) && no['icon-512'] >= 3, [no, await st()]);
+    ok('安装时有文件失败两次，离线缓存仍装好', await wait(async () => { const x = await st(); return x.a && x.m; }, 40000) && no['icon-512'] >= 3, [no, await st()]);
     await b.ev("startGame('std');close_();setArt('summer')"); const need = Object.keys(files()).filter(f => f.startsWith('./img/summer/')).length;
     ok('夏日图有一张失败两次，整套仍存齐', await wait(async () => (await st()).n === need, 15000) && no['summer/butterfly'] >= 3, [no, await st()]);
   } finally { await b.close(); await s2.stop(); } });

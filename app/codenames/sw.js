@@ -1,4 +1,4 @@
-const V='codenames-c1'; // 改了 codenames/ 里的文件，这里和 codenames.js 的 VER 一起加一
+const V='codenames-c2'; // 改了 codenames/ 里的文件，这里和 codenames.js 的 VER 一起加一
 const FILES=['./','./index.html','./codenames.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('codenames-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

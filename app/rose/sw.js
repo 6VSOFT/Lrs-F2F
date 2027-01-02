@@ -1,4 +1,4 @@
-const V='rose-r2'; // 改了 rose/ 里的文件，这里和 rose.js 的 VER 一起加一
+const V='rose-r3'; // 改了 rose/ 里的文件，这里和 rose.js 的 VER 一起加一
 const FILES=['./','./index.html','./rose.js','./tool.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('rose-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

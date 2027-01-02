@@ -82,7 +82,7 @@
 - 没查到的牌名和效果标“看实体卡”；插图是原创重画，不放官方美术
 - 改了 `app/snow/` 要把 `snow.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/snow.mjs`
 
-## 茂林源记 规则和流程图
+## 茂林源记 Root 规则和流程图
 
 《Root》/《茂林源記》的规则和流程图讲解：基础流程、控制权和战斗计算、派系搭配，以及 6 个派系的回合步骤、玩家板数字和示范，代码在 `app/root/`，入口在“更多桌游”。
 
@@ -162,9 +162,9 @@
 - 来源：[教学影片](https://www.youtube.com/watch?v=ICaRT2X4stk)、[英文规则](https://ultraboardgames.com/citadels/game-rules.php)
 - 改了 `app/citadels/` 要把 `citadels.js` 的 `VER` 和 `sw.js` 的版本一起加一；测试：`node tests/citadels.mjs`
 
-## 和谐 HARMONIES
+## 和谐 Harmonies
 
-《和谐 HARMONIES》的规则和流程图讲解：一回合三件事、板块叠放、动物卡、地形看图算分、自然之灵、单人玩法、全桌计分表，代码在 `app/harmonies/`，入口在“更多桌游”。
+《和谐 Harmonies》的规则和流程图讲解：一回合三件事、板块叠放、动物卡、地形看图算分、自然之灵、单人玩法、全桌计分表，代码在 `app/harmonies/`，入口在“更多桌游”。
 
 **在线使用：<https://6vsoft.github.io/Lrs-F2F/harmonies/>**
 

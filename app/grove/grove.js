@@ -1,4 +1,4 @@
-const VER='g2'; // 与 sw.js 的版本号一致
+const VER='g3'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paint=()=>$$('.im').forEach(e=>{const i=+e.dataset.i;e.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;});
 const btns=(e,l,on)=>{e.innerHTML=l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${!!on(String(v))}">${t}</button>`).join('');};

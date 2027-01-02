@@ -1,4 +1,4 @@
-const V='citadels-q8'; // 改了 citadels/ 里的文件，这里和 citadels.js 的 VER 一起加一
+const V='citadels-q9'; // 改了 citadels/ 里的文件，这里和 citadels.js 的 VER 一起加一
 const FILES=['./','./index.html','./citadels.js','./tool.js','./seat.js','../names.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./img/hero.webp','./img/banner.webp','./img/a.webp','./img/b.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('citadels-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

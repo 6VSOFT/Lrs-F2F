@@ -1,4 +1,4 @@
-const VER='c11'; // 与 sw.js 的版本号一致
+const VER='c12'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s);
 // img/toons.webp 是 6 列 5 排的动物图，照这个顺序排
 const ART='mosquito spider grasshopper ladybug firefly salamander groundhog rat goldfish mole hen raccoon panther opossum mongoose capybara crow coyote clownfish fox crab gorilla vulture zebra shark rhino hippo starfish swordfish'.split(' ');

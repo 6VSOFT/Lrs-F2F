@@ -1,4 +1,4 @@
-const VER='v160'; // 与 sw.js 的版本号一致
+const VER='v161'; // 与 sw.js 的版本号一致
 const verNo=+VER.slice(1);
 // 错误记录：出错时在本机记下时间、版本、走到哪一步和错误信息，最多 20 条；不含玩家名字，不上传
 const ERK='lrs-err';
@@ -1758,7 +1758,7 @@ function enforce(){
  if(n.swap&&n.swap.some(x=>seat(x).dead))n.swap=F.swap;
  if((n.dance||[]).some(x=>seat(x).dead||S.danced.includes(x)))n.dance=[];
  if(n.mkQ&&one('mask')&&n.mkQ===one('mask').n)n.mkQ=null;
- if(n.trade&&seat(n.trade.n).dead)n.trade=null;
+ if(n.trade&&(seat(n.trade.n).dead||one(MK())&&n.trade.n===one(MK()).n))n.trade=null; // 幸运儿后来录成商人自己：交易先作废，下一行才会清掉幸运儿的录入
  if(cntOf('wonder')){const u=luOk();for(const [k,f] of [['check','lcheck'],['poison','lpoison'],['guard','lguard']])if(!u||u.skill!==k){n[f]=null;if(n.voidT)delete n.voidT[f];}} // 没有幸运儿或换了技能：清掉多余录入
  recheck(n,F);
  if(packFeared())n.knife=0;
@@ -1785,7 +1785,7 @@ const GAMES=[
  {k:'fliptoons',n:'翻转星途',s:'FlipToons 图解 · 1–\u20604\u00a0人',c:'ft'},
  {k:'sgs',n:'三国杀',s:'卡牌结构 · 161\u00a0张',c:'sg'},
  {k:'snow',n:'白雪公主的最后晚餐',s:'规则图解 · 4–8\u00a0人',c:'sn'},
- {k:'root',n:'茂林源记',s:'规则图解 · 2–6\u00a0人',c:'rt'},
+ {k:'root',n:'茂林源记 Root',s:'规则图解 · 2–6\u00a0人',c:'rt'},
  {k:'mino',n:'神骰鬼脸 Mino Dice',s:'规则和计分 · 3–6\u00a0人',c:'mi'},
  {k:'collect',n:'小动物大眼萌',s:'规则图解 · 2–5\u00a0人',c:'co'},
  {k:'rocket',n:'谁是火箭队',s:'规则和卡牌 · 3–6\u00a0人',c:'ro'},
@@ -1793,7 +1793,7 @@ const GAMES=[
  {k:'blood',n:'血契猎杀',s:'规则和推理 · 6–12\u00a0人',c:'bb'},
  {k:'wonders',n:'七大奇迹 7 Wonders',s:'规则和计分 · 3–7\u00a0人',c:'wd'},
  {k:'citadels',n:'富饶之城 Citadels',s:'规则和叫号 · 2–8\u00a0人',c:'ci'},
- {k:'harmonies',n:'和谐 HARMONIES',s:'规则和计分 · 1–4\u00a0人',c:'hm'},
+ {k:'harmonies',n:'和谐 Harmonies',s:'规则和计分 · 1–4\u00a0人',c:'hm'},
  {k:'startups',n:'初创公司 Startups',s:'规则和计分 · 3–7\u00a0人',c:'su'},
  {k:'grove',n:'竹林之中 In a Grove',s:'规则和找凶手 · 2–5\u00a0人',c:'gv'},
  {k:'kingfate',n:'翻转命运：王权之路',s:'规则和计数 · 1\u00a0人以上',c:'kf'},

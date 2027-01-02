@@ -1,4 +1,4 @@
-// 茂林源记规则页的测试：node tests/root.mjs；加 --shots 会把截图存到 tests/out
+// 茂林源记 Root规则页的测试：node tests/root.mjs；加 --shots 会把截图存到 tests/out
 import fs from 'node:fs';
 import path from 'node:path';
 import {APP, serve, browser, sleep} from './lib.mjs';
