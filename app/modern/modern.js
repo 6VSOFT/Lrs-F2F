@@ -1,4 +1,4 @@
-const VER='a4'; // 与 sw.js 的版本号一致
+const VER='a5'; // 与 sw.js 的版本号一致
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paint=()=>$$('.im').forEach(e=>{const i=+e.dataset.i;e.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;});
 const btns=(e,l,on)=>{e.innerHTML=l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${!!on(String(v))}">${t}</button>`).join('');};
@@ -10,8 +10,10 @@ const steps=(e,o,l,f)=>{e.innerHTML=l.map(([k,t,,h])=>`<div class="stp"><span>${
 // ---- 画价：每季前三名加 30、20、10；这一季没进前三，卖 0
 const AR=['Manuel Carvalho','Sigrid Thaler','Daniel Melim','Ramon Martins','Rafael Silveira'],pl=i=>`<i class="art c${i}">${AR[i]}</i>`,rank=c=>{const r=c.map(()=>0);c.map((n,i)=>[n,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,3).forEach((x,k)=>{r[x[1]]=[30,20,10][k];});return r;};
 const worth=(S,k)=>{const R=S.slice(0,k+1).map(rank);return AR.map((_,i)=>R[k][i]?R.reduce((a,r)=>a+r[i],0):0);};
+// 算法：每一季加了多少，写在价钱下面。中间断了一季，以前的还是算（说明书 Rafael Silveira 的例子）
+const how=(S,k,i)=>{const R=S.slice(0,k+1).map(c=>rank(c)[i]),b=R.reduce((a,v)=>a+v,0);if(!k||!b)return '';return R[k]?R.map((v,j)=>`<span>第 ${j+1} 季 ${v}</span>`).join(' ＋ ')+` <span>＝ <b>${b} 万</b></span>`:k<3?`没进前三，卖 0。以前的 ${b} 万留着`:`没进前三，卖 0。以前的 ${b} 万不算`;};
 const AK='modern-price',az=()=>Array.from({length:4},()=>[0,0,0,0,0]);let S=load(AK,null);if(!Array.isArray(S)||S.length!==4||!S.every(c=>Array.isArray(c)&&c.length===5&&c.every(v=>Number.isInteger(v)&&v>=0&&v<=6)))S=az();let k=0,sure=0;
-const show=()=>{save(AK,S);const c=S[k],r=rank(c),w=worth(S,k),five=c.filter(v=>v>=5).length;$('#ar').innerHTML=(!c.some(Boolean)?res(MID,'先填这一季的张数',''):five===1?res(GO,'这一季结束了','照下面的价钱卖画'):five>1?res(NO,'请再数一次','只会有一位画家到 5 张'):res(MID,'还没有人到 5 张','现在结束的话，照下面的价钱'))+'<table class="tot"><thead><tr><th>画家</th><th>今季</th><th>一幅卖</th></tr></thead><tbody>'+AR.map((t,i)=>`<tr><td>${pl(i)}</td><td>${r[i]?'+'+r[i]:'没有'}</td><td>${w[i]?w[i]+' 万':'0'}</td></tr>`).join('')+'</tbody></table>';};
+const show=()=>{save(AK,S);const c=S[k],r=rank(c),w=worth(S,k),five=c.filter(v=>v>=5).length;$('#ar').innerHTML=(!c.some(Boolean)?res(MID,'先填这一季的张数',''):five===1?res(GO,'这一季结束了','照下面的价钱卖画'):five>1?res(NO,'请再数一次','只会有一位画家到 5 张'):res(MID,'还没有人到 5 张','现在结束的话，照下面的价钱'))+'<table class="tot"><thead><tr><th>画家</th><th>今季</th><th>一幅卖</th></tr></thead><tbody>'+AR.map((t,i)=>{const h=how(S,k,i);return `<tr${h?' class="nb"':''}><td>${pl(i)}</td><td>${r[i]?'+'+r[i]:'没有'}</td><td>${w[i]?w[i]+' 万':'0'}</td></tr>`+(h?`<tr class="how"><td colspan="3">${h}</td></tr>`:'');}).join('')+'</tbody></table>';};
 const adraw=()=>{btns($('#as'),[0,1,2,3].map(i=>[i,'第 '+(i+1)+' 季']),v=>+v===k);$('#at').textContent='第 '+(k+1)+' 季出了几张';const o=Object.fromEntries(S[k].map((v,i)=>['a'+i,v]));steps($('#ac'),o,AR.map((t,i)=>['a'+i,t,6,pl(i)]),()=>{S[k]=AR.map((_,i)=>o['a'+i]);show();});};pick($('#as'),v=>{k=+v;adraw();});
 $('#ax').onclick=()=>{if(S.some(c=>c.some(Boolean))&&!sure){sure=1;$('#ax').textContent='再点一次，清掉四季';setTimeout(()=>{sure=0;$('#ax').textContent='开新的一局';},4000);return;}sure=0;$('#ax').textContent='开新的一局';S=az();k=0;adraw();toast('新的一局');};adraw();
 paint();

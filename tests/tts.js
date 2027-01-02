@@ -4,8 +4,8 @@ const _adv=ADV;ADV=0;const _f=window.fetch;window.fetch=()=>new Promise(()=>{});
 const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
 const BS=window.__boards||Object.keys(BOARDS),full=BS.length/Object.keys(BOARDS).length;const texts={},norm=t=>t.replace(/\s+/g,'');
 const add=(id,t)=>{(texts[id]=texts[id]||new Set()).add(norm(t));};
-const grab=()=>{ // 按当前板子归类：撤销可能退回上一个板子的对局
- if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=S.board+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spt');shown++;if(!e||e.textContent!==(t===spText('step',1)?'':t))miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
+const grab=()=>{ // 按当前板子归类：撤销可能退回上一个板子的对局；乱点也会把同一个自定义板子改了角色再开局，配置不同就是不同板子
+ if(!S.night||home)return;const key=stepsOf()[S.n.step]||'?';if(key==='dawn')return;const id=S.board+(S.cbd?'#'+JSON.stringify(S.cbd):'')+'|第'+Math.min(S.day,6)+'夜|'+key;const t=spText('step'),e=document.querySelector('.wiz .spt');shown++;if(!e||e.textContent!==(t===spText('step',1)?'':t))miss.push(id);add(id,t);document.querySelectorAll('.wiz .say [data-sp]').forEach(e=>add(id+'/'+e.dataset.sp,spText(e.dataset.sp)));};
 let steps=0,shown=0;const miss=[];
 for(const bd of BS){for(let run=0;run<10;run++){startGame(bd);save();render();
  for(let i=0;i<500;i++){grab();steps++;const open=document.querySelector('#bg').classList.contains('show');
